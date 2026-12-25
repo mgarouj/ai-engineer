@@ -1,0 +1,645 @@
+# RAG against the machine :: build
+
+## Split the code and docs into chunks
+### overview
+Now you build the project. The first part reads a folder and cuts all the files into chunks.
+
+Each chunk knows its file, its start and its end. Read the limits in your subject (size, format of the output): the subject is always right.
+### course
+#### The plan of the project
+```text
+rag/
+├── chunks.py      this lesson
+├── index.py       build, save, load
+├── search.py      the best sources for a question
+├── answer.py      the prompt and the model
+├── measure.py     recall@k
+└── __main__.py    the commands: index, search, answer, evaluate
+```
+Each file does one thing, so you can test it alone.
+#### Which files?
+A real project contains images, build folders and lock files. Choose by a list of endings, and skip some folders:
+```python
+from pathlib import Path
+
+SKIP = {".git", "node_modules", "__pycache__", ".venv", "dist"}
+
+def files(folder):
+    for f in sorted(Path(folder).rglob("*")):
+        if f.is_file() and f.suffix in {".py", ".md"} and not SKIP & set(f.parts):
+            yield f
+
+for f in files("shop"):
+    print(f.as_posix())
+```
+#### Read them safely
+- Always `encoding="utf-8"`. A strange file must not stop everything: catch `UnicodeDecodeError` and continue.
+- Do not change the text (no `strip`, no replacement of new lines), or your places are wrong. In Python, `open(..., newline="")` keeps `\r\n`.
+#### Structure first, size after
+1. Cut by functions (code) or by titles (documents).
+2. A part that is too long: cut it again, with an overlap.
+3. Parts that are very small: maybe join them with the neighbour. A chunk "# Shipping" alone helps nobody.
+### solved
+The limit is 100. A document has parts of 12, 30, 45, 160 and 20 characters. Join small neighbours up to the limit, and cut what is too long (without overlap).
+### plan
+1. **12 + 30 + 45 = 87:** one chunk. With 160 it would be too long, so close it.
+2. **160:** alone it is too long: 100 + 60.
+3. **20:** joined with the 60 before? Here I keep it simple: a part that was cut is closed. So 20 is alone.
+4. **Chunks:** 87, 100, 60, 20.
+### solution
+```python
+def pack(parts, limit):
+    chunks, open_size = [], 0
+    for size in parts:
+        if open_size and open_size + size > limit:
+            chunks.append(open_size)
+            open_size = 0
+        if size > limit:
+            chunks += [limit] * (size // limit) + ([size % limit] if size % limit else [])
+        else:
+            open_size += size
+    return chunks + ([open_size] if open_size else [])
+
+print(pack([12, 30, 45, 160, 20], 100))
+```
+### practice
+Write `split_project(folder, size, overlap)`: a list of dicts `{"file", "start", "end", "text"}`.
+
+- Files `.py` and `.md` in all the folders under `folder`, but nothing in a folder `node_modules` or that starts with a point (like `.git`). `file` is the path **inside** `folder`, with `/`. Sort by file, then by start.
+- Cut before each line that starts with `def `, `async def `, `class ` or `@` (code), or with `#` signs and a space (documents). Two such lines that follow each other directly in the code (`@decorator` and `def`) stay together.
+- Join neighbours while they fit in `size`. Cut a part that is longer than `size` in windows with `overlap`, and close it.
+- A chunk with only white space is not returned. A file that is not UTF-8 is skipped. `text` is exactly the text of the file at this place.
+```starter
+import re
+from pathlib import Path
+
+def split_project(folder, size, overlap):
+    pass
+
+
+chunks = split_project("shop", 400, 80)
+for c in (chunks or [])[:8]:
+    print(c["file"], c["start"], c["end"], repr(c["text"][:40]))
+```
+```tests
+import os
+from pathlib import Path
+def w(p, t, **k): os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "wb").write(t if isinstance(t, bytes) else t.encode())
+w("p1/a.md", "# A\nx\n## B\n" + "y" * 20 + "\n# C\nz\n"); w("p1/src/b.py", "import os\n\n@cache\ndef f():\n    return 1\n\ndef g():\n    pass\n"); w("p1/node_modules/c.py", "x = 1"); w("p1/.git/d.py", "x = 1"); w("p1/e.txt", "no"); w("p1/bad.py", b"\xff\xfe\x00"); w("p1/empty.md", "  \n\n")
+r = split_project("p1", 30, 5); assert r is not None, "split_project returns nothing yet."
+f = [c["file"] for c in r]; assert "src/b.py" in f, f"`file` should be the path inside the folder: 'src/b.py'. You have {sorted(set(f))}."
+assert set(f) == {"a.md", "src/b.py"}, f"Only a.md and src/b.py give chunks. node_modules, .git, .txt, broken and empty files are skipped. You have {sorted(set(f))}."
+assert f == sorted(f), "Sort by file."
+t = [c["text"] for c in r if c["file"] == "a.md"]; assert t == ["# A\nx\n", "## B\n" + "y" * 20 + "\n", "# C\nz\n"], f"a.md: the first two parts have 6 + 26 = 32 characters, more than 30. The last two have 32 too. You have {t}."
+t = [c["text"] for c in r if c["file"] == "src/b.py"]; assert t == ["import os\n\n", "@cache\ndef f():\n    return 1\n\n", "def g():\n    pass\n"], f"@cache stays with its function. You have {t}."
+t = [c["text"] for c in split_project("p1", 1000, 5) if c["file"] == "a.md"]; assert len(t) == 1, "With a big limit, the small parts of a file become one chunk."
+w("p2/long.md", "# T\n" + "abcdefghij" * 10 + "\n# E\nend"); r = split_project("p2", 40, 10)
+assert [(c["start"], c["end"]) for c in r] == [(0, 40), (30, 70), (60, 100), (90, 105), (105, 112)], f"The long part has 105 characters: windows of 40 with an overlap of 10, then the last part alone. You have {[(c['start'], c['end']) for c in r]}."
+for n, o in ((200, 40), (2000, 200)):
+    r = split_project("shop", n, o); cov = {}
+    for c in r:
+        x = Path("shop", c["file"]).read_text(); assert x[c["start"]:c["end"]] == c["text"], "`text` must be exactly the text at this place."
+        assert len(c["text"]) <= n, f"A chunk has {len(c['text'])} characters, but the limit is {n}."
+        cov.setdefault(c["file"], set()).update(range(c["start"], c["end"]))
+    for a, s in cov.items():
+        x = Path("shop", a).read_text(); assert all(i in s or x[i].isspace() for i in range(len(x))), f"A part of {a} is in no chunk."
+    assert len(cov) == 14, "All the 14 files of the shop should be there."
+```
+### hints
+- `re.compile(r"^(?=def |async def |class |@)", re.M)` finds the places **before** these lines. After a line with `@`, do not cut before the next one.
+- `path.relative_to(folder).as_posix()` gives the name, and `.parts` its folders.
+- First make the list of the borders, then the parts, then `pack` with places in place of sizes.
+
+## Build and save the search index
+### overview
+Reading and counting all the files is slow, so do it one time. The command `index` builds the index and saves it. The command `search` only loads it.
+### course
+#### What to save
+- the chunks (or only their places, and read the files again)
+- for BM25: word → places and counts, the lengths, the mean
+- for vectors: a NumPy file `.npy`, in the same order as the chunks
+- the **settings**: size, overlap, name of the embedding model, version
+
+Without the settings, you can load an old index with a new program and get strange results without an error.
+```python
+import json
+
+index = {"version": 1, "settings": {"size": 400}, "words": {"refund": [[3, 2], [7, 1]]}, "lengths": [50, 61]}
+text = json.dumps(index)
+again = json.loads(text)
+print(again == index, len(text), "characters")
+print(json.loads(json.dumps({1: "a"})), "<- be careful: the keys of JSON are always texts")
+```
+#### JSON, pickle, SQLite?
+- **JSON:** easy to read, safe, a bit big.
+- **pickle:** easy, but loading a pickle file **executes** what is in it. Never load one from somebody else.
+- **SQLite:** good if the index is big: you read only the lines that you need. It even has a BM25 search (FTS5).
+#### Save without breaking
+If the program stops in the middle of the writing, the file is broken. Write to a temporary file, and then rename it. The rename is one single action.
+```python
+import json, os
+
+def save(data, path):
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    os.replace(path + ".tmp", path)
+
+save({"a": 1}, "index.json")
+print(open("index.json").read(), os.path.exists("index.json.tmp"))
+```
+#### Show the progress
+For thousands of files, show a bar (`tqdm`) and the time at the end. Your subject can give a maximum time.
+### solved
+How big is the index of the words for a project of 2,000 chunks with 80 different words each, if one entry `[1234, 2], ` in JSON has about 11 characters?
+### plan
+1. **Entries:** each different word of each chunk gives one: 2,000 × 80 = 160,000.
+2. **Size:** 160,000 × 11 = 1.8 million characters, about 1.8 MB.
+3. **The words themselves:** each word is written one time only. Small.
+4. **Result:** no problem. JSON is enough for this project.
+### solution
+```python
+entries = 2000 * 80
+print(entries, "entries,", entries * 11 / 1e6, "MB")
+```
+### practice
+Write the class `Index`:
+
+- `Index.build(chunks, settings)`: `chunks` like in the last lesson, `settings` a dict. For the words use `words(text)` below. Attributes: `chunks`, `settings`, `lengths` (words per chunk), `table`: word → dict {number of the chunk: count}.
+- `save(path)`: JSON, with a temporary file and a rename. No other file stays in the folder.
+- `Index.load(path, settings)`: the same object as before, with **integer** numbers of chunks. If the saved settings are different from `settings`, or if the file is broken or is not an index, raise a `ValueError` with a text that says to build the index again. If the file does not exist, a `FileNotFoundError`.
+```starter
+import json, os, re
+
+def words(text):
+    return re.findall(r"[a-z]+|\d+", text.lower())
+
+class Index:
+    pass
+
+
+chunks = [{"file": "a.md", "start": 0, "end": 8, "text": "red car"}, {"file": "a.md", "start": 8, "end": 20, "text": "car, car, tree"}]
+if hasattr(Index, "build"):
+    index = Index.build(chunks, {"size": 400})
+    print(index.table)
+```
+```tests
+import json, os
+assert all(hasattr(Index, m) for m in ("build", "save", "load")), "Index needs build, save and load."
+C = [{"file": "a", "start": 0, "end": 8, "text": "Red car é"}, {"file": "b", "start": 8, "end": 20, "text": "car, CAR, tree 7"}]
+x = Index.build(C, {"size": 9}); assert x is not None, "build returns nothing yet."
+assert x.table == {"red": {0: 1}, "car": {0: 1, 1: 2}, "tree": {1: 1}, "7": {1: 1}}, f"You have the table {x.table}."
+assert list(x.lengths) == [2, 4] and x.chunks == C and x.settings == {"size": 9}, f"lengths should be [2, 4], and chunks and settings are saved in the object. You have {x.lengths}."
+os.makedirs("ix", exist_ok=True); x.save("ix/i.json"); assert os.listdir("ix") == ["i.json"], f"After save, the folder should contain only i.json. It has {os.listdir('ix')}."
+y = Index.load("ix/i.json", {"size": 9}); assert isinstance(y, Index), "load should return an Index."
+assert y.table == x.table, f"After load, the table should be the same, with integers as numbers of chunks. You have {y.table}."
+assert y.chunks == C and list(y.lengths) == [2, 4] and y.settings == {"size": 9}, "chunks, lengths and settings should be the same after load."
+def err(p, s):
+    try: Index.load(p, s); return None
+    except Exception as e: return type(e).__name__, str(e).lower()
+e = err("ix/i.json", {"size": 10}); assert e and e[0] == "ValueError" and ("again" in e[1] or "build" in e[1]), f"With other settings, raise a ValueError that says to build the index again. You have {e}."
+for t in ("", "{", "[]", "{}", '"x"', open("ix/i.json").read()[:-20]):
+    open("ix/bad.json", "w").write(t); e = err("ix/bad.json", {"size": 9}); assert e and e[0] in ("ValueError", "JSONDecodeError") and ("again" in e[1] or "build" in e[1]), f"The broken file {t[:12]!r} should give a ValueError that says to build the index again. You have {e}."
+assert err("ix/zzz.json", {})[0] == "FileNotFoundError", "A missing file should give a FileNotFoundError."
+class Boom:
+    pass
+z = Index.build(C, {"size": Boom()})
+try: z.save("ix/i.json")
+except TypeError: pass
+assert Index.load("ix/i.json", {"size": 9}).table == x.table, "If the saving fails, the old file must stay good. Write first to a temporary file."
+```
+### hints
+- `build` and `load` are `@classmethod` functions: `self = cls()`, fill it, `return self`.
+- After `json.loads`, the inner keys are texts: `{w: {int(i): c for i, c in d.items()} for w, d in table.items()}`.
+- One `try` around the reading: `except (ValueError, KeyError, TypeError, AttributeError) as e: raise ValueError("... build it again") from e`.
+
+## Return the best sources for a question
+### overview
+The command `search` receives a question and a number k. It returns the k best places: file, start, end.
+
+The result must be clean: no double text, always the same format, and ready for the program that measures it.
+### course
+#### A fixed format
+Another program reads your result. So give it a fixed form, for example with Pydantic:
+```python
+from pydantic import BaseModel, Field
+
+class Source(BaseModel):
+    file: str
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+
+class Result(BaseModel):
+    question: str
+    sources: list[Source]
+
+result = Result(question="Which port?", sources=[Source(file="docs/install.md", start=0, end=400)])
+print(result.model_dump_json(indent=1))
+```
+#### Prepare the question like the texts
+Use the **same** function `words` for both. If the index has "verify" and "signature", the question `verify_signature` must be cut in the same way.
+#### Help the search
+Look at your failures, and try things one by one:
+
+- Add the name of the file and the titles to the words of the chunk: `docs/refunds.md` contains the word "refunds"!
+- Remove very common words from the question ("how", "the", "does").
+- Stemming: `refunded` → `refund`.
+- Different settings (k1, b) for code and for documents.
+```python
+import re
+
+def words(text):
+    return re.findall(r"[a-z]+|\d+", text.lower())
+
+def with_name(chunk):
+    return words(chunk["file"]) + words(chunk["text"])
+
+print(with_name({"file": "docs/refunds.md", "text": "We give the money back."}))
+```
+#### Double results
+With an overlap, two neighbours can say almost the same. For the k places, more **different** places give a better chance. A simple rule: skip a chunk if more than half of it is already covered by a better one.
+### solved
+The best chunks are: A = faq 0–400, B = faq 300–700, C = faq 100–420, D = api 0–400. Which ones stay with the rule "skip if more than half is covered by one chosen chunk"?
+### plan
+1. **A** is chosen.
+2. **B:** common with A = 100 of 400 = 25%. Chosen.
+3. **C:** common with A = 300 of 320 = 94%. Skipped.
+4. **D:** another file. Chosen.
+### solution
+```python
+chunks = {"A": ("faq", 0, 400), "B": ("faq", 300, 700), "C": ("faq", 100, 420), "D": ("api", 0, 400)}
+chosen = []
+for name, (f, a, b) in chunks.items():
+    if all(f != g or min(b, y) - max(a, x) <= (b - a) / 2 for g, x, y in (chunks[c] for c in chosen)):
+        chosen.append(name)
+print(chosen)
+```
+### practice
+Write `search(chunks, question, k, folder=None)` with BM25 (k1 = 1.5, b = 0.75).
+
+- The words of a chunk are `words(file) + words(text)`. From the question, remove the words in `STOP` (but if nothing is left, keep all).
+- Return at most `k` dicts `{"file", "start", "end", "score"}`, the best first, with a score over 0. If two are equal: by file, then by start.
+- Skip a chunk if **more than half** of it is covered by one chunk that is already chosen.
+- With `folder` (like `"docs"`), only the files under this folder are results. The IDF and the mean stay calculated on **all** the chunks.
+- `k` under 1 raises a `ValueError`.
+```starter
+import math, re
+from collections import Counter
+
+STOP = set("a an the is are do does did how what which who where when why i you it of to in on for and or".split())
+
+def words(text):
+    return re.findall(r"[a-z]+|\d+", text.lower())
+
+def search(chunks, question, k, folder=None):
+    pass
+
+
+from pathlib import Path
+chunks = [{"file": f"docs/{f.name}", "start": 0, "end": len(f.read_text()), "text": f.read_text()} for f in Path("shop/docs").glob("*.md")]
+print(search(chunks, "How long are refunds possible?", 2))
+```
+```tests
+import math
+def c(f, a, t): return {"file": f, "start": a, "end": a + len(t), "text": t}
+C = [c("docs/a.md", 0, "red car " * 5), c("docs/a.md", 10, "red car " * 5), c("docs/b.md", 0, "the blue tree and a red sky over the sea"), c("src/car.py", 0, "def drive(): pass"), c("src/z.py", 0, "x = 1")]
+r = search(C, "Where is the car?", 5); assert r is not None, "search returns nothing yet."
+assert [x["file"] for x in r] == ["docs/a.md", "src/car.py"], f"The second chunk of a.md is covered by the first at 75%, so skip it. src/car.py has the word in its name. You have {[(x['file'], x['start']) for x in r]}."
+assert set(r[0]) == {"file", "start", "end", "score"} and (r[0]["start"], r[0]["end"]) == (0, 40), f"Each result has file, start, end and score. You have {r[0]}."
+W = [words(x["file"]) + words(x["text"]) for x in C]; m = sum(map(len, W)) / 5; n = sum("car" in w for w in W)
+sc = lambda w: math.log(1 + (5 - n + .5) / (n + .5)) * w.count("car") * 2.5 / (w.count("car") + 1.5 * (.25 + .75 * len(w) / m))
+assert math.isclose(r[0]["score"], sc(W[0])) and math.isclose(r[1]["score"], sc(W[3])), f"The scores should be {sc(W[0]):.3f} and {sc(W[3]):.3f}, but you have {[round(x['score'], 3) for x in r]}."
+s = search(C, "Where is the car?", 5, "src"); assert [x["file"] for x in s] == ["src/car.py"] and math.isclose(s[0]["score"], sc(W[3])), "With folder='src', the score of a chunk does not change: count the words in all the chunks."
+assert search(C, "car", 5, "sr") == [], "The folder 'sr' does not exist. 'src/car.py' is not in it."
+assert len(search(C, "car", 1)) == 1 and search(C, "zebra", 3) == [] and search(C, "?", 3) == [], "At most k results, and an empty list if nothing is found."
+assert search(C, "the", 3) and search(C, "the", 3)[0]["file"] == "docs/b.md", "If the question has only words of STOP, keep them."
+T = [c("b", 0, "k"), c("a", 9, "k"), c("a", 0, "k")]; assert [(x["file"], x["start"]) for x in search(T, "k", 5)] == [("a", 0), ("a", 9), ("b", 0)], "If scores are equal: by file, then by start."
+H = [c("a", 0, "k" + " " * 9), c("a", 5, "k" + " " * 9)]; assert len(search(H, "k", 5)) == 2, "Exactly half is covered: keep it. Skip only if it is more than half."
+try: search(C, "car", 0); ok = False
+except ValueError: ok = True
+assert ok, "k = 0 should raise a ValueError."
+```
+### hints
+- Calculate all the scores, sort with `key=lambda i: (-score[i], file, start)`, and then choose one after the other.
+- The covered part: `min(ends) − max(starts)`, only in the same file.
+- `file.startswith(folder + "/")` and not only `startswith(folder)`.
+
+## Generate an answer from those sources
+### overview
+Now the parts meet: question → search → prompt → model → checked answer with sources.
+
+The model is only **one** step. The code around it decides what happens if something is wrong.
+### course
+#### The full way
+```python
+from pathlib import Path
+from fake_llm import Reader
+
+files = {f.as_posix()[5:]: f.read_text() for f in Path("shop/docs").glob("*.md")}
+model = Reader()
+
+def search(question, k):                                      # a very simple one, use yours
+    words = {w for w in question.lower().strip("?").split() if len(w) > 3}
+    return sorted(files, key=lambda f: -len(words & set(files[f].lower().split())))[:k]
+
+def answer(question):
+    names = search(question, 2)
+    blocks = "\n".join(f'<source id="{i}" file="{n}">\n{files[n]}\n</source>' for i, n in enumerate(names, 1))
+    return model(f"Use only the sources.\n{blocks}\nQuestion: {question}"), names
+
+for q in ("How many characters must a password have?", "Which port does the server use?", "Who won the football match?"):
+    print(q, "->", *answer(q))
+```
+Remember: `Reader` copies a sentence. With a real model, you get real sentences, and also real errors.
+#### What can go wrong?
+| Problem | What the code does |
+|---|---|
+| nothing found | "I do not know", without the model |
+| the texts are too long | fewer texts, the best first |
+| the model does not answer in time | try again, then a clear error |
+| no citation, or a wrong number | ask one more time, then show a warning |
+| the model says "I do not know" | show it, with no sources |
+
+#### Save everything for each answer
+Question, sources, prompt, answer, time, tokens. If a user says "this is wrong", you can see: was it the **search** (the good text was not in the prompt), or the **model** (it was there, but the answer is wrong)? The repair is not the same.
+### solved
+These four answers were wrong. Where is the error: in the search or in the model?
+```text
+1. the good text is not in the 5 sources      2. the good text is number 3, the answer uses number 1
+3. the good text is number 1, but cut in the middle      4. there is no good text in the documents, the answer is invented
+```
+### plan
+1. **Search:** the model had no chance.
+2. **Model:** the text was there. A better prompt, fewer sources, or a better model.
+3. **Chunks:** the search found it, but the cut destroyed it. More overlap, or a cut by titles.
+4. **Model** (it must refuse) and maybe the documents: write the missing page!
+### solution
+```python
+cases = [("not in the sources", "search"), ("there, but not used", "model"), ("cut in the middle", "chunks"), ("does not exist", "model must refuse")]
+for case, place in cases:
+    print(f"{case:22} -> {place}")
+```
+### practice
+Write `answer(question, search, texts, model, k=5, limit=2000)`.
+
+- `search(question, k)` gives a list of dicts `file, start, end` (the best first). `texts` is a dict file → text.
+- Take the sources that fit in `limit` characters, in order (skip those that do not fit). Prompt: `make_prompt(question, parts)` is given.
+- Call the model. The answer is **good** if it is `NO` (`"I do not know."`), or if it has at least one citation and all its numbers exist. If it is not good, call the model one more time with the same prompt and the line `Cite the sources with their numbers, like [1].` at the end (after a new line).
+- If the model raises a `TimeoutError`, this counts as a call that is not good. After 2 calls, stop.
+- Return a dict: `answer`, `sources` (only the **cited** ones, dicts of the search, in the order of their numbers), `ok` (True or False), `calls`. If it is not ok, `answer` is the last text of the model (or `""`) and `sources` is empty. If no source fits or is found: `NO`, `[]`, `True`, 0.
+```starter
+import re
+
+NO = "I do not know."
+
+def make_prompt(question, parts):
+    blocks = "\n".join(f'<source id="{i}">\n{p}\n</source>' for i, p in enumerate(parts, 1))
+    return f"Use only the sources. If the answer is not there, write: {NO}\n{blocks}\nQuestion: {question}"
+
+def answer(question, search, texts, model, k=5, limit=2000):
+    pass
+
+
+from fake_llm import Reader
+texts = {"a.md": "The server listens on port 8080. It is fast.", "b.md": "Cats sleep a lot."}
+found = lambda q, k: [{"file": "b.md", "start": 0, "end": 17}, {"file": "a.md", "start": 0, "end": 32}]
+print(answer("Which port does the server use?", found, texts, Reader()))
+```
+```tests
+X = {"a": "0123456789" * 3, "b": "abcdefghij"}; F = [{"file": "a", "start": 0, "end": 10}, {"file": "a", "start": 0, "end": 30}, {"file": "b", "start": 2, "end": 7}]
+ks = []
+def se(q, k): ks.append((q, k)); return F[:k]
+def M(*outs):
+    o = list(outs); got = []
+    def m(p):
+        got.append(p); x = o.pop(0)
+        if isinstance(x, type): raise x()
+        return x
+    m.got = got; return m
+m = M("Yes [2], and [1, 2]."); r = answer("Q?", se, X, m, 3, 20); assert r is not None, "answer returns nothing yet."
+assert ks == [("Q?", 3)], "Call search(question, k) one time."
+assert m.got == [make_prompt("Q?", ["0123456789", "cdefg"])], f"With a limit of 20: the source of 10 fits, the one of 30 does not, the one of 5 fits. The prompt should have the texts '0123456789' and 'cdefg'. You sent:\n{m.got[0]}"
+assert r == {"answer": "Yes [2], and [1, 2].", "sources": [F[0], F[2]], "ok": True, "calls": 1}, f"The number [2] is the second source of the PROMPT: the one of file b. You have {r}."
+m = M("Yes.", "Yes [2]."); r = answer("Q?", se, X, m, 3, 20); assert r["ok"] and r["calls"] == 2 and r["sources"] == [F[2]], f"The first answer has no citation: ask again. Only the cited source is returned. You have {r}."
+assert m.got[1] == m.got[0] + "\nCite the sources with their numbers, like [1].", "The second prompt is the first one, a new line, and the sentence about the citations."
+m = M("Yes [7].", "Yes [1, 7]."); r = answer("Q?", se, X, m, 3, 20); assert r == {"answer": "Yes [1, 7].", "sources": [], "ok": False, "calls": 2}, f"Source 7 does not exist: not ok after 2 calls. You have {r}."
+m = M(TimeoutError, "Yes [1]."); assert answer("Q?", se, X, m, 1)["ok"], "After a TimeoutError, try one more time."
+r = answer("Q?", se, X, M(TimeoutError, TimeoutError), 1); assert r == {"answer": "", "sources": [], "ok": False, "calls": 2}, f"Two timeouts: an empty answer, and ok is False. You have {r}."
+r = answer("Q?", se, X, M(NO), 3); assert r == {"answer": NO, "sources": [], "ok": True, "calls": 1}, f"'I do not know.' is a good answer, without sources. You have {r}."
+for s, l in ((lambda q, k: [], 100), (se, 3)): assert answer("Q?", s, X, M(), 3, l) == {"answer": NO, "sources": [], "ok": True, "calls": 0}, "Without a source, do not call the model."
+```
+### hints
+- Keep a list `used` of the sources that are in the prompt. Citation `[n]` is `used[n - 1]`.
+- A small function `good(text)` returns the set of the numbers, or `None` if it is not good.
+- The loop: `for i in range(2)`, with a `try / except TimeoutError: text = ""`.
+
+## Measure recall@5 on code and docs
+### overview
+Now measure. Run all the questions of your dataset, and see how often the right place is in the first 5.
+
+Look at code and documents **separately**: they often need different settings.
+### course
+#### The report
+```python
+import json, re
+from collections import defaultdict
+from pathlib import Path
+
+texts = {f.relative_to("shop").as_posix(): f.read_text() for f in Path("shop").rglob("*.*") if f.suffix in (".md", ".py")}
+chunks = [(n, i, min(i + 300, len(t))) for n, t in texts.items() for i in range(0, max(len(t) - 60, 1), 240)]
+words = lambda t: set(re.findall(r"[a-z]+|\d+", t.lower()))
+
+def search(question, k):                                       # simple: the number of common words. Use yours!
+    q = words(question)
+    return sorted(chunks, key=lambda c: -len(q & words(texts[c[0]][c[1]:c[2]])))[:k]
+
+results = defaultdict(list)
+for item in json.loads(Path("shop/questions.json").read_text()):
+    good = any(f == item["file"] and a <= item["start"] and item["end"] <= b for f, a, b in search(item["question"], 5))
+    results["code" if item["file"].endswith(".py") else "docs"].append(good)
+    if not good:
+        print("missed:", item["file"], "-", item["question"])
+for kind, r in results.items():
+    print(f"{kind}: recall@5 = {sum(r) / len(r):.2f}  ({sum(r)} of {len(r)})")
+```
+#### Read the failures
+For each missed question, write **why**: other words? the answer is cut? another chunk with the same words is better? Then count the reasons, and repair the biggest one first.
+#### One change at a time
+Change the size **or** the overlap **or** the words. Measure after each change, and write it in a table in your README:
+
+| Date | Change | Docs | Code |
+|---|---|---|---|
+| Monday | size 300 | 0.71 | 0.67 |
+| Tuesday | + name of the file | 0.79 | 0.75 |
+
+(These numbers are only an example.)
+#### Small datasets
+With 12 questions, one question is 8%. So 0.75 against 0.83 is **one** question: it can be luck. Take more questions before you decide.
+### solved
+Your recall@5 is 0.92 on 12 documents questions, and 0.58 on 12 code questions. The target is 0.8 for both. How many code questions more must be found?
+### plan
+1. **Now:** 0.58 × 12 = 7 found.
+2. **Target:** 0.8 × 12 = 9.6, so 10 questions.
+3. **Difference:** 3 more.
+4. **Where to look:** at the 5 missed code questions. The documents are already good, so do not touch their settings.
+### solution
+```python
+import math
+
+total, now, target = 12, 0.58, 0.8
+print(math.ceil(target * total) - round(now * total), "more questions")
+```
+### practice
+Write `measure(search, dataset, k, share=0.5)`.
+
+- `search(question, k)` gives a list of dicts `file, start, end`. It can give more than `k`: use only the first `k`.
+- Each item of `dataset` has `question, file, start, end`. It is found if one of the results has at least `share` of the expected characters.
+- An item is `code` if its file ends with `.py`, else `docs`.
+- If `search` raises an exception for one question, this question is missed, and the program continues.
+- Return a dict: `docs` and `code` (recall, or `None` without questions), `all`, and `missed`: a list of dicts `question`, `file`, and `why`: `"error"` (exception), `"other file"` (the right file is not in the results), or `"other place"` (the file is there, but not the place).
+```starter
+def measure(search, dataset, k, share=0.5):
+    pass
+
+
+dataset = [{"question": "port?", "file": "a.md", "start": 10, "end": 20}]
+print(measure(lambda q, k: [{"file": "a.md", "start": 0, "end": 12}], dataset, 5))
+```
+```tests
+import math
+def d(q, f, a, b): return {"question": q, "file": f, "start": a, "end": b}
+D = [d("1", "a.md", 10, 20), d("2", "a.md", 10, 20), d("3", "b.py", 0, 10), d("4", "b.py", 0, 10), d("5", "c.py", 0, 10)]
+A = {"1": [("z.md", 0, 9), ("a.md", 15, 99)], "2": [("a.md", 16, 99), ("a.md", 0, 14)], "3": [("b.py", 0, 5)], "4": [("x.py", 0, 99), ("y.py", 0, 9), ("b.py", 0, 99)]}
+def se(q, k): return [dict(zip(("file", "start", "end"), x)) for x in A[q]]
+r = measure(se, D, 2); assert r is not None, "measure returns nothing yet."
+assert r["docs"] == .5, f"docs: question 1 is found (5 of 10 characters are exactly half), question 2 has 4 in one chunk and 4 in another: not enough. So 0.5. You have {r['docs']}."
+assert math.isclose(r["code"], 1 / 3) and math.isclose(r["all"], .4), f"code: 3 is found, 4 only at place 3 (k is 2), and 5 gives an error. So 1/3, and all is 2/5. You have {r['code']} and {r['all']}."
+assert [(m["question"], m["file"], m["why"]) for m in r["missed"]] == [("2", "a.md", "other place"), ("4", "b.py", "other file"), ("5", "c.py", "error")], f"You have missed = {r['missed']}."
+r = measure(se, D, 3, .4); assert r["docs"] == 1 and math.isclose(r["code"], 2 / 3), "With k = 3 and a share of 0.4, questions 2 and 4 are found too."
+r = measure(se, D[:1], 5); assert r["code"] is None and r["all"] == 1 and r["missed"] == [], "Without code questions, code is None."
+r = measure(se, [], 5); assert r == {"docs": None, "code": None, "all": None, "missed": []}, f"An empty dataset gives None everywhere. You have {r}."
+```
+### hints
+- Write a function that returns `None` (found) or the reason. The rest is counting.
+- `common >= share * (end - start)`, and also `common > 0`.
+- `except Exception:` around `search(...)` only, not around your own calculation. Else you hide your own errors.
+
+## Compare BM25 with hybrid search
+### overview
+You have two searches: BM25, and the mix with embeddings. Which one do you ship? Do not guess: the same questions, the same k, and compare question by question.
+### course
+#### The table
+```python
+import json, math, re
+from collections import Counter
+from pathlib import Path
+from sentence_transformers import SentenceTransformer
+
+texts = {f.relative_to("shop").as_posix(): f.read_text() for f in sorted(Path("shop").rglob("*.*")) if f.suffix in (".md", ".py")}
+chunks = [(n, i, min(i + 300, len(t))) for n, t in texts.items() for i in range(0, max(len(t) - 80, 1), 220)]
+parts = [texts[n][a:b] for n, a, b in chunks]
+words = lambda t: re.findall(r"[a-z]+|\d+", t.lower())
+docs = [Counter(words(p)) for p in parts]
+N, mean, found_in = len(docs), sum(sum(d.values()) for d in docs) / len(docs), Counter(w for d in docs for w in d)
+model = SentenceTransformer("mini")
+table = model.encode(parts, normalize_embeddings=True)
+
+def bm25(q):
+    s = [sum(math.log(1 + (N - found_in[w] + 0.5) / (found_in[w] + 0.5)) * d[w] * 2.5 / (d[w] + 1.5 * (0.25 + 0.75 * sum(d.values()) / mean)) for w in words(q)) for d in docs]
+    return sorted(range(N), key=lambda i: -s[i])
+
+def hybrid(q):
+    s = Counter()
+    for ranking in (bm25(q), (-(table @ model.encode(q, normalize_embeddings=True))).argsort()):
+        for place, i in enumerate(ranking, 1):
+            s[int(i)] += 1 / (60 + place)
+    return [i for i, _ in s.most_common()]
+
+def place(ranking, item):
+    return next((p for p, i in enumerate(ranking, 1) if chunks[i][0] == item["file"] and chunks[i][1] <= item["start"] and item["end"] <= chunks[i][2]), 999)
+
+items = json.loads(Path("shop/questions.json").read_text())
+A, B = [place(bm25(i["question"]), i) for i in items], [place(hybrid(i["question"]), i) for i in items]
+for k in (1, 3, 5):
+    print(f"recall@{k}: bm25 {sum(a <= k for a in A)} of 24, hybrid {sum(b <= k for b in B)} of 24")
+for item, a, b in zip(items, A, B):
+    if (a <= 3) != (b <= 3):
+        print("different:", item["question"], a, "->", b)
+```
+The last lines are the most useful: they show **where** the two are different.
+#### Is the difference real?
+Look only at the questions where the two are different. If hybrid wins 5 and loses 1, is it luck? Imagine a coin: how often does a coin give 5 or more of 6 on one side? This is the **sign test**:
+```python
+from math import comb
+
+def p_value(wins, losses):
+    n, big = wins + losses, max(wins, losses)
+    if n == 0:
+        return 1.0
+    return min(1.0, 2 * sum(comb(n, i) for i in range(big, n + 1)) / 2 ** n)
+
+for w, l in [(5, 1), (3, 0), (12, 2), (50, 30)]:
+    print(f"{w} wins, {l} losses: p = {p_value(w, l):.3f}")
+```
+A small p (often under 0.05) means: it is probably not luck. 5 to 1 looks good, but it is not sure yet.
+#### The price of the better one
+Hybrid needs an embedding model: more memory, some milliseconds, and a new part that can break. If the gain is very small, the simple search is the better engineering choice. Write your decision and the reason in the README. In the evaluation at 42, you will have to explain it.
+### solved
+On 200 questions: BM25 finds 150, hybrid 162. They are different on 20 questions: hybrid wins 16 and loses 4. What do you decide?
+### plan
+1. **Recall:** 0.75 → 0.81. A gain of 6 points.
+2. **Sign test** for 16 against 4: p = 0.012. Probably not luck.
+3. **The 4 losses:** read them. Often they are exact names of functions, and then a bigger weight for BM25 helps.
+4. **Decision:** take hybrid, if its time is acceptable.
+### solution
+```python
+from math import comb
+
+n, wins = 20, 16
+print("recall:", 150 / 200, "->", 162 / 200)
+print("p =", round(2 * sum(comb(n, i) for i in range(wins, n + 1)) / 2 ** n, 3))
+```
+### practice
+`places` is a list with one entry per question: the place of the right source (1, 2, …), or `None` if it was not found. All the lists are for the same questions, in the same order.
+
+1. `compare(a, b, k)`: a dict with `a` and `b` (recall@k), `wins` (questions that only b found in the first k), `losses` (only a), `p` (the sign test, as in the course). Different lengths raise a `ValueError`.
+2. `best(methods, k, cost, gain=0.02)`: `methods` is a dict name → places, `cost` a dict name → milliseconds. Start with the **cheapest**. Then go to the more expensive ones, one after the other, and change only if its recall@k is better than the current choice by **at least** `gain`. Return the name.
+3. `table(methods, ks)`: a Markdown table as text: the first line `| method | recall@1 | recall@5 |` (for `ks = (1, 5)`), then `|---|---|---|`, then one line per method with 2 decimals, the best at the **last** k first (if equal, by name).
+```starter
+from math import comb
+
+def compare(a, b, k):
+    pass
+
+def best(methods, k, cost, gain=0.02):
+    pass
+
+def table(methods, ks):
+    pass
+
+
+methods = {"bm25": [1, 7, None, 2], "hybrid": [1, 3, 4, 2]}
+print(compare(methods["bm25"], methods["hybrid"], 5))
+print(table(methods, (1, 5)))
+```
+```tests
+import math
+A, B = [1, 7, None, 2, 9, 5], [1, 3, 4, None, 2, 6]; r = compare(A, B, 5); assert r is not None, "compare returns nothing yet."
+assert math.isclose(r["a"], .5) and math.isclose(r["b"], 4 / 6), f"a finds the questions 1, 4 and 6 in the first 5, and b finds 1, 2, 3 and 5. You have {r}."
+assert (r["wins"], r["losses"]) == (3, 2) and math.isclose(r["p"], 1), f"b wins 3 questions and loses 2. With 3 against 2, p is 1. You have {r}."
+r = compare([None] * 6 + [1], [1] * 5 + [None, 1], 3); assert (r["wins"], r["losses"]) == (5, 0) and math.isclose(r["p"], .0625), f"5 wins and 0 losses: p = 2 / 32 = 0.0625. A question that both miss does not count. You have {r}."
+assert compare([1], [1], 1)["p"] == 1, "Without any difference, p is 1."
+try: compare([1], [1, 2], 5); ok = False
+except ValueError: ok = True
+assert ok, "Lists of different lengths should raise a ValueError."
+M = {"slow": [1] * 90 + [None] * 10, "mid": [1] * 89 + [None] * 11, "fast": [1] * 80 + [None] * 20}; K = {"slow": 300, "mid": 20, "fast": 1}
+b = best(M, 5, K); assert b is not None, "best returns nothing yet."
+assert b == "mid", f"fast 0.80 → mid 0.89 (+0.09, yes) → slow 0.90 (+0.01 only, no). The result is mid, but you have {b}."
+assert best(M, 5, K, .5) == "fast" and best(M, 5, K, .001) == "slow", "The gain decides: with 0.5 stay with fast, with 0.001 go to slow."
+assert best({"x": [1] * 82 + [None] * 18, "y": [1] * 80 + [None] * 20}, 5, {"x": 2, "y": 1}) == "x", "A gain of exactly 0.02 is enough. Be careful with floats: 0.82 - 0.80 is a little less than 0.02."
+t = table({"b": [1, 4], "a": [2, 5], "c": [1, None]}, (1, 5)); assert t is not None, "table returns nothing yet."
+assert t.strip() == "| method | recall@1 | recall@5 |\n|---|---|---|\n| a | 0.00 | 1.00 |\n| b | 0.50 | 1.00 |\n| c | 0.50 | 0.50 |", f"You have:\n{t}"
+```
+### hints
+- `hit = lambda p, k: p is not None and p <= k`.
+- For the exact gain, add a very small number: `if new - now >= gain - 1e-9`.
+- Sort the methods with `key=lambda n: (-recall(methods[n], ks[-1]), n)`.

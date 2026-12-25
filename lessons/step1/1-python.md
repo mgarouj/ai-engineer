@@ -1,0 +1,865 @@
+# ft_linear_regression :: Python
+
+## Variables and types
+### overview
+A **variable** is a name that points to a value in memory. A **type** says what kind of value it is: a whole number, a decimal number, a text, or yes/no.
+
+You need this first because every AI program is numbers with names: a price, a mileage, an error, a learning rate.
+### course
+#### Create a variable
+Write a name, then `=`, then the value. Unlike C, you do not write the type. Python finds it from the value.
+```python
+mileage = 60000        # int: a whole number
+price = 7700.5         # float: a decimal number
+name = "Clio"          # str: a text, always inside quotes
+sold = False           # bool: True or False
+
+print(mileage, price, name, sold)
+print(type(price))
+```
+`=` does not mean "equal". It means "make this name point to this value". To ask if two values are equal, write `==`.
+#### Do maths
+| Sign | Meaning | Example | Result |
+|---|---|---|---|
+| `+ - *` | add, subtract, multiply | `3 * 4` | `12` |
+| `/` | divide, always gives a float | `7 / 2` | `3.5` |
+| `//` | divide and drop the decimals | `7 // 2` | `3` |
+| `%` | what is left after dividing | `7 % 2` | `1` |
+| `**` | power | `5 ** 2` | `25` |
+#### Change a type
+Text and numbers do not mix. `"5" + 1` stops with an error. Convert first with `int()`, `float()` or `str()`. You will do this all the time, because files and keyboards always give you text.
+```python
+text = "60000"
+number = float(text)
+print(number + 1)
+
+# An f-string puts values inside a text
+print(f"The car has {number} km")
+print(f"Rounded: {7700.456:.2f}")   # .2f means 2 decimals
+```
+### solved
+A car costs 8000. Its price drops by 15%. Print the new price like this: `New price: 6800.00`
+### plan
+1. **What do I have?** A price (8000) and a percentage (15).
+2. **What do I want?** The price after the drop.
+3. **How?** Find how much is lost: price × 15 / 100. Then subtract it.
+4. **Check by hand:** 15% of 8000 is 1200, and 8000 − 1200 = 6800.
+### solution
+```python
+price = 8000
+drop = 15
+
+lost = price * drop / 100
+new_price = price - lost
+
+print(f"New price: {new_price:.2f}")
+```
+Giving `lost` its own name makes the code easy to read. You could do it in one line, but small steps are easier to check.
+### practice
+A trip is 150 km and takes 2.5 hours. The distance arrives as **text**. Create a variable `speed` with the average speed in km per hour, as a number. Then print it with 1 decimal, like this: `Speed: 60.0 km/h`
+```starter
+distance = "150"
+hours = 2.5
+
+# write your code here
+```
+```tests
+assert "speed" in globals(), "Create a variable called speed."
+assert isinstance(speed, (int, float)), "speed must be a number, not a text."
+assert abs(speed - 60) < 1e-9, f"speed should be 60, but it is {speed}."
+assert "Speed: 60.0 km/h" in output, "Print exactly: Speed: 60.0 km/h"
+```
+### hints
+- `distance` is a text. Turn it into a number with `float(distance)`.
+- Speed is the distance divided by the time.
+- For 1 decimal, use an f-string with `:.1f`.
+
+## Lists, tuples, dicts, sets
+### overview
+These four types hold **many values in one variable**. Choose by asking what you need:
+
+- **list** `[1, 2, 3]`: ordered, and you can change it. The most used.
+- **tuple** `(1, 2)`: ordered, but it cannot change. Good for a fixed pair, like (mileage, price).
+- **dict** `{"km": 60000}`: finds a value from a key, like a dictionary finds a meaning from a word.
+- **set** `{1, 2}`: no order and no duplicates.
+### course
+#### List
+Positions start at 0. Negative positions count from the end.
+```python
+prices = [9100, 8450, 7700]
+print(prices[0], prices[-1])   # first and last
+
+prices.append(6900)            # add at the end
+prices[0] = 9000               # change a value
+print(prices, len(prices))
+print(prices[1:3])             # a slice: from 1, stop before 3
+```
+#### Tuple
+```python
+car = (60000, 7700)
+km, price = car        # take the two values out at once
+print(km, price)
+```
+#### Dict
+```python
+car = {"km": 60000, "price": 7700}
+print(car["price"])
+car["color"] = "red"           # add a new key
+print(car)
+print(car.get("year", "unknown"))   # no error if the key is missing
+```
+#### Set
+```python
+colors = {"red", "blue", "red"}
+print(len(colors))             # 2, because red is kept once
+print("blue" in colors)
+```
+#### A common trap
+`b = a` does not copy a list. Both names point to the same list, like two pointers to the same memory in C. Use `a.copy()` when you want a real copy.
+### solved
+You have a list of words. Count how many times each word appears.
+
+`["red", "blue", "red"]` must give `{"red": 2, "blue": 1}`.
+### plan
+1. **What do I want?** For each word, a number. "From a word, find a number" is exactly a dict.
+2. **How?** Start with an empty dict. Look at the words one by one and add 1 to the count of that word.
+3. **The difficult case:** the first time I see a word, it has no count yet. `get(word, 0)` gives 0 then.
+### solution
+```python
+words = ["red", "blue", "red"]
+counts = {}
+
+for word in words:
+    counts[word] = counts.get(word, 0) + 1
+
+print(counts)
+```
+You will meet `for` in the next lesson. Here it simply takes the words one after another.
+### practice
+You have a list of cars. Each car is a tuple (name, price).
+
+Create these three variables:
+
+- `last_price`: the price of the last car in the list
+- `price_of`: a dict that gives the price from the name, for all three cars
+- `unique_count`: how many **different** prices there are
+```starter
+cars = [("Clio", 7700), ("Golf", 9100), ("Polo", 7700)]
+
+# write your code here
+```
+```tests
+assert "last_price" in globals(), "Create last_price."
+assert last_price == 7700 and isinstance(last_price, int), f"last_price should be 7700, but it is {last_price}."
+assert "price_of" in globals() and isinstance(price_of, dict), "price_of must be a dict."
+assert price_of == {"Clio": 7700, "Golf": 9100, "Polo": 7700}, f"price_of is not right yet: {price_of}"
+assert "unique_count" in globals(), "Create unique_count."
+assert unique_count == 2, f"unique_count should be 2, but it is {unique_count}."
+```
+### hints
+- `cars[-1]` is the last tuple. The price is at position 1 inside it.
+- You can write the dict by hand first. A shorter way is `dict(cars)`, because it is a list of pairs.
+- Put the prices in a set, then use `len()`.
+
+## Loops and comprehensions
+### overview
+A **loop** repeats the same work for many values. Training a model is a loop: look at the data, improve a little, repeat a thousand times.
+
+A **comprehension** is a short way to build a list with a loop.
+### course
+#### for: once per value
+There are no braces in Python. The **indentation** (4 spaces) says what is inside the loop.
+```python
+prices = [9100, 7700, 6900]
+
+for price in prices:
+    print("Price:", price)
+print("Finished")      # not indented, so it runs once
+```
+#### range, enumerate and zip
+```python
+for i in range(3):              # 0, 1, 2
+    print(i)
+
+names = ["Clio", "Golf"]
+prices = [7700, 9100]
+for i, name in enumerate(names):    # the position and the value
+    print(i, name)
+for name, price in zip(names, prices):   # two lists together
+    print(name, price)
+```
+#### while: until something changes
+```python
+error = 100
+steps = 0
+while error > 10:
+    error = error / 2
+    steps += 1
+print(steps, error)
+```
+If the condition never becomes false, the loop never ends. On this page, the program is stopped after 20 seconds.
+#### if, elif, else
+```python
+price = 7000
+if price > 8000:
+    print("expensive")
+elif price > 5000:
+    print("normal")
+else:
+    print("cheap")
+```
+#### Comprehension
+Read it like a sentence: "give me `p * 2` for each `p` in prices, if `p` is more than 7000".
+```python
+prices = [9100, 7700, 6900]
+doubled = [p * 2 for p in prices]
+high = [p for p in prices if p > 7000]
+print(doubled, high)
+```
+### solved
+Find the average of a list of prices without using `sum()`.
+### plan
+1. **What is an average?** The total divided by how many values there are.
+2. **What do I need to remember during the loop?** The total so far. This is called an **accumulator**.
+3. **Steps:** start the total at 0, add each price, then divide after the loop.
+4. **Where does the division go?** Outside the loop, so it runs once.
+### solution
+```python
+prices = [9000, 7000, 8000]
+
+total = 0
+for price in prices:
+    total += price        # the same as total = total + price
+
+average = total / len(prices)
+print(average)
+```
+You will use this same pattern in gradient descent: start at 0, add something for each car, divide at the end.
+### practice
+The model guessed some prices. Compare them with the real prices.
+
+- `errors`: a list with `guess - real` for each car
+- `total_square`: the sum of each error multiplied by itself
+- `big`: a list of only the errors bigger than 100 or smaller than −100
+```starter
+real = [9100, 7700, 6900, 4800]
+guess = [9000, 7950, 6900, 5000]
+
+# write your code here
+```
+```tests
+assert "errors" in globals(), "Create errors."
+assert list(errors) == [-100, 250, 0, 200], f"errors should be [-100, 250, 0, 200], but it is {errors}."
+assert "total_square" in globals(), "Create total_square."
+assert total_square == 112500, f"total_square should be 112500, but it is {total_square}."
+assert "big" in globals(), "Create big."
+assert list(big) == [250, 200], f"big should be [250, 200], but it is {big}. Remember that -100 is not smaller than -100."
+```
+### hints
+- `zip(guess, real)` gives you both numbers together.
+- For `total_square`, use an accumulator that starts at 0, and add `e * e`.
+- `abs(e)` removes the minus sign, so one test covers both sides.
+
+## Functions and arguments
+### overview
+A **function** is a piece of code with a name. You give it values (the **arguments**) and it gives back a result (the **return value**).
+
+Functions let you write something once, test it alone, and use it everywhere. Your project will have functions like `predict`, `train` and `read_data`.
+### course
+#### Define and call
+```python
+def predict(mileage, slope, intercept):
+    result = intercept + slope * mileage
+    return result
+
+print(predict(60000, -0.04, 10000))
+```
+Defining a function does not run it. It runs when you **call** it with parentheses.
+#### return is not print
+`print` shows a value to a person. `return` gives the value back to the program so it can continue to work with it. A function without `return` gives back `None`.
+```python
+def show(x):
+    print(x * 2)
+
+def double(x):
+    return x * 2
+
+a = show(5)
+b = double(5)
+print("a is", a, "and b is", b)
+```
+#### Default values and names
+```python
+def train(data, rate=0.1, epochs=1000):
+    print(f"{len(data)} rows, rate {rate}, {epochs} epochs")
+
+train([1, 2, 3])                 # uses the defaults
+train([1, 2, 3], epochs=50)      # change only one, by name
+```
+#### Local variables
+A variable created inside a function lives only inside it. When the function ends, the variable is gone, like a local variable in C.
+### solved
+Write a function `minmax(values)` that returns the smallest and the biggest value of a list, without `min()` or `max()`.
+### plan
+1. **Input and output:** a list goes in, two numbers come out. A function can return two values as a tuple.
+2. **What do I remember during the loop?** The smallest and the biggest so far.
+3. **How do they start?** Not at 0! If every price is above 0, the smallest would stay 0, which is wrong. Start with the first value of the list.
+4. **Test:** a normal list, a list with one value, and negative numbers.
+### solution
+```python
+def minmax(values):
+    low = high = values[0]
+    for v in values:
+        if v < low:
+            low = v
+        if v > high:
+            high = v
+    return low, high
+
+print(minmax([7700, 9100, 4800]))
+print(minmax([5]))
+print(minmax([-3, -8]))
+```
+### practice
+Write a function `estimate(mileage, theta0=0, theta1=0)` that returns `theta0 + theta1 * mileage`.
+
+There is one extra rule: a price cannot be negative. If the result is below 0, return 0.
+```starter
+def estimate(mileage, theta0=0, theta1=0):
+    pass   # remove this line and write your code
+
+
+print(estimate(50000, 10000, -0.04))
+```
+```tests
+r = estimate(50000, 10000, -0.04)
+assert r is not None, "Your function returns nothing. Use return, not print."
+assert abs(r - 8000) < 1e-6, f"estimate(50000, 10000, -0.04) should be 8000, but it is {r}."
+assert estimate(50000) == 0, "With no thetas, the result must be 0."
+assert estimate(300000, 10000, -0.04) == 0, "A negative price must become 0."
+assert abs(estimate(10, theta1=2) - 20) < 1e-9, "estimate(10, theta1=2) should be 20."
+```
+### hints
+- First compute the price and keep it in a variable.
+- Then use `if` to test whether it is below 0.
+
+## Type hints
+### overview
+A **type hint** is a note that says which type a function expects and returns. Python does not check it when the program runs, but your editor does, and it warns you before you make a mistake.
+
+If you know TypeScript, this is the same idea.
+### course
+#### Write a hint
+```python
+def predict(mileage: float, theta0: float, theta1: float) -> float:
+    return theta0 + theta1 * mileage
+
+print(predict(60000, 10000, -0.04))
+```
+Put `: type` after an argument, and `-> type` before the last colon for the result. Use `-> None` when the function returns nothing.
+#### Lists, dicts and tuples
+```python
+def total(prices: list[float]) -> float:
+    return sum(prices)
+
+def load() -> tuple[float, float]:
+    return 0.0, 0.0
+
+scores: dict[str, int] = {"ali": 3}
+print(total([1.5, 2.5]), load(), scores)
+```
+#### A value that can be missing
+`float | None` means "a float, or nothing". Whoever uses the function then knows to test for `None`.
+```python
+def find_price(cars: dict[str, float], name: str) -> float | None:
+    return cars.get(name)
+
+print(find_price({"Clio": 7700.0}, "Golf"))
+```
+#### Hints are not checked at run time
+This runs without an error, even though the hint is wrong. A tool called `mypy` finds this kind of mistake for you.
+```python
+def double(x: int) -> int:
+    return x * 2
+
+print(double("ha"))
+```
+### solved
+Add hints to a function that receives a list of (mileage, price) pairs and returns only the prices.
+### plan
+1. **What goes in?** A list. Each element is a tuple of two numbers: `list[tuple[float, float]]`. Read it from the outside to the inside.
+2. **What comes out?** A list of numbers: `list[float]`.
+3. **Check:** cover the body with your hand. Can you use the function by reading only the first line? If yes, the hints are good.
+### solution
+```python
+def prices_only(cars: list[tuple[float, float]]) -> list[float]:
+    return [price for km, price in cars]
+
+print(prices_only([(60000, 7700), (20000, 9100)]))
+```
+### practice
+Write a function `average` with full type hints. It receives a list of floats. It returns a float, or `None` if the list is empty.
+```starter
+def average(values):
+    pass
+
+
+print(average([2.0, 4.0]))
+```
+```tests
+import typing
+assert average([2.0, 4.0]) == 3.0, "average([2.0, 4.0]) should be 3.0."
+assert average([]) is None, "An empty list must give None."
+h = typing.get_type_hints(average)
+assert "values" in h, "Add a type hint to the argument, and keep its name: values."
+assert h["values"] == list[float], "The argument should be list[float]."
+assert "return" in h, "Add a hint for the result with ->"
+assert h["return"] in (float | None, typing.Optional[float]), "The result is float | None."
+```
+### hints
+- Test for the empty list first. If you divide by `len([])`, you divide by zero.
+- `if not values:` is true for an empty list.
+
+## Modules and imports
+### overview
+A **module** is a Python file. `import` lets you use the code of another file. Python comes with many modules, and you can install thousands more.
+
+Your project is two programs that share some code, so you will write your own module too.
+### course
+#### Three ways to import
+```python
+import math
+print(math.sqrt(16))
+
+from random import randint
+print(randint(1, 6))
+
+import statistics as st       # give it a shorter name
+print(st.mean([1, 2, 6]))
+```
+For AI you will always see these two: `import numpy as np` and `import pandas as pd`. Everybody uses the same short names.
+#### Your own module
+If you have a file `model.py` with a function `predict`, another file in the same folder can use it:
+```text
+project/
+    model.py       def predict(km, t0, t1): ...
+    train.py       from model import predict
+    predict.py     from model import predict
+```
+#### The line you see in every program
+When Python imports a file, it **runs** the whole file. Code under this `if` runs only when you start that file yourself, not when another file imports it.
+```python
+def main():
+    print("The program starts here")
+
+if __name__ == "__main__":
+    main()
+```
+#### A trap
+Never call your own file `random.py` or `numpy.py`. Python would import your file instead of the real module.
+### solved
+Compute the distance between two points using the `math` module. The points are (0, 0) and (3, 4).
+### plan
+1. **What is the formula?** Pythagoras: the square root of (difference in x)² + (difference in y)².
+2. **What does Python already have?** `math.sqrt`. Search the module before you write something yourself.
+3. **Check by hand:** 9 + 16 = 25, and the square root is 5.
+### solution
+```python
+import math
+
+def distance(a, b):
+    dx = b[0] - a[0]
+    dy = b[1] - a[1]
+    return math.sqrt(dx ** 2 + dy ** 2)
+
+print(distance((0, 0), (3, 4)))
+print(math.dist((0, 0), (3, 4)))   # the module can also do it alone
+```
+### practice
+Write a function `describe(values)` that uses the `statistics` module. It returns a dict with two keys: `"mean"` and `"median"`.
+
+Then add a `main()` function that prints `describe([1, 2, 6])`, and call it under the `__name__` line.
+```starter
+# import what you need
+
+def describe(values):
+    pass
+```
+```tests
+d = describe([1, 2, 6])
+assert isinstance(d, dict), "describe must return a dict."
+assert d.get("mean") == 3, f"The mean of [1, 2, 6] is 3. You have {d.get('mean')}."
+assert d.get("median") == 2, f"The median of [1, 2, 6] is 2. You have {d.get('median')}."
+assert "statistics" in code, "Import the statistics module."
+assert "main" in globals() and callable(main), "Create a function called main."
+assert "__name__" in code and "__main__" in code, 'Add the line: if __name__ == "__main__":'
+assert "mean" in output, "main() must print the result."
+```
+### hints
+- `statistics.mean(values)` and `statistics.median(values)` do the work.
+- Build the dict directly after `return`: `{"mean": ..., "median": ...}`.
+
+## venv and pip
+### overview
+**pip** installs packages that other people wrote, like NumPy. A **venv** (virtual environment) is a private folder of packages for one project.
+
+Without a venv, two projects that need different versions of NumPy would break each other. It is like `node_modules`: each project has its own.
+### course
+These are **terminal** commands, not Python code. Type them in your project folder.
+#### 1. Create it, once per project
+```text
+cd ~/education/01-ft_linear_regression/project
+python3 -m venv .venv
+```
+This creates a folder called `.venv`.
+#### 2. Turn it on, each time you open a terminal
+```text
+source .venv/bin/activate
+```
+Your prompt now starts with `(.venv)`. To turn it off, type `deactivate`.
+#### 3. Install packages
+```text
+pip install numpy pandas matplotlib
+```
+#### 4. Save the list
+```text
+pip freeze > requirements.txt
+```
+Someone else can then install the same versions with `pip install -r requirements.txt`.
+#### What goes to git
+Commit `requirements.txt`. Do **not** commit `.venv`: it is big, and everybody can create it again. Put `.venv/` in your `.gitignore`.
+#### Which Python am I using?
+This small program tells you. Inside a venv, the path contains `.venv`.
+```python
+import sys
+print(sys.version)
+print(sys.prefix != sys.base_prefix)   # True inside a venv
+```
+### solved
+You cloned a project from GitHub. It has a `requirements.txt` but no `.venv`. Which commands make it ready?
+### plan
+1. **What is missing?** The venv, because it is never in git.
+2. **What must happen before installing?** The venv must exist and be active. If not, pip installs in the wrong place.
+3. **Where is the list of packages?** In `requirements.txt`, so you do not type the names.
+### solution
+```text
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+The order matters: create, activate, install.
+### practice
+Put the right command in each place, as a text. You start a **new** project and need NumPy.
+
+Then do it for real in your terminal, in your project folder.
+```starter
+create = ""      # create a venv called .venv
+activate = ""    # turn it on (macOS)
+install = ""     # install numpy
+save = ""        # save the list of packages in requirements.txt
+```
+```tests
+def clean(s): return " ".join(s.split())
+assert clean(create) in ("python3 -m venv .venv", "python -m venv .venv"), "create: use python3 -m venv, then the name of the folder."
+assert clean(activate) in ("source .venv/bin/activate", ". .venv/bin/activate", "source ./.venv/bin/activate"), "activate: use source, then the path of the activate file."
+assert clean(install) in ("pip install numpy", "pip3 install numpy", "python -m pip install numpy", "python3 -m pip install numpy"), "install: use pip install, then the name of the package."
+assert clean(save).replace(" ", "") in ("pipfreeze>requirements.txt", "pip3freeze>requirements.txt", "python-mpipfreeze>requirements.txt", "python3-mpipfreeze>requirements.txt"), "save: use pip freeze and send it to a file with >"
+```
+### hints
+- All four commands are in the course above. Try to write them from memory first.
+
+## Reading files and CSV
+### overview
+A **CSV** file is a table saved as text. Each line is a row, and commas separate the columns. The first line usually has the names of the columns.
+
+Your project starts with a CSV: the mileage and the price of some cars.
+### course
+On this page you have a small practice file called `cars.csv`, with invented numbers.
+#### Read a file as text
+```python
+with open("cars.csv") as f:
+    text = f.read()
+print(text)
+```
+`with` closes the file for you when the block ends, even if there is an error. You do not need `close()`.
+#### Go through the lines
+Each line ends with an invisible "new line" character. `strip()` removes it, and `split(",")` cuts the line at each comma.
+```python
+with open("cars.csv") as f:
+    header = next(f).strip()        # take the first line out
+    for line in f:
+        km, price = line.strip().split(",")
+        print(km, price, type(km))
+```
+Look at the type: everything from a file is **text**. Convert it before any maths.
+#### The csv module
+`DictReader` uses the first line as keys, so you can ask for a column by its name.
+```python
+import csv
+
+with open("cars.csv") as f:
+    for row in csv.DictReader(f):
+        print(float(row["km"]), float(row["price"]))
+```
+#### Write a file
+`"w"` means write. **It erases the old content.** `"a"` adds at the end.
+```python
+with open("result.txt", "w") as f:
+    f.write("theta0=0\n")
+print(open("result.txt").read())
+```
+### solved
+Read `cars.csv` and find the most expensive car. Print its mileage and price.
+### plan
+1. **Read:** use `DictReader` to have names instead of positions.
+2. **Convert:** `float()` first. If you compare texts, `"9100"` is bigger than `"10000"`, because text is compared letter by letter.
+3. **Search:** remember the best row so far, like in `minmax`.
+### solution
+```python
+import csv
+
+best_km = best_price = None
+with open("cars.csv") as f:
+    for row in csv.DictReader(f):
+        km, price = float(row["km"]), float(row["price"])
+        if best_price is None or price > best_price:
+            best_km, best_price = km, price
+
+print(best_km, best_price)
+```
+### practice
+Write a function `read_data(path)` that reads a CSV with the columns `km` and `price`. It returns **two lists of floats**: the mileages and the prices.
+
+This is a real function of your project, so keep it.
+```starter
+import csv
+
+def read_data(path):
+    pass
+
+
+kms, prices = read_data("cars.csv")
+print(kms)
+print(prices)
+```
+```tests
+k, p = read_data("cars.csv")
+assert len(k) == 10 and len(p) == 10, f"There are 10 cars, but you have {len(k)} mileages and {len(p)} prices."
+assert all(isinstance(v, float) for v in list(k) + list(p)), "Convert every value to float."
+assert k[0] == 20000 and p[-1] == 3000, "The values are not in the right place."
+with open("other.csv", "w") as f: f.write("km,price\n1,2\n")
+assert tuple(map(list, read_data("other.csv"))) == ([1.0], [2.0]), "Your function must read the file given in path, not always cars.csv."
+```
+### hints
+- Start with two empty lists before the loop, and `append` to each one.
+- Use `path` inside `open()`, not the text `"cars.csv"`.
+- `return kms, prices` gives back both lists.
+
+## Exceptions
+### overview
+An **exception** is an error that happens while the program runs: a missing file, a text that is not a number, a division by zero. If nobody handles it, the program stops.
+
+At 42, a program that crashes in the evaluation is a problem. Exceptions let you show a clear message instead.
+### course
+#### See one, then catch it
+```python
+print(float("hello"))
+```
+Read the last line of an error first: it gives the type (`ValueError`) and the reason. Now catch it:
+```python
+text = "hello"
+try:
+    number = float(text)
+    print("The number is", number)
+except ValueError:
+    print("This is not a number:", text)
+print("The program continues")
+```
+When a line inside `try` fails, Python jumps directly to `except`. The rest of the `try` block is skipped.
+#### Errors you will meet
+| Error | When |
+|---|---|
+| `ValueError` | the type is right but the value is not: `float("hi")` |
+| `TypeError` | the wrong type: `"5" + 1` |
+| `FileNotFoundError` | the file does not exist |
+| `KeyError` | the key is not in the dict |
+| `ZeroDivisionError` | a division by zero |
+#### Catch only what you expect
+Never write `except:` alone. It also hides your own mistakes, and then you cannot find them.
+```python
+def read(path):
+    try:
+        with open(path) as f:
+            return f.read()
+    except FileNotFoundError:
+        print(f"I cannot find {path}")
+    except PermissionError:
+        print(f"I am not allowed to read {path}")
+    return None
+
+print(read("nothing.csv"))
+```
+#### Raise your own
+Use `raise` when your function receives something it cannot work with.
+```python
+def set_mileage(km):
+    if km < 0:
+        raise ValueError("mileage cannot be negative")
+    return km
+
+try:
+    set_mileage(-5)
+except ValueError as e:
+    print("Problem:", e)
+```
+### solved
+Write `safe_divide(a, b)`. It returns `None` when `b` is 0 instead of crashing.
+### plan
+1. **What can fail?** Only the division, and only when `b` is 0.
+2. **Which error is it?** Run `1 / 0` once and read the name: `ZeroDivisionError`.
+3. **What should the user of the function receive?** `None`, which means "no answer".
+4. **Keep the try small,** so that it only covers the line that can fail.
+### solution
+```python
+def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return None
+
+print(safe_divide(10, 4))
+print(safe_divide(10, 0))
+```
+### practice
+Write `read_mileage(text)`. It turns a text into a float.
+
+- If the text is not a number, return `None`.
+- If the number is negative, raise a `ValueError`. This one must **not** become `None`.
+```starter
+def read_mileage(text):
+    pass
+
+
+print(read_mileage("60000"))
+print(read_mileage("abc"))
+```
+```tests
+assert read_mileage("60000") == 60000.0, 'read_mileage("60000") should be 60000.0.'
+assert read_mileage("abc") is None, "A text that is not a number must give None."
+assert read_mileage("") is None, "An empty text must give None."
+try:
+    r = read_mileage("-5")
+except ValueError:
+    pass
+else:
+    raise AssertionError(f"A negative mileage must raise a ValueError, but you returned {r}. Is your raise inside the try?")
+```
+### hints
+- Two things can happen: the conversion fails, or the number is negative. Handle them separately.
+- If you `raise ValueError` inside the `try`, your own `except` catches it. Test for the negative number **after** the try block.
+
+## Classes and objects
+### overview
+A **class** is a plan for making objects. An **object** keeps data together with the functions that use this data.
+
+You will use classes every day in AI: a model is an object. It remembers its parameters, and it has methods like `fit` and `predict`.
+### course
+#### A class and two objects
+```python
+class Car:
+    def __init__(self, km, price):   # runs when you create a car
+        self.km = km
+        self.price = price
+
+    def is_cheap(self):
+        return self.price < 7000
+
+a = Car(60000, 7700)
+b = Car(150000, 4300)
+print(a.km, a.is_cheap())
+print(b.km, b.is_cheap())
+```
+- `__init__` prepares the new object. It is like a constructor in C++ or TypeScript.
+- `self` is the object itself, like `this`. You write it first in every method, but you never pass it yourself: `a.is_cheap()`.
+- `self.km` belongs to the object. Each object has its own.
+#### An object can change
+```python
+class Counter:
+    def __init__(self):
+        self.value = 0
+
+    def add(self, n=1):
+        self.value += n
+
+c = Counter()
+c.add()
+c.add(5)
+print(c.value)
+```
+This is how a model learns: the training method changes the parameters kept in `self`.
+#### Show an object nicely
+```python
+class Car:
+    def __init__(self, km):
+        self.km = km
+
+    def __repr__(self):
+        return f"Car(km={self.km})"
+
+print(Car(60000))
+```
+### solved
+Create a class `Average`. You give it numbers one by one with `add`, and `value()` gives the average of everything so far.
+### plan
+1. **What must the object remember?** It does not need all the numbers. The total and the count are enough.
+2. **When does it change?** Each `add` changes both.
+3. **The difficult case:** `value()` before any number. Dividing by 0 would crash, so return 0.
+### solution
+```python
+class Average:
+    def __init__(self):
+        self.total = 0
+        self.count = 0
+
+    def add(self, x):
+        self.total += x
+        self.count += 1
+
+    def value(self):
+        if self.count == 0:
+            return 0
+        return self.total / self.count
+
+avg = Average()
+print(avg.value())
+for x in [10, 20, 60]:
+    avg.add(x)
+print(avg.value())
+```
+### practice
+Create a class `LinearModel`:
+
+- a new model has `theta0` and `theta1` equal to 0
+- `predict(x)` returns `theta0 + theta1 * x`
+- `set(theta0, theta1)` changes the two parameters
+```starter
+class LinearModel:
+    pass
+
+
+# When your class is ready, try it:
+# model = LinearModel()
+# print(model.predict(10))
+```
+```tests
+m = LinearModel()
+assert hasattr(m, "theta0") and hasattr(m, "theta1"), "A new model needs self.theta0 and self.theta1."
+assert m.predict(10) == 0, "A new model must predict 0."
+m.set(5, 2)
+assert m.predict(10) == 25, f"After set(5, 2), predict(10) should be 25, but it is {m.predict(10)}."
+other = LinearModel()
+assert other.predict(10) == 0, "Two models must not share their parameters. Use self."
+```
+### hints
+- Write `__init__(self)` and put the two zeros there.
+- Every method starts with `self`, and you read the parameters with `self.theta0`.

@@ -1,0 +1,542 @@
+# dslr :: build
+
+## Rebuild the describe function by hand
+### overview
+First task: write a program that shows statistics for every numeric column of a CSV file, like `describe()` in Pandas. You compute everything yourself.
+
+These pages guide you and check the pieces. They use the invented class, not the real dataset, so the exploration and the final program are still your work.
+### course
+#### What the table contains
+One column per numeric feature, and one row for each of these: count, mean, std, min, 25%, 50%, 75% and max. Check in your subject the exact list, and which functions are forbidden.
+```python
+import pandas as pd
+
+print(pd.read_csv("students.csv")[["Potions", "Runes"]].describe())
+```
+Use this output to check your own program. It is not the answer.
+#### Which columns are numeric?
+A column is numeric if every value that exists can become a number. The names, houses and hands must not appear. Think about the index: it is a number, but do statistics on it make sense?
+#### n or n − 1?
+Pandas divides the variance by **n − 1**. In step 1 you divided by n. If your std is a little different from Pandas, this is the reason. Know which one you use and why.
+#### Build it in pieces
+1. Read the file, and keep the values as texts.
+2. Find the numeric columns.
+3. One function per statistic. You have already written them in the lessons.
+4. Print a table with straight columns.
+### solved
+Print a table with straight columns, even when the numbers have different lengths.
+### plan
+1. **f-strings can fill with spaces:** `{x:>10}` puts x on the right of 10 places.
+2. **`{x:>12.2f}`** does the same, with 2 digits after the point.
+3. **A long name** would break the table, so cut it: `name[:12]`.
+### solution
+```python
+stats = {"Potions": [196, 58.94, 24.3], "A very long course name": [199, 8.59, 1.33]}
+
+print(" " * 6 + "".join(f"{name[:12]:>14}" for name in stats))
+for i, label in enumerate(["count", "mean", "min"]):
+    print(f"{label:6}" + "".join(f"{values[i]:>14.2f}" for values in stats.values()))
+```
+### practice
+Write `describe(rows)`. `rows` is a list of dicts with texts, as `csv.DictReader` gives them. Return a dict from each **numeric** column to its statistics:
+
+`{"count": ..., "mean": ..., "std": ..., "min": ..., "25%": ..., "50%": ..., "75%": ..., "max": ...}`
+
+- ignore the empty texts
+- a column with one text that is not a number, or with no value at all, is not numeric
+- divide by n − 1 in the std, as Pandas does. With only one value, the std is 0.
+- do not use Pandas, NumPy, `statistics`, `sum`, `min` or `max`. You can use `sorted` and `len`.
+```starter
+def describe(rows):
+    pass
+
+
+rows = [
+    {"name": "Ali", "potions": "10", "runes": "3.5"},
+    {"name": "Sara", "potions": "14", "runes": ""},
+    {"name": "Omar", "potions": "18", "runes": "4.5"},
+]
+print(describe(rows))
+```
+```tests
+import re, csv
+assert not re.search(r"\b(sum|min|max)\s*\(|pandas|numpy|statistics", code), "Do not use sum, min, max, Pandas, NumPy or statistics."
+r = describe([{"n": "Ali", "p": "10", "r": "3.5", "e": ""}, {"n": "12", "p": "14", "r": "", "e": ""}, {"n": "Omar", "p": "18", "r": "4.5", "e": ""}])
+assert r is not None, "describe returns nothing yet."
+assert "n" not in r, "A column with a text like Ali is not numeric, even if another value is a number."
+assert "e" not in r, "A column with no value must not appear."
+assert set(r) == {"p", "r"}, f"The numeric columns are p and r. You have {set(r)}."
+assert r["r"]["count"] == 2, "Do not count the empty texts."
+import pandas as pd
+want = pd.read_csv("students.csv")[["Potions", "Runes", "Flying", "History", "Astronomy"]].describe()
+with open("students.csv") as f: got = describe(list(csv.DictReader(f)))
+for c in want.columns:
+    assert c in got, f"The column {c} is missing. Do the empty values make you refuse it?"
+    for k in want.index:
+        assert k in got[c], f'The key "{k}" is missing.'
+        assert abs(got[c][k] - want.loc[k, c]) < 1e-6, f"{k} of {c} should be {want.loc[k, c]:.4f}, but it is {got[c][k]:.4f}."
+assert describe([{"a": "5"}])["a"]["std"] == 0, "With only one value, the std is 0. Do not divide by 0."
+```
+### hints
+- One small function that returns the list of floats of a column, or `None` if the column is not numeric.
+- When the values are sorted, the min is the first one and the max is the last one.
+- Use your `percentile` from the statistics lessons.
+
+## Draw the histogram, scatter plot and pair plot
+### overview
+Three programs, and each one answers a question with an image. Read the exact questions in your subject. The point is not only to draw: you must **see** something and say it.
+### course
+#### One program, one question
+- **Histogram:** which course has the same distribution for all four houses?
+- **Scatter plot:** which two features are similar?
+- **Pair plot:** which features will you use to train?
+#### Prepare colors once
+Use the same color for a house in every chart. Then your eyes learn it.
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+COLORS = {"Gryffindor": "tab:red", "Hufflepuff": "gold", "Ravenclaw": "tab:blue", "Slytherin": "tab:green"}
+df = pd.read_csv("students.csv")
+for house, color in COLORS.items():
+    plt.hist(df.loc[df["House"] == house, "Flying"].dropna(), bins=15, alpha=0.5, color=color, label=house)
+plt.xlabel("Grade in Flying")
+plt.ylabel("Number of students")
+plt.legend()
+plt.show()
+```
+#### Do not trust only your eyes
+With many courses, several histograms can look almost the same. Use your eyes first, then confirm with a number: the `spread` function of the histogram lesson, or the correlation for the scatter plot.
+#### At the evaluation
+Show the chart, and say one clear sentence: "In this course, the four houses have the same shape at the same place, so it cannot help to separate them."
+### solved
+Draw all the histograms of a class in one image, when you do not know the number of courses before.
+### plan
+1. **Choose 3 columns.** The number of rows is the number of courses divided by 3, rounded up.
+2. **`axes.flat`** gives all the charts in one list, so one loop is enough.
+3. **Empty charts can remain** at the end. Hide them.
+### solution
+```python
+import math
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("students.csv")
+courses = ["Potions", "Runes", "Flying", "History", "Astronomy"]
+rows = math.ceil(len(courses) / 3)
+fig, axes = plt.subplots(rows, 3, figsize=(10, 3 * rows))
+for ax in axes.flat:
+    ax.set_visible(False)
+for ax, course in zip(axes.flat, courses):
+    ax.set_visible(True)
+    for house, g in df.groupby("House"):
+        ax.hist(g[course].dropna(), bins=12, alpha=0.5)
+    ax.set_title(course)
+plt.tight_layout()
+plt.show()
+```
+### practice
+Write `draw_histogram(df, course)`. One histogram per house on the same chart, with:
+
+- the **same bins** for all the houses. Otherwise the bars have different sizes and you cannot compare them.
+- transparent bars
+- a legend with the names of the houses, and names on both axes
+```starter
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+def draw_histogram(df, course):
+    pass
+
+
+df = pd.read_csv("students.csv")
+draw_histogram(df, "Potions")
+plt.show()
+```
+```tests
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+plt.close("all")
+t = pd.read_csv("students.csv")
+draw_histogram(t, "Runes")
+assert plt.get_fignums(), "There is no chart yet."
+ax = plt.gca()
+assert len(ax.containers) == 4, f"There should be 4 histograms, one per house, but there are {len(ax.containers)}."
+edges = [[round(b.get_x(), 6) for b in c] for c in ax.containers]
+assert all(e == edges[0] for e in edges), "The houses have different bins. Compute the limits once, with all the grades, and give them to every hist."
+total = sum(b.get_height() for c in ax.containers for b in c)
+assert total == t["Runes"].notna().sum(), f"The bars contain {total:.0f} students, but there are {t['Runes'].notna().sum()} grades."
+assert all(b.get_alpha() and b.get_alpha() < 1 for c in ax.containers for b in list(c)[:1]), "Make the bars transparent with alpha."
+assert ax.get_legend() and {x.get_text() for x in ax.get_legend().get_texts()} == set(t["House"]), "Add a legend with the names of the houses."
+assert ax.get_xlabel() and ax.get_ylabel(), "Give a name to both axes."
+```
+### hints
+- `edges = np.linspace(df[course].min(), df[course].max(), 21)` makes the limits of 20 bins.
+- `plt.hist(..., bins=edges)` uses them.
+- `df.groupby("House")` gives the name and the rows of each house.
+
+## Choose your features and explain why
+### overview
+Now use your charts to decide which columns go into the model. There is no single right answer, but you must be able to defend yours.
+### course
+#### A simple method
+1. Remove what is not a course: index, names, birthday.
+2. Remove the courses where all the houses are the same.
+3. In each pair of similar courses, keep one.
+4. Look at what is left in the pair plot. Which courses separate which houses?
+5. Train with these. Then remove one at a time: if the validation result does not change, you do not need it.
+#### Write your reasons
+Make a small table in your `notes/` folder. It is excellent for the evaluation:
+
+| Course | Keep? | Why |
+|---|---|---|
+| ... | no | same histogram for the four houses |
+| ... | no | correlation of −1 with ... |
+| ... | yes | separates ... from the others |
+#### Do not look for the perfect list
+Several lists can reach 98%. A small list that you understand is better than a big one that you cannot explain.
+### solved
+Test if a feature is really necessary: compare the model with it and without it.
+### plan
+1. **A simple classifier is enough** to compare. I give each student to the house with the nearest center. It is short, and it needs no training loop.
+2. **Honest measure:** learn the centers on one half, and test on the other half.
+3. **Remove each feature** in turn and look at the difference.
+### solution
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.read_csv("students.csv").dropna()
+half = len(df) // 2
+
+def score(columns):
+    X = df[columns].to_numpy(float)
+    mean, std = X[:half].mean(axis=0), X[:half].std(axis=0)
+    X = (X - mean) / std
+    y = df["House"].to_numpy()
+    names = np.unique(y)
+    centers = np.array([X[:half][y[:half] == h].mean(axis=0) for h in names])
+    distance = ((X[half:, None] - centers) ** 2).sum(axis=2)
+    return (names[distance.argmin(axis=1)] == y[half:]).mean().round(3)
+
+everything = ["Potions", "Runes", "Flying", "History"]
+print("all", score(everything))
+for c in everything:
+    print("without", c, score([x for x in everything if x != c]))
+```
+### practice
+Write `analyse(df, courses)`. It returns a dict with a decision for each course, following these rules in this order:
+
+1. `"homogeneous"` if the **score** is under 0.5. The score is: the std of the four house means, divided by the average of the four house stds. Use the Pandas `.std()`, as in the feature selection lesson.
+2. `"similar to X"` if the correlation with an earlier **kept** course X is above 0.95 or under −0.95
+3. `"keep"` in the other cases
+
+Go through the courses in the order you receive them.
+```starter
+import pandas as pd
+
+def analyse(df, courses):
+    pass
+
+
+df = pd.read_csv("students.csv")
+print(analyse(df, ["Potions", "Runes", "Flying", "History", "Astronomy"]))
+```
+```tests
+import pandas as pd
+t = pd.read_csv("students.csv")
+r = analyse(t, ["Potions", "Runes", "Flying", "History", "Astronomy"])
+assert r is not None, "analyse returns nothing yet."
+want = {"Potions": "keep", "Runes": "keep", "Flying": "keep", "History": "homogeneous", "Astronomy": "similar to Runes"}
+for c in want: assert r.get(c) == want[c], f"For {c}, the answer should be {want[c]!r}, but you have {r.get(c)!r}."
+r = analyse(t, ["Astronomy", "Runes"])
+assert r == {"Astronomy": "keep", "Runes": "similar to Astronomy"}, "The first course of a similar pair is kept, and the later one is refused."
+```
+### hints
+- `g = df.groupby("House")[course]`, then `g.mean().std() / g.std().mean()`.
+- Keep a list of the courses that you accepted, and compare each new course with this list.
+- `df[a].corr(df[b])` ignores the holes.
+
+## Train one classifier per house
+### overview
+The heart of the project: a program that reads the training file, trains four logistic regressions with gradient descent, and saves everything in a file.
+### course
+#### The plan
+1. Read the file and take the chosen features.
+2. Learn how to fill the holes, or remove the rows with holes.
+3. Learn the mean and std, then standardize.
+4. Add the column of ones.
+5. For each house: y is 1 or 0, then gradient descent.
+6. Save.
+#### What must be in the file
+The prediction program knows nothing except this file. So save:
+
+- the names of the features, in order
+- the values for the holes, the means and the stds
+- the thetas of each house
+```python
+import json
+import numpy as np
+
+model = {"features": ["Potions"], "mean": np.array([58.9]), "thetas": {"Ravenclaw": np.array([0.1, 2.3])}}
+ready = {"features": model["features"], "mean": model["mean"].tolist(),
+         "thetas": {h: t.tolist() for h, t in model["thetas"].items()}}
+print(json.dumps(ready))
+```
+JSON does not understand NumPy arrays, so use `.tolist()`.
+#### Check that it learns
+Print the log loss of each house from time to time. It must go down from 0.693. If it does not, look at the sign, the learning rate and the scaling.
+### solved
+Show the log loss during a training, and stop when it no longer improves.
+### plan
+1. **At the start,** all the thetas are 0, so every probability is 0.5 and the cost is 0.693.
+2. **Compute the cost every 100 steps** only, to save time.
+3. **Stop** when the improvement is under a small limit.
+### solution
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+x = rng.normal(0, 1, 100)
+y = (x + rng.normal(0, 0.8, 100) > 0).astype(int)
+X = np.column_stack([np.ones(100), x])
+
+theta, before = np.zeros(2), None
+for step in range(10001):
+    p = 1 / (1 + np.exp(-(X @ theta)))
+    if step % 100 == 0:
+        cost = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+        print(step, round(cost, 5))
+        if before is not None and before - cost < 1e-5:
+            break
+        before = cost
+    theta -= 0.5 * X.T @ (p - y) / len(y)
+```
+### practice
+Write `train_model(df, features, target)`. `df` can have holes in the features. Return a dict that **JSON can save**, with these keys:
+
+- `"features"`: the list of names
+- `"fill"`: the medians
+- `"mean"` and `"std"`: computed after filling the holes
+- `"thetas"`: a dict from each house to its list of thetas (theta0 first)
+
+Do not use scikit-learn. Do not change `df`.
+```starter
+import json
+import numpy as np
+import pandas as pd
+
+def train_model(df, features, target="House"):
+    pass
+
+
+df = pd.read_csv("students.csv")
+model = train_model(df, ["Potions", "Runes", "Flying"])
+print(model)
+```
+```tests
+import json, numpy as np, pandas as pd
+assert "sklearn" not in code, "Write it yourself, without sklearn."
+t = pd.read_csv("students.csv"); F = ["Potions", "Runes", "Flying"]; copy = t.copy()
+m = train_model(t, F)
+assert m is not None, "train_model returns nothing yet."
+assert t.equals(copy), "You changed df. Work on a copy."
+missing = {"features", "fill", "mean", "std", "thetas"} - set(m)
+assert not missing, f"These keys are missing: {missing}."
+try: m = json.loads(json.dumps(m))
+except TypeError as e: raise AssertionError(f"JSON cannot save your model: {e}. Use .tolist().")
+V = t[F].to_numpy(float); fill = np.nanmedian(V, 0); V = np.where(np.isnan(V), fill, V)
+assert np.allclose(m["fill"], fill), "fill should contain the median of each feature."
+assert np.allclose(m["mean"], V.mean(0)) and np.allclose(m["std"], V.std(0), rtol=.01), "The mean or the std is not right. Compute them after filling the holes."
+assert set(m["thetas"]) == set(t["House"]), "There should be one list of thetas per house."
+assert all(len(v) == 4 for v in m["thetas"].values()), "With 3 features, each house has 4 thetas."
+X_ = np.column_stack([np.ones(len(V)), (V - m["mean"]) / m["std"]]); H = list(m["thetas"])
+g = np.array(H)[np.column_stack([X_ @ np.array(m["thetas"][h]) for h in H]).argmax(1)]
+s = (g == t["House"]).mean()
+assert s >= .95, f"Your model is right for {s:.1%} of the class. It should be at least 95%. More steps, or a bigger learning rate?"
+```
+### hints
+- `X = df[features].to_numpy(dtype=float)` makes a new array, so `df` is safe.
+- Then: fill, mean, std, standardize, column of ones, one training per house.
+- 2000 steps with a rate of 0.5 are enough here.
+
+## Predict houses and save them to a CSV
+### overview
+The second program: read the file without houses, load the model, and write one house for each student in `houses.csv`. Every student needs an answer, even with missing grades.
+### course
+#### The same preparation as in the training
+1. Take the features **from the model file**, in the same order.
+2. Fill the holes with the saved values.
+3. Standardize with the saved mean and std.
+4. Compute the four probabilities, and take the highest.
+
+If you compute a new mean here, the thetas no longer have the right meaning.
+#### Write the file
+Check the exact format in your subject: the names of the columns, and their order. An automatic check does not forgive a missing column.
+```python
+import csv
+
+with open("result.csv", "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["Index", "Hogwarts House"])
+    w.writerow([0, "Gryffindor"])
+    w.writerow([1, "Hufflepuff"])
+print(open("result.csv").read())
+```
+#### Difficult cases
+- The model file does not exist: say "train first", and stop.
+- A feature is missing in the new file: show a clear message.
+- The number of lines: one header, and exactly one line per student.
+### solved
+Check that an output file is correct before you give it.
+### plan
+1. **The header** must be exactly right.
+2. **The index** must go 0, 1, 2... with no hole. If I used `dropna()`, some students would be missing here.
+3. **The house** must be one of the four names.
+### solution
+```python
+import csv
+
+text = "Index,Hogwarts House\n0,Gryffindor\n2,Slitherin\n"
+with open("check.csv", "w") as f:
+    f.write(text)
+
+houses = {"Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"}
+with open("check.csv") as f:
+    rows = list(csv.DictReader(f))
+for i, row in enumerate(rows):
+    if int(row["Index"]) != i:
+        print(f"line {i + 2}: the index is {row['Index']}, but it should be {i}")
+    if row["Hogwarts House"] not in houses:
+        print(f"line {i + 2}: unknown house {row['Hogwarts House']}")
+```
+### practice
+Write `predict_file(model, df, path)`. `model` is the dict of the last page. Write a CSV file in `path`, with the header `Index,Hogwarts House` and one line per student, in the same order. The index starts at 0.
+
+A small model is given for your tests.
+```starter
+import csv
+import numpy as np
+import pandas as pd
+
+model = {
+    "features": ["Potions", "Runes"],
+    "fill": [60.0, 8.0], "mean": [60.0, 8.0], "std": [16.0, 4.0],
+    "thetas": {"Gryffindor": [-2, -3, 3], "Hufflepuff": [-2, -3, -3],
+               "Ravenclaw": [-2, 3, 3], "Slytherin": [-2, 3, -3]},
+}
+
+def predict_file(model, df, path):
+    pass
+
+
+students = pd.read_csv("students.csv").head(5)
+predict_file(model, students, "houses.csv")
+```
+```tests
+import os, csv, numpy as np, pandas as pd
+if os.path.exists("t.csv"): os.remove("t.csv")
+M = {"features": ["b", "a"], "fill": [10.0, 0.0], "mean": [10.0, 0.0], "std": [2.0, 1.0], "thetas": {"Gryffindor": [0, 1, 0], "Slytherin": [0, 0, 1], "Ravenclaw": [0.5, 0, 0]}}
+t = pd.DataFrame({"a": [0, 5, 0, np.nan], "b": [14, 10, 10, np.nan], "Index": [7, 8, 9, 10]}, index=[3, 5, 6, 9])
+predict_file(M, t, "t.csv")
+assert os.path.exists("t.csv"), "The file was not created. Use the path that you receive."
+with open("t.csv", newline="") as f: rows = list(csv.reader(f))
+assert rows and rows[0] == ["Index", "Hogwarts House"], f"The first line should be Index,Hogwarts House. It is {rows[:1]}."
+assert len(rows) == 5, f"There are 4 students, so 5 lines. You have {len(rows)}. A student with holes needs an answer too."
+assert [r[0] for r in rows[1:]] == ["0", "1", "2", "3"], f"The index should be 0, 1, 2, 3. You have {[r[0] for r in rows[1:]]}."
+got = [r[1] for r in rows[1:]]
+assert got == ["Gryffindor", "Slytherin", "Ravenclaw", "Ravenclaw"], f"The houses should be Gryffindor, Slytherin, Ravenclaw, Ravenclaw. You have {got}. Check the order of the features, the filling, the scaling and theta0."
+```
+### hints
+- `X = df[model["features"]].to_numpy(dtype=float)` takes the columns in the order of the model.
+- The filling, the scaling and the column of ones are the same as in the training.
+- `enumerate(houses)` gives the index from 0.
+
+## Reach 98% accuracy
+### overview
+Your subject asks for a minimum accuracy of 98%. If you are at 90%, do not change things at random. Look at the mistakes and follow a method.
+### course
+#### Look at the wrong students
+```python
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_predict
+
+df = pd.read_csv("students.csv").dropna()
+X, y = df[["Potions", "Runes"]], df["House"]
+guess = cross_val_predict(LogisticRegression(max_iter=1000), X, y, cv=5)
+print("accuracy", (guess == y).mean().round(3))
+wrong = df[guess != y].assign(guess=guess[guess != y])
+print(wrong[["House", "guess", "Potions", "Runes", "Flying"]])
+```
+Which houses are mixed? Is there another course that separates them?
+#### A list to follow, in this order
+1. **A bug?** Compare with scikit-learn on the same features. If it is much better, your code has a problem.
+2. **Enough training?** The log loss must be flat at the end.
+3. **The features.** This is almost always the reason. Add a course that separates the houses that you mix.
+4. **The holes.** If two courses are similar, one can fill the holes of the other.
+5. **The learning rate and regularization.** They change the result only a little.
+#### Measure honestly
+Always on students that the training has not seen, with cross-validation. 99% on the training data proves nothing.
+#### Prepare your evaluation
+Answer these without looking at your code:
+
+1. Why four models and not one? What does each one learn?
+2. Why the sigmoid? Why log loss, and not the mean squared error?
+3. Which courses did you refuse, and why?
+4. What do you do with missing grades, in the training and in the prediction?
+5. Why must you use the mean of the training data in the prediction?
+### solved
+Two courses are similar: `Astronomy = 100 − 5 × Runes`. Fill the holes of Runes with Astronomy, and count how many students this saves.
+### plan
+1. **From the formula:** Runes = (100 − Astronomy) / 5.
+2. **Only fill the holes.** Never touch a real grade.
+3. **A few holes can remain,** when both grades are missing. Fill these with the median.
+### solution
+```python
+import pandas as pd
+
+df = pd.read_csv("students.csv")
+print("holes before:", df["Runes"].isna().sum(), "in Runes,", df["Astronomy"].isna().sum(), "in Astronomy")
+df["Runes"] = df["Runes"].fillna((100 - df["Astronomy"]) / 5)
+df["Astronomy"] = df["Astronomy"].fillna(100 - 5 * df["Runes"])
+print("holes after: ", df["Runes"].isna().sum(), "in Runes,", df["Astronomy"].isna().sum(), "in Astronomy")
+```
+### practice
+The final test. Write `solve(train, test)`. Both are tables like `students.csv`, but `test` has no `House` column. Return the list of houses for `test`.
+
+You must reach **95%** on students that you have never seen. Write everything yourself, without scikit-learn. Use the functions that you wrote on the other pages.
+
+The practice class is small and has noise, so the limit here is 95%, not 98%.
+```starter
+import numpy as np
+import pandas as pd
+
+def solve(train, test):
+    pass
+
+
+df = pd.read_csv("students.csv")
+train, test = df[:150], df[150:]
+guess = solve(train, test.drop(columns="House"))
+if guess is not None:
+    print("accuracy:", (np.array(guess) == test["House"]).mean())
+```
+```tests
+import numpy as np, pandas as pd
+assert "sklearn" not in code, "Write it yourself, without sklearn."
+t = pd.read_csv("students.csv"); order = np.random.default_rng(4).permutation(len(t)); right = 0
+for part in np.array_split(order, 4):
+    te = t.iloc[np.sort(part)]; tr = t.drop(te.index)
+    g = solve(tr.copy(), te.drop(columns="House"))
+    assert g is not None, "solve returns nothing yet."
+    assert len(g) == len(te), f"There are {len(te)} students in the test, but you returned {len(g)} houses. Did you remove the ones with holes?"
+    right += (np.array(g) == te["House"].to_numpy()).sum()
+s = right / len(t)
+assert s >= .95, f"You have {s:.1%} on new students. You need 95%. Which features do you use? What do you do with the holes?"
+```
+### hints
+- The best features are the ones that you kept in the "Choose your features" page.
+- The order: fill, standardize with the numbers of `train`, column of ones, four trainings, `argmax`.
+- If you are just under 95%, use Astronomy to fill the holes of Runes.

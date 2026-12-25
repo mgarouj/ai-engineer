@@ -1,0 +1,456 @@
+# ft_linear_regression :: build
+
+## Read and plot the dataset
+### overview
+First task of the project: load the data that comes with the subject, check it, and look at it.
+
+These pages guide you, but they do not give you the final program. At your evaluation you must explain every line, so write it yourself.
+### course
+#### Prepare the folder
+```text
+01-ft_linear_regression/project/
+    data.csv        from the subject
+    model.py        functions that both programs use
+    train.py
+    predict.py
+```
+Create the venv, install `numpy` and `matplotlib`, and add a `.gitignore`.
+#### Questions to answer before any training
+1. How many rows are there? Are some values missing or impossible, like a negative price?
+2. What are the smallest and the biggest values?
+3. On the chart, do the points look like a line? Does it go up or down?
+4. Is there a point far from all the others?
+#### What can go wrong
+Your evaluator will try to break your program: no file, an empty file, a text in place of a number. Decide what happens in each case, and show a clear message, never a long error.
+### solved
+Check a small dataset and count the bad rows, without crashing.
+### plan
+1. **What is a bad row?** A value that is not a number, or a negative one.
+2. **Test each row alone,** so one bad row does not stop the others.
+3. **Tell the user** how many rows were ignored. Never hide it.
+### solution
+```python
+rows = [("60000", "7700"), ("abc", "5000"), ("20000", "-10"), ("90000", "6350")]
+
+good, bad = [], 0
+for km, price in rows:
+    try:
+        km, price = float(km), float(price)
+    except ValueError:
+        bad += 1
+        continue
+    if km < 0 or price < 0:
+        bad += 1
+        continue
+    good.append((km, price))
+
+print(good)
+print(f"{bad} rows ignored")
+```
+### practice
+Write `load_data(path)` for your project. It returns `(kms, prices)`, two lists of floats.
+
+If the file does not exist, or if it has no valid row, raise a `ValueError` with a clear message. Ignore the bad rows.
+```starter
+import csv
+
+def load_data(path):
+    pass
+
+
+print(load_data("cars.csv"))
+```
+```tests
+def put(name, text):
+    with open(name, "w") as f: f.write(text)
+    return name
+r = load_data("cars.csv")
+assert r is not None and len(r[0]) == len(r[1]) == 10, "cars.csv has 10 good rows."
+r = load_data(put("a.csv", "km,price\n1,2\nabc,5\n3,-4\n5,6\n"))
+assert [list(v) for v in r] == [[1.0, 5.0], [2.0, 6.0]], f"Bad rows must be ignored. You returned {r}."
+for name in ["nothing-here.csv", put("b.csv", "km,price\n"), put("c.csv", "km,price\nx,y\n"), put("d.csv", "")]:
+    try: load_data(name)
+    except ValueError as e: assert str(e), "Give a message to your ValueError."
+    else: raise AssertionError("A missing file, or a file with no valid row, must raise a ValueError.")
+r = load_data(put("e.csv", "km,price\n1,2\n7\n"))
+assert [list(v) for v in r] == [[1.0], [2.0]], "A row with a missing column must be ignored too."
+```
+### hints
+- Catch `FileNotFoundError`, then raise your own `ValueError`.
+- With `DictReader`, a missing column gives `None`. `float(None)` raises a `TypeError`, so catch both errors.
+- After the loop, test whether your list is empty.
+
+## Write the training program with gradient descent
+### overview
+This is the main program. It reads the data, finds theta0 and theta1, and saves them.
+
+You already wrote all the pieces in the lessons. Now you put them together.
+### course
+#### The plan of train.py
+1. Load the data (`load_data`).
+2. Scale the mileage.
+3. Start with both thetas at 0 and do gradient descent.
+4. Convert the thetas back to normal km.
+5. Save them.
+#### What the subject wants to see
+- Use the formula of the subject, with tmp0 and tmp1 updated **at the same time**.
+- `np.polyfit` does everything alone, so it is not allowed. But you can use it **once, for yourself**, to check your result.
+#### How to find a bug
+Print the cost every 100 epochs.
+
+- It goes up: the sign or the learning rate is wrong.
+- It does not move: the rate is too small, or you never update the thetas.
+- It goes down but the line is far from the points: look at the conversion back to km.
+### solved
+Check that a gradient formula is right, by comparing it with small steps.
+### plan
+1. **The formula says** a slope. A small step in the cost also gives a slope. Both must be almost equal.
+2. **The cost here** is half of the MSE, because the subject removes the 2 of the derivative.
+3. **Test at a random place,** not at the bottom, where everything is 0.
+### solution
+```python
+import numpy as np
+
+x = np.array([0.0, 1.0, 2.0])
+y = np.array([1.0, 3.0, 4.0])
+cost = lambda t0, t1: ((t0 + t1 * x - y) ** 2).mean() / 2
+
+t0, t1, h = 0.7, -0.4, 1e-6
+e = t0 + t1 * x - y
+print("theta0:", e.mean(), (cost(t0 + h, t1) - cost(t0, t1)) / h)
+print("theta1:", (e * x).mean(), (cost(t0, t1 + h) - cost(t0, t1)) / h)
+```
+### practice
+Write `train(kms, prices)`. It receives two **lists**, as they come from `load_data`, and returns `(theta0, theta1)` for normal km.
+
+One more difficult case: when all the cars have the same mileage, the std is 0 and you cannot divide. Then return the average price and a slope of 0.
+```starter
+import numpy as np
+
+def train(kms, prices, rate=0.1, epochs=1000):
+    pass
+
+
+print(train([20000, 60000, 90000, 150000], [9100, 7700, 6350, 4300]))
+```
+```tests
+import numpy as np
+assert "polyfit" not in code and "lstsq" not in code and "sklearn" not in code, "Write the gradient descent yourself."
+k, p = [20000, 60000, 90000, 150000], [9100, 7700, 6350, 4300]
+r = train(k, p)
+assert r is not None, "train returns nothing yet."
+s, i = np.polyfit(k, p, 1)
+assert np.all(np.isfinite(r)), "The result is nan or inf. Did you scale the km?"
+assert abs(r[1] - s) < 1e-4 and abs(r[0] - i) < 5, f"The result should be about ({i:.0f}, {s:.4f}), but it is ({r[0]:.0f}, {r[1]:.4f})."
+r = train([5, 5, 5], [10, 20, 30])
+assert np.all(np.isfinite(r)) and abs(r[0] + r[1] * 5 - 20) < 1e-6 and r[1] == 0, "With the same km everywhere, return the average price and 0."
+```
+### hints
+- Turn the lists into arrays first: `np.array(kms, dtype=float)`.
+- Test `if std == 0` before you scale.
+- The rest is the `train_cars` exercise from the feature scaling lesson.
+
+## Save theta0 and theta1 to a file
+### overview
+The training and the prediction are two separate programs. The file is the only thing that connects them.
+### course
+#### What to save
+Only the two thetas for normal km. If you save the scaled ones, you must also save the mean and the std. Converting before is simpler and safer.
+#### Difficult cases
+- No file yet: the prediction must use 0 and 0.
+- A damaged file: show a message, do not crash.
+- `nan`: never save it. It means that the training failed.
+```python
+import math
+print(math.isfinite(7680.5), math.isfinite(float("nan")), math.isfinite(float("inf")))
+```
+### solved
+Read a settings file that may be damaged.
+### plan
+1. **Two different problems:** the file is missing, or its content is not valid JSON.
+2. **Missing** is normal, so use the default value.
+3. **Damaged** is not normal, so tell the user.
+### solution
+```python
+import json
+
+def read_settings(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {"level": 1}
+    except json.JSONDecodeError:
+        print(f"{path} is damaged. I use the default settings.")
+        return {"level": 1}
+
+with open("bad.json", "w") as f:
+    f.write("{oops")
+print(read_settings("missing.json"))
+print(read_settings("bad.json"))
+```
+### practice
+Write the final version of `save_thetas` and `load_thetas`.
+
+- `save_thetas` raises a `ValueError` if a theta is `nan` or infinite, and then it does not touch the file
+- `load_thetas` returns `(0.0, 0.0)` when the file is missing
+- `load_thetas` raises a `ValueError` when the file is damaged, or when a theta is missing
+```starter
+import json
+import math
+
+def save_thetas(path, theta0, theta1):
+    pass
+
+
+def load_thetas(path):
+    pass
+
+
+save_thetas("thetas.json", 9900.0, -0.037)
+print(load_thetas("thetas.json"))
+```
+```tests
+r = load_thetas("not-there.json")
+assert r is not None and tuple(r) == (0, 0), f"With no file, return (0.0, 0.0). You returned {r}."
+save_thetas("t.json", 5.5, -2.0)
+assert tuple(load_thetas("t.json")) == (5.5, -2.0), f"load_thetas gives {load_thetas('t.json')} after saving 5.5 and -2.0."
+for bad in (float("nan"), float("inf")):
+    try: save_thetas("t.json", bad, 1.0)
+    except ValueError: pass
+    else: raise AssertionError("Saving nan or inf must raise a ValueError.")
+assert tuple(load_thetas("t.json")) == (5.5, -2.0), "A refused save must not change the file. Test the values before you open it."
+for text in ("{oops", '{"theta0": 1}', "", "[]"):
+    with open("t.json", "w") as f: f.write(text)
+    try: load_thetas("t.json")
+    except ValueError: pass
+    except Exception as e: raise AssertionError(f"With the content {text!r}, raise a ValueError, not a {type(e).__name__}.")
+    else: raise AssertionError(f"With the content {text!r}, raise a ValueError.")
+```
+### hints
+- `math.isfinite(x)` is False for `nan` and for infinite numbers.
+- `json.JSONDecodeError` is already a kind of `ValueError`.
+- A missing key raises a `KeyError`, and `[]["theta0"]` raises a `TypeError`. Catch both, and raise a `ValueError`.
+
+## Write the program that asks for a mileage and gives a price
+### overview
+The second program: ask for a mileage, load the thetas, print the estimated price. It is short, but people will use it, so it must accept bad input without crashing.
+### course
+#### Ask the user
+`input()` waits for the user and always returns a **text**. On this page, a box appears under the code: write there what the user would type.
+```python
+name = input("Your name? ")
+print("Hello", name)
+```
+#### Ask again until the answer is good
+```python
+while True:
+    text = input("Mileage: ")
+    try:
+        km = float(text)
+        break
+    except ValueError:
+        print("Please type a number.")
+print("Thank you:", km)
+```
+Try it with two lines in the box: `abc`, then `60000`.
+#### Decide before you code
+- What if the mileage is negative?
+- What if the estimated price is negative, for a car with 500000 km?
+- What if the user presses Ctrl+C or Ctrl+D? In Python, these are `KeyboardInterrupt` and `EOFError`.
+- `float("nan")` and `float("inf")` work without an error! Refuse them.
+### solved
+Ask for an age between 0 and 120, and ask again while the answer is wrong.
+### plan
+1. **Two kinds of wrong answers:** not a number, and a number out of the limits.
+2. **A loop without a known number of turns:** `while True`, and `return` when it is good.
+3. **Put it in a function,** so the main program stays simple.
+### solution
+```python
+def ask_age():
+    while True:
+        try:
+            age = int(input("Age: "))
+        except ValueError:
+            print("Please type a whole number.")
+            continue
+        if 0 <= age <= 120:
+            return age
+        print("The age must be between 0 and 120.")
+
+print("You are", ask_age())
+```
+To run it, type for example `ten`, `200` and `25` in the box, one per line.
+### practice
+Write the full program. Use `theta0 = 9900` and `theta1 = -0.037`.
+
+- Ask for the mileage. Ask again if the answer is not a number or is negative.
+- Print the result like this: `Estimated price: 7680.00`
+- A price below 0 must be shown as `0.00`.
+
+Write test answers in the box before you press Run.
+```starter
+theta0 = 9900
+theta1 = -0.037
+
+# write your program here
+# mileage = input("Mileage: ")
+```
+```tests
+assert "Estimated price: 7680.00" in run("60000"), 'For 60000, print exactly "Estimated price: 7680.00".'
+assert "Estimated price: 9900.00" in run("0"), "0 is a valid mileage."
+assert "Estimated price: 7680.00" in run("abc", "60000"), 'After "abc", ask again.'
+assert "Estimated price: 7680.00" in run("-5", "", "60000"), "After a negative number or an empty answer, ask again."
+assert "Estimated price: 0.00" in run("400000"), "A negative price must be shown as 0.00."
+assert "Estimated price: 7680.00" in run("nan", "60000"), 'float("nan") works without an error. Refuse it, and ask again.'
+```
+### hints
+- Use `while True` with `try`, `except ValueError` and `break`.
+- `max(0, price)` gives 0 when the price is negative.
+- `nan` compared with anything is False. So test what is **good**: `if km >= 0:` accepts, everything else is refused. Also refuse `inf` with `math.isfinite`.
+
+## Bonus: draw the regression line over the data
+### overview
+The bonus shows your result: the points and the line that your program found, on the same chart. In your evaluation, this is the best proof that your training works.
+### course
+#### What a good chart has
+- the cars as points, and the model as a line
+- a name with the unit on each axis
+- a legend, and a title that says something useful, for example the equation of the line
+
+Look at the line. Does it pass through the middle of the points? Are there about as many points above as below?
+#### Show the errors too
+A small vertical line between each point and the model makes the error visible. The training makes the squares of these lines as small as possible.
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.array([1.0, 2.0, 3.0, 4.0])
+y = np.array([2.5, 3.5, 6.5, 7.0])
+line = 0.7 + 1.65 * x
+
+plt.vlines(x, line, y, color="gray", linestyle="dashed")
+plt.scatter(x, y)
+plt.plot(x, line, color="red")
+plt.show()
+```
+### solved
+Draw a line that covers the whole chart, even when the points are not in order.
+### plan
+1. **The problem:** `plt.plot` connects the points in the order it receives them. For a perfect line it still looks right, but it stops at the last point.
+2. **Better:** a line needs only two points. Take the smallest and the biggest x.
+3. **Compute y** for these two with the model.
+### solution
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.array([3.0, 1.0, 4.0, 2.0])
+y = np.array([6.5, 2.5, 7.0, 3.5])
+
+ends = np.array([x.min(), x.max()])
+plt.scatter(x, y)
+plt.plot(ends, 0.7 + 1.65 * ends, color="red")
+plt.show()
+```
+### practice
+Write `draw(kms, prices, theta0, theta1)`. Draw the points and the line, name both axes, and add a title. The line must go from the smallest to the biggest mileage.
+```starter
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+def draw(kms, prices, theta0, theta1):
+    pass
+
+
+df = pd.read_csv("cars.csv")
+draw(df["km"].to_numpy(), df["price"].to_numpy(), 9956.6, -0.0393)
+plt.show()
+```
+```tests
+import numpy as np, matplotlib.pyplot as plt
+plt.close("all")
+a, b = np.array([3.0, 1.0, 2.0]), np.array([9.0, 5.0, 7.0])
+draw(a, b, 3, 2)
+assert plt.get_fignums(), "draw does not make a chart yet."
+ax = plt.gca()
+assert ax.collections and len(ax.collections[-1].get_offsets()) == 3 or any(len(c.get_offsets()) == 3 for c in ax.collections if hasattr(c, "get_offsets")), "Draw the cars with plt.scatter."
+assert ax.lines, "Draw the model with plt.plot."
+x, y = map(np.asarray, ax.lines[0].get_data())
+assert np.allclose(y, 3 + 2 * x), "The line must use theta0 and theta1 from the arguments."
+assert x.min() == 1 and x.max() == 3, "The line must go from the smallest to the biggest mileage."
+assert ax.get_xlabel() and ax.get_ylabel() and ax.get_title(), "Add both axis names and a title."
+```
+### hints
+- Build the two ends as in the solved exercise.
+- `plt.xlabel`, `plt.ylabel` and `plt.title`.
+
+## Bonus: calculate the precision of your model
+### overview
+A third program reads the data and the thetas, and says how good the model is. Then your project is finished.
+### course
+#### Which numbers to show
+- **R²:** the quality on a scale where 1 is perfect
+- **RMSE:** the usual error, in the unit of the price
+- **MAE** (mean absolute error): the average distance, without squares. A very bad guess changes it less than it changes the RMSE.
+```python
+import numpy as np
+
+error = np.array([100.0, -100.0, 100.0, 900.0])
+print("MAE ", np.abs(error).mean())
+print("RMSE", np.sqrt((error ** 2).mean()))
+```
+The RMSE is much bigger here because of the error of 900. When the two numbers are far apart, look for a strange point in your data.
+#### Prepare your evaluation
+Can you answer these without looking at your code?
+
+1. Why do you scale the mileage, and how do you come back to km?
+2. Why must theta0 and theta1 be updated at the same time?
+3. What happens if the learning rate is 10 times bigger?
+4. Why do we square the errors?
+5. What does an R² of 0.7 mean?
+
+If one is difficult, open its lesson again. You can also explain it aloud to a friend: if they understand, you know it.
+### solved
+Compare two models with MAE and RMSE. Model A has the errors [10, 10, 10, 10]. Model B has [0, 0, 0, 40].
+### plan
+1. **MAE:** both have 40 / 4 = 10. The same!
+2. **RMSE of A:** the square root of 100 = 10.
+3. **RMSE of B:** the square root of (1600 / 4) = 20.
+4. **Conclusion:** the RMSE sees that B makes one big error. Which model is better depends on your problem.
+### solution
+```python
+import numpy as np
+
+for name, e in [("A", [10, 10, 10, 10]), ("B", [0, 0, 0, 40])]:
+    e = np.array(e, dtype=float)
+    print(name, "MAE", np.abs(e).mean(), "RMSE", np.sqrt((e ** 2).mean()))
+```
+### practice
+Write `evaluate(kms, prices, theta0, theta1)`. It returns a dict with the keys `"r2"`, `"rmse"` and `"mae"`.
+
+When all the prices are equal, R² cannot be computed, because you would divide by 0. Return `None` for `"r2"` in that case.
+```starter
+import numpy as np
+
+def evaluate(kms, prices, theta0, theta1):
+    pass
+
+
+print(evaluate([1, 2, 3], [1, 2, 6], 0, 1))
+```
+```tests
+r = evaluate([1, 2, 3], [1, 2, 6], 0, 1)
+assert isinstance(r, dict) and set(r) == {"r2", "rmse", "mae"}, "Return a dict with r2, rmse and mae."
+assert abs(r["mae"] - 1) < 1e-9, f"mae should be 1, but it is {r['mae']}."
+assert abs(r["rmse"] - 3 ** .5) < 1e-9, f"rmse should be about 1.732, but it is {r['rmse']}."
+assert abs(r["r2"] - (1 - 9 / 14)) < 1e-9, f"r2 should be about 0.357, but it is {r['r2']}."
+p = evaluate([1, 2], [3, 5], 1, 2)
+assert p["r2"] == 1 and p["rmse"] == 0 and p["mae"] == 0, "A perfect model has r2 = 1 and no error."
+assert evaluate([1, 2], [5, 5], 0, 1)["r2"] is None, "When all prices are equal, r2 must be None."
+```
+### hints
+- Turn the lists into arrays first.
+- One line for the errors, then one line for each of the three numbers.
+- Compute the "lazy" sum first, and test whether it is 0.

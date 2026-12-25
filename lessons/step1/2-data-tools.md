@@ -1,0 +1,560 @@
+# ft_linear_regression :: Data tools
+
+## Jupyter notebooks
+### overview
+A **notebook** is a page where you write code in small **cells** and see each result right below. You can change one cell and run it again without starting everything from zero.
+
+It is the best tool to explore data. For the final project you still write normal `.py` files.
+### course
+#### Install and start
+In your project folder, with your venv active:
+```text
+pip install notebook
+jupyter notebook
+```
+Your browser opens. Choose New, then Python 3. VS Code can also open `.ipynb` files directly.
+#### The keys to know
+| Key | What it does |
+|---|---|
+| `Shift + Enter` | run this cell and go to the next |
+| `Esc` then `A` or `B` | add a cell above or below |
+| `Esc` then `M` | make it a text cell |
+| `Esc` then `D D` | delete the cell |
+#### Cells share one memory
+A variable created in one cell exists in all the others. The code box below behaves like one cell. In a notebook, the last line is shown even without `print`.
+```python
+prices = [9100, 7700]
+prices.append(6900)
+print(prices)
+```
+#### The big trap: the order
+The memory follows the order in which you **run** cells, not their order on the page. If you run the `append` cell twice, the price is added twice. When something looks strange, use **Restart and Run All**. If the notebook works after that, it is correct.
+#### Notebook or .py file?
+- **Notebook:** look at data, draw charts, try an idea.
+- **.py file:** the final program, code you want to import, and what you give to 42.
+### solved
+A notebook has three cells. You run them in the order 1, 2, 3, 2. What is `x` at the end?
+
+Cell 1: `x = 10`. Cell 2: `x = x * 2`. Cell 3: `x = x + 1`.
+### plan
+1. **Follow the run order, not the page.** Write down the value after each run.
+2. After cell 1, `x` is 10. After cell 2, it is 20. After cell 3, it is 21.
+3. Cell 2 runs again on the current value, not on the first one.
+### solution
+```python
+x = 10        # cell 1
+x = x * 2     # cell 2
+x = x + 1     # cell 3
+x = x * 2     # cell 2 again
+print(x)
+```
+After Restart and Run All, `x` would be 21. This difference is why you restart before you trust a notebook.
+### practice
+A notebook has these cells:
+
+Cell 1: `total = 0`. Cell 2: `total = total + 5`. Cell 3: `total = total * 3`.
+
+Give the value of `total` after each of these run orders. Do it on paper first.
+```starter
+order_1_2_3 = None
+order_1_2_2_3 = None
+order_1_2_3_2 = None
+```
+```tests
+assert order_1_2_3 == 15, "Order 1, 2, 3: start at 0, add 5, then multiply by 3."
+assert order_1_2_2_3 == 30, "Order 1, 2, 2, 3: cell 2 runs twice before the multiplication."
+assert order_1_2_3_2 == 20, "Order 1, 2, 3, 2: the last 5 is added after the multiplication."
+```
+### hints
+- Write the value of `total` after every single run, one line each.
+
+## NumPy arrays and shapes
+### overview
+**NumPy** is the library for numbers in Python. Its main type is the **array**: a grid of numbers of the same type, stored side by side in memory like an array in C. That is why it is fast.
+
+The **shape** tells the size in each direction. In AI, most bugs are shape bugs, so always look at the shape.
+### course
+#### Create an array
+```python
+import numpy as np
+
+a = np.array([9100, 7700, 6900])
+print(a, a.shape, a.dtype)
+
+print(np.zeros(3))
+print(np.arange(0, 10, 2))        # from 0, stop before 10, step 2
+print(np.linspace(0, 1, 5))       # 5 values from 0 to 1
+```
+#### Two dimensions
+The shape is (rows, columns). In machine learning, **each row is one example** and **each column is one feature**.
+```python
+import numpy as np
+
+cars = np.array([[60000, 7700],
+                 [20000, 9100],
+                 [150000, 4300]])
+print(cars.shape)      # (3, 2): 3 cars, 2 columns
+print(cars[0])         # the first car
+print(cars[0, 1])      # row 0, column 1
+print(cars[:, 1])      # all rows, column 1: every price
+```
+The sign `:` alone means "everything in this direction".
+#### Reshape
+`reshape` changes the shape and keeps the same numbers. `-1` means "find this size for me".
+```python
+import numpy as np
+
+a = np.arange(6)
+print(a.reshape(2, 3))
+print(a.reshape(-1, 1).shape)    # a column: 6 rows, 1 column
+```
+`(6,)` and `(6, 1)` are different. The first is a simple row of 6 numbers, the second is a table with one column.
+#### Choose with a condition
+```python
+import numpy as np
+p = np.array([9100, 7700, 6900])
+print(p > 7000)
+print(p[p > 7000])
+```
+### solved
+From the table of cars, take the prices of the cars with less than 100000 km.
+### plan
+1. **What is the shape?** (3, 2). Column 0 is km, column 1 is price.
+2. **Which rows?** The ones where column 0 is below 100000. This gives a True/False for each row.
+3. **Which column?** Column 1.
+4. **Put it together:** `cars[rows, column]`.
+### solution
+```python
+import numpy as np
+
+cars = np.array([[60000, 7700],
+                 [20000, 9100],
+                 [150000, 4300]])
+
+low_km = cars[:, 0] < 100000
+print(low_km)
+print(cars[low_km, 1])
+```
+### practice
+You have a table with 4 cars. The columns are km, price and age. Create:
+
+- `n_cars` and `n_columns`, taken from the shape
+- `ages`: the whole age column
+- `old_prices`: the prices of the cars that are more than 5 years old
+- `km_column`: the km as a table with one column, so its shape is (4, 1)
+```starter
+import numpy as np
+
+cars = np.array([[60000, 7700, 4],
+                 [20000, 9100, 1],
+                 [150000, 4300, 9],
+                 [110000, 5700, 7]])
+
+# write your code here
+```
+```tests
+import numpy as np
+assert (n_cars, n_columns) == (4, 3), "n_cars should be 4 and n_columns should be 3."
+assert np.array_equal(ages, [4, 1, 9, 7]), f"ages should be [4 1 9 7], but it is {ages}."
+assert np.array_equal(old_prices, [4300, 5700]), f"old_prices should be [4300 5700], but it is {old_prices}."
+assert np.shape(km_column) == (4, 1), f"km_column should have the shape (4, 1), but it has {np.shape(km_column)}."
+assert km_column[2, 0] == 150000, "km_column must contain the km."
+```
+### hints
+- `cars.shape` is a tuple, so you can write `n_cars, n_columns = cars.shape`.
+- `cars[:, 2] > 5` tells you which rows to keep.
+- Take the km column, then use `reshape(-1, 1)`.
+
+## Vectorized operations
+### overview
+**Vectorized** means: do the operation on the whole array at once, without writing a loop. NumPy runs the loop for you in compiled C code, so it is much faster, and the code is closer to the maths.
+### course
+#### No loop needed
+```python
+import numpy as np
+
+km = np.array([20000, 60000, 150000])
+prices = 10000 - 0.04 * km      # done for every car
+print(prices)
+```
+With a Python list, `[1, 2] * 2` gives `[1, 2, 1, 2]`. With an array, each number is multiplied.
+#### Two arrays: position by position
+```python
+import numpy as np
+
+real = np.array([9100, 7700, 4300])
+guess = np.array([9200, 7600, 4000])
+error = guess - real
+print(error)
+print(error ** 2)
+```
+#### From many values to one
+```python
+import numpy as np
+
+a = np.array([3.0, 5.0, 10.0])
+print(a.sum(), a.mean(), a.max(), a.std())
+
+table = np.array([[1, 2], [3, 4]])
+print(table.sum(axis=0))   # down each column
+print(table.sum(axis=1))   # across each row
+```
+A way to remember: `axis=0` makes the rows disappear, and `axis=1` makes the columns disappear.
+#### How much faster?
+```python
+import numpy as np, time
+
+a = np.arange(1_000_000, dtype=float)
+
+t = time.perf_counter()
+total = 0.0
+for x in a:
+    total += x * x
+loop = time.perf_counter() - t
+
+t = time.perf_counter()
+total = (a * a).sum()
+fast = time.perf_counter() - t
+
+print(f"loop {loop:.3f} s, NumPy {fast:.4f} s, {loop / fast:.0f} times faster")
+```
+### solved
+Compute the average of the squared errors between guesses and real prices, without a loop.
+### plan
+1. **Write the maths in words:** subtract, square, average.
+2. **Each word is one operation** on a whole array: `-`, `** 2`, `.mean()`.
+3. **Check the shapes:** both arrays have the same length, so they match position by position.
+4. **Check by hand:** errors 100, −100, −300. Squares 10000, 10000, 90000. The average is 36666.67.
+### solution
+```python
+import numpy as np
+
+real = np.array([9100, 7700, 4300])
+guess = np.array([9200, 7600, 4000])
+
+mse = ((guess - real) ** 2).mean()
+print(round(mse, 2))
+```
+You have just written the cost function of your project in one line.
+### practice
+Rewrite this function without any loop. It must return the same results.
+```starter
+import numpy as np
+
+def slow(km, price, t0, t1):
+    total = 0
+    for i in range(len(km)):
+        total += (t0 + t1 * km[i] - price[i]) * km[i]
+    return total / len(km)
+
+
+def fast(km, price, t0, t1):
+    pass   # no loop here
+
+
+km = np.array([1.0, 2.0, 3.0])
+price = np.array([2.0, 4.0, 9.0])
+print(slow(km, price, 1, 1))
+print(fast(km, price, 1, 1))
+```
+```tests
+import numpy as np, inspect, ast
+k, p = np.array([1.0, 2.0, 3.0]), np.array([2.0, 4.0, 9.0])
+r = fast(k, p, 1, 1)
+assert r is not None, "fast returns nothing yet."
+assert abs(r - slow(k, p, 1, 1)) < 1e-9, f"fast gives {r}, but slow gives {slow(k, p, 1, 1)}."
+rng = np.random.default_rng(0); k, p = rng.random(50), rng.random(50)
+assert abs(fast(k, p, .3, -2) - slow(k, p, .3, -2)) < 1e-9, "The two functions differ on other data."
+f = [n for n in ast.walk(ast.parse(code)) if isinstance(n, ast.FunctionDef) and n.name == "fast"][0]
+assert not any(isinstance(n, (ast.For, ast.While, ast.comprehension)) for n in ast.walk(f)), "Remove the loop from fast."
+```
+### hints
+- `t0 + t1 * km` gives all the predictions at once.
+- Multiply the errors by `km`, position by position, then take the mean.
+
+## Broadcasting
+### overview
+**Broadcasting** is the rule NumPy follows when two arrays have **different shapes**. It stretches the smaller one, without copying it in memory, so that both match.
+
+You already used it: `km * 2` stretches the number 2 to the size of `km`.
+### course
+#### The rule
+Write the two shapes one under the other, **aligned on the right**. Each pair must be equal, or one of them must be 1. A missing number counts as 1.
+```text
+table   (3, 2)
+row        (2)   ->  OK, the row is repeated 3 times
+
+table   (3, 2)
+column  (3, 1)   ->  OK, the column is repeated 2 times
+
+table   (3, 2)
+other      (3)   ->  ERROR, 2 and 3 do not match
+```
+#### Subtract something from each column
+```python
+import numpy as np
+
+table = np.array([[1, 10], [2, 20], [3, 30]])
+means = table.mean(axis=0)
+print(means, means.shape)
+print(table - means)       # (3, 2) with (2,)
+```
+#### Subtract something from each row
+Here you need a column with the shape (3, 1). `keepdims=True` keeps this shape for you.
+```python
+import numpy as np
+
+table = np.array([[1, 10], [2, 20], [3, 30]])
+row_max = table.max(axis=1, keepdims=True)
+print(row_max.shape)
+print(table / row_max)
+```
+#### The dangerous case
+No error, but the wrong answer. A (3,) and a (3, 1) make a (3, 3).
+```python
+import numpy as np
+
+real = np.array([1, 2, 3])
+guess = np.array([[1], [2], [3]])
+print((guess - real).shape)     # you wanted 3 numbers, you have 9
+print(guess - real)
+```
+If your error has a strange shape, this is almost always the reason. Print the shapes.
+### solved
+Center a table: subtract from each column its own average, so every column then has an average of 0.
+### plan
+1. **One average per column** means `axis=0`. For a (3, 2) table this gives (2,).
+2. **Do the shapes match?** (3, 2) with (2,): on the right, 2 and 2 are equal. Yes.
+3. **Check:** the average of each new column must be 0.
+### solution
+```python
+import numpy as np
+
+table = np.array([[60000, 4], [20000, 1], [100000, 7]], dtype=float)
+centered = table - table.mean(axis=0)
+
+print(centered)
+print(centered.mean(axis=0))
+```
+### practice
+Each row is a student and each column is an exam. Create:
+
+- `bonus`: add 1 point to exam 0, 2 points to exam 1 and 0 to exam 2, for all students
+- `share`: divide each grade by the **total of its own row**, so every row then adds up to 1
+```starter
+import numpy as np
+
+grades = np.array([[10.0, 12.0, 8.0],
+                   [15.0, 5.0, 20.0]])
+
+# write your code here
+```
+```tests
+import numpy as np
+assert np.allclose(bonus, [[11, 14, 8], [16, 7, 20]]), f"bonus is not right yet:\n{bonus}"
+assert np.shape(share) == (2, 3), f"share should have the shape (2, 3), but it has {np.shape(share)}."
+assert np.allclose(np.sum(share, axis=1), 1), "Each row of share must add up to 1."
+assert np.allclose(share[0], [1/3, .4, 8/30]), "share is not right yet."
+```
+### hints
+- For `bonus`, add the array `np.array([1, 2, 0])`. Its shape (3,) matches the 3 columns.
+- For `share`, you need one total per row, with the shape (2, 1). Use `sum(axis=1, keepdims=True)`.
+
+## Pandas DataFrame
+### overview
+A **DataFrame** is a table with names on its columns, like a spreadsheet in Python. **Pandas** reads a CSV in one line, finds missing values, and filters and sorts rows.
+
+NumPy is for maths. Pandas is for real data with names and holes.
+### course
+#### Load and look
+Do this first with every new dataset.
+```python
+import pandas as pd
+
+df = pd.read_csv("cars.csv")
+print(df.head(3))        # the first 3 rows
+print(df.shape)
+print(df.describe())     # count, mean, min, max...
+```
+#### Take columns and rows
+```python
+import pandas as pd
+df = pd.read_csv("cars.csv")
+
+print(df["price"].mean())            # one column
+print(df[df["km"] < 50000])          # rows that match a condition
+print(df.loc[0, "price"])            # row 0, column price
+```
+#### Add a column and sort
+```python
+import pandas as pd
+df = pd.read_csv("cars.csv")
+
+df["price_per_1000km"] = df["price"] / (df["km"] / 1000)
+print(df.sort_values("price_per_1000km").head(3))
+```
+#### Missing values
+Real data has holes. Pandas shows them as `NaN`. You can drop those rows or fill the holes.
+```python
+import pandas as pd
+
+df = pd.DataFrame({"km": [10, None, 30], "price": [5, 6, 7]})
+print(df.isna().sum())               # how many holes per column
+print(df.dropna())
+print(df["km"].fillna(df["km"].mean()))
+```
+#### Go to NumPy
+```python
+import pandas as pd
+df = pd.read_csv("cars.csv")
+km = df["km"].to_numpy(dtype=float)
+print(type(km), km.shape)
+```
+### solved
+In `cars.csv`, what is the average price of the cars with more than 100000 km?
+### plan
+1. **Which rows?** km above 100000. This is a condition on a column.
+2. **Which column?** price.
+3. **What to compute?** The mean.
+4. **Read the code as a sentence:** in df, the rows where km > 100000, the price column, the mean.
+### solution
+```python
+import pandas as pd
+
+df = pd.read_csv("cars.csv")
+high_km = df[df["km"] > 100000]
+print(high_km)
+print(high_km["price"].mean())
+```
+### practice
+Use `cars.csv` again.
+
+- `n`: the number of cars
+- `cheapest_km`: the km of the car with the lowest price
+- a new column `df["expensive"]`: True when the price is above the average price
+- `n_expensive`: how many cars are expensive
+```starter
+import pandas as pd
+
+df = pd.read_csv("cars.csv")
+
+# write your code here
+```
+```tests
+assert n == 10, f"n should be 10, but it is {n}."
+assert cheapest_km == 180000, f"cheapest_km should be 180000, but it is {cheapest_km}."
+assert "expensive" in df.columns, "Add the column expensive to df."
+assert int(df["expensive"].sum()) == 5 and bool(df["expensive"].iloc[0]) is True, "The column expensive is not right yet. Compare each price with the average price."
+assert n_expensive == 5, f"n_expensive should be 5, but it is {n_expensive}."
+```
+### hints
+- `len(df)` gives the number of rows.
+- `df["price"].idxmin()` gives the row number of the lowest price. Then use `df.loc[row, "km"]`.
+- A True counts as 1, so `sum()` on a True/False column counts the True values.
+
+## Matplotlib: scatter and line plots
+### overview
+**Matplotlib** draws charts. Always look at your data before you train a model: a chart shows in one second if there is a line in it, or a value that makes no sense.
+
+- **scatter:** one point per example. For data.
+- **plot:** points connected by a line. For a model or for something that changes over time.
+### course
+#### A scatter plot
+```python
+import matplotlib.pyplot as plt
+
+km = [20000, 60000, 90000, 150000]
+price = [9100, 7700, 6350, 4300]
+
+plt.scatter(km, price)
+plt.xlabel("Mileage (km)")
+plt.ylabel("Price")
+plt.title("Cars")
+plt.show()
+```
+Always name the axes. A chart without names means nothing to the person who reads it.
+#### Data and model together
+Call two drawing functions before `show()`, and they share the same chart.
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+km = np.array([20000, 60000, 90000, 150000])
+price = np.array([9100, 7700, 6350, 4300])
+
+line_x = np.linspace(0, 160000, 50)
+line_y = 9900 - 0.037 * line_x
+
+plt.scatter(km, price, label="cars")
+plt.plot(line_x, line_y, color="red", label="model")
+plt.legend()
+plt.show()
+```
+#### Two charts side by side
+```python
+import matplotlib.pyplot as plt
+
+fig, (left, right) = plt.subplots(1, 2, figsize=(8, 3))
+left.scatter([1, 2, 3], [3, 2, 1])
+left.set_title("data")
+right.plot([100, 40, 15, 8, 5])
+right.set_title("error")
+plt.show()
+```
+#### Save it
+In a program on your computer, `plt.savefig("cars.png")` saves the chart. Call it **before** `plt.show()`.
+### solved
+Draw the error of a model during training. It starts at 100 and loses 10% at each step, for 30 steps.
+### plan
+1. **What goes on each axis?** The step on x, the error on y.
+2. **Scatter or line?** It changes over time, so a line.
+3. **Prepare the data first,** then draw. Do not mix the two.
+4. **What should I see?** A curve that falls quickly, then slowly.
+### solution
+```python
+import matplotlib.pyplot as plt
+
+errors = []
+error = 100
+for step in range(30):
+    errors.append(error)
+    error = error * 0.9
+
+plt.plot(errors)
+plt.xlabel("Step")
+plt.ylabel("Error")
+plt.show()
+```
+With only one list, `plot` uses 0, 1, 2... for x.
+### practice
+Read `cars.csv` with Pandas. Draw the cars as a scatter plot, with km on x and price on y. On the same chart, draw the line `price = 10000 - 0.037 * km`.
+
+Add a name on both axes, and a legend with two entries.
+```starter
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("cars.csv")
+
+# write your code here
+
+plt.show()
+```
+```tests
+import matplotlib.pyplot as plt, numpy as np
+assert plt.get_fignums(), "There is no chart yet."
+ax = plt.gca()
+assert len(ax.collections) >= 1, "Draw the cars with plt.scatter."
+pts = ax.collections[0].get_offsets()
+assert len(pts) == 10 and pts[0][0] == 20000 and pts[0][1] == 9100, "The scatter should have 10 points, with km on x and price on y."
+assert len(ax.lines) >= 1, "Draw the line with plt.plot."
+x, y = map(np.asarray, ax.lines[0].get_data())
+assert len(x) >= 2 and np.allclose(y, 10000 - 0.037 * x), "The line should be 10000 - 0.037 * km."
+assert ax.get_xlabel() and ax.get_ylabel(), "Name both axes with plt.xlabel and plt.ylabel."
+assert ax.get_legend() is not None and len(ax.get_legend().get_texts()) == 2, "Add label=... to both drawings, then call plt.legend()."
+```
+### hints
+- `plt.scatter(df["km"], df["price"], label="cars")`
+- Make the x values of the line with `np.linspace(0, 200000, 50)`, then compute y from them.
+- `plt.legend()` shows the names you gave with `label=`.

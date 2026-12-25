@@ -1,0 +1,51 @@
+/* Shared by index.html and lesson.html. The gradient (--g), its text color (--gi) and the accent (--a) come from posters.js. */
+[data-mode=dark],[data-mode=dark] .code{--ink:#f7f4fa;--soft:#bdb5c9;--line:#3a3347;--on:#000;--good:#6be495;--bad:#ff9288;--text2:#ffdf8c}
+[data-mode=light],[data-mode=light] .code{--ink:#17131f;--soft:#574f63;--line:#d3cbdc;--on:#fff;--good:#0a6b30;--bad:#b3142a;--text2:#7a4b00}
+[data-mode=dark]{color-scheme:dark;--bg:#000;--card:#1a1622}
+[data-mode=light]{color-scheme:light;--bg:#fff;--card:#f4f1f7}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.name{font-family:Unbounded,Onest,system-ui,sans-serif;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--a)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.btn,.field{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font-size:16px}
+.btn{display:inline-flex;align-items:center;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--g);border-color:transparent;color:var(--gi);font-weight:700}
+.btn.main:hover{text-decoration:underline;text-underline-offset:3px}
+.btn:disabled{opacity:.55;cursor:default}
+.soft{color:var(--soft)}
+.note{margin-top:12px;color:var(--soft)}
+#message{color:var(--ink);font-weight:700}
+
+.styles{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.swatch{width:44px;height:44px;padding:0;display:grid;place-items:center}
+.swatch i{width:24px;height:24px;border-radius:50%}
+.swatch[aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.swatch .mix{background:conic-gradient(#ff6a45,#ffcb3d,#4fd06a,#17b3bd,#0b5bff,#a92acb,#d61f74,#ff6a45)}
+.swatch .red{background:linear-gradient(140deg,#8a0626,#ff4a3a)}
+.swatch .pink{background:linear-gradient(140deg,#8a129c,#ff5ea8)}
+.swatch .green{background:linear-gradient(140deg,#0a5c30,#2ccf8e)}
+.swatch .blue{background:linear-gradient(140deg,#0c2f9e,#22b8f0)}
+.styles .btn{margin-left:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+
+/* The Arabic card, next to the word you clicked */
+.arabic{position:absolute;z-index:20;width:max-content;max-width:min(360px,calc(100% - 16px));padding:16px 20px;border-radius:20px;background:var(--g);color:var(--gi);box-shadow:0 0 0 4px var(--bg)}
+.arabic .en{font:700 16px/1.3 Unbounded,Onest,system-ui,sans-serif}
+.arabic p[lang=ar]{font-family:Cairo,"Geeza Pro","Segoe UI",Tahoma,sans-serif;text-align:right}
+.arabic .ar{font-size:27px;font-weight:700;line-height:1.45;margin-top:4px}
+.arabic .ar small{display:block;font-size:16px;font-weight:500;line-height:1.6}
+.arabic .alone{margin-top:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--gi) 35%,transparent);font-size:16px}
+.arabic .more{margin-top:12px;font-size:15px}
+.arabic .more p{font-size:18px;line-height:1.7}
+.arabic .more a{color:inherit;font-weight:600;display:inline-block;padding:6px 0}
+.arabic .btn{background:var(--gi);color:var(--back);border-color:transparent}
+.arabic :focus-visible{outline-color:var(--gi)}
+::highlight(arabic){background-color:var(--a);color:var(--on)}
+@media(hover:none){.mouse{display:none}}

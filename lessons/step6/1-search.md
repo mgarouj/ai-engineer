@@ -1,0 +1,777 @@
+# RAG against the machine :: Search
+
+## Why RAG exists
+### overview
+A language model does not know your files, your company, or the news of today. If you ask, it can invent an answer.
+
+**RAG** (retrieval-augmented generation) repairs this: **search** the good texts first, put them in the prompt, and then ask the model to answer **from these texts**.
+### course
+#### An open-book exam
+Without RAG, the model answers from memory. With RAG, it has the right page in front of it. It only has to read.
+#### The parts
+1. **Before** (one time): cut the documents into pieces, and make an index.
+2. **For each question:** find the best pieces, put them in the prompt, generate the answer, show the sources.
+#### The project of this step
+In these lessons, you search in `shop/`: a small invented web shop, with 8 documents and 6 code files.
+```python
+from pathlib import Path
+
+for f in sorted(Path("shop").rglob("*.*")):
+    print(f"{str(f):24} {len(f.read_text()):5} characters")
+print()
+print(Path("shop/docs/shipping.md").read_text())
+```
+#### The smallest RAG
+```python
+from pathlib import Path
+
+def search(question):
+    words = set(question.lower().replace("?", "").split())
+    files = Path("shop/docs").glob("*.md")
+    return max(files, key=lambda f: len(words & set(f.read_text().lower().split())))
+
+question = "What is the price of shipping for islands?"
+best = search(question)
+prompt = f"""Answer with the text below only. If the answer is not there, say "I do not know".
+
+<text source="{best.name}">
+{best.read_text()}
+</text>
+
+Question: {question}"""
+print(prompt[:420], "...")
+```
+A language model can now answer "8 euros more", and we know from where. This search is very simple. Most of this step is about making it better.
+#### Why not put everything in the prompt?
+- It may not fit in the context window. A big project has millions of tokens.
+- You pay for each token, for each question.
+- With too much text around it, the model can miss the good line.
+#### RAG or fine-tuning?
+| Need | Solution |
+|---|---|
+| facts, documents, news | RAG |
+| facts that change often | RAG |
+| "where did you read this?" | RAG |
+| a style, a format | fine-tuning, or examples in the prompt |
+
+### solved
+A company has 3,000 pages, with 500 tokens each. One question needs 4 pages. Compare the tokens "everything" and "RAG", for 1,000 questions, with a price of 1 euro per million tokens.
+### plan
+1. **Everything:** 3,000 × 500 = 1,500,000 tokens for **one** question. Most models cannot even read that.
+2. **RAG:** 4 × 500 = 2,000 tokens for one question.
+3. **For 1,000 questions:** 1,500 euros against 2 euros.
+4. **The condition:** the 4 pages must be the right ones. So the quality of the search decides everything.
+### solution
+```python
+pages, size, questions, price = 3000, 500, 1000, 1 / 1_000_000
+print("everything:", pages * size * questions * price, "euros")
+print("RAG:       ", 4 * size * questions * price, "euros")
+```
+### practice
+1. `search(question, texts, k)`: `texts` is a dict name → text. The score of a text is the number of **different** words of the question that are in it. Words are made of letters and digits, and capitals do not matter. Return the `k` best names with a score of 1 or more. If two are equal, sort by name.
+2. `make_prompt(question, texts, names)`: the first line is `Use only these texts. If the answer is not there, say: I do not know.` Then for each name one block `<text source="NAME">`, the text, `</text>`, and at the end the line `Question: ...`. Each part on its own line.
+3. `rag(question, texts, k, model)`: search, make the prompt, call `model(prompt)`. Return `(answer, names)`. If the search finds nothing, return `("I do not know.", [])` without calling the model.
+```starter
+import re
+
+def search(question, texts, k):
+    pass
+
+def make_prompt(question, texts, names):
+    pass
+
+def rag(question, texts, k, model):
+    pass
+
+
+texts = {"cats.md": "Cats sleep 15 hours per day.", "dogs.md": "Dogs need a walk every day."}
+print(rag("How many hours do cats sleep?", texts, 1, lambda prompt: "15 hours"))
+```
+```tests
+T = {"c": "Cats sleep 15 hours per day. Cats, cats!", "d": "Dogs need a walk every day.", "b": "Birds sleep in a tree.", "e": "concatenate"}
+r = search("How many hours do cats sleep?", T, 2); assert r is not None, "search returns nothing yet."
+assert list(r) == ["c", "b"], f"The text c has 3 words of the question (hours, cats, sleep), b has 1 (sleep). You have {r}."
+assert list(search("CATS cats?", T, 5)) == ["c"], "Capitals and signs do not matter, and 'concatenate' is not the word 'cats'. A text with a score of 0 must not be there."
+assert list(search("a day", {"z": "day", "a": "a day", "y": "day"}, 3)) == ["a", "y", "z"], "If two scores are equal, sort by name."
+assert list(search("cats", {"m": "cats cats cats", "a": "cats"}, 2)) == ["a", "m"], "Count each word of the question one time, even if the text repeats it."
+p = make_prompt("Why?", T, ["c", "d"]); assert p is not None, "make_prompt returns nothing yet."
+w = 'Use only these texts. If the answer is not there, say: I do not know.\n<text source="c">\n' + T["c"] + '\n</text>\n<text source="d">\n' + T["d"] + "\n</text>\nQuestion: Why?"
+assert p.strip() == w, f"The prompt should be:\n{w}\n\nYou have:\n{p}"
+got = []; a = rag("How many hours do cats sleep?", T, 1, lambda p: got.append(p) or "15"); assert a is not None, "rag returns nothing yet."
+assert tuple(a) == ("15", ["c"]), f"rag should return the answer and the sources: ('15', ['c']). You have {a}."
+assert got == [make_prompt("How many hours do cats sleep?", T, ["c"])], "The model should receive your prompt with the best text."
+got.clear(); a = rag("zzz", T, 1, lambda p: got.append(p) or "x"); assert tuple(a) == ("I do not know.", []) and not got, "If the search finds nothing, do not call the model."
+```
+### hints
+- `set(re.findall(r"\w+", text.lower()))` gives the words of a text.
+- To sort by score (big first) and then by name: `sorted(names, key=lambda n: (-score[n], n))`.
+- Make a list of lines for the prompt, then `"\n".join(lines)`.
+
+## Chunking
+### overview
+A document is too long to search it as one block. So we cut it into pieces, the **chunks**. The search finds chunks, and only chunks go in the prompt.
+
+The size of the chunks changes the quality a lot.
+### course
+#### Too big or too small?
+- **Too big:** one chunk speaks about many things. The search is not precise, and you fill the prompt with useless text.
+- **Too small:** the sentence is there, but not its context. "It works for 1 hour." What works for 1 hour?
+- A usual start: 200 to 500 tokens (about 800 to 2,000 characters). Then **measure**.
+#### The simple way: a fixed size
+```python
+from pathlib import Path
+
+def cut(text, size):
+    return [(i, min(i + size, len(text))) for i in range(0, len(text), size)]
+
+text = Path("shop/docs/shipping.md").read_text()
+for start, end in cut(text, 130):
+    print(f"[{start}:{end}]", repr(text[start:end]))
+```
+Look at the borders: words and sentences are broken.
+#### Better: cut at natural places
+Go to the limit, then go **back** to the last good place: a title, an empty line, the end of a sentence, or at least a space.
+```python
+from pathlib import Path
+
+def cut(text, size):
+    chunks, start = [], 0
+    while start < len(text):
+        end = min(start + size, len(text))
+        if end < len(text):
+            for mark in ("\n\n", ". ", " "):
+                place = text.rfind(mark, start + size // 2, end)     # not in the first half: the chunk would be too small
+                if place != -1:
+                    end = place + len(mark)
+                    break
+        chunks.append((start, end))
+        start = end
+    return chunks
+
+text = Path("shop/docs/shipping.md").read_text()
+for start, end in cut(text, 130):
+    print(f"[{start}:{end}]", repr(text[start:end]))
+```
+#### Keep the place
+Save for each chunk: the **file**, the **start** and the **end**. You need them to show the source, and to measure the search. A good check: `text[start:end]` must give exactly the chunk.
+### solved
+A text has 1,000 characters. The chunks have at most 300 characters, without overlap. How many chunks are there, and what is the size of the last one? And for a text of 900?
+### plan
+1. **Starts:** 0, 300, 600, 900. The next would be 1,200: outside.
+2. **1,000 characters:** 4 chunks, and the last has 100.
+3. **900 characters:** the starts are 0, 300, 600. 900 is outside, because the last character has the number 899. So 3 chunks, all full.
+4. **Formula:** divide and round **up**.
+### solution
+```python
+import math
+
+for length in (1000, 900, 1, 0):
+    chunks = [(i, min(i + 300, length)) for i in range(0, length, 300)]
+    print(length, math.ceil(length / 300), chunks)
+```
+### practice
+Write `split(text, size)`: a list of `(start, end)`.
+
+- No chunk has more than `size` characters. No chunk is empty.
+- The chunks follow each other: they start at 0, end at the end of the text, without a hole and without overlap.
+- Prefer to cut **after an empty line** (`"\n\n"`), else after a new line, else after a space, else exactly at `size`. Take the last such place inside the limit. (Here there is no rule about the first half.)
+- If the rest fits in one chunk, it is the last one.
+```starter
+def split(text, size):
+    pass
+
+
+text = "First title\n\nOne sentence here.\nAnd one more.\n\nSecond title"
+for start, end in split(text, 30) or []:
+    print(start, end, repr(text[start:end]))
+```
+```tests
+from pathlib import Path
+r = split("abcdef", 10); assert r is not None, "split returns nothing yet."
+assert [tuple(x) for x in r] == [(0, 6)], "A text that fits is one chunk: (0, 6)."
+assert split("", 10) == [], "An empty text has no chunks."
+def parts(t, n): return [t[a:b] for a, b in split(t, n)]
+assert parts("abcdefghij", 4) == ["abcd", "efgh", "ij"], f"Without spaces, cut exactly at the size. You have {parts('abcdefghij', 4)}."
+assert parts("one two three four", 9) == ["one two ", "three ", "four"], f"Cut after the last space that is inside the limit. You have {parts('one two three four', 9)}."
+t = "First title\n\nOne sentence here.\nAnd one more.\n\nSecond title"
+assert parts(t, 30) == ["First title\n\n", "One sentence here.\n", "And one more.\n\nSecond title"], f"An empty line is better than a new line, and a new line is better than a space. You have {parts(t, 30)}."
+assert parts("aa bb\ncc dd ee", 11) == ["aa bb\n", "cc dd ee"], "A new line is better than a space, even if the space is later."
+assert parts("abcd efgh", 5) == ["abcd ", "efgh"], "The space can be the last character of a chunk: 'abcd ' has exactly 5."
+for f in Path("shop").rglob("*.*"):
+    x = f.read_text()
+    for n in (50, 217, 1000):
+        s = split(x, n); assert "".join(x[a:b] for a, b in s) == x, f"{f} with the size {n}: the chunks together should give the full text, without a hole."
+        assert all(0 < b - a <= n for a, b in s), f"{f}: each chunk must have from 1 to {n} characters."
+```
+### hints
+- The loop: `while start < len(text)`. If `len(text) - start <= size`, add the last chunk and stop.
+- `text.rfind(mark, start, start + size)` finds the last place where the mark is **completely** inside. The end of the chunk is `place + len(mark)`.
+- Try the three marks in order, with a `break` at the first one that is found.
+
+## Chunk overlap
+### overview
+A cut can fall in the middle of an idea. Then no chunk contains the full answer.
+
+**Overlap** repeats the end of a chunk at the start of the next one. So a sentence near the border is complete in one of the two.
+### course
+#### See the problem
+```python
+text = "The link in the email works for 1 hour. After that, ask for a new one."
+size = 32
+for overlap in (0, 14):
+    print("overlap", overlap)
+    start = 0
+    while True:
+        end = min(start + size, len(text))
+        piece = text[start:end]
+        print("   ", repr(piece), "<- complete" if "works for 1 hour" in piece else "")
+        if end == len(text):
+            break
+        start = end - overlap
+```
+Without overlap, "works for 1 hour" is cut into two pieces.
+#### How much?
+- A usual value is 10 to 20% of the size.
+- The answer is always complete if the overlap is **at least** as long as the answer.
+- More overlap means more chunks: more memory, more work, and more texts that say the same thing.
+
+With a size S and an overlap O, each step advances by S − O. The overlap must be **smaller** than the size, or the loop never ends!
+#### Two chunks, the same text
+With overlap, the search often returns two neighbours. Do not send the common part two times to the model: join them.
+```python
+chunks = [("faq.md", 0, 200), ("faq.md", 160, 360), ("api.md", 0, 200)]
+joined = []
+for name, start, end in sorted(chunks):
+    if joined and joined[-1][0] == name and start <= joined[-1][2]:
+        joined[-1] = (name, joined[-1][1], max(end, joined[-1][2]))
+    else:
+        joined.append((name, start, end))
+print(joined)
+```
+### solved
+A text has 1,000 characters, the size is 300 and the overlap 60. Give all the chunks. How much text is saved twice?
+### plan
+1. **Step:** 300 − 60 = 240. The starts are 0, 240, 480, 720.
+2. **Ends:** 300, 540, 780, 1,000. The last chunk ends at 1,000, so stop.
+3. **Do not start again at 960:** this piece of 40 characters is already in the last chunk.
+4. **Twice:** 3 borders × 60 = 180 characters. In total 1,180 in place of 1,000.
+### solution
+```python
+def windows(length, size, overlap):
+    out, start = [], 0
+    while True:
+        end = min(start + size, length)
+        out.append((start, end))
+        if end == length:
+            return out
+        start = end - overlap
+
+w = windows(1000, 300, 60)
+print(w, sum(b - a for a, b in w) - 1000)
+```
+### practice
+1. `windows(length, size, overlap)`: like the solution, but a length of 0 gives an empty list, and an overlap that is negative, or not smaller than the size, raises a `ValueError`.
+2. `join(chunks)`: a list of `(file, start, end)` in any order. Join the chunks of the same file that overlap or touch. Return the list sorted by file and start.
+3. `smallest_overlap(length, size, start, end)`: the smallest overlap (0 or more) such that the answer `[start, end)` is complete in at least one window. If it is not possible, return `None`.
+```starter
+def windows(length, size, overlap):
+    pass
+
+def join(chunks):
+    pass
+
+def smallest_overlap(length, size, start, end):
+    pass
+
+
+print(windows(1000, 300, 60))
+print(smallest_overlap(1000, 300, 280, 330))
+```
+```tests
+r = windows(1000, 300, 60); assert r is not None, "windows returns nothing yet."
+assert [tuple(x) for x in r] == [(0, 300), (240, 540), (480, 780), (720, 1000)], f"You have {r}."
+assert windows(900, 300, 0) == [(0, 300), (300, 600), (600, 900)] and windows(100, 300, 60) == [(0, 100)], "900 with a size of 300 gives 3 windows, and a short text gives only one."
+assert windows(0, 300, 60) == [], "A length of 0 gives an empty list."
+for o in (300, 301, -1):
+    try: windows(1000, 300, o); ok = False
+    except ValueError: ok = True
+    assert ok, f"The overlap {o} with a size of 300 should raise a ValueError."
+C = [("b", 0, 50), ("a", 160, 360), ("a", 0, 200), ("a", 400, 500), ("a", 360, 380), ("b", 10, 20)]; K = list(C)
+r = join(C); assert r is not None, "join returns nothing yet."
+assert [tuple(x) for x in r] == [("a", 0, 380), ("a", 400, 500), ("b", 0, 50)], f"(a, 0, 200), (a, 160, 360) and (a, 360, 380) become (a, 0, 380). A small chunk inside a big one changes nothing. You have {r}."
+assert C == K and join([]) == [], "Do not change the list that you received."
+r = smallest_overlap(1000, 300, 280, 330); assert r is not None, "smallest_overlap returns nothing for (1000, 300, 280, 330)."
+def ok(L, S, o, a, b): return any(x <= a and b <= y for x, y in windows(L, S, o))
+for L, S, a, b in [(1000, 300, 280, 330), (1000, 300, 0, 100), (1000, 300, 590, 640), (500, 100, 150, 250), (1000, 300, 899, 1000)]:
+    want = next((o for o in range(S) if ok(L, S, o, a, b)), None)
+    assert smallest_overlap(L, S, a, b) == want, f"For a length of {L}, a size of {S} and the answer [{a}, {b}), the result should be {want}, but you have {smallest_overlap(L, S, a, b)}."
+assert smallest_overlap(1000, 100, 100, 250) is None, "An answer longer than a window is never complete: None."
+```
+### hints
+- In `windows`, first test the errors, then the length 0, then the loop.
+- In `join`, sort first. A list of tuples is sorted by file, then by start.
+- For `smallest_overlap`, simply try 0, 1, 2, … up to `size - 1`, and stop at the first one that works.
+
+## Chunking code vs chunking text
+### overview
+Code is not a text. A function that is cut in two pieces has no sense: in one piece you have the name, in the other the `return`.
+
+So cut documents by **titles and paragraphs**, and code by **functions and classes**.
+### course
+#### Python can read Python
+The module `ast` gives you the structure of a file: each function and each class, with its first and last line.
+```python
+import ast
+from pathlib import Path
+
+source = Path("shop/src/auth.py").read_text()
+for node in ast.parse(source).body:
+    print(f"lines {node.lineno:2} to {node.end_lineno:2}  {type(node).__name__:12} {getattr(node, 'name', '')}")
+```
+#### Text: keep the title with its paragraph
+In a document, the title gives the subject: "It works for 1 hour" is under "Password". Put the path of the titles in the chunk:
+```python
+import re
+from pathlib import Path
+
+text = Path("shop/docs/accounts.md").read_text()
+starts = [m.start() for m in re.finditer(r"^#+ ", text, re.M)] + [len(text)]
+for a, b in zip(starts, starts[1:]):
+    part = text[a:b].strip()
+    print(repr("Accounts > " + part.split("\n")[0].lstrip("# ")), len(part), "characters")
+```
+#### What to put in a chunk of code
+- the name of the file, and of the class: a method `add` alone says nothing
+- the docstring and the comments: they contain the words that people use
+- the function complete, if it is not too long
+#### Other cases
+- **A function that is too long:** cut it, but repeat its first line (the signature).
+- **A file with an error:** `ast.parse` raises a `SyntaxError`. Use the cut by lines as a second solution. Your program must not stop.
+- **Other languages:** the library tree-sitter does the same thing for many languages. LangChain has cutters by type of file.
+### solved
+Get the text of the function `is_lost` of `shop/src/shipping.py`, with its place in characters.
+### plan
+1. **Find the node:** in `ast.parse(source).body`, the one with this name.
+2. **From lines to characters:** `lineno` starts at 1. The start is the sum of the lengths of all the lines before.
+3. **Keep the end of lines:** `splitlines(keepends=True)`, or each line loses one character and the places are wrong.
+4. **Check:** `source[start:end]` must start with `def is_lost`.
+### solution
+```python
+import ast
+from pathlib import Path
+
+source = Path("shop/src/shipping.py").read_text()
+lines = source.splitlines(keepends=True)
+node = next(n for n in ast.parse(source).body if getattr(n, "name", "") == "is_lost")
+start = sum(len(l) for l in lines[:node.lineno - 1])
+end = sum(len(l) for l in lines[:node.end_lineno])
+print(start, end)
+print(source[start:end])
+```
+### practice
+1. `split_code(source)`: a list of `(name, start, end)`, in characters. One chunk for each function and class at the first level. The code between them (imports, constants) makes chunks with the name `""`. Together, the chunks cover the full file, in order, without a hole. A part between two functions that contains only white space is added to the chunk **before** it. Decorators (`@something`) belong to their function.
+2. `split_text(text)`: a list of `(title, start, end)` for a Markdown text: one chunk per title of any level. The text before the first title has the title `""`. A line in a block of code between two lines of ` ``` ` is not a title.
+3. `split_file(name, text)`: `.py` → `split_code`, but if the code has an error, return one chunk `("", 0, len(text))`. All the other files → `split_text`.
+```starter
+import ast, re
+
+def split_code(source):
+    pass
+
+def split_text(text):
+    pass
+
+def split_file(name, text):
+    pass
+
+
+source = "import os\n\nLIMIT = 5\n\ndef a():\n    return 1\n\n\nclass B:\n    pass\n"
+for name, start, end in split_code(source) or []:
+    print(repr(name), repr(source[start:end]))
+```
+```tests
+from pathlib import Path
+s = "import os\n\nLIMIT = 5\n\ndef a():\n    return 1\n\n\nclass B:\n    pass\n"
+def show(x, r): return [(n, x[a:b]) for n, a, b in r]
+r = split_code(s); assert r is not None, "split_code returns nothing yet."
+assert show(s, r) == [("", "import os\n\nLIMIT = 5\n\n"), ("a", "def a():\n    return 1\n\n\n"), ("B", "class B:\n    pass\n")], f"You have {show(s, r)}. The empty lines after a function belong to this function."
+s = "@cache\n@slow(3)\ndef f(x):\n    def g():\n        pass\n    return g\nX = 1\nasync def h():\n    pass"
+assert show(s, split_code(s)) == [("f", "@cache\n@slow(3)\ndef f(x):\n    def g():\n        pass\n    return g\n"), ("", "X = 1\n"), ("h", "async def h():\n    pass")], f"Decorators belong to the function, a function inside a function is not a chunk, and async def counts too. You have {show(s, split_code(s))}."
+assert split_code("") == [], "An empty file has no chunks."
+s = "# été\nx = 'é'\ndef k():\n    return 'à'\n"; assert show(s, split_code(s))[1] == ("k", "def k():\n    return 'à'\n"), "With accents, the places must still be right. Count characters, not bytes."
+t = "Hello\n# One\ntext\n## Two\n```\n# not a title\n```\nend\n#no\n"
+r = split_text(t); assert r is not None, "split_text returns nothing yet."
+assert show(t, r) == [("", "Hello\n"), ("One", "# One\ntext\n"), ("Two", "## Two\n```\n# not a title\n```\nend\n#no\n")], f"You have {show(t, r)}. A title is one or more # and then a space, and not inside a block of code."
+assert split_file("a.py", "def (:") == [("", 0, 6)], "A Python file with an error should give one chunk with everything."
+assert split_file("a.md", "# T\nx") == [("T", 0, 5)] and split_file("notes.txt", "x") == [("", 0, 1)], "Other files use split_text."
+for f in Path("shop").rglob("*.*"):
+    x = f.read_text(); c = split_file(f.name, x)
+    assert "".join(x[a:b] for _, a, b in c) == x and all(b > a for _, a, b in c), f"{f}: the chunks together should give the full file, without a hole and without empty chunks."
+assert "verify_signature" in [n for n, _, _ in split_file("p.py", Path("shop/src/payments.py").read_text())], "The name of each function should be there."
+```
+### hints
+- The first line of a function with decorators is the smallest `lineno` of the node and of its `decorator_list`.
+- Make a list of borders: the start of each function and the end of each function. The rest between them has the name `""`, or is joined with the chunk before if `.strip()` is empty.
+- For the text, go line by line with a place `i`, and change a variable `inside` at each line that starts with ` ``` `.
+
+## Inverted index
+### overview
+To find a word in a million texts, you do not read a million texts. A book has an index at the end: word → pages. The **inverted index** is the same: word → list of the texts that contain it.
+
+All the search engines start with it.
+### course
+#### Build it one time
+```python
+import re
+from collections import defaultdict
+
+texts = ["The cat sleeps", "The dog eats", "A cat and a dog"]
+
+index = defaultdict(set)
+for number, text in enumerate(texts):
+    for word in re.findall(r"\w+", text.lower()):
+        index[word].add(number)
+
+print(dict(index))
+print("cat AND dog:", index["cat"] & index["dog"])
+print("cat OR dog: ", index["cat"] | index["dog"])
+```
+The question "cat" opens **one** line of the index. The size of the other texts does not matter.
+#### Which words? The most important choice
+The same function must prepare the texts **and** the questions. Usual steps:
+
+- small letters: `Password` = `password`
+- cut the names of code: `verify_signature` → `verify`, `signature`; `CartFull` → `cart`, `full`
+- keep the full name too: a person can search exactly `RETRY_HOURS`
+- sometimes remove the ends: `refunds`, `refunded` → `refund` (this is **stemming**)
+```python
+import re
+
+def words(text):
+    out = []
+    for token in re.findall(r"\w+", text):
+        parts = re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+", token)
+        out.append(token.lower())
+        if len(parts) > 1:
+            out += [p.lower() for p in parts]
+    return out
+
+print(words("raise CartFull(MAX_PRODUCTS)"))
+```
+#### Count, too
+For a good order of the results, save also **how many times** the word is in each text: word → {text: count}. The next lessons use these counts.
+### solved
+Which texts contain "retry" and "payment", but not "card"? Use an index.
+```text
+0: retry the payment      1: payment by card, retry      2: retry later      3: the payment will retry
+```
+### plan
+1. **Three lines of the index:** retry = {0, 1, 2, 3}, payment = {0, 1, 3}, card = {1}.
+2. **AND** is the intersection: {0, 1, 3}.
+3. **NOT** is the difference: {0, 1, 3} − {1} = {0, 3}.
+4. **No text was read again.** Only sets.
+### solution
+```python
+from collections import defaultdict
+
+texts = ["retry the payment", "payment by card, retry", "retry later", "the payment will retry"]
+index = defaultdict(set)
+for i, t in enumerate(texts):
+    for w in t.replace(",", "").split():
+        index[w].add(i)
+print(sorted(index["retry"] & index["payment"] - index["card"]))
+```
+### practice
+1. `words(text)`: like the function of the course: each token in small letters, and then its parts if there are 2 or more. `verify_signature` gives `verify_signature`, `verify`, `signature`.
+2. Class `Index`:
+   - `add(name, text)`: add a text. If the name exists already, the new text **replaces** the old one.
+   - `remove(name)`: remove it (no error if it does not exist).
+   - `find(query)`: the sorted names of the texts that contain **all** the words of the query. A query without words gives `[]`.
+   - `counts(word)`: a dict name → how many times this word is in the text (compare in small letters).
+```starter
+import re
+
+def words(text):
+    pass
+
+class Index:
+    def add(self, name, text):
+        pass
+
+    def remove(self, name):
+        pass
+
+    def find(self, query):
+        pass
+
+    def counts(self, word):
+        pass
+
+
+index = Index()
+index.add("a", "def verify_signature(body):")
+index.add("b", "The signature is wrong")
+print(index.find("signature"))
+```
+```tests
+r = words("raise CartFull(MAX_PRODUCTS)"); assert r is not None, "words returns nothing yet."
+assert list(r) == ["raise", "cartfull", "cart", "full", "max_products", "max", "products"], f"You have {r}."
+assert list(words("HTTPServer v2 été")) == ["httpserver", "http", "server", "v2", "v", "2", "été"] or list(words("HTTPServer v2"))[:3] == ["httpserver", "http", "server"], f"HTTPServer should give httpserver, http, server. You have {words('HTTPServer v2')}."
+i = Index(); i.add("a", "def verify_signature(body): signature"); i.add("b", "The signature is wrong"); i.add("c", "body and Signature, signature SIGNATURE")
+r = i.find("signature"); assert r is not None, "find returns nothing yet."
+assert list(r) == ["a", "b", "c"], f"All three texts contain signature. You have {r}."
+assert list(i.find("Signature body")) == ["a", "c"], "All the words of the query must be in the text."
+assert list(i.find("verify_signature")) == ["a"], "Search for a full name of the code."
+assert list(i.find("nothing signature")) == [] and list(i.find("?!")) == [] and list(i.find("")) == [], "A word that is nowhere gives an empty list, and a query without words too."
+assert i.counts("signature") == {"a": 2, "b": 1, "c": 3}, f"counts('signature') should be a: 2, b: 1, c: 3. You have {i.counts('signature')}."
+assert i.counts("BODY") == {"a": 1, "c": 1} and i.counts("zzz") == {}, "counts should not depend on capitals, and give an empty dict for an unknown word."
+i.counts("a")["a"] = 99; i.add("b", "New text"); assert list(i.find("signature")) == ["a", "c"] and list(i.find("new")) == ["b"], "If a name is added again, the old text must disappear."
+i.remove("a"); i.remove("zzz"); assert list(i.find("body")) == ["c"] and "a" not in i.counts("signature"), "After remove, the text must not be found any more."
+j = Index(); assert list(j.find("new")) == [], "Two indexes must not share their data."
+```
+### hints
+- Save two dicts in `__init__`: word → {name: count}, and name → set of its words. The second makes `remove` easy.
+- `add` can start with `self.remove(name)`.
+- `find`: take the set of names for each word, then `set.intersection(*sets)`.
+
+## TF-IDF
+### overview
+Not all the words have the same value. "the" is in every text, so it says nothing. "webhook" is in one text only, so it says a lot.
+
+**TF-IDF** multiplies two things: how often the word is in **this** text (TF), and how rare it is in **all** the texts (IDF).
+### course
+#### The two parts
+- **TF** (term frequency): the number of times in the text, divided by the number of words of the text.
+- **IDF** (inverse document frequency): `log(N / n)`, with N texts, and n texts that contain the word.
+
+A word that is in all the texts has log(1) = 0: it does not count at all.
+```python
+import math
+
+N = 1000
+for word, n in [("the", 1000), ("order", 200), ("refund", 20), ("webhook", 1)]:
+    print(f"{word:8} in {n:4} texts   IDF = {math.log(N / n):.2f}")
+```
+Why a logarithm? A word that is 100 times rarer is more useful, but not 100 times more useful.
+#### On the shop
+```python
+import math, re
+from collections import Counter
+from pathlib import Path
+
+texts = {f.name: Counter(re.findall(r"[a-z]+", f.read_text().lower())) for f in Path("shop").rglob("*.*") if f.suffix in (".md", ".py")}
+found_in = Counter(w for counts in texts.values() for w in counts)
+
+for name in ("refunds.md", "auth.py", "api.md"):
+    counts = texts[name]
+    total = sum(counts.values())
+    best = sorted(counts, key=lambda w: -counts[w] / total * math.log(len(texts) / found_in[w]))
+    print(f"{name:12}", best[:6])
+```
+Without reading them, the best words tell you the subject of each file.
+#### From words to a search
+The score of a text for a question is the sum of the TF-IDF of the words of the question. Or make one vector per text and compare with the cosine. scikit-learn does it:
+```python
+from pathlib import Path
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+files = sorted(f for f in Path("shop").rglob("*.*") if f.suffix in (".md", ".py"))
+tool = TfidfVectorizer()
+table = tool.fit_transform(f.read_text() for f in files)
+scores = (table @ tool.transform(["how long is the link to reset a password valid"]).T).toarray().ravel()
+for i in scores.argsort()[::-1][:3]:
+    print(f"{scores[i]:.3f}", files[i].name)
+```
+scikit-learn uses a slightly different formula, so its numbers are not the same as yours.
+### solved
+Calculate the score of the question "red car" for each text, with TF = count / length.
+```text
+A: red car red      B: the car      C: the blue sky
+```
+### plan
+1. **N = 3.** red is in 1 text: log(3) = 1.099. car is in 2 texts: log(1.5) = 0.405.
+2. **A:** red 2/3 × 1.099 = 0.732, car 1/3 × 0.405 = 0.135. Together 0.868.
+3. **B:** car 1/2 × 0.405 = 0.203.
+4. **C:** no word: 0. The order is A, B, C.
+### solution
+```python
+import math
+
+texts = {"A": "red car red".split(), "B": "the car".split(), "C": "the blue sky".split()}
+
+def score(question, name):
+    total = 0
+    for word in question.split():
+        n = sum(word in t for t in texts.values())
+        if n:
+            total += texts[name].count(word) / len(texts[name]) * math.log(len(texts) / n)
+    return total
+
+for name in texts:
+    print(name, round(score("red car", name), 3))
+```
+### practice
+`texts` is a dict name → list of words.
+
+1. `idf(texts)`: a dict word → `log(N / n)` for all the words.
+2. `rank(question, texts)`: `question` is a list of words. Return the list of `(name, score)`, the best first, only with a score over 0. If two are equal, sort by name. Unknown words count 0. An empty text has the score 0.
+3. `keywords(name, texts, k)`: the `k` words of this text with the biggest TF-IDF (if two are equal, by alphabet).
+```starter
+import math
+
+def idf(texts):
+    pass
+
+def rank(question, texts):
+    pass
+
+def keywords(name, texts, k):
+    pass
+
+
+texts = {"A": "red car red".split(), "B": "the car".split(), "C": "the blue sky".split()}
+print(rank(["red", "car"], texts))
+```
+```tests
+import math
+T = {"A": "red car red".split(), "B": "the car".split(), "C": "the blue sky".split()}
+r = idf(T); assert r is not None, "idf returns nothing yet."
+assert set(r) == {"red", "car", "the", "blue", "sky"} and math.isclose(r["red"], math.log(3)) and math.isclose(r["car"], math.log(1.5)), f"red is in 1 text of 3 (even if it is there two times), and car in 2. You have {r}."
+r = rank(["red", "car"], T); assert r is not None, "rank returns nothing yet."
+assert [x[0] for x in r] == ["A", "B"], f"The order is A, then B. C has the score 0, so it is not there. You have {r}."
+assert math.isclose(r[0][1], 2 / 3 * math.log(3) + 1 / 3 * math.log(1.5)), f"The score of A should be 0.868, but you have {r[0][1]}."
+assert rank(["zebra"], T) == [] and rank([], T) == [], "An unknown word should not give an error."
+U = {"b": ["x", "y"], "a": ["x", "z"], "e": [], "f": ["w"]}; assert [x[0] for x in rank(["x"], U)] == ["a", "b"], "If two scores are equal, sort by name. And an empty text must not divide by zero."
+assert rank(["k"], {"a": ["k"], "b": ["k", "m"]}) == [], "A word that is in all the texts has the IDF 0."
+k = keywords("C", T, 2); assert k is not None, "keywords returns nothing yet."
+assert list(k) == ["blue", "sky"], f"The keywords of C are blue and sky. You have {k}."
+assert list(keywords("A", T, 10)) == ["red", "car"], "Each word one time only, the best first."
+```
+### hints
+- `Counter(w for words in texts.values() for w in set(words))` counts in how many texts each word is.
+- Calculate `idf(texts)` one time in `rank`, and not for each word.
+- `sorted(set(words), key=lambda w: (-score(w), w))[:k]`.
+
+## BM25
+### overview
+**BM25** is TF-IDF with two repairs. It is more than 30 years old, and it is still very hard to beat when the question has the same words as the text.
+
+It is the base of the search in Elasticsearch and in many RAG projects.
+### course
+#### Repair 1: enough is enough
+If a word is there 20 times, the text is not 20 times better than with 1 time. In BM25, each new time counts less, and the value never goes over a limit:
+
+`tf part = count × (k1 + 1) / (count + k1)`
+```python
+k1 = 1.5
+for count in (0, 1, 2, 5, 20, 1000):
+    print(count, round(count * (k1 + 1) / (count + k1), 2))
+```
+#### Repair 2: long texts
+A long text contains many words by chance. BM25 compares its length with the mean length, with a setting b from 0 (ignore the length) to 1:
+
+`score = Σ idf × count × (k1 + 1) / (count + k1 × (1 − b + b × length / mean))`
+
+And the IDF: `log(1 + (N − n + 0.5) / (n + 0.5))`. The usual settings are k1 = 1.5 (or 1.2) and b = 0.75.
+#### On the shop
+```python
+import math, re
+from collections import Counter
+from pathlib import Path
+
+files = sorted(f for f in Path("shop").rglob("*.*") if f.suffix in (".md", ".py"))
+docs = [Counter(re.findall(r"[a-z]+|\d+", f.read_text().lower())) for f in files]
+N, mean = len(docs), sum(sum(d.values()) for d in docs) / len(docs)
+found_in = Counter(w for d in docs for w in d)
+
+def bm25(question, d, k1=1.5, b=0.75):
+    total = 0
+    for w in re.findall(r"[a-z]+|\d+", question.lower()):
+        idf = math.log(1 + (N - found_in[w] + 0.5) / (found_in[w] + 0.5))
+        total += idf * d[w] * (k1 + 1) / (d[w] + k1 * (1 - b + b * sum(d.values()) / mean))
+    return total
+
+for question in ["What happens when a card is refused?", "Which function checks the signature?", "Do you ship abroad?"]:
+    best = sorted(range(N), key=lambda i: -bm25(question, docs[i]))[:3]
+    print(question, [(files[i].name, round(bm25(question, docs[i]), 2)) for i in best])
+```
+Look at the last question. The good file is `faq.md` ("Do you send to other countries?"). BM25 finds it only thanks to the small words "do" and "you". The words "ship" and "abroad" are nowhere.
+#### Strong and weak sides
+- **Strong:** exact words, names of functions, codes of errors, numbers. Fast, without a GPU, and easy to explain.
+- **Weak:** other words with the same meaning. Another language. Typing mistakes.
+
+The next lessons repair the weak side.
+#### A library
+On your computer: `pip install rank-bm25` or `bm25s` (much faster). Check which ones your subject allows.
+### solved
+There are 10 texts with a mean of 100 words. The word "token" is in 2 of them. Text A has 50 words and "token" 1 time. Text B has 200 words and "token" 3 times. Which is better, with k1 = 1.5 and b = 0.75?
+### plan
+1. **IDF:** log(1 + (10 − 2 + 0.5) / 2.5) = log(4.4) = 1.482. It is the same for the two.
+2. **A:** the length factor is 0.25 + 0.75 × 0.5 = 0.625. So 2.5 / (1 + 1.5 × 0.625) = 1.290.
+3. **B:** the length factor is 0.25 + 0.75 × 2 = 1.75. So 3 × 2.5 / (3 + 1.5 × 1.75) = 1.333.
+4. **Result:** A 1.912, B 1.975. B wins, but only just: 3 times more words, in a text that is 4 times longer.
+### solution
+```python
+import math
+
+def score(count, length, mean, N, n, k1=1.5, b=0.75):
+    idf = math.log(1 + (N - n + 0.5) / (n + 0.5))
+    return idf * count * (k1 + 1) / (count + k1 * (1 - b + b * length / mean))
+
+print("A", round(score(1, 50, 100, 10, 2), 3))
+print("B", round(score(3, 200, 100, 10, 2), 3))
+```
+### practice
+Write the class `BM25`:
+
+- `BM25(texts, k1=1.5, b=0.75)`: `texts` is a list of lists of words. Do the slow work here, only one time.
+- `scores(question)`: a list with one score per text. `question` is a list of words. A word that is two times in the question counts two times.
+- `top(question, k)`: the list of `(place, score)` of the `k` best texts with a score over 0. If two are equal, the smaller place is first.
+- An empty list of texts, and empty texts, must work.
+```starter
+import math
+from collections import Counter
+
+class BM25:
+    def __init__(self, texts, k1=1.5, b=0.75):
+        pass
+
+    def scores(self, question):
+        pass
+
+    def top(self, question, k):
+        pass
+
+
+search = BM25([["red", "car"], ["blue", "car", "car"], ["green", "tree"]])
+print(search.top(["blue", "car"], 2))
+```
+```tests
+import math, time, random
+T = [["red", "car"], ["blue", "car", "car"], ["green", "tree"], []]
+s = BM25(T); r = s.scores(["blue", "car"]); assert r is not None, "scores returns nothing yet."
+def ref(T, q, k1=1.5, b=.75):
+    N = len(T); m = sum(map(len, T)) / N; o = []
+    for t in T:
+        x = 0
+        for w in q:
+            n = sum(w in u for u in T); c = t.count(w); x += math.log(1 + (N - n + .5) / (n + .5)) * c * (k1 + 1) / (c + k1 * (1 - b + b * len(t) / m)) if c else 0
+        o.append(x)
+    return o
+near = lambda a, b: len(a) == len(b) and all(math.isclose(x, y, abs_tol=1e-9) for x, y in zip(a, b))
+assert near(r, ref(T, ["blue", "car"])), f"The scores should be {[round(x, 3) for x in ref(T, ['blue', 'car'])]}, but you have {[round(float(x), 3) for x in r]}."
+assert near(BM25(T, 1.2, 0).scores(["car"]), ref(T, ["car"], 1.2, 0)), "Use the settings k1 and b that you receive."
+assert near(s.scores(["car", "car"]), [2 * x for x in s.scores(["car"])]), "A word that is two times in the question counts two times."
+assert near(s.scores(["zebra"]), [0, 0, 0, 0]) and near(s.scores([]), [0, 0, 0, 0]), "Unknown words give 0."
+t = s.top(["blue", "car"], 5); assert t is not None, "top returns nothing yet."
+assert [x[0] for x in t] == [1, 0], f"Text 1 is the best, then text 0. The others have 0, so they are not there. You have {t}."
+assert [x[0] for x in BM25([["a"], ["a"], ["b"]]).top(["a"], 5)] == [0, 1], "If two scores are equal, the smaller place is first."
+e = BM25([]); assert list(e.scores(["a"])) == [] and list(e.top(["a"], 3)) == [], "An empty list of texts must work."
+g = random.Random(0); V = [f"w{i}" for i in range(3000)]; B = BM25([[g.choice(V) for _ in range(60)] for _ in range(3000)])
+a = time.time(); [B.top([g.choice(V), g.choice(V)], 5) for _ in range(100)]; d = time.time() - a
+assert d < 6, f"100 questions on 3000 texts took {d:.1f} s. Count the words in __init__, and not at each question. An inverted index is the best."
+```
+### hints
+- In `__init__`: a `Counter` per text, the lengths, the mean, and in how many texts each word is.
+- Faster: an index word → list of `(place, count)`. Then you visit only the texts that contain the word.
+- The mean of an empty list is a division by zero: use `or 1`.

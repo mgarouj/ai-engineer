@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Turn the lesson files (step1/*.md) into step1.js, which the pages load.
+
+Edit a .md file, then run:  python3 lessons/build.py
+
+File:    first line "# project :: group", then lessons.
+Lesson:  "## Concept name" exactly as on the roadmap, then parts:
+         ### overview, ### course, ### solved, ### plan, ### solution,
+         ### practice (with ```starter and ```tests), ### hints (a list),
+         ### real (only when the page uses an imitation)
+
+guide.md is the page "Before you start". Each "## " in it is one part.
+"""
+import html, json, re, sys
+from itertools import groupby
+from pathlib import Path
+
+HERE = Path(__file__).parent
+PARTS = ["overview", "course", "solved", "plan", "solution", "practice", "hints", "real"]
+
+def inline(t):
+    codes = []
+    def keep(m):
+        codes.append(f"<code>{html.escape(m[1])}</code>")
+        return f"\0{len(codes) - 1}\0"
+    t = html.escape(re.sub(r"`([^`]+)`", keep, t), quote=False)     # code first: ** inside code is not bold
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', t)
+    return re.sub(r"\0(\d+)\0", lambda m: codes[int(m[1])], t)
+
+def kind_of(line):
+    if not line.strip(): return "gap"
+    if line.startswith("#### "): return "title"
+    if line.startswith("- "): return "ul"
+    if re.match(r"\d+\. ", line): return "ol"
+    return "table" if line.startswith("|") else "p"
+
+def prose(text):
+    """Lines of the same kind that follow each other make one element. No empty line is needed between kinds."""
+    out = []
+    for kind, group in groupby(text.strip().split("\n"), kind_of):
+        lines = list(group)
+        if kind == "title": out += [f"<h3>{inline(l[5:])}</h3>" for l in lines]
+        elif kind == "ul": out.append("<ul>" + "".join(f"<li>{inline(l[2:])}</li>" for l in lines) + "</ul>")
+        elif kind == "ol": out.append(f'<ol start="{int(lines[0].split(".")[0])}">'.replace(' start="1"', "") + "".join("<li>" + inline(l.split(". ", 1)[1]) + "</li>" for l in lines) + "</ol>")
+        elif kind == "table":
+            rows = [[c.strip() for c in l.strip("|").split("|")] for l in lines if not re.match(r"^\|[-| ]+\|$", l)]
+            row = lambda r, tag: "<tr>" + "".join(f"<{tag}>{inline(c)}</{tag}>" for c in r) + "</tr>"
+            out.append('<div class="scroll"><table>' + row(rows[0], "th") + "".join(row(r, "td") for r in rows[1:]) + "</table></div>")
+        elif kind == "p": out.append(f"<p>{inline(' '.join(lines))}</p>")
+    return "".join(out)
+
+def blocks(text, lesson):
+    out = []
+    for i, bit in enumerate(re.split(r"^```(\w+)\n(.*?)^```\s*$", text, flags=re.S | re.M)):
+        kind = i % 3
+        if kind == 0 and bit.strip(): out.append({"h": prose(bit)})
+        elif kind == 1: lang = bit
+        elif kind == 2:
+            if lang in ("starter", "tests"): lesson[lang] = bit.rstrip("\n") + "\n"
+            elif lang == "text": out.append({"h": f'<div class="code"><div class="out" style="border:0"><pre>{html.escape(bit.rstrip())}</pre></div></div>'})
+            else: out.append({"c": bit.rstrip("\n")})
+    return out
+
+def build(step):
+    lessons = {}
+    for f in sorted((HERE / step).glob("*.md")):
+        head, *found = re.split(r"^## ", f.read_text(), flags=re.M)
+        project, group = head.strip()[2:].split(" :: ")
+        for text in found:
+            name, body = text.split("\n", 1)
+            lesson, bits = {}, re.split(r"^### (\w+)\n", body, flags=re.M)
+            for part, content in zip(bits[1::2], bits[2::2]):
+                if part not in PARTS: sys.exit(f"{f.name}, {name}: unknown part {part}")
+                lesson[part] = [inline(l[2:]) for l in content.strip().split("\n")] if part == "hints" else blocks(content, lesson)
+            if "practice" in lesson and not ("starter" in lesson and "tests" in lesson): sys.exit(f"{f.name}, {name}: practice needs starter and tests")
+            lessons[f"{project}::{group}::{name.strip()}"] = lesson
+    (HERE / f"{step}.js").write_text(f"// Made by build.py from {step}/*.md. Edit those files, not this one.\nObject.assign(LESSONS, " + json.dumps(lessons, ensure_ascii=False, indent=0) + ");\n")
+    print(step, len(lessons), "lessons")
+
+for d in sorted(p.name for p in HERE.glob("step*") if p.is_dir()):
+    build(d)
+
+parts = [bit.split("\n", 1) for bit in re.split(r"^## ", (HERE / "guide.md").read_text(), flags=re.M)[1:]]
+guide = [{"name": name.strip(), "blocks": blocks(body, {})} for name, body in parts]
+(HERE / "guide.js").write_text("// Made by build.py from guide.md. Edit that file, not this one.\nconst GUIDE = " + json.dumps(guide, ensure_ascii=False, indent=0) + ";\n")
+
+# The Python files that the page needs (helpers, and the small imitations of big libraries) become one script,
+# because a page opened as a file cannot read .py files.
+PACKAGES = ["torch", "transformers", "sentence_transformers"]
+files = {str(f.relative_to(HERE)): f.read_text() for f in [*sorted(f for f in HERE.glob("*.py") if f.name != "build.py"), *(f for p in PACKAGES for f in sorted((HERE / p).rglob("*.py")))]}
+(HERE / "torch.js").write_text("// Made by build.py from the .py files next to it. Edit those files, not this one.\nconst TORCH_FILES = " + json.dumps(files, ensure_ascii=False) + ";\n")
+
+# The Arabic dictionary (arabic.txt, format at the top of that file) becomes arabic.js.
+words, terms = {}, {}
+target = words
+for n, line in enumerate((HERE / "arabic.txt").read_text().split("\n"), 1):
+    if line.startswith("== "): target = terms
+    elif line.strip() and not line.startswith("#"):
+        if " = " not in line: sys.exit(f"arabic.txt, line {n}: write it as: word = meaning")
+        word, meaning = line.split(" = ", 1)
+        if word in target: sys.exit(f"arabic.txt, line {n}: {word} is there twice")
+        target[word] = meaning.strip()
+(HERE / "arabic.js").write_text("// Made by build.py from arabic.txt. Edit that file, not this one.\nconst ARABIC = " + json.dumps({"words": words, "terms": terms}, ensure_ascii=False, indent=0) + ";\n")
+print("arabic", len(words), "words", len(terms), "terms")
