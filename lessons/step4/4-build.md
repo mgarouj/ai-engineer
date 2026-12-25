@@ -116,6 +116,25 @@ assert [20, 11, 5] in ([round(w, 6) for w, h in s], [round(h, 6) for w, h in s])
 - `Path(folder).iterdir()` raises a `FileNotFoundError` for you, when you really read it.
 - `sum(1 for f in d.iterdir() if f.suffix.lower() in ENDINGS)`.
 - `sorted(counts, key=counts.get, reverse=True)` gives the names from the biggest class to the smallest.
+### quiz
+? Where are the labels in this dataset?
++ in the names of the folders
+- in a CSV file
+- in the pixels
+@ The folders are the labels
+> This is a very common format.
+? Why do you always use `sorted`?
++ the class numbers must be the same on every computer
+- the photos become smaller
+- to remove the copies
+@ Go through folders with pathlib
+> The order of the files is different from one computer to another.
+? You counted the images. What else do you do?
++ open some photos of each class
+- start the training at once
+- delete the small classes
+@ Look at the photos too
+> Look for photos in the wrong folder, black photos and copies.
 
 ## Balance the dataset with augmentation
 ### overview
@@ -234,6 +253,25 @@ shutil.rmtree("zz_out")
 - `rng = random.Random(seed)`, then `rng.sample(files, round(len(files) * part))` for each class.
 - Make a dict name → function, for example `{"flip": lambda im: cv2.flip(im, 1), ...}`, and use `work_list` from the solved exercise.
 - `cv2.imread` and `cv2.imwrite` both use BGR, so the colors stay right if you do not convert.
+### quiz
+? What do you do first?
++ split into training and validation
+- make the new images
+- train the network
+@ Why this order is so important
+> Else the same leaf can be in the two parts.
+? Where do you write the new images?
++ in a new folder
+- in the folder of the dataset
+- in place of the originals
+@ Keep the original files clean
+> Then you can delete them and start again.
+? You need 10 versions of each photo of rust. What is the problem?
++ many images, but few different leaves
+- the disk is full
+- the class becomes too big
+@ How many are missing?
+> The class stays poor.
 
 ## Extract features from the leaves
 ### overview
@@ -365,6 +403,25 @@ assert (h + d) / 2 >= .85, f"is_sick finds {d:.0%} of the sick leaves, and {h:.0
 - `inside = mask > 0`, then `values = image[inside].astype(int)`: one line per leaf pixel, with 3 columns.
 - `brown = (values[:, 0] > 0.88 * values[:, 1]).mean()`. For dark: `v = values.max(axis=1)`, then compare v with `0.72 * np.median(v)`.
 - `is_sick` can be `features["brown"] > a or features["dark"] > b`. Look at the healthy leaves to find a and b.
+### quiz
+? Why do you count the colors only inside the mask?
++ the background would hide everything
+- the mask has more colors
+- it is a rule of PyTorch
+@ The histogram of colors
+> You want the leaf, and not the table behind it.
+? Your mask works on one photo. Are you finished?
++ no, try 20 photos of each class
+- yes
+- yes, if the photo is big
+@ A mask is not always easy
+> The shadow and the light change in real photos.
+? What is such a feature good for today?
++ to understand the data, and as a simple model
+- to replace the labels
+- nothing at all
+@ From the photo to six pictures
+> Before deep learning, it was the only way.
 
 ## Train the classifier
 ### overview
@@ -522,6 +579,25 @@ with torch.no_grad(): assert torch.allclose(n(X[:5]), m(X[:5])), "The weights in
 - `torch.manual_seed(seed)` one time, then `torch.randperm(len(X))` at each epoch.
 - Start with `best = -1`. After each epoch: `if accuracy > best:` keep `copy.deepcopy(model.state_dict())`.
 - After the loop: `model.load_state_dict(best_weights)`, then `model.eval()`.
+### quiz
+? Which weights do you keep?
++ those of the best epoch, as a real copy
+- those of the last epoch
+- those of the first epoch
+@ The best epoch
+> Without `deepcopy`, your best weights are always the last ones.
+? What do you save with the weights?
++ the names of the classes and the size of the images
+- all the photos
+- the validation accuracy of each photo
+@ The parts of the program
+> The next program needs them.
+? Why is the validation score a little too optimistic?
++ you chose the epoch with it
+- the photos are too easy
+- the network saw these photos in the training
+@ A small lie in this score
+> A test part, used one time, is honest.
 
 ## Predict the disease of one leaf
 ### overview
@@ -661,6 +737,25 @@ os.remove("zz.pt")
 - `cv2.imread(path)` returns `None` if it cannot read the file. Test this first.
 - `model = Net(len(saved["names"]))`, then `model.load_state_dict(saved["weights"])`, then `model.eval()`.
 - In `predict`: `with torch.no_grad():`, then `torch.softmax(scores, dim=1)[0]`.
+### quiz
+? How do you make sure that the preparation is the same as in the training?
++ one function that both programs import
+- write it again from memory
+- use a smaller photo
+@ The same preparation, step by step
+> Then the two cannot be different.
+? You give a photo of a cat. What does the network say?
++ one of the 4 diseases
+- "I do not know"
+- "cat"
+@ Be careful with this number
+> It can only choose one of its classes.
+? The network says 98%. What does it mean?
++ not much about being right, networks are often too sure
+- it is right 98 times out of 100
+- 98% of the leaf is sick
+@ Be careful with this number
+> Be careful with this number.
 
 ## Pass 90% accuracy on validation images
 ### overview
@@ -769,3 +864,22 @@ assert acc > .9, f"Accuracy on 160 new leaves: {acc:.1%}. You need more than 90%
 - Images of 32 × 32 and three blocks (8, 16, 16 filters: convolution, batch norm, ReLU, max pooling), then a flatten and a Linear layer, are enough.
 - Augment each batch on the tensor: `x.flip(3)` is a mirror, `x.flip(2)` is up and down, `x.permute(0, 1, 3, 2)` exchanges the two directions. Use them at random, one time out of two.
 - About 24 epochs with Adam and a rate of 0.003. Divide the rate by 6 after 16 epochs: `for group in optimizer.param_groups: group["lr"] /= 6`.
+### quiz
+? Training 99% and validation 80%. What do you do?
++ augmentation or dropout
+- a bigger network
+- more epochs
+@ A method, not luck
+> This is overfitting.
+? Which picture shows the classes that are exchanged?
++ the confusion matrix
+- the learning curve
+- the pie chart
+@ Look at the errors
+> Then look at exactly these photos.
+? With 28 validation photos, one photo changes the score by 3.6%. What do you conclude?
++ use many more photos
+- the model is bad
+- the score is exact
+@ How sure is your score?
+> This is why the subject asks for many images.

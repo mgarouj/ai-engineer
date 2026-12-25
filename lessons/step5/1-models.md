@@ -111,6 +111,25 @@ assert cut("", J) == [] and cut("xyz", J) == ["x", "y", "z"], "An unknown word i
 - Use `while i < len(pieces)`, because you sometimes move by 2.
 - In `learn`, add `count` for each pair, not 1. `max(pairs, key=pairs.get)` returns the first one if two are equal.
 - `cut` is a loop: `for pair in joins: pieces = join(pieces, pair)`.
+### quiz
+? What does a tokenizer do with a rare word?
++ it cuts it into several pieces
+- it removes it
+- it stops with an error
+@ Why not letters? Why not words?
+> A frequent word is one piece. Nothing is unknown.
+? Which pair does BPE join first?
++ the pair that comes most often
+- the pair with the shortest letters
+- the first pair of the text
+@ How BPE learns
+> Then it counts again, and repeats.
+? Are `"yes"` and `" yes"` the same token?
++ no, the space is a part of the token
+- yes, always
+- yes, if the model is big
+@ Why you must care
+> The space belongs to the start of a token.
 
 ## Embeddings
 ### overview
@@ -217,6 +236,25 @@ assert analogy("a", "b", "c", B) == "d", "Do not return a, b or c: they are ofte
 - Calculate the two lengths first. If one is 0, return 0.0.
 - `sorted(others, key=lambda w: cosine(table[word], table[w]), reverse=True)[:k]`.
 - For `analogy`, make the target vector with NumPy arrays, because lists cannot be subtracted.
+### quiz
+? How does the model find the embedding of a token?
++ it takes one line of a table
+- it computes the mean of its letters
+- it asks the tokenizer
+@ A table with one line per token
+> There is no calculation. The numbers of the table are weights.
+? Two embeddings have a cosine near 1. What does it mean?
++ they are used in the same way
+- they have the same number of letters
+- they are opposites, always
+@ Near means "used in the same way"
+> Near means "used in the same places".
+? Why can "awful" be near happy words?
++ they are used in the same places of a sentence
+- the table is broken
+- they have the same meaning
+@ Near means "used in the same way"
+> Even opposite words can be near each other.
 
 ## Positional encoding
 ### overview
@@ -320,6 +358,25 @@ assert same_without_order(["a", "a", "b"], ["a", "b", "b"]) is False, "The numbe
 - A loop on `range(d // 2)`: calculate `speed`, then append the sin and the cos.
 - `np.array([encode_position(p, d) for p in range(len(x))])` gives a table of the same shape as `x`.
 - `sorted(a) == sorted(b)`.
+### quiz
+? What is lost without positions?
++ the order of the words
+- the meaning of each word
+- the number of tokens
+@ Without positions, the order is lost
+> Attention sees a set of tokens, without order.
+? What is the limit of a learned table of positions?
++ there is no line after the end of the table
+- it works only in English
+- it needs sine and cosine
+@ Solution 1: learn the positions
+> So the text cannot be longer than the table.
+? What does RoPE do?
++ it turns the vectors by an angle that depends on the position
+- it removes the positions
+- it cuts the text into lines
+@ Today: RoPE
+> Then attention depends on the distance between two tokens.
 
 ## Attention
 ### overview
@@ -428,6 +485,25 @@ e = np.tril(np.exp(s)); assert np.allclose(w2, e / e.sum(1, keepdims=True)) and 
 - `z - z.max(axis=-1, keepdims=True)` does not change the result, but it avoids infinity.
 - `np.triu(np.ones((n, n), bool), 1)` is True for the future.
 - `scores = np.where(future, -np.inf, scores)`.
+### quiz
+? What are the three steps of attention?
++ score, softmax, mix
+- cut, sort, join
+- add, divide, round
+@ Three steps
+> The scores become weights with a sum of 1, and then you mix the vectors.
+? What does the causal mask forbid?
++ to look at the future tokens
+- to look at the first token
+- to use long texts
+@ A real map
+> The model must guess the next token, so it cannot see it.
+? What changes for the word "bank" after attention?
++ its vector depends on the sentence
+- it becomes another token
+- nothing changes
+@ Why?
+> The embedding alone is the same in each sentence.
 
 ## Queries, keys and values
 ### overview
@@ -532,6 +608,25 @@ assert np.shape(r) == (2,) and np.allclose(r, [20, 1]), f"look_up should give th
 - `d = K.shape[-1]`.
 - `if mask is not None: scores = np.where(mask, scores, -np.inf)`.
 - In `look_up`, make a table with one line: `question[None, :]`. Then take line 0 of the result.
+### quiz
+? In the library, what is the key?
++ the label on the back of the book
+- your question
+- the pages of the book
+@ Think of a library
+> The query is your question, and the value is the content.
+? Q and K have the shape (5, 8). What is the shape of `Q @ K.T`?
++ (5, 5)
+- (8, 8)
+- (5, 8)
+@ Three tables of weights
+> One score for each pair of tokens.
+? A text is 2 times longer. How many more scores are there?
++ 4 times
+- 2 times
+- the same number
+@ Price
+> For n tokens there are n × n scores.
 
 ## Multi-head attention
 ### overview
@@ -666,6 +761,25 @@ assert np.allclose(multi_head(Q, K, V, 1), one(Q, K, V)), "With 1 head, it shoul
 - `n, size = x.shape`, then `x.reshape(n, heads, size // heads).transpose(1, 0, 2)`.
 - `h.transpose(1, 0, 2).reshape(n, -1)`.
 - With 3 axes, `q @ k.transpose(0, 2, 1)` does all the heads at once.
+### quiz
+? There are 64 numbers per token and 4 heads. How many numbers does each head use?
++ 16
+- 64
+- 4
+@ Cut, attend, join
+> 64 / 4 = 16. So the price is almost the same as one big attention.
+? Why do we use several heads?
++ each one can look at something else
+- one head cannot use softmax
+- to have a shorter text
+@ Cut, attend, join
+> One attention gives only one point of view.
+? Who chooses the job of each head?
++ nobody, the training finds it
+- the developer
+- the tokenizer
+@ The heads of a real model look at different things
+> Often you cannot explain in words what a head does.
 
 ## Transformer block
 ### overview
@@ -803,6 +917,25 @@ assert count_weights(1000, 50, 8, 1) == 1000 * 8 + 50 * 8 + 4 * 64 + (8 * 32 + 3
 - `x.mean(axis=1, keepdims=True)` and `x.var(axis=1, keepdims=True)`.
 - Two lines for `run_block`: `x = x + attention(layer_norm(x))`, then the same with `mlp`.
 - One block: `4 * size**2 + (4 * size**2 + 4 * size) + (4 * size**2 + size) + 4 * size`.
+### quiz
+? What are the two main parts of a block?
++ attention and a small network
+- a tokenizer and a softmax
+- a convolution and a pooling
+@ The recipe
+> The tokens exchange information, then each token thinks alone.
+? What is the `x +` in `x = x + attention(...)`?
++ a residual connection
+- the bias
+- the learning rate
+@ The recipe
+> The information and the gradient go straight through all the blocks.
+? What does the last linear layer give?
++ one score for each token of the vocabulary
+- one score for each block
+- the text of the answer
+@ The full model
+> These scores are the logits.
 
 ## Context window
 ### overview
@@ -902,6 +1035,25 @@ for bad in (M(("system", 5), ("user", 90)), M(("user", 101))):
 - Separate the system message first: `system = messages[:1] if messages and messages[0]["role"] == "system" else []`.
 - `for m in reversed(rest)`, with a `break` when it does not fit.
 - If nothing was kept but there were messages, the last one did not fit.
+### quiz
+? What must fit in the context window?
++ the prompt and the answer
+- only the prompt
+- only the answer
+@ Our model: 128 tokens
+> What is outside does not exist for the model.
+? How does a chat model know your old messages?
++ your program sends them again each time
+- the model saves them in its weights
+- the tokenizer keeps them
+@ A chat has no memory
+> The model has no memory of your conversation.
+? The window is almost full with the prompt. What happens to the answer?
++ it is cut
+- it is better
+- it is written in smaller letters
+@ Keep room for the answer
+> Keep room for it. A cut answer is a broken JSON.
 
 ## Pretraining and instruction tuning
 ### overview
@@ -1003,6 +1155,25 @@ assert P == [1, 2, 3] and A == [4, 0], "Do not change the lists that you receive
 - `ids[max(0, i - size):i]` gives the tokens before position `i`.
 - The loss is the mean of `-math.log(p)`.
 - `[-100] * len(prompt) + answer`.
+### quiz
+? Who writes the labels for pretraining?
++ nobody, the next token is the target
+- people, for each sentence
+- the user
+@ The question contains its answer
+> One sentence gives many exercises.
+? You ask a base model a question. What can it do?
++ continue with another question
+- always give a good answer
+- refuse to write
+@ A model that only continues
+> It only continues texts. Instruction tuning teaches it to answer.
+? You want a model that follows your orders. Which name do you look for?
++ instruct
+- base
+- 7B
+@ Words on the model pages
+> "chat" and "it" are also used. 7B is only the size.
 
 ## Hallucination
 ### overview
@@ -1100,3 +1271,22 @@ assert safe_answer("She worked in Paris.", S) == "She worked in Paris." and safe
 - `" ".join(text.lower().split())` removes the capitals and the extra spaces.
 - Cut the answer into sentences with `re.split(r"[.!?]+\s*", answer)`, and into words with `re.findall(r"\w+", sentence)`. Skip the first word.
 - Make a set with the words of the source: `set(re.findall(r"\w+", source.lower()))`.
+### quiz
+? Why does a model invent an answer?
++ it writes the most probable next token
+- it wants to lie
+- its memory is full
+@ Why it happens
+> "Probable" and "true" are not the same thing.
+? What helps against hallucination?
++ give the facts, and allow "I do not know"
+- ask the question in capital letters
+- use a higher temperature
+@ What you can do
+> And check the result with code when you can.
+? You force the model to write valid JSON. What can still be wrong?
++ the content
+- the brackets
+- nothing
+@ Constrained is not true
+> The shape is always right, but a value can be false.

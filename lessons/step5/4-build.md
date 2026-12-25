@@ -139,6 +139,25 @@ a = c.scores([1, 2, 7]); a[0] = -np.inf; assert np.allclose(c.scores([1, 2, 7]),
 - With a big vocabulary, a Python loop over all the tokens at each step is too slow. Calculate the list of allowed tokens **one time** for each state, and keep it.
 - One token can contain several characters of the JSON, like `":` or `"}`. Test the whole text of the token, not only its first character.
 - Try your program with the real model early, on the first day. Do not wait for the end.
+### quiz
+? This page and your subject are different. What do you follow?
++ the subject
+- this page
+- the shorter one
+@ Before you start
+> Read it two times, and write down what is allowed.
+? When do you load the model?
++ one time, at the start
+- for each request
+- for each token
+@ Before you start
+> Loading takes seconds.
+? You choose a new token. What is the clean way to add it?
++ append its number to the list of ids
+- encode the full text again
+- replace the last token
+@ A trap: encode again, or continue?
+> If you encode again, the tokens can change.
 
 ## Describe the functions with a schema
 ### overview
@@ -237,6 +256,25 @@ for x, why in [({"name": "greet", "arguments": {"a": 1, "b": 2}}, "another name"
 - Write a function `problem_of(f, names)` that returns a message or None. Then the loop of `load` is short.
 - Before `f.get(...)`, test `isinstance(f, dict)`. And test that a type is a text before you look for it in a set: a list cannot be in a set.
 - `call_schema` has two levels. The two objects need `"required"` and `"additionalProperties": False`.
+### quiz
+? Why is `if name == "add_numbers"` wrong in your program?
++ the file can contain other functions
+- Python cannot compare texts
+- the name is too long
+@ Never write a function name in your code
+> The definitions are data.
+? The file of the functions does not exist. What does your program do?
++ it says clearly what is wrong
+- it shows a long Python error
+- it invents some functions
+@ Do not trust the file
+> The correction can use other files than yours.
+? Two functions are similar. What must their descriptions say?
++ the difference between them
+- the same words
+- nothing, the name is enough
+@ A good description for a model
+> The model chooses with the descriptions.
 
 ## Block every token that breaks the JSON
 ### overview
@@ -349,6 +387,25 @@ for b in ['{"name": "dance', "Sure", '{"name": "add_numbers", "arguments": {"b"'
 - For the boolean: use the function `compare` of the course with `true` and with `false`.
 - For one function, go through its parts with a place `i`. If a part says "wrong" or "not finished", return it. At the end, the text must be finished too: `i == len(text)`.
 - For all the functions, collect the states in a set. If "complete" is in it, return this. Then "not finished". Else "wrong".
+### quiz
+? What is a "hole" in the form?
++ a place where the type decides what is allowed
+- a space in the text
+- a missing function
+@ A call is a form with holes
+> In a fixed part, only one text is right.
+? Only one text is possible now. What is the fastest way?
++ add it yourself, without the model
+- ask the model for each token
+- start again
+@ Do you need the model for the fixed parts?
+> The result is the same.
+? The vocabulary has 150,000 tokens. How do you go faster with greedy decoding?
++ try the best tokens first, and stop at the first allowed one
+- test only the first 100 tokens
+- make the prompt longer
+@ Speed
+> The result is the same as if you test all of them.
 
 ## Pick the right function for each request
 ### overview
@@ -470,6 +527,25 @@ assert ok, "Without functions, raise a ValueError."
 - Keep a list `possible` with the names that start with the text. After each token, make it shorter.
 - `forms = {n: n + '", "arguments": {' for n in names}`, and compare with `form.startswith(text + token)`.
 - The empty token is a trap: `text + ""` is always allowed. Skip it.
+### quiz
+? When is the name of the function finished?
++ when the closing quote comes
+- when it is the name of one function
+- after one token
+@ When is the name finished?
+> `get_weather` can still become `get_weather_now`.
+? The request is "Tell me a joke", and no function is right. What does the rule do?
++ it still forces a name
+- it stops the program
+- it writes the joke
+@ And if no function is right?
+> The JSON is perfect, and the choice has no sense. You must know this problem.
+? The model takes the wrong function. What do you improve first?
++ the descriptions
+- the size of the output file
+- the number of tokens
+@ Improve the choice
+> Then test again on all your requests.
 
 ## Extract arguments with the right types
 ### overview
@@ -605,6 +681,25 @@ s = write_string(sc, W, P.format("Reverse the word 'house'") + '{"name": "revers
 - Go through the tokens from the best to the worst: `for i in np.argsort(-scores(...))`. Take the first one that is allowed.
 - Save the raw value with its space. Remove the space only when you test it: `raw[1:] if raw.startswith(" ") else raw`.
 - For the text, use the loop of the solved exercise on the full value after each token.
+### quiz
+? The type is number, but the model wants to write `"12"`. What stops it?
++ the rule forbids the quote
+- the prompt says "please"
+- nothing can stop it
+@ The model likes texts too much
+> The type of the function decides, and not the taste of the model.
+? How do you know that a number is finished?
++ the best token starts with `,` or `}`
+- it has two digits
+- a quote comes
+@ When does a value stop?
+> A number has no closing sign.
+? What is the difference between the rules of `integer` and `number`?
++ `integer` has no point
+- `integer` has no `-`
+- there is no difference
+@ integer, number, boolean
+> 3.5 is a number, but not an integer.
 
 ## Test with empty, strange and wrong requests
 ### overview
@@ -735,3 +830,22 @@ for t in ("[{", '{"prompt": "ok"}', ""):
 - Write a function `problem(call, functions)` that returns a text, or None if the call is right. Test in this order: is it a dict, the name, the arguments.
 - `set(arguments) != set(functions[name])` finds missing and unknown arguments together.
 - In the `except Exception as e` around one request, write `f"{type(e).__name__}: {e}"`: it is never empty.
+### quiz
+? Where do you put the `try`?
++ around one request
+- around the full loop
+- around the imports
+@ Catch errors at the right place
+> One bad request must never stop the others.
+? When do you write the expected result of a test?
++ before you run it
+- after you see the answer
+- never
+@ Make a list of enemies
+> Else you accept what the program gives.
+? What do you do just before the correction?
++ delete the output, and run from zero in a clean folder
+- change the model
+- add a new function
+@ Before the correction
+> You will see if a file or a dependency is missing.

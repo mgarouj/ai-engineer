@@ -91,6 +91,25 @@ assert tuple(summary(["", ""])) == (0, None, None), "With no value, return (0, N
 - Skip the empty texts first, with `if t == "": continue`.
 - Use `float(t)` before you compare.
 - Start `low` and `high` with `None`, as in the solved exercise.
+### quiz
+? A column has 200 rows, and 5 grades are missing. What is the count?
++ 195
+- 200
+- 5
+@ Count only the real values
+> Count only the values that exist.
+? You search the minimum. Why do you start with the first value and not with 0?
++ with 0, positive numbers would always give 0
+- 0 is not a number
+- it is faster
+@ Find the minimum
+> No positive value is smaller than 0, so 0 would stay.
+? The minimum of a grade is −5. What does it tell you?
++ something is wrong in the file
+- you need a smaller learning rate
+- nothing, this is normal
+@ What these numbers tell you
+> These simple numbers find impossible values.
 
 ## Percentiles and quartiles
 ### overview
@@ -173,6 +192,25 @@ for p in (10, 25, 33, 75, 90): assert abs(percentile(v, p) - np.percentile(v, p)
 ### hints
 - The position is `(len(v) - 1) * p / 100`.
 - For the next value, use `min(low + 1, len(v) - 1)`, so you never go past the end.
+### quiz
+? One person in a small group earns 1,000,000. What happens to the median?
++ almost nothing
+- it jumps like the mean
+- it becomes 0
+@ The median is hard to disturb
+> The median looks only at the middle, so it is hard to disturb.
+? What is the first step to compute a percentile?
++ sort the values
+- compute the mean
+- remove the biggest value
+@ How to compute a percentile
+> Then find the position `(n - 1) × p / 100`.
+? The position is 1.5. Which value do you take?
++ one halfway between the positions 1 and 2
+- the value at position 1
+- the value at position 2
+@ How to compute a percentile
+> This is interpolation.
 
 ## Outliers
 ### overview
@@ -256,6 +294,25 @@ assert list(r[0]) == [5, 5, 5, 5] and list(r[1]) == [], "When all values are equ
 ### hints
 - `np.percentile(values, [25, 75])` gives both quartiles.
 - A value is normal if `low <= v <= high`.
+### quiz
+? Which part of the data is inside the IQR?
++ the middle half
+- the biggest values
+- all the values without holes
+@ The rule of the box
+> It goes from the 25% to the 75%.
+? A value is very far from the others, but it is possible. What do you do?
++ keep it
+- remove it, so the result looks better
+- replace it with 0
+@ What to do with an outlier
+> Real life has extreme cases, and your model must know them.
+? You find an age of −3. What do you do?
++ replace it with "missing", or remove the row
+- keep it
+- change it to 3
+@ What to do with an outlier
+> It is impossible, so it is a mistake.
 
 ## Probability basics
 ### overview
@@ -338,6 +395,25 @@ assert given(R, g, lambda r: False) is None, "If b is never true, return None."
 ### hints
 - First keep only the rows where `b(row)` is true.
 - Then count the rows where `a(row)` is true in this small list.
+### quiz
+? The probability of A is 0.3. What is the probability of "not A"?
++ 0.7
+- 0.3
+- −0.3
+@ Three rules
+> 1 − 0.3 = 0.7.
+? You throw a coin two times. What is the chance of two heads?
++ 0.25
+- 0.5
+- 1
+@ Three rules
+> The two throws are independent, so multiply: 0.5 × 0.5.
+? How do you compute P(A | B)?
++ take only the cases where B is true, and count A inside them
+- multiply P(A) and P(B)
+- count A in all the cases
+@ Probability when you know something
+> It is the probability of A, given B. This is what a classifier does.
 
 ## Distribution
 ### overview
@@ -427,6 +503,25 @@ assert inside(v, 2) == 1, "All the values are inside 2 std. The limits are inclu
 ### hints
 - Compute the mean, then the std, as in the maths lessons of step 1.
 - `inside` can call `z_scores` and count the values with `abs(z) <= k`.
+### quiz
+? In a normal distribution, how many values are at less than 2 std from the mean?
++ about 95%
+- about 68%
+- about 50%
+@ The rule 68, 95, 99.7
+> Remember 68, 95, 99.7 for 1, 2 and 3 std.
+? A feature has two peaks. Why is this interesting?
++ it often separates two groups
+- it means that the data is wrong
+- its mean is always 0
+@ Other shapes to recognize
+> Two bells are often two groups mixed together.
+? What does a z-score of 3 mean?
++ the value is 3 std above the mean, so it is rare
+- the value is 3
+- the value is 3% of the mean
+@ The z-score
+> `z = (x − mean) / std`.
 
 ## Correlation
 ### overview
@@ -509,3 +604,22 @@ assert correlation([1, 2, 3], [5, 5, 5]) is None, "When one column never changes
 ### hints
 - First build the clean pairs: `[(x, y) for x, y in zip(xs, ys) if x is not None and y is not None]`.
 - Compute the two means on the clean pairs only.
+### quiz
+? Two courses have a correlation of −1. What does it mean?
++ they say the same thing, in opposite directions
+- they have no connection
+- one of them is wrong
+@ See the numbers
+> When one goes up, the other goes down, always.
+? Ice cream sales and drownings go up together. What can you say?
++ something else can be the reason, like the summer
+- ice cream is dangerous
+- the data is false
+@ Two warnings
+> Correlation is not a cause.
+? The correlation is 0. Are the two columns surely not connected?
++ no, there can be a curve
+- yes, always
+- yes, if there are more than 100 rows
+@ Two warnings
+> It measures only straight lines. Look at the chart too.

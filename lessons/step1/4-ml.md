@@ -74,6 +74,25 @@ for (question, a), r, w in zip(answers.items(), right, why):
 ### hints
 - Ask first: do the examples come with the right answer? If not, it is unsupervised.
 - Then ask: is the answer a number on a scale, or a category?
+### quiz
+? What is different from normal programming?
++ the program finds the rule from examples
+- there is no code
+- the rules are written in English
+@ Two ways to give a price to a car
+> You choose the form of the model, and the training finds the numbers.
+? Why does the project ask for two programs?
++ training is slow and done once, prediction is fast and done often
+- one is for Mac and one is for Linux
+- the second one trains again for each car
+@ Two moments in the life of a model
+> The first saves the numbers, and the second loads them.
+? You predict if a person is "sick" or "healthy". What kind of problem is it?
++ classification
+- regression
+- reinforcement
+@ The kinds of learning
+> The answer is a category. For a number, like a price, it is regression.
 
 ## Features and target
 ### overview
@@ -152,6 +171,25 @@ assert have == [[60000, 20000, 150000, 90000], [4, 1, 9, 6]], "X should have two
 ### hints
 - For each column ask: is it connected to the price? Do I know it before the sale?
 - `df[["a", "b"]]` takes two columns and keeps a table.
+### quiz
+? `X` has the shape (50, 3). What must be the shape of `y`?
++ `(50,)`
+- `(3,)`
+- `(50, 3)`
+@ X is a table, y is a column
+> One target for each example.
+? You predict a price before the sale. Why is "date of the sale" a bad feature?
++ you do not know it at the moment of the guess
+- it is not a number
+- it changes too slowly
+@ A good feature
+> This mistake is a data leakage: perfect in training, and bad in real life.
+? The correlation between a feature and the target is -0.95. What does it say?
++ a strong connection: one goes up, the other goes down
+- no connection
+- the feature is wrong
+@ Is a feature connected? Measure it
+> Near 0 means no straight-line connection. Near −1 or 1 means a strong one.
 
 ## Hypothesis function
 ### overview
@@ -226,6 +264,25 @@ assert np.allclose(guesses, [9160, 6570, 4350]), f"guesses should be [9160 6570 
 ### hints
 - The formula is one line. NumPy does the rest.
 - Call your function with `kms` to make `guesses`.
+### quiz
+? Your data is a curve, and your model is a line. What happens?
++ no line can be good: this is underfitting
+- the training bends the line
+- the error becomes 0 with more epochs
+@ You choose the shape, training finds the numbers
+> You choose the shape. The training finds only the numbers.
+? Both thetas are 0. What does the model guess for 60000 km?
++ 0
+- 60000
+- an error
+@ As a function in code
+> 0 + 0 × 60000 = 0. The subject asks for this before the training.
+? What does ŷ mean?
++ the guess of the model
+- the real value
+- the error
+@ Names you will meet
+> In code it is `y_pred`. The real value is `y`.
 
 ## Parameters (theta0, theta1)
 ### overview
@@ -305,6 +362,25 @@ assert tuple(load("check.json")) == (1, 2), "Saving again must replace the old v
 ### hints
 - Look at the JSON example in the course.
 - In `load`, use `try` and `except FileNotFoundError`.
+### quiz
+? What does theta0 do to the line?
++ it moves the line up or down
+- it turns the line
+- it makes the line shorter
+@ What each one does
+> It is the price for 0 km. theta1 turns the line.
+? Which one is a hyperparameter?
++ the learning rate
+- theta1
+- the price of a car
+@ Parameters and hyperparameters
+> You choose it before the training. The training finds the parameters.
+? Why do we save the thetas in a file?
++ so that the prediction program can use them later
+- to make the training faster
+- because JSON improves the precision
+@ Save and load them
+> The memory of the training program disappears when it ends.
 
 ## Cost function: mean squared error
 ### overview
@@ -387,6 +463,31 @@ assert "for" in code or "min(" in code, "Use a loop to try every choice."
 ### hints
 - One line is enough for the cost: predictions, minus y, squared, mean.
 - In the loop, remember the smallest cost so far and its theta1.
+### quiz
+? What is the MSE?
++ the average of the squared errors
+- the square of the biggest error
+- the average of the errors
+@ Build it step by step
+> One number for all the cars. 0 is perfect.
+? One error is 20 and another one is 10. How much more does the 20 cost?
++ 4 times more
+- 2 times more
+- 10 times more
+@ Why square the errors?
+> 20² = 400 and 10² = 100. Big errors cost a lot.
+? Why do people often show the RMSE and not the MSE?
++ it has the same unit as the price
+- it is always under 1
+- it does not need the real prices
+@ A number you can read
+> The MSE is in "price squared", and this means nothing to a person.
+? What is the shape of the cost for linear regression?
++ a bowl with only one bottom
+- a line that always goes down
+- many valleys
+@ The shape of the cost
+> So gradient descent cannot get stuck in a wrong place.
 
 ## Gradient descent
 ### overview
@@ -482,6 +583,25 @@ assert abs(r[0] - 5) < 1e-3 and abs(r[1] + 1) < 1e-3, f"After 2000 steps you sho
 - The body of the loop has five lines: error, two derivatives, two updates.
 - The minus sign is important. With a plus, the cost goes up.
 - Put `return` after the loop, not inside it.
+### quiz
+? In which direction do you move the parameters?
++ the opposite of the gradient
+- the direction of the gradient
+- always to 0
+@ The algorithm
+> The gradient points up, and you want to go down.
+? What does `(1/m) × Σ` mean in the formula?
++ an average over all the cars
+- the sum of the thetas
+- the learning rate
+@ The formula of the subject
+> Σ is the sum over the cars, and m is the number of cars.
+? Why does the subject use tmp0 and tmp1?
++ to change both thetas at the same time
+- to save memory
+- to keep the old prices
+@ Update both at the same time
+> If theta0 changes first, the step of theta1 is computed with a wrong value.
 
 ## Learning rate
 ### overview
@@ -575,6 +695,25 @@ assert judge([10, 5]) == "good", "Exactly half is not more than half."
 ### hints
 - Compare `costs[-1]` with `costs[0]`.
 - The order of the tests matters: check "too big" first.
+### quiz
+? The cost goes up, and then you see `nan`. What is wrong?
++ the learning rate is too big
+- the learning rate is too small
+- there are not enough epochs
+@ How to recognize the problem
+> The steps jump over the bottom. Divide the rate by 10.
+? The cost goes down, but very slowly. What do you try?
++ a rate 3 times bigger
+- a rate 10 times smaller
+- other data
+@ How to recognize the problem
+> The steps are too small.
+? With the mileage in km, even a rate of 0.01 explodes. What is the right repair?
++ scale the mileage
+- use a tiny learning rate
+- remove the cars with a big mileage
+@ Your project has a trap
+> The mileage is around 100000, so the gradient is gigantic.
 
 ## Epochs and convergence
 ### overview
@@ -670,6 +809,25 @@ assert len(train(x, y, 0.1, 10000, 1e-3)[2]) < len(c), "A bigger tolerance shoul
 - Append the cost to `costs`, then compare `costs[-1]` with `costs[-2]`.
 - At the first epoch there is no cost before. Test `len(costs) > 1` first.
 - `break` leaves the loop.
+### quiz
+? The cost becomes flat, but it is not 0. Is this a problem?
++ no, the points are not perfectly on a line
+- yes, the training must continue until 0
+- yes, the learning rate is negative
+@ The cost falls fast, then slowly
+> The best line still has some error.
+? What is the learning curve?
++ the cost at each epoch
+- the price for each mileage
+- the learning rate at each step
+@ The cost falls fast, then slowly
+> Always draw it. It is the best tool to see if the training works.
+? What is a good moment to stop?
++ when the cost almost does not change any more
+- after the first epoch
+- when theta0 is 0
+@ When to stop
+> This is the convergence: you are at the bottom.
 
 ## Feature scaling (normalization)
 ### overview
@@ -772,6 +930,25 @@ assert abs(r[1] - .01) < 1e-5 and abs(r[0]) < 1e-3, "It must work with other dat
 - Keep `mean` and `std` in variables, because you need them again at the end.
 - Use the same loop as in the gradient descent lesson, with the scaled x.
 - The two last lines are the conversion from the course.
+### quiz
+? After standardization, what are the mean and the std?
++ mean 0 and std 1
+- mean 1 and std 0
+- between 0 and 1
+@ Two common ways
+> `(x - mean) / std`. Min-max is the one that gives values between 0 and 1.
+? What does scaling change in your data?
++ only the unit, the information is the same
+- it removes the strange values
+- it makes the points a perfect line
+@ Now the training works
+> But the gradient is no longer gigantic, so the training works.
+? You trained with the scaled mileage. What must you do before you save the thetas?
++ convert them back to normal km
+- multiply them by 100
+- nothing
+@ The trap: come back to km
+> With a normal mileage, the thetas of the scaled x give an absurd price.
 
 ## R² score
 ### overview
@@ -854,3 +1031,22 @@ assert abs(score - want) < 1e-9, f"score should be about {want:.4f}, but it is {
 ### hints
 - The average in the lazy model is the average of the **real** values.
 - Compute the guesses first: `10000 - 0.038 * df["km"]`.
+### quiz
+? What does an R² of 0 mean?
++ the model is no better than the average price
+- the model is perfect
+- the model is always wrong
+@ The idea: compare with a lazy model
+> R² compares your error with the error of a lazy model that always says the average.
+? Why is R² easier to read than the MSE?
++ it has no unit
+- it is always bigger
+- it uses fewer cars
+@ Why not only the MSE?
+> An MSE of 50000 says nothing without the unit and the size of the prices.
+? R² is 0.9 on the training data. What does it prove about new data?
++ nothing yet
+- 90% of the new prices will be right
+- the model is ready
+@ Be careful
+> R² is not a percentage of right answers, and you must test on new data.

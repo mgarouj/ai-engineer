@@ -127,6 +127,25 @@ print(model.similarity(vectors, vectors))
 ```
 You should see `(3, 384)`, and the first two sentences nearer to each other than to the cat. No word is the same in these two sentences: this is what `mini` can only imitate.
 3. This model is for English, and it cuts long texts. For French or Arabic, look for a **multilingual** model.
+### quiz
+? What does a text embedding give?
++ one vector for the full text
+- one vector for each letter
+- a shorter text
+@ One vector for a full text
+> Texts with a near meaning have near vectors.
+? You change the embedding model. What do you do with the old vectors?
++ calculate all of them again
+- keep them
+- divide them by 2
+@ Rules
+> Vectors of two models cannot be compared.
+? A chunk is longer than the maximum of the model. What happens?
++ the end is ignored, without an error
+- the model stops with an error
+- the model cuts it in two vectors
+@ Rules
+> So the size of your chunks must fit.
 
 ## Cosine similarity
 ### overview
@@ -229,6 +248,25 @@ Y = g.normal(size=(1500, 64)); a = time.time(); duplicates(Y, .9); assert time.t
 - `length = np.linalg.norm(table, axis=-1, keepdims=True)`, then `table / np.where(length == 0, 1, length)`.
 - `argpartition(-scores, k)` gives an error if `k` is as big as the table. In this case, use `argsort`.
 - `np.triu(s >= limit, 1)` keeps only `i < j`, and `np.argwhere` gives the places in order.
+### quiz
+? What does the cosine compare?
++ the directions of the two vectors
+- their lengths
+- the number of words
+@ Three measures
+> 1 is the same direction, and 0 is no relation.
+? Each vector has a length of 1. What is the fast way to get the cosine?
++ the dot product
+- the sum of the vector
+- sorting the vector
+@ The trick: length 1
+> Divide by the length one time, when you save.
+? Is a cosine of 0.7 a good score?
++ it depends on the model
+- yes, always
+- no, never
+@ What is a good score?
+> Compare the scores between them, and look at your own examples.
 
 ## Approximate nearest neighbours (HNSW)
 ### overview
@@ -332,6 +370,25 @@ assert work[10] < work[40] < 450, f"You calculated {work[40]:.0f} distances of 6
 - `np.argsort(distances[i])` starts with the point itself. Remove `i` before you take the `m` first.
 - `results` can be a list of `(distance, place)`. After you add the neighbours: `results = sorted(results)[:ef]`.
 - `next(((d, i) for d, i in results if i not in opened), None)` gives the next point to open. `None` means stop.
+### quiz
+? How does HNSW search?
++ it walks from neighbour to neighbour
+- it compares with all the vectors
+- it sorts the texts by date
+@ Walk in a graph
+> So it looks at only some hundreds of vectors.
+? `ef_search` is bigger. What changes?
++ better results, but slower
+- faster, but worse results
+- less memory
+@ Do not stop too early
+> It is the size of the list of candidates.
+? You have 5,000 vectors. What is a good start?
++ the exact search with NumPy
+- an HNSW index with many levels
+- a cluster of servers
+@ Do you need it?
+> Up to about 100,000 vectors, it takes only some milliseconds.
 
 ## Vector database
 ### overview
@@ -463,6 +520,25 @@ s.upsert("q", [0, 0], "", {}); assert [i for i, x in s.query([1, 0], 9)][-1] is 
 - Save the vectors as lists of `float`: JSON does not know NumPy arrays.
 - One function for the filter: `all(meta.get(k) == v for k, v in where.items())`.
 - `load` is a `@staticmethod` or a `@classmethod`: make an empty store, and fill its rows.
+### quiz
+? What is the metadata of a chunk?
++ information like the file, the date and the language
+- the vector
+- the answer of the model
+@ What is inside?
+> You need it to show the source, and to filter.
+? You want the 5 best French texts. When do you filter?
++ before the search
+- after the search
+- never
+@ Filter before, or after?
+> If you filter after, maybe nothing is left.
+? A file changes. What do you do with its old chunks?
++ delete them, and add the new ones
+- keep both
+- change only their date
+@ A stable id
+> Else your answers come from old texts.
 
 ## pgvector
 ### overview
@@ -610,6 +686,25 @@ SELECT id, embedding <=> '[1,2,2]' AS distance FROM items ORDER BY distance;
 ```
 The first line of the result must be the id 1.
 3. Leave with `\q`, and stop it with `docker stop vectors`. Because of `--rm`, the data is lost. In a project, add a volume.
+### quiz
+? Why is `ORDER BY` with `<=>` from small to big?
++ it is a distance, so small means near
+- SQL knows only this order
+- the vectors are sorted by date
+@ The operators
+> It is 1 − cosine.
+? The index is `vector_cosine_ops`, and the query uses `<->`. What happens?
++ the index is not used
+- the query is faster
+- the table is deleted
+@ The index
+> The operator of the index must be the one of the query.
+? How do you put the text of a user in a query?
++ as a parameter
+- with a `+`
+- with an f-string
+@ Never build SQL with +
+> Else the user can write SQL too. This is SQL injection.
 
 ## Hybrid search
 ### overview
@@ -736,6 +831,25 @@ assert mix({"x": 2, "y": 10}, {"z": 1, "y": 0}, 1)[0][0] == "y", "With a weight 
 - `list(dict.fromkeys(ranking))` would change the places of the next names. Use `enumerate` on the full list and a set `seen`.
 - `sorted(score.items(), key=lambda p: (-p[1], p[0]))`.
 - In `mix`: `names = set(a) | set(b)`, and `a.get(name, 0)` after the scale.
+### quiz
+? Why can you not simply add the two scores?
++ the numbers of BM25 are much bigger
+- one of them is always 0
+- they are texts
+@ Two scores, two worlds
+> BM25 would decide everything.
+? What does RRF use?
++ only the place in each list
+- the scores
+- the length of the texts
+@ Reciprocal rank fusion (RRF)
+> A text that is good in both lists goes to the top.
+? Hybrid search is better on the shop. What do you do for your own data?
++ measure again
+- nothing, it is always better
+- use only BM25
+@ Measure on the shop
+> These numbers are for this small project.
 
 ## Reranking
 ### overview
@@ -843,3 +957,22 @@ assert len(mmr(q, T, 99, .5)) == 4, "If k is bigger than the table, return all t
 - `different = list(dict.fromkeys(candidates))` removes the doubles and keeps the order. `sorted` keeps the order of equal elements.
 - Write `if limit is not None`, because 0 is also False.
 - In `mmr`, a loop: calculate the value of each place that is not chosen, and take the best with `max(..., key=...)`.
+### quiz
+? Why is a reranker more precise?
++ it reads the question and the text together
+- it has more memory
+- it uses only exact words
+@ Why is it more precise?
+> An embedding is made before the question is known.
+? The good text is not in the 50 candidates. What can the reranker do?
++ nothing, the text is lost
+- find it in the index
+- write it again
+@ Rules
+> So the first step needs a good recall.
+? The 5 best texts say the same thing. What helps?
++ MMR
+- a bigger k1
+- a longer prompt
+@ Different texts, too
+> It chooses texts that are near the question, but different from each other.

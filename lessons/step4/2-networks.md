@@ -123,6 +123,25 @@ assert np.allclose(border_strength(a), np.sqrt(v ** 2 + h ** 2)), "Use sqrt(v² 
 - The result has `H - h + 1` rows and `W - w + 1` columns.
 - Two loops, for the row i and the column j: `(image[i:i + h, j:j + w] * kernel).sum()`.
 - Start with `np.zeros((rows, columns))`: its type is float, so nothing is rounded.
+### quiz
+? What is the advantage of a filter over a normal layer?
++ few weights, and it finds the spot everywhere
+- it sees the full photo at once
+- it has no weights
+@ Why not a normal layer?
+> The same small table is used at each place.
+? How do you compute one step of a convolution?
++ multiply each pair, then add everything
+- take the biggest pixel
+- take the mean of the zone
+@ One step by hand
+> The result is one number for this place.
+? Who chooses the numbers in the filters?
++ gradient descent, from random numbers
+- you, before the training
+- OpenCV
+@ In a network, nobody writes the filters
+> The first layers usually find borders and colors.
 
 ## Stride and padding
 ### overview
@@ -225,6 +244,25 @@ assert (a == keep).all(), "You changed the image that you received."
 - The formula is `(n + 2 * padding - kernel) // stride + 1`.
 - `np.pad(image, padding)` adds zeros around a 2D array.
 - In the loops, the zone starts at `i * stride` and `j * stride`.
+### quiz
+? The image is 32 wide, the kernel is 3, the padding is 1 and the stride is 1. How wide is the output?
++ 32
+- 30
+- 16
+@ The formula
+> (32 + 2 − 3) // 1 + 1 = 32.
+? What does a stride of 2 do?
++ the result is 2 times smaller in each direction
+- the result has 2 times more channels
+- the filter becomes 2 times bigger
+@ Stride: go faster
+> The filter jumps 2 pixels at each step.
+? Why do we add zeros around the image?
++ so that the size stays, and the border is used too
+- to make the image darker
+- to have more channels
+@ The problem without padding
+> Without padding, each 3 × 3 filter removes 2 rows and 2 columns.
 
 ## Feature maps
 ### overview
@@ -331,6 +369,25 @@ assert [receptive_field(n) for n in (1, 2, 3, 10)] == [3, 5, 7, 21], f"After 1, 
 - Three loops: the filter f, the row i, the column j.
 - `(x[:, i:i + k, j:j + k] * W[f]).sum() + b[f]`: the sum adds the channels too.
 - Each new layer adds 2 pixels to the receptive field.
+### quiz
+? A layer has 16 filters. How many feature maps does it give?
++ 16
+- 3
+- 48
+@ A filter looks at all the channels
+> One filter gives one map, also when the input has 3 channels.
+? The photo becomes 2 times bigger. What happens to the number of weights of a convolution?
++ nothing
+- it is 4 times bigger
+- it is 2 times bigger
+@ Count the parameters
+> It depends on the filters and the channels, and not on the photo.
+? Why can the last layers find a full spot?
++ each of their pixels looks at a big zone of the photo
+- they have the biggest filters
+- they see the original photo
+@ Deeper means bigger zones
+> This zone is the receptive field. It grows with each layer.
 
 ## Pooling
 ### overview
@@ -440,6 +497,25 @@ assert (x == keep).all(), "You changed x."
 - With `h, w = height // size, width // size`, cut x: `x[:, :h * size, :w * size]`.
 - `.reshape(c, h, size, w, size).max(axis=(2, 4))` does the pooling without a loop. Loops are fine too.
 - For the backward: in each square, `np.argmax(square)` gives the place in a flat list. `divmod(place, 2)` gives the row and the column.
+### quiz
+? What does max pooling keep in each square of 2 × 2?
++ the biggest number
+- the mean
+- the first number
+@ Max pooling
+> It is the strongest signal of the zone.
+? How many weights has a pooling layer?
++ none
+- 4
+- one per channel
+@ Why do we use it?
+> It has nothing to learn.
+? What does global average pooling give?
++ one number per map
+- one number per pixel
+- one map per photo
+@ Global average pooling
+> Then the network accepts photos of any size.
 
 ## CNN architecture
 ### overview
@@ -589,6 +665,25 @@ assert l.item() < .3, f"The network cannot learn a very simple difference (red o
 - Write a function `block(a, b)` like in the course, with the channels 3 → 8 → 16 → 32.
 - In `forward`: `x = self.features(x)`, then `x = x.mean(dim=(2, 3))`, then the Linear layer.
 - `sum(p.numel() for p in model.parameters())`.
+### quiz
+? How do the shapes change from the start to the end of a CNN?
++ smaller maps, more channels
+- bigger maps, fewer channels
+- nothing changes
+@ Read the shapes
+> We lose the exact position, but we know more about what is there.
+? You change the size of the photos, and PyTorch says that the shapes cannot be multiplied. What do you change?
++ the number of inputs of the first Linear layer
+- the learning rate
+- the names of the classes
+@ Read the shapes
+> It must be channels × height × width at the end.
+? What is the usual order in a block?
++ convolution, batch norm, ReLU, pooling
+- pooling, ReLU, convolution, batch norm
+- softmax, convolution, pooling
+@ The typical block
+> Find the features first, and then make the maps smaller.
 
 ## Batch normalization
 ### overview
@@ -712,6 +807,25 @@ assert (x == keep).all(), "You changed x."
 - `x.mean(axis=(0, 2, 3))` and `x.var(axis=(0, 2, 3))` give one number per channel.
 - For the broadcasting, (C,) must become (C, 1, 1): `mean[:, None, None]`.
 - Choose the mean and the variance with an `if training`, then write the calculation only one time.
+### quiz
+? What does a batch norm do for each channel?
++ mean 0 and std 1, then a learned scale
+- it removes the channel
+- it keeps the biggest value
+@ The calculation
+> The two learned numbers let the network choose another scale.
+? You forget `model.eval()` for one photo. What is wrong?
++ the photo is compared only with itself
+- the photo is resized
+- nothing
+@ Training and prediction are different
+> In evaluation mode, the layer uses the moving averages of the training.
+? Which batch size is bad for a batch norm?
++ 2
+- 32
+- 64
+@ Practical points
+> Very small batches give bad means.
 
 ## Residual connections (ResNet)
 ### overview
@@ -834,3 +948,22 @@ assert all(p.grad is not None for p in b.parameters()), "Some layers are created
 - `self.main = nn.Sequential(...)` with the five layers. No ReLU at the end.
 - The condition for the simple case: `stride == 1 and inputs == outputs`.
 - `return torch.relu(self.main(x) + self.shortcut(x))`.
+### quiz
+? In `F(x) + x`, what does the block learn?
++ only what to change
+- to copy the input
+- the class of the photo
+@ The strange problem
+> To change nothing, F only has to give 0.
+? Why does the gradient pass well?
++ the + x adds 1 to the derivative
+- there are fewer layers
+- the learning rate is bigger
+@ The gradient has a free road
+> Even if the slope of F is almost 0, the 1 stays.
+? The block changes the number of channels. What do you do with x?
++ a convolution of 1 × 1
+- add it without any change
+- remove it
+@ When the shapes are different
+> You can only add two tensors with the same shape.

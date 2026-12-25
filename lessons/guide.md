@@ -8,7 +8,8 @@ Each lesson takes the same road. Some lessons do not have all the parts. Follow 
 3. **Course:** read, and press **Run** on each program. Then change a number, and guess the result before you run it again.
 4. **Solved exercise:** try it alone for 10 minutes. Then read the way of thinking, and only then the solution.
 5. **Your turn:** write the code, and press **Check**. When it is right, the lesson is ticked for you.
-6. **On your computer:** some lessons have this last part. It shows how to do the same thing with the real tools.
+6. **On your computer:** only in some lessons. It shows how to do the same thing with the real tools.
+7. **Quiz:** three or four short questions about the course. If an answer is wrong, you get a link to the exact part that you should read again. Then come back and try another answer.
 
 If an exercise does not work after 20 minutes, open one hint. If it still does not work, go back to the course. Do not go to the next lesson without the exercise: each one uses the one before.
 #### Two parts that you can read early

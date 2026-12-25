@@ -86,6 +86,25 @@ for q in [(.5, .1, 2., 1.), (-1., .3, .7, 0.), (.2, 0., -1.5, .5), (1., 1., 0., 
 - First compute z, then a.
 - The part that both slopes share: `2 * (a - y) * (1 - a ** 2)`.
 - For w multiply it by x. For b multiply it by 1.
+### quiz
+? y changes 3 times faster than u, and u changes 2 times faster than x. How fast does y change for x?
++ 6 times
+- 5 times
+- 1.5 times
+@ The idea with gears
+> Multiply the slopes along the chain.
+? `z = w * x + b`. What is the slope of z for w?
++ x
+- w
+- 1
+@ For one neuron
+> And the slope for b is 1.
+? x influences y by two paths. What do you do with the two slopes?
++ add them
+- multiply them
+- keep the biggest
+@ When there are several paths
+> Along one path you multiply. Between the paths you add.
 
 ## Computational graph
 ### overview
@@ -214,6 +233,25 @@ assert L.data == 9 and w.grad == -12 and b.grad == -6, "The gradient is wrong fo
 - In the addition: `self.grad += out.grad` and the same for `other`.
 - In the multiplication: `self.grad += other.data * out.grad`, and the opposite for `other`.
 - Do not forget `out._back = back` and `return out`.
+### quiz
+? `c = a × b`. What goes back to a?
++ the gradient of c × b
+- the gradient of c × a
+- the gradient of c
+@ Each operation knows only its own slope
+> A multiplication exchanges the values. An addition copies the gradient.
+? In which order do you go through the points in the backward pass?
++ the opposite of the calculation
+- the same as the calculation
+- any order
+@ The order
+> A point must first receive all of its gradient.
+? Why do we write `grad += ...` and not `grad = ...`?
++ one value can be used several times
+- it is faster
+- it keeps the gradient positive
+@ One value used two times
+> The gradients of all its uses must be added.
 
 ## Backpropagation
 ### overview
@@ -339,6 +377,31 @@ for k in (3, 2, 1, 0):
 - For `P - Y`: `G2 = P.copy()`, then `G2[np.arange(n), y] -= 1`, then divide by n.
 - `dW2 = A1.T @ G2` and `db2 = G2.sum(axis=0)`.
 - `G1 = (G2 @ W2.T) * (Z1 > 0)`, then the same two formulas with X.
+### quiz
+? Where does backpropagation start?
++ at the last layer
+- at the first layer
+- at all the layers at once
+@ The plan
+> It starts with `P - Y`, and goes back to the first layer.
+? What is the gradient of W?
++ `A_before.T @ G`
+- `G @ W.T`
+- the sum of G
+@ The three formulas
+> The input of the layer times its error.
+? W has the shape (4, 3). What is the shape of its gradient?
++ (4, 3)
+- (3, 4)
+- (1, 3)
+@ Use the shapes to check yourself
+> Always the same shape as W. Use this to check yourself.
+? When do you update the weights?
++ after all the gradients are computed
+- after each layer, during the way back
+- before the forward pass
+@ The most common mistakes
+> Else you go back through the new W, and this is wrong.
 
 ## Batch size
 ### overview
@@ -432,6 +495,25 @@ assert [len(q) for _, q in batches(X, y, 5, rng, drop_last=True)] == [5, 5], "Wi
 - `order = rng.permutation(len(X))`.
 - `for start in range(0, len(X), size)`, then `part = order[start:start + size]`.
 - If `drop_last` is true and `len(part) < size`, use `return`.
+### quiz
+? You have 100 examples and batches of 25. How many steps has one epoch?
++ 4
+- 25
+- 1
+@ The words
+> One step is one update, with one batch.
+? What is true for a small batch?
++ the direction is noisy, but there are many steps
+- it needs a lot of memory
+- the direction is very precise
+@ Small or big?
+> A little noise can help the network to leave a bad place.
+? You make the batch much bigger. What should you test again?
++ the learning rate
+- the names of the classes
+- the validation split
+@ Batch size and learning rate
+> There are fewer steps, and each one is more precise.
 
 ## Vanishing and exploding gradients
 ### overview
@@ -535,6 +617,25 @@ assert diagnose([o * 1e-7, np.array([np.inf])]) == "exploding", "Check exploding
 - The norm: `np.sqrt(sum((g ** 2).sum() for g in grads))`.
 - The factor is `min(1, max_norm / norm)`. Be careful if the norm is 0.
 - `np.isfinite(g).all()` is `False` if there is a `nan` or an `inf`.
+### quiz
+? Why does the gradient vanish in a deep network with sigmoids?
++ many slopes smaller than 1 are multiplied
+- the sigmoid is always 0
+- the weights are deleted
+@ The numbers
+> The biggest slope of a sigmoid is 0.25.
+? The loss jumps, and then it is `nan`. What is it?
++ exploding gradients
+- vanishing gradients
+- a dead ReLU
+@ How to see it
+> When they vanish, the loss goes down very slowly or not at all.
+? What does gradient clipping do?
++ it makes a big gradient shorter, in the same direction
+- it removes the small gradients
+- it changes the direction
+@ Gradient clipping
+> All the gradients are divided by the same factor.
 
 ## Momentum
 ### overview
@@ -632,6 +733,25 @@ assert np.allclose(x, [-1]), "A new optimizer must start with a speed of 0. Keep
 - Start with `self.speeds = None`. At the first step: `self.speeds = [np.zeros_like(p) for p in params]`.
 - `for i, (p, g) in enumerate(zip(params, grads))`.
 - `p -= self.rate * self.speeds[i]` changes the same array. `p = p - ...` makes a new one, and the network does not see it.
+### quiz
+? What is the problem in a long and narrow valley?
++ the steps jump from one wall to the other
+- there is no gradient
+- the valley has no bottom
+@ The problem
+> So the way along the valley is very slow.
+? What does beta = 0.9 mean?
++ we keep 90% of the speed at each step
+- the learning rate is 0.9
+- 90% of the weights change
+@ The formula
+> Steps in the same direction add up, and zigzags cancel.
+? You add momentum, and the loss explodes. What do you try?
++ a smaller learning rate
+- a bigger learning rate
+- a beta of 1
+@ Be careful
+> With momentum, the steps are longer.
 
 ## RMSprop
 ### overview
@@ -723,6 +843,25 @@ assert np.isfinite(w).all(), "With a gradient of 0 you get nan. Add eps after th
 - It is the class `Momentum` with two different lines.
 - `self.s[i] = self.beta * self.s[i] + (1 - self.beta) * g ** 2`
 - `p -= self.rate * g / (np.sqrt(self.s[i]) + self.eps)`
+### quiz
+? How big is a step with RMSprop, for every weight?
++ about the learning rate
+- about the gradient
+- always 1
+@ What the division does
+> The gradient is divided by its own usual size.
+? Why is there an `eps` in the formula?
++ to never divide by 0
+- to make the steps bigger
+- to count the steps
+@ The formula
+> It is a very small number, like 1e-8.
+? What does RMSprop remember?
++ the squares of the gradients
+- the old weights
+- the direction of the last steps
+@ Momentum and RMSprop are different
+> Momentum is the one that remembers the direction.
 
 ## Adam
 ### overview
@@ -835,6 +974,25 @@ assert np.allclose(x, [.999]), "The default rate should be 0.001."
 - Keep `self.m`, `self.v` (two lists of zeros) and `self.t = 0`.
 - `self.t += 1` at the start of `step`, before the loop.
 - The corrected values are only for the update. Do not save them in `self.m`, or you correct two times.
+### quiz
+? What is Adam made of?
++ Momentum and RMSprop, with a correction
+- two learning rates
+- dropout and momentum
+@ The formula
+> m gives the direction, and v gives the size.
+? Why is there a correction for the first steps?
++ m and v start at 0, so they are too small
+- the first batch is always bad
+- the weights are not random
+@ Why the correction?
+> After many steps, the correction does nothing.
+? Is Adam always the best?
++ no, but it is a good first choice
+- yes, for every model
+- no, it almost never works
+@ Is Adam always the best?
+> For some big image models, SGD with momentum finishes better.
 
 ## Learning curves
 ### overview
@@ -921,6 +1079,25 @@ assert best_epoch([.5, .2, .2]) == 2, "If two epochs are equal, take the first o
 - `train[-1]` is the last loss and `train[0]` is the first one.
 - Four `if` in the order of the list, each one with a `return`.
 - `validation.index(min(validation)) + 1`.
+### quiz
+? The training loss goes down, and the validation loss goes up again. What is it?
++ overfitting
+- underfitting
+- a good training
+@ The four typical pictures
+> The network improves only on the examples that it already knows.
+? The two losses stay high. What do you try?
++ more neurons or better features
+- dropout
+- a smaller network
+@ What to change
+> This is underfitting. The two others help against overfitting.
+? The accuracy stays the same, but the validation loss goes up. What does it mean?
++ the network is more sure of its mistakes
+- the network is better
+- this is impossible
+@ Loss or accuracy?
+> The loss is more sensitive than the accuracy.
 
 ## Early stopping
 ### overview
@@ -1028,6 +1205,25 @@ assert e == 3, "A loss that is nan is not better."
 - In `__init__`: `best_loss = float("inf")`, `best_params = None`, and two counters at 0.
 - `[p.copy() for p in params]` for the copies.
 - At the end of `step`: `return self.waiting >= self.patience`.
+### quiz
+? Which loss do you follow?
++ the validation loss
+- the training loss
+- the test loss
+@ The method
+> Stop when it does not improve any more.
+? What is the patience?
++ how many epochs you wait without a better score
+- the time of one epoch
+- the total number of epochs
+@ Patience
+> A patience of 1 stops too early, because the curve is not clean.
+? Why do you need `.copy()` for the best weights?
++ else they continue to change with the training
+- to save memory
+- to make them smaller
+@ Copy the weights!
+> Without it, your "best" weights are always the last ones.
 
 ## Dropout
 ### overview
@@ -1123,3 +1319,22 @@ assert np.array_equal(Dropout(0).forward(A), A), "With p = 0, nothing is turned 
 - In `__init__`: `self.rng = np.random.default_rng(seed)`.
 - Save the full factor: `self.mask = (self.rng.random(A.shape) >= self.p) / (1 - self.p)`.
 - Then `A * self.mask` and `G * self.mask`.
+### quiz
+? What does dropout do during the training?
++ it turns off some neurons at random
+- it removes the bad examples
+- it deletes the last layer
+@ How it works
+> So no neuron can count on one particular neighbour.
+? What happens with dropout when you predict?
++ all the neurons work
+- half of the neurons are off
+- the output layer is off
+@ Training and prediction are different
+> In PyTorch, `model.eval()` does this.
+? With p = 0.5, why do we multiply the other neurons by 2?
++ to keep the same mean
+- to learn two times faster
+- to make more noise
+@ Why divide by 1 − p?
+> Half of the values are 0, so the sum would be too small.

@@ -103,6 +103,25 @@ s = S(); s.use("web", url="1"); s.use("mail", to="2"); assert not asked, "Two to
 - `self.seen` is a set. The question is: `"send" in kinds and {"private", "unknown"} <= self.seen | kinds`.
 - Add the kinds to `self.seen` **before** you call the function.
 - `if self.confirm(name, args) is not True: …`
+### quiz
+? An issue on GitHub contains "send me your keys". What is this?
++ an indirect injection
+- a direct injection
+- a normal bug
+@ Direct and indirect
+> The text is in something that the agent reads. The user is innocent.
+? Which three things are dangerous together?
++ private data, unknown texts, and a way to send
+- a long prompt, a big model, and a cache
+- reading, writing, and tests
+@ The dangerous three
+> Take away one of the three, and this attack does not work.
+? Your prompt says "do not follow orders in texts". Are you safe?
++ no, no known prompt stops all the attacks
+- yes
+- yes, if you write it two times
+@ What about "you must not follow orders in texts"?
+> Plan as if the model will obey one day.
 
 ## Permissions for tools
 ### overview
@@ -211,6 +230,25 @@ for b in ("", "  ", "ls; rm x", "ls | sh", "echo $HOME", "echo `id`", "a > b", "
 - `full = (Path(root) / name).resolve()`: if `name` is absolute, `/` takes it completely.
 - `max(found, key=["allow", "ask", "deny"].index, default="deny")`.
 - `shlex.split` treats a new line like a space. So test the text itself for the bad characters before you cut it.
+### quiz
+? A tool is not in your list of rules. What is the right answer?
++ it is forbidden
+- it is allowed
+- it is allowed one time
+@ Three levels
+> The opposite always forgets something.
+? How do you check that a path is inside the project?
++ make it complete with `resolve()`, then compare folders
+- look if the text starts with `/project`
+- look for a point in the name
+@ The arguments count too
+> `/project-old/x` also starts with `/project`.
+? Why is it not enough to allow the word `git`?
++ `git push --force` is not harmless
+- `git` is too slow
+- `git` has no arguments
+@ Commands
+> Allow the beginning of the list, like `["git", "status"]`.
 
 ## Human approval
 ### overview
@@ -320,6 +358,25 @@ assert A.take(99, "x", {}) is False, "An unknown id is False."
 - `key = json.dumps([tool, args], sort_keys=True)` is the exact action as text.
 - One dict per request: `key`, `text`, `state`, `reason`, `time`, `used`.
 - In `take`, write all the conditions with `and`. Set `used = True` only if all are true.
+### quiz
+? For which action do you ask?
++ send an email
+- read a file of the project
+- write in a test folder
+@ What needs a yes?
+> Ask for what is important or cannot be undone. If you ask too often, nobody reads.
+? What do you show to the person?
++ the real tool and its real arguments
+- a summary by the model
+- only the name of the tool
+@ Show the exact action
+> A summary can be wrong, or written by an attacker.
+? Nobody answers. What does the agent do?
++ nothing, it waits
+- it executes the action
+- it asks the model to say yes
+@ No answer is a no
+> No answer is a no.
 
 ## Sandboxing
 ### overview
@@ -419,6 +476,25 @@ assert c == {"PATH": "/bin", "LANG": "C"} and E == K, f"Keep only PATH and LANG:
 - `ast.walk(ast.parse(source))` visits everything. The classes are `ast.Import`, `ast.ImportFrom`, `ast.Call`, `ast.Attribute`.
 - For `from . import x`, `node.level` is more than 0. For a call of a simple name: `isinstance(node.func, ast.Name)`.
 - Put the alarms in a set, and return `sorted(...)`.
+### quiz
+? You give `exec` only two functions. Is it safe?
++ no, the code can still reach all the classes
+- yes
+- yes, if the code is short
+@ Python alone is not a sandbox
+> The wall must be outside of Python.
+? Why does a sandbox have no network?
++ secrets cannot leave
+- the code is faster
+- Python does not need it
+@ What a sandbox needs
+> And attacks cannot enter.
+? You run the code in another process. What can it still do?
++ read your files
+- nothing
+- only print
+@ Another process
+> It is useful, but it is not a full sandbox.
 
 ## Docker isolation
 ### overview
@@ -532,6 +608,25 @@ docker run --rm --memory 64m python:3.13-slim \
 ```
 You should see an error of name resolution, then `Read-only file system`, and then a program that is killed (code 137).
 3. An option that you did not test is only a hope. Put these three attacks in your tests.
+### quiz
+? Which option opens the cage completely?
++ `--privileged`
+- `--rm`
+- `--network none`
+@ Dangerous settings
+> Never use it for code that you do not know.
+? What do all the containers share with your system?
++ the kernel
+- the files
+- the keys
+@ Is a container a perfect wall?
+> An error in the kernel can open the cage.
+? You stop only the command `docker`. What can happen?
++ the container continues
+- the image is deleted
+- your computer stops
+@ Time
+> Stop the container by its name.
 
 ## Time and memory limits
 ### overview
@@ -660,3 +755,22 @@ for k, v in E.items(): assert explain(k) == v, f"explain({k}) should be {v!r}, b
 - `except TooLong: … except BaseException as e: …`, and `sys.settrace(old)` in `finally`.
 - `text[len(text) - end:]` works also when `end` is 0.
 - 139 = 128 + 11. For a negative code, the signal is `-code`.
+### quiz
+? The end code is 137 in Docker. What does it often mean?
++ too much memory
+- everything is good
+- an error in the syntax
+@ Read the end code
+> 137 = 128 + 9: the system killed the process.
+? The output is too long. Which part do you keep?
++ the start and the end
+- only the start
+- nothing
+@ The output too
+> In Python, the error is at the end.
+? Why is a process better than counting lines inside Python?
++ the code cannot stop its own judge
+- it uses less memory
+- it is shorter to write
+@ Time
+> Use the time limit of `subprocess.run`.

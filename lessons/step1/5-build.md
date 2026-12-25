@@ -79,6 +79,25 @@ assert [list(v) for v in r] == [[1.0], [2.0]], "A row with a missing column must
 - Catch `FileNotFoundError`, then raise your own `ValueError`.
 - With `DictReader`, a missing column gives `None`. `float(None)` raises a `TypeError`, so catch both errors.
 - After the loop, test whether your list is empty.
+### quiz
+? What do you do before any training?
++ look for missing or impossible values, and draw the points
+- choose the learning rate
+- save the thetas
+@ Questions to answer before any training
+> A chart shows a strange point in one second.
+? Your evaluator gives an empty file. What should your program do?
++ show a clear message
+- show the long Python error
+- train with invented cars
+@ What can go wrong
+> Decide what happens in each bad case.
+? What is `model.py` for in this project?
++ the functions that both programs use
+- the data of the cars
+- the chart
+@ Prepare the folder
+> So you write the hypothesis one time only.
 
 ## Write the training program with gradient descent
 ### overview
@@ -149,6 +168,25 @@ assert np.all(np.isfinite(r)) and abs(r[0] + r[1] * 5 - 20) < 1e-6 and r[1] == 0
 - Turn the lists into arrays first: `np.array(kms, dtype=float)`.
 - Test `if std == 0` before you scale.
 - The rest is the `train_cars` exercise from the feature scaling lesson.
+### quiz
+? What comes just after the gradient descent?
++ convert the thetas back to normal km
+- scale the mileage
+- load the data again
+@ The plan of train.py
+> Then save them.
+? Why is `np.polyfit` not allowed?
++ it does everything alone
+- it is too slow
+- it gives a wrong line
+@ What the subject wants to see
+> But you can use it once, for yourself, to check your result.
+? The cost goes down, but the line is far from the points. Where do you look?
++ at the conversion back to km
+- at the name of the file
+- at the number of epochs
+@ How to find a bug
+> The training worked, so the mistake is after it.
 
 ## Save theta0 and theta1 to a file
 ### overview
@@ -231,6 +269,25 @@ for text in ("{oops", '{"theta0": 1}', "", "[]"):
 - `math.isfinite(x)` is False for `nan` and for infinite numbers.
 - `json.JSONDecodeError` is already a kind of `ValueError`.
 - A missing key raises a `KeyError`, and `[]["theta0"]` raises a `TypeError`. Catch both, and raise a `ValueError`.
+### quiz
+? Which thetas are the simplest to save?
++ the ones for normal km
+- the scaled ones alone
+- all the thetas of every epoch
+@ What to save
+> With the scaled ones, you must also save the mean and the std.
+? The file does not exist yet. Which thetas does the prediction use?
++ 0 and 0
+- 1 and 1
+- random ones
+@ Difficult cases
+> The subject wants a guess of 0 before the training.
+? theta1 is `nan` after the training. What do you do?
++ do not save it, the training failed
+- save it as 0
+- save it, the prediction will repair it
+@ Difficult cases
+> `math.isfinite` finds this problem.
 
 ## Write the program that asks for a mileage and gives a price
 ### overview
@@ -308,6 +365,25 @@ assert "Estimated price: 7680.00" in run("nan", "60000"), 'float("nan") works wi
 - Use `while True` with `try`, `except ValueError` and `break`.
 - `max(0, price)` gives 0 when the price is negative.
 - `nan` compared with anything is False. So test what is **good**: `if km >= 0:` accepts, everything else is refused. Also refuse `inf` with `math.isfinite`.
+### quiz
+? What type does `input()` return?
++ always text
+- a number if the user types a number
+- `None`
+@ Ask the user
+> Convert it with `float()`, inside a `try`.
+? The user types `abc`. What should the program do?
++ show a message and ask again
+- stop with an error
+- use 0
+@ Ask again until the answer is good
+> `float("abc")` gives a `ValueError`. Catch it, and stay in the loop.
+? Why must you also test for `nan` and `inf`?
++ `float("nan")` works without an error
+- `input()` refuses them
+- they are negative
+@ Decide before you code
+> They pass through `float()`, so you must refuse them yourself.
 
 ## Bonus: draw the regression line over the data
 ### overview
@@ -385,6 +461,25 @@ assert ax.get_xlabel() and ax.get_ylabel() and ax.get_title(), "Add both axis na
 ### hints
 - Build the two ends as in the solved exercise.
 - `plt.xlabel`, `plt.ylabel` and `plt.title`.
+### quiz
+? How do the data and the model look on a good chart?
++ points for the cars, a line for the model
+- a line for the cars, points for the model
+- two lines
+@ What a good chart has
+> Add the unit on each axis, and a legend.
+? What does a small vertical line between a point and the model show?
++ the error for this car
+- the slope
+- the mileage
+@ Show the errors too
+> The training makes the squares of these lines as small as possible.
+? Almost all the points are above the line. What does this say?
++ the line is not in the middle, so the model is not good yet
+- the model is perfect
+- the axes have no names
+@ What a good chart has
+> There should be about as many points above as below.
 
 ## Bonus: calculate the precision of your model
 ### overview
@@ -454,3 +549,22 @@ assert evaluate([1, 2], [5, 5], 0, 1)["r2"] is None, "When all prices are equal,
 - Turn the lists into arrays first.
 - One line for the errors, then one line for each of the three numbers.
 - Compute the "lazy" sum first, and test whether it is 0.
+### quiz
+? The RMSE is much bigger than the MAE. What do you look for?
++ a strange point with a big error
+- a missing file
+- a smaller learning rate
+@ Which numbers to show
+> The square gives a lot of weight to one very bad guess.
+? Which number is the average distance, without squares?
++ the MAE
+- the RMSE
+- R²
+@ Which numbers to show
+> A very bad guess changes the MAE less than the RMSE.
+? What does an R² of 0.7 mean?
++ the model explains 70% of the changes in the price
+- 70% of the prices are right
+- the price is wrong by 0.7
+@ Prepare your evaluation
+> Compare it with the lazy model that always says the average.

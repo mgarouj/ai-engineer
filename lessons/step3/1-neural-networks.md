@@ -78,6 +78,25 @@ assert z[1] <= 0, "NOT: with the input 1, the answer must be no. Try a negative 
 - `X @ w + b` is enough for the function.
 - For OR, the sums are 0, 1, 1 and 2. Only the 0 must finish below 0.
 - For NOT, the weight is negative and the bias is positive.
+### quiz
+? The inputs are 2 and 3, the weights are 1 and −1, and the bias is 4. What is z?
++ 3
+- 5
+- 9
+@ The formula
+> 2 × 1 + 3 × (−1) + 4 = 3.
+? What does a negative weight say?
++ this input pushes to "no"
+- this input is not used
+- the neuron has a bug
+@ The formula
+> A big positive weight pushes to "yes".
+? Why can one neuron not learn XOR?
++ no straight line separates the yes from the no
+- XOR needs more than two inputs
+- the bias is always 0
+@ One neuron is not enough
+> Two layers of neurons can do it.
 
 ## Activation functions: sigmoid, tanh, ReLU
 ### overview
@@ -170,6 +189,31 @@ for name, f, want in [("sigmoid", sigmoid, s), ("sigmoid_slope", sigmoid_slope, 
 - `np.maximum(0, z)` compares each value with 0. `np.max` is another function.
 - In `sigmoid_slope`, call your `sigmoid` once and keep the result.
 - `(z > 0).astype(float)` gives 1 and 0.
+### quiz
+? What happens in a network with no activation function?
++ all the layers together are only one straight line
+- it learns faster
+- it can learn only photos
+@ Why a curve is necessary
+> A line of a line is always a line.
+? What is ReLU of −3?
++ 0
+- −3
+- 3
+@ The three functions
+> ReLU keeps positive numbers, and gives 0 for the others.
+? When does a sigmoid neuron almost stop learning?
++ when z is far from 0
+- when z is 0
+- when the bias is small
+@ Their slopes
+> There its slope is almost 0. We say that it is saturated.
+? What is a dead ReLU?
++ a neuron that always gives 0 and never learns again
+- a neuron without a bias
+- a neuron of the output layer
+@ A dead ReLU
+> Its z is negative for every example, so its slope is always 0.
 
 ## Layers: input, hidden, output
 ### overview
@@ -262,6 +306,25 @@ assert can_connect([z(4, 2)]) is True, "One layer alone is always fine."
 - `zip(sizes, sizes[1:])` gives the pairs (4, 16), (16, 2).
 - A tuple with one element needs a comma: `(16,)`.
 - Two layers fit when `A.shape[1] == B.shape[0]`.
+### quiz
+? X has the shape (5, 4), and the layer has 16 neurons. What is the shape of W?
++ (4, 16)
+- (5, 16)
+- (16, 5)
+@ One layer is one matrix
+> (inputs, neurons). Then (5, 4) @ (4, 16) gives (5, 16).
+? How many parameters has a layer from 4 inputs to 3 neurons?
++ 15
+- 12
+- 7
+@ Count the parameters
+> 4 × 3 = 12 weights, and 3 biases.
+? What do the hidden layers do?
++ they build new features from the old ones
+- they hide the data
+- they only copy the inputs
+@ The three kinds
+> The input layer has no calculation, and the output layer gives the answer.
 
 ## Weight initialization
 ### overview
@@ -354,6 +417,25 @@ assert not np.array_equal(init_network([4, 16, 2], 5)[0][0], r[0][0]), "Another 
 - `rng = np.random.default_rng(seed)`, once, before the loop.
 - `rng.normal(0, size, (n_in, n_out))` gives normal values with the std `size`.
 - `np.zeros(n_out)` for b.
+### quiz
+? All the weights of a layer start at 0. What goes wrong?
++ all its neurons stay equal forever
+- the loss is 0 at once
+- the network has no output
+@ Why not zero?
+> They compute the same thing and receive the same correction.
+? The first weights are too big. What happens after many layers?
++ the numbers explode
+- the numbers disappear
+- nothing
+@ Why the size matters
+> With too small weights, the signal disappears.
+? Which rule is made for ReLU?
++ He
+- Xavier
+- zeros
+@ The two famous rules
+> The 2 in its formula is there because ReLU deletes about half of the values.
 
 ## Feedforward
 ### overview
@@ -458,6 +540,25 @@ for i, (W, b) in enumerate(L):
 - Start with `values = [X]`. In the loop, `values[-1]` is the output of the layer before.
 - `for i, (W, b) in enumerate(layers)` lets you know if it is the last one.
 - The last one is `i == len(layers) - 1`.
+### quiz
+? What does each layer do, in the right order?
++ multiply by W, add b, apply the activation
+- apply the activation, multiply by W, add b
+- add b, apply the activation, multiply by W
+@ The loop
+> The output of one layer is the input of the next one.
+? You must choose one class among four. Which last activation do you use?
++ softmax
+- ReLU
+- nothing
+@ The last layer is different
+> One neuron per class, and the probabilities add up to 1.
+? Why do we keep the output of every layer during the training?
++ the learning needs them
+- to print them
+- to make the prediction faster
+@ Keep the values in the middle
+> To predict, only the last one is needed.
 
 ## Softmax
 ### overview
@@ -549,6 +650,25 @@ assert np.array_equal(np.asarray(predict(np.array([[2., 1., -1.], [0., 5., 1.], 
 - `Z.max(axis=1, keepdims=True)` keeps a column, so the subtraction works row by row.
 - The same `axis=1, keepdims=True` for the sum.
 - `argmax(axis=1)` for `predict`.
+### quiz
+? What is true for the result of a softmax?
++ all the numbers are positive, and their sum is 1
+- the biggest number is always 1
+- the numbers are between −1 and 1
+@ The formula
+> The highest score receives the highest probability.
+? You add 100 to all the scores. What changes in the probabilities?
++ nothing
+- they are 100 times bigger
+- the smallest one wins
+@ Only the differences count
+> Only the differences count.
+? How do you avoid `nan` with very big scores?
++ subtract the biggest score first
+- divide the scores by 2
+- remove the biggest class
+@ The overflow problem
+> The biggest becomes 0, and nothing explodes.
 
 ## Cross-entropy loss
 ### overview
@@ -656,3 +776,22 @@ assert np.allclose(g, (P - np.eye(3)[y]) / 3), "The gradient is (P - Y) / n, whe
 - `P[np.arange(len(y)), y]` picks one value per row.
 - `np.clip(values, 1e-15, 1)` before the log.
 - For Y: copy P, remove 1 at the positions of the right classes, then divide by `len(y)`.
+### quiz
+? Which probability does the cross-entropy look at?
++ the one of the right class
+- the biggest one
+- the smallest one
+@ One example
+> Then it takes −log of it.
+? What is the slope of the loss for the scores?
++ `P - Y`
+- `P * Y`
+- `log(P)`
+@ A beautiful surprise
+> Probability minus truth, for softmax with cross-entropy.
+? There are 10 classes, and the training has not started. Which loss is normal?
++ about 2.3
+- about 0
+- about 10
+@ A first check
+> log(10) = 2.3. If it is very different, look for a bug.

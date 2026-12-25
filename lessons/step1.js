@@ -49,6 +49,38 @@ Object.assign(LESSONS, {
 "<code>distance</code> is a text. Turn it into a number with <code>float(distance)</code>.",
 "Speed is the distance divided by the time.",
 "For 1 decimal, use an f-string with <code>:.1f</code>."
+],
+"quiz": [
+{
+"q": "What does <code>price = 8000</code> do?",
+"right": "it makes the name <code>price</code> point to 8000",
+"wrong": [
+"it asks if <code>price</code> is equal to 8000",
+"it creates a type with the name <code>price</code>"
+],
+"see": 0,
+"why": "One <code>=</code> gives a value to a name. To ask if two values are equal, write <code>==</code>."
+},
+{
+"q": "What is the result of <code>7 // 2</code>?",
+"right": "<code>3</code>",
+"wrong": [
+"<code>3.5</code>",
+"<code>1</code>"
+],
+"see": 1,
+"why": "<code>//</code> divides and drops the decimals. <code>7 / 2</code> is 3.5, and <code>7 % 2</code> is 1."
+},
+{
+"q": "What does <code>&quot;5&quot; + 1</code> do?",
+"right": "it stops with an error",
+"wrong": [
+"it gives <code>6</code>",
+"it gives <code>&quot;51&quot;</code>"
+],
+"see": 2,
+"why": "Text and numbers do not mix. Convert first: <code>int(&quot;5&quot;) + 1</code>."
+}
 ]
 },
 "ft_linear_regression::Python::Lists, tuples, dicts, sets": {
@@ -115,6 +147,48 @@ Object.assign(LESSONS, {
 "<code>cars[-1]</code> is the last tuple. The price is at position 1 inside it.",
 "You can write the dict by hand first. A shorter way is <code>dict(cars)</code>, because it is a list of pairs.",
 "Put the prices in a set, then use <code>len()</code>."
+],
+"quiz": [
+{
+"q": "<code>prices = [9100, 8450, 7700]</code>. What is <code>prices[-1]</code>?",
+"right": "<code>7700</code>",
+"wrong": [
+"<code>9100</code>",
+"an error"
+],
+"see": 0,
+"why": "Negative positions count from the end, so -1 is the last value."
+},
+{
+"q": "<code>car</code> is a dict without the key <code>&quot;year&quot;</code>. What does <code>car.get(&quot;year&quot;, &quot;unknown&quot;)</code> give?",
+"right": "<code>&quot;unknown&quot;</code>",
+"wrong": [
+"an error",
+"<code>&quot;year&quot;</code>"
+],
+"see": 2,
+"why": "<code>get</code> gives your second value when the key is missing. <code>car[&quot;year&quot;]</code> would stop with an error."
+},
+{
+"q": "What is <code>len({&quot;red&quot;, &quot;blue&quot;, &quot;red&quot;})</code>?",
+"right": "<code>2</code>",
+"wrong": [
+"<code>3</code>",
+"<code>1</code>"
+],
+"see": 3,
+"why": "A set keeps each value one time only."
+},
+{
+"q": "<code>b = a</code>, and <code>a</code> is a list. Then you write <code>b.append(5)</code>. What happens to <code>a</code>?",
+"right": "<code>a</code> has the 5 too",
+"wrong": [
+"<code>a</code> does not change",
+"<code>a</code> becomes empty"
+],
+"see": 4,
+"why": "Both names point to the same list. Use <code>a.copy()</code> for a real copy."
+}
 ]
 },
 "ft_linear_regression::Python::Loops and comprehensions": {
@@ -184,6 +258,48 @@ Object.assign(LESSONS, {
 "<code>zip(guess, real)</code> gives you both numbers together.",
 "For <code>total_square</code>, use an accumulator that starts at 0, and add <code>e * e</code>.",
 "<code>abs(e)</code> removes the minus sign, so one test covers both sides."
+],
+"quiz": [
+{
+"q": "How does Python know which lines are inside a loop?",
+"right": "from the spaces at the start of the line",
+"wrong": [
+"from the braces <code>{ }</code>",
+"from an empty line after the loop"
+],
+"see": 0,
+"why": "The indentation, 4 spaces, says what is inside."
+},
+{
+"q": "Which numbers does <code>range(3)</code> give?",
+"right": "0, 1, 2",
+"wrong": [
+"1, 2, 3",
+"0, 1, 2, 3"
+],
+"see": 1,
+"why": "It starts at 0 and stops before 3."
+},
+{
+"q": "When does a <code>while</code> loop never end?",
+"right": "when its condition never becomes false",
+"wrong": [
+"when the list is empty",
+"when there is no <code>else</code>"
+],
+"see": 2,
+"why": "Something inside the loop must change the condition."
+},
+{
+"q": "What is <code>[p * 2 for p in [1, 5, 8] if p &gt; 4]</code>?",
+"right": "<code>[10, 16]</code>",
+"wrong": [
+"<code>[2, 10, 16]</code>",
+"<code>[5, 8]</code>"
+],
+"see": 4,
+"why": "First keep the values over 4, then double them."
+}
 ]
 },
 "ft_linear_regression::Python::Functions and arguments": {
@@ -240,6 +356,48 @@ Object.assign(LESSONS, {
 "hints": [
 "First compute the price and keep it in a variable.",
 "Then use <code>if</code> to test whether it is below 0."
+],
+"quiz": [
+{
+"q": "When does the code inside a function run?",
+"right": "when you call the function",
+"wrong": [
+"when Python reads <code>def</code>",
+"when the program ends"
+],
+"see": 0,
+"why": "<code>def</code> only defines it. The parentheses in <code>predict(60000)</code> run it."
+},
+{
+"q": "A function prints a result but has no <code>return</code>. What is in <code>a = show(5)</code>?",
+"right": "<code>None</code>",
+"wrong": [
+"the printed number",
+"<code>0</code>"
+],
+"see": 1,
+"why": "<code>print</code> shows a value to a person. Only <code>return</code> gives it back to the program."
+},
+{
+"q": "<code>def train(data, rate=0.1)</code>. What happens with <code>train(rows)</code>?",
+"right": "it runs, and <code>rate</code> is 0.1",
+"wrong": [
+"an error, because <code>rate</code> is missing",
+"it runs, and <code>rate</code> is <code>None</code>"
+],
+"see": 2,
+"why": "An argument with a default value can be left out."
+},
+{
+"q": "You create a variable inside a function. Can you use it after the function ends?",
+"right": "no, it is gone",
+"wrong": [
+"yes, everywhere in the file",
+"yes, but only one time"
+],
+"see": 3,
+"why": "It is local: it lives only inside the function."
+}
 ]
 },
 "ft_linear_regression::Python::Type hints": {
@@ -299,6 +457,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Test for the empty list first. If you divide by <code>len([])</code>, you divide by zero.",
 "<code>if not values:</code> is true for an empty list."
+],
+"quiz": [
+{
+"q": "In <code>def total(prices: list[float]) -&gt; float:</code>, what does <code>-&gt; float</code> say?",
+"right": "the function gives back a float",
+"wrong": [
+"the function receives a float",
+"the prices are changed into floats"
+],
+"see": 0,
+"why": "The part after <code>-&gt;</code> is the type of the result."
+},
+{
+"q": "A function returns a price, or <code>None</code> if the car is unknown. Which hint is right?",
+"right": "<code>float | None</code>",
+"wrong": [
+"<code>float</code>",
+"<code>None</code>"
+],
+"see": 2,
+"why": "<code>|</code> means \"or\", so the reader knows that the value can be missing."
+},
+{
+"q": "<code>def double(x: int)</code>. What does Python do with <code>double(&quot;ha&quot;)</code>?",
+"right": "it runs the function without checking the hint",
+"wrong": [
+"it stops with a type error at the call",
+"it changes \"ha\" into a number"
+],
+"see": 3,
+"why": "Hints are for people and for your editor. <code>mypy</code> finds this mistake."
+}
 ]
 },
 "ft_linear_regression::Python::Modules and imports": {
@@ -355,6 +545,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>statistics.mean(values)</code> and <code>statistics.median(values)</code> do the work.",
 "Build the dict directly after <code>return</code>: <code>{&quot;mean&quot;: ..., &quot;median&quot;: ...}</code>."
+],
+"quiz": [
+{
+"q": "How do you use the function <code>predict</code> of your file <code>model.py</code>?",
+"right": "<code>from model import predict</code>",
+"wrong": [
+"<code>from model.py import predict</code>",
+"<code>import predict from model</code>"
+],
+"see": 1,
+"why": "Write the name of the file without <code>.py</code>."
+},
+{
+"q": "When does the code under <code>if __name__ == &quot;__main__&quot;:</code> run?",
+"right": "only when you start this file yourself",
+"wrong": [
+"only when another file imports it",
+"always, at every import"
+],
+"see": 2,
+"why": "An import runs the whole file, so this line protects your <code>main()</code>."
+},
+{
+"q": "Why is <code>random.py</code> a bad name for your own file?",
+"right": "Python imports your file instead of the real module",
+"wrong": [
+"names of files cannot be English words",
+"the file becomes slower to import"
+],
+"see": 3,
+"why": "Never give your file the name of a module that you use."
+}
 ]
 },
 "ft_linear_regression::Python::venv and pip": {
@@ -422,6 +644,38 @@ Object.assign(LESSONS, {
 ],
 "hints": [
 "All four commands are in the course above. Try to write them from memory first."
+],
+"quiz": [
+{
+"q": "You open a new terminal. What must you do before you use the packages of your project?",
+"right": "turn on the venv with <code>source .venv/bin/activate</code>",
+"wrong": [
+"create the venv again",
+"install all the packages again"
+],
+"see": 1,
+"why": "You create it once, but you turn it on in each new terminal."
+},
+{
+"q": "What is in <code>requirements.txt</code>?",
+"right": "the list of the packages with their versions",
+"wrong": [
+"the code of the packages",
+"the subject of the project"
+],
+"see": 3,
+"why": "<code>pip freeze</code> writes it, and <code>pip install -r</code> reads it."
+},
+{
+"q": "What do you commit to git?",
+"right": "<code>requirements.txt</code>, but not <code>.venv</code>",
+"wrong": [
+"<code>.venv</code>, but not <code>requirements.txt</code>",
+"both of them"
+],
+"see": 4,
+"why": "<code>.venv</code> is big, and everybody can create it again from the list."
+}
 ]
 },
 "ft_linear_regression::Python::Reading files and CSV": {
@@ -482,6 +736,38 @@ Object.assign(LESSONS, {
 "Start with two empty lists before the loop, and <code>append</code> to each one.",
 "Use <code>path</code> inside <code>open()</code>, not the text <code>&quot;cars.csv&quot;</code>.",
 "<code>return kms, prices</code> gives back both lists."
+],
+"quiz": [
+{
+"q": "You read the line <code>60000,7700</code> from a file and cut it at the comma. What type are the two values?",
+"right": "text",
+"wrong": [
+"int",
+"float"
+],
+"see": 1,
+"why": "Everything from a file is text. Convert it before any maths."
+},
+{
+"q": "What does <code>with open(...)</code> do for you?",
+"right": "it closes the file, even after an error",
+"wrong": [
+"it converts the numbers",
+"it creates a copy of the file"
+],
+"see": 0,
+"why": "You do not need <code>close()</code>."
+},
+{
+"q": "<code>result.txt</code> has 10 lines. You open it with <code>&quot;w&quot;</code> and write one line. What is in it now?",
+"right": "only the new line",
+"wrong": [
+"11 lines",
+"the 10 old lines"
+],
+"see": 3,
+"why": "<code>&quot;w&quot;</code> erases the old content. <code>&quot;a&quot;</code> adds at the end."
+}
 ]
 },
 "ft_linear_regression::Python::Exceptions": {
@@ -541,6 +827,48 @@ Object.assign(LESSONS, {
 "hints": [
 "Two things can happen: the conversion fails, or the number is negative. Handle them separately.",
 "If you <code>raise ValueError</code> inside the <code>try</code>, your own <code>except</code> catches it. Test for the negative number <strong>after</strong> the try block."
+],
+"quiz": [
+{
+"q": "The second line of a <code>try</code> block fails. What happens to the third line?",
+"right": "it is skipped, and Python jumps to <code>except</code>",
+"wrong": [
+"it runs before <code>except</code>",
+"it runs after <code>except</code>"
+],
+"see": 0,
+"why": "The rest of the <code>try</code> block never runs."
+},
+{
+"q": "Which error does <code>float(&quot;hi&quot;)</code> give?",
+"right": "<code>ValueError</code>",
+"wrong": [
+"<code>TypeError</code>",
+"<code>KeyError</code>"
+],
+"see": 1,
+"why": "The type is right, a text, but its value is not a number."
+},
+{
+"q": "Why should you not write <code>except:</code> alone?",
+"right": "it also hides your own mistakes",
+"wrong": [
+"it is slower",
+"it works only with files"
+],
+"see": 2,
+"why": "Catch only the error that you expect."
+},
+{
+"q": "Your function receives a mileage of -5. What is <code>raise</code> for here?",
+"right": "it stops with a clear error for the caller",
+"wrong": [
+"it changes -5 into 5",
+"it prints a warning and continues"
+],
+"see": 3,
+"why": "Raise an error when your function cannot work with a value."
+}
 ]
 },
 "ft_linear_regression::Python::Classes and objects": {
@@ -594,6 +922,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Write <code>__init__(self)</code> and put the two zeros there.",
 "Every method starts with <code>self</code>, and you read the parameters with <code>self.theta0</code>."
+],
+"quiz": [
+{
+"q": "What is <code>self</code> inside a method?",
+"right": "the object itself",
+"wrong": [
+"the class of the object",
+"the first argument that you write in the call"
+],
+"see": 0,
+"why": "It is like <code>this</code>. Python gives it to the method for you."
+},
+{
+"q": "You create two cars, <code>a</code> and <code>b</code>, and you change <code>a.km</code>. What happens to <code>b.km</code>?",
+"right": "nothing, each object has its own",
+"wrong": [
+"it changes too",
+"it is deleted"
+],
+"see": 0,
+"why": "<code>self.km</code> belongs to one object."
+},
+{
+"q": "Where does a model keep what it has learned?",
+"right": "in the values of <code>self</code>",
+"wrong": [
+"in the name of the class",
+"in local variables of <code>fit</code>"
+],
+"see": 1,
+"why": "The training changes the parameters in <code>self</code>, so <code>predict</code> can use them later."
+}
 ]
 },
 "ft_linear_regression::Data tools::Jupyter notebooks": {
@@ -646,6 +1006,38 @@ Object.assign(LESSONS, {
 ],
 "hints": [
 "Write the value of <code>total</code> after every single run, one line each."
+],
+"quiz": [
+{
+"q": "You run the cell <code>prices.append(6900)</code> two times. What is in the list?",
+"right": "the price 6900 two times",
+"wrong": [
+"the price 6900 one time",
+"an error"
+],
+"see": 3,
+"why": "Each run changes the memory, even if the page looks the same."
+},
+{
+"q": "A result looks strange. What is the first thing to do?",
+"right": "Restart and Run All",
+"wrong": [
+"delete the last cell",
+"copy the code into a new cell"
+],
+"see": 3,
+"why": "Then the memory follows the order of the page again."
+},
+{
+"q": "Where should the final program of your project be?",
+"right": "in <code>.py</code> files",
+"wrong": [
+"in one notebook",
+"in text cells"
+],
+"see": 4,
+"why": "A notebook is good to explore. Code to import and to give to 42 goes in <code>.py</code> files."
+}
 ]
 },
 "ft_linear_regression::Data tools::NumPy arrays and shapes": {
@@ -706,6 +1098,38 @@ Object.assign(LESSONS, {
 "<code>cars.shape</code> is a tuple, so you can write <code>n_cars, n_columns = cars.shape</code>.",
 "<code>cars[:, 2] &gt; 5</code> tells you which rows to keep.",
 "Take the km column, then use <code>reshape(-1, 1)</code>."
+],
+"quiz": [
+{
+"q": "An array of cars has the shape <code>(100, 3)</code>. What does it mean?",
+"right": "100 cars with 3 features",
+"wrong": [
+"3 cars with 100 features",
+"300 cars"
+],
+"see": 1,
+"why": "The shape is (rows, columns). One row is one example."
+},
+{
+"q": "An array has 6 numbers. What is the shape of <code>a.reshape(-1, 1)</code>?",
+"right": "<code>(6, 1)</code>",
+"wrong": [
+"<code>(1, 6)</code>",
+"<code>(6,)</code>"
+],
+"see": 2,
+"why": "-1 means \"find this size for me\". With one column, there must be 6 rows."
+},
+{
+"q": "<code>p = np.array([9100, 7700, 6900])</code>. What is <code>p[p &gt; 7000]</code>?",
+"right": "the values 9100 and 7700",
+"wrong": [
+"True, True, False",
+"the positions 0 and 1"
+],
+"see": 3,
+"why": "<code>p &gt; 7000</code> gives True or False, and <code>p[...]</code> keeps the True ones."
+}
 ]
 },
 "ft_linear_regression::Data tools::Vectorized operations": {
@@ -768,6 +1192,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>t0 + t1 * km</code> gives all the predictions at once.",
 "Multiply the errors by <code>km</code>, position by position, then take the mean."
+],
+"quiz": [
+{
+"q": "What is <code>np.array([1, 2]) * 2</code>?",
+"right": "<code>[2, 4]</code>",
+"wrong": [
+"<code>[1, 2, 1, 2]</code>",
+"an error"
+],
+"see": 0,
+"why": "An array multiplies each number. A Python list would repeat itself."
+},
+{
+"q": "A table has the shape (3, 2). What is the shape of <code>table.sum(axis=0)</code>?",
+"right": "<code>(2,)</code>",
+"wrong": [
+"<code>(3,)</code>",
+"<code>(3, 2)</code>"
+],
+"see": 2,
+"why": "<code>axis=0</code> makes the rows disappear: one sum per column stays."
+},
+{
+"q": "Why is a vectorized operation faster than your loop?",
+"right": "the loop runs in compiled C code",
+"wrong": [
+"NumPy skips some of the values",
+"the numbers become smaller"
+],
+"see": 3,
+"why": "There is still a loop, but not a slow Python one."
+}
 ]
 },
 "ft_linear_regression::Data tools::Broadcasting": {
@@ -830,6 +1286,38 @@ Object.assign(LESSONS, {
 "hints": [
 "For <code>bonus</code>, add the array <code>np.array([1, 2, 0])</code>. Its shape (3,) matches the 3 columns.",
 "For <code>share</code>, you need one total per row, with the shape (2, 1). Use <code>sum(axis=1, keepdims=True)</code>."
+],
+"quiz": [
+{
+"q": "Can NumPy add the shapes (3, 2) and (2,)?",
+"right": "yes, the row is repeated 3 times",
+"wrong": [
+"no, they have different sizes",
+"yes, but the result has the shape (2,)"
+],
+"see": 0,
+"why": "Align the shapes on the right: 2 and 2 are equal, and a missing number counts as 1."
+},
+{
+"q": "You want to subtract the maximum of each row. What does <code>keepdims=True</code> give you?",
+"right": "a column with the shape (3, 1)",
+"wrong": [
+"a row with the shape (3,)",
+"a copy of the table"
+],
+"see": 2,
+"why": "With (3, 1), each maximum meets its own row."
+},
+{
+"q": "<code>real</code> has the shape (3,) and <code>guess</code> has the shape (3, 1). What is the shape of <code>guess - real</code>?",
+"right": "(3, 3), without any error",
+"wrong": [
+"(3,)",
+"NumPy stops with an error"
+],
+"see": 3,
+"why": "This is the dangerous case: the result looks normal, but it is wrong. Print the shapes."
+}
 ]
 },
 "ft_linear_regression::Data tools::Pandas DataFrame": {
@@ -896,6 +1384,38 @@ Object.assign(LESSONS, {
 "<code>len(df)</code> gives the number of rows.",
 "<code>df[&quot;price&quot;].idxmin()</code> gives the row number of the lowest price. Then use <code>df.loc[row, &quot;km&quot;]</code>.",
 "A True counts as 1, so <code>sum()</code> on a True/False column counts the True values."
+],
+"quiz": [
+{
+"q": "You receive a new CSV. What do you do first?",
+"right": "load it and look at <code>head</code>, <code>shape</code> and <code>describe</code>",
+"wrong": [
+"train a model on it",
+"convert it to NumPy"
+],
+"see": 0,
+"why": "Always look at a new dataset before anything else."
+},
+{
+"q": "What does <code>df[df[&quot;km&quot;] &lt; 50000]</code> give?",
+"right": "the rows with less than 50000 km",
+"wrong": [
+"the column <code>km</code>",
+"True or False for each row"
+],
+"see": 1,
+"why": "The condition gives True or False, and <code>df[...]</code> keeps the True rows."
+},
+{
+"q": "What is <code>NaN</code> in a DataFrame?",
+"right": "a missing value",
+"wrong": [
+"the number zero",
+"a text"
+],
+"see": 3,
+"why": "Drop the row or fill the hole before you train."
+}
 ]
 },
 "ft_linear_regression::Data tools::Matplotlib: scatter and line plots": {
@@ -956,6 +1476,38 @@ Object.assign(LESSONS, {
 "<code>plt.scatter(df[&quot;km&quot;], df[&quot;price&quot;], label=&quot;cars&quot;)</code>",
 "Make the x values of the line with <code>np.linspace(0, 200000, 50)</code>, then compute y from them.",
 "<code>plt.legend()</code> shows the names you gave with <code>label=</code>."
+],
+"quiz": [
+{
+"q": "You have 100 cars with a mileage and a price. Which chart shows the data?",
+"right": "<code>scatter</code>, one point per car",
+"wrong": [
+"<code>plot</code>, a line through all the cars",
+"no chart, only the mean"
+],
+"see": 0,
+"why": "Points are for data. A line is for a model, or for something that changes over time."
+},
+{
+"q": "How do you put the points and the line of the model on the same chart?",
+"right": "call both functions before <code>show()</code>",
+"wrong": [
+"call <code>show()</code> between them",
+"save two files"
+],
+"see": 1,
+"why": "Everything that you draw before <code>show()</code> shares one chart."
+},
+{
+"q": "When do you call <code>plt.savefig(&quot;cars.png&quot;)</code>?",
+"right": "before <code>plt.show()</code>",
+"wrong": [
+"after <code>plt.show()</code>",
+"before you draw the points"
+],
+"see": 3,
+"why": "Save the chart when it is drawn, but before it is shown."
+}
 ]
 },
 "ft_linear_regression::Maths::Linear function: slope and intercept": {
@@ -1006,6 +1558,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Take the values out first: <code>x1, y1 = p1</code>.",
 "Test for <code>x1 == x2</code> before you divide."
+],
+"quiz": [
+{
+"q": "<code>price = 10000 - 0.04 * km</code>. What does -0.04 mean?",
+"right": "each km removes 0.04 from the price",
+"wrong": [
+"a car with 0 km costs 0.04",
+"the price goes down by 4% per km"
+],
+"see": 0,
+"why": "It is the slope: how much y changes when x grows by 1."
+},
+{
+"q": "The slope is 0. How does the line look?",
+"right": "flat",
+"wrong": [
+"vertical",
+"it goes down"
+],
+"see": 0,
+"why": "x changes nothing, so y stays the same."
+},
+{
+"q": "A line passes through (0, 5) and (2, 9). What is its slope?",
+"right": "2",
+"wrong": [
+"4",
+"5"
+],
+"see": 1,
+"why": "y changed by 4 and x changed by 2: 4 / 2 = 2."
+}
 ]
 },
 "ft_linear_regression::Maths::Mean, variance, standard deviation": {
@@ -1056,6 +1640,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>variance</code> can call your <code>mean</code>. Call it once, before the loop.",
 "<code>std</code> can call your <code>variance</code>. The square root is <code>** 0.5</code>."
+],
+"quiz": [
+{
+"q": "Two lists have the same mean. What do you know?",
+"right": "only that they have the same center",
+"wrong": [
+"that they have the same std",
+"that they have the same values"
+],
+"see": 0,
+"why": "The std says how far the values are from the mean."
+},
+{
+"q": "Why do we square the distances to the mean?",
+"right": "else they always add up to 0",
+"wrong": [
+"to make the result smaller",
+"to get the same unit as the data"
+],
+"see": 2,
+"why": "The positive and the negative distances cancel each other."
+},
+{
+"q": "<code>np.std(x)</code> and <code>df.std()</code> give slightly different numbers. Why?",
+"right": "NumPy divides by n, and Pandas by n − 1",
+"wrong": [
+"Pandas ignores the first row",
+"one of them has a bug"
+],
+"see": 3,
+"why": "This is normal. n − 1 is for a small sample of something bigger."
+}
 ]
 },
 "ft_linear_regression::Maths::Vectors and dot product": {
@@ -1118,6 +1734,38 @@ Object.assign(LESSONS, {
 "hints": [
 "An accumulator that starts at 0, and <code>zip(a, b)</code>.",
 "<code>[1] + features</code> builds a new list with the 1 in front."
+],
+"quiz": [
+{
+"q": "What is <code>[1, 2] · [3, 4]</code>?",
+"right": "11",
+"wrong": [
+"[3, 8]",
+"10"
+],
+"see": 0,
+"why": "1 × 3 + 2 × 4 = 11. A dot product is one number."
+},
+{
+"q": "Why do we put a 1 in front of the mileage?",
+"right": "so that theta0 is multiplied by 1",
+"wrong": [
+"to count the cars",
+"to make the mileage smaller"
+],
+"see": 1,
+"why": "Then the full prediction is one dot product."
+},
+{
+"q": "The dot product of two vectors is 0. What does it mean?",
+"right": "they are perpendicular",
+"wrong": [
+"they are the same",
+"they go in opposite directions"
+],
+"see": 2,
+"why": "Positive: same direction. Negative: opposite directions."
+}
 ]
 },
 "ft_linear_regression::Maths::Matrix multiplication": {
@@ -1187,6 +1835,48 @@ Object.assign(LESSONS, {
 "<code>np.ones(X.shape[0])</code> makes one 1 per house.",
 "<code>np.column_stack([ones, X])</code> puts the column in front.",
 "Check the shapes: (3, 3) @ (3,) gives (3,)."
+],
+"quiz": [
+{
+"q": "What is the shape of (5, 3) @ (3, 2)?",
+"right": "(5, 2)",
+"wrong": [
+"(3, 3)",
+"it is not possible"
+],
+"see": 0,
+"why": "The two numbers in the middle are equal and disappear. The outside numbers stay."
+},
+{
+"q": "What is the difference between <code>A * B</code> and <code>A @ B</code>?",
+"right": "<code>*</code> works position by position, <code>@</code> takes rows with columns",
+"wrong": [
+"there is none",
+"<code>@</code> is only for vectors"
+],
+"see": 1,
+"why": "The two results are different, even for the same matrices."
+},
+{
+"q": "<code>A</code> has the shape (2, 3). What is the shape of <code>A.T</code>?",
+"right": "(3, 2)",
+"wrong": [
+"(2, 3)",
+"(6,)"
+],
+"see": 2,
+"why": "<code>.T</code> turns the rows into columns."
+},
+{
+"q": "What is one row of <code>X</code> in <code>X @ theta</code>?",
+"right": "one car, with a 1 in front",
+"wrong": [
+"one feature of all the cars",
+"one theta"
+],
+"see": 3,
+"why": "So one multiplication gives the price of every car."
+}
 ]
 },
 "ft_linear_regression::Maths::Derivative": {
@@ -1237,6 +1927,48 @@ Object.assign(LESSONS, {
 "hints": [
 "A function can be an argument: inside <code>slope</code>, just write <code>f(x + h)</code>.",
 "3x² gives 3 · 2x. 2x gives 2. 7 gives 0."
+],
+"quiz": [
+{
+"q": "What does the derivative tell you at one point of a curve?",
+"right": "the slope of the curve at this point",
+"wrong": [
+"the height of the curve",
+"the lowest point of the curve"
+],
+"see": 0,
+"why": "On a curve, the slope is different at each point."
+},
+{
+"q": "What is the derivative of <code>4x²</code>?",
+"right": "<code>8x</code>",
+"wrong": [
+"<code>4x</code>",
+"<code>8x²</code>"
+],
+"see": 1,
+"why": "The number in front stays, and x² gives 2x."
+},
+{
+"q": "What is the derivative of <code>(3x + 1)²</code>?",
+"right": "<code>6 · (3x + 1)</code>",
+"wrong": [
+"<code>2 · (3x + 1)</code>",
+"<code>3 · (3x + 1)</code>"
+],
+"see": 2,
+"why": "Outside: 2 · (3x + 1). Times inside: 3."
+},
+{
+"q": "The derivative is positive. Where do you go to make the function smaller?",
+"right": "to the left",
+"wrong": [
+"to the right",
+"nowhere, you are at the bottom"
+],
+"see": 3,
+"why": "To go down, always move in the opposite direction of the derivative."
+}
 ]
 },
 "ft_linear_regression::Maths::Partial derivative": {
@@ -1282,6 +2014,38 @@ Object.assign(LESSONS, {
 "Compute <code>error = t0 + t1 * x - y</code> first, in both functions.",
 "The outside of the square gives <code>2 * error</code>.",
 "For t1, multiply by what is in front of t1 in the formula."
+],
+"quiz": [
+{
+"q": "You compute the partial derivative for a. What do you do with b?",
+"right": "treat it as a constant",
+"wrong": [
+"put it at 0",
+"change it by the same amount"
+],
+"see": 0,
+"why": "Freeze all the others, and look at one parameter only."
+},
+{
+"q": "<code>f(a, b) = a² + 3ab</code>. What is the partial derivative for b?",
+"right": "<code>3a</code>",
+"wrong": [
+"<code>2a + 3b</code>",
+"<code>3b</code>"
+],
+"see": 0,
+"why": "a² has no b, so it gives 0. 3ab gives 3a."
+},
+{
+"q": "The slope for theta0 is 2 · error. What is it for theta1?",
+"right": "2 · error · x",
+"wrong": [
+"2 · error too",
+"2 · x"
+],
+"see": 1,
+"why": "The inside changes by x when theta1 changes."
+}
 ]
 },
 "ft_linear_regression::Maths::Gradient": {
@@ -1338,6 +2102,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>error = t0 + t1 * x - y</code> works on the whole arrays.",
 "<code>.mean()</code> gives the average."
+],
+"quiz": [
+{
+"q": "What is the gradient?",
+"right": "the list of all the partial derivatives",
+"wrong": [
+"the biggest partial derivative",
+"the size of the step"
+],
+"see": 0,
+"why": "One slope for each parameter."
+},
+{
+"q": "Where does the gradient point?",
+"right": "in the direction where the function goes up the fastest",
+"wrong": [
+"to the bottom of the function",
+"to zero"
+],
+"see": 1,
+"why": "So we take a step in the opposite direction."
+},
+{
+"q": "What is the gradient for theta1 over all the cars?",
+"right": "the average of error × x",
+"wrong": [
+"the average of the errors",
+"the biggest error"
+],
+"see": 2,
+"why": "For theta0 it is the average of the errors alone."
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::What a model is": {
@@ -1382,6 +2178,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Ask first: do the examples come with the right answer? If not, it is unsupervised.",
 "Then ask: is the answer a number on a scale, or a category?"
+],
+"quiz": [
+{
+"q": "What is different from normal programming?",
+"right": "the program finds the rule from examples",
+"wrong": [
+"there is no code",
+"the rules are written in English"
+],
+"see": 0,
+"why": "You choose the form of the model, and the training finds the numbers."
+},
+{
+"q": "Why does the project ask for two programs?",
+"right": "training is slow and done once, prediction is fast and done often",
+"wrong": [
+"one is for Mac and one is for Linux",
+"the second one trains again for each car"
+],
+"see": 1,
+"why": "The first saves the numbers, and the second loads them."
+},
+{
+"q": "You predict if a person is \"sick\" or \"healthy\". What kind of problem is it?",
+"right": "classification",
+"wrong": [
+"regression",
+"reinforcement"
+],
+"see": 2,
+"why": "The answer is a category. For a number, like a price, it is regression."
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Features and target": {
@@ -1429,6 +2257,38 @@ Object.assign(LESSONS, {
 "hints": [
 "For each column ask: is it connected to the price? Do I know it before the sale?",
 "<code>df[[&quot;a&quot;, &quot;b&quot;]]</code> takes two columns and keeps a table."
+],
+"quiz": [
+{
+"q": "<code>X</code> has the shape (50, 3). What must be the shape of <code>y</code>?",
+"right": "<code>(50,)</code>",
+"wrong": [
+"<code>(3,)</code>",
+"<code>(50, 3)</code>"
+],
+"see": 0,
+"why": "One target for each example."
+},
+{
+"q": "You predict a price before the sale. Why is \"date of the sale\" a bad feature?",
+"right": "you do not know it at the moment of the guess",
+"wrong": [
+"it is not a number",
+"it changes too slowly"
+],
+"see": 1,
+"why": "This mistake is a data leakage: perfect in training, and bad in real life."
+},
+{
+"q": "The correlation between a feature and the target is -0.95. What does it say?",
+"right": "a strong connection: one goes up, the other goes down",
+"wrong": [
+"no connection",
+"the feature is wrong"
+],
+"see": 2,
+"why": "Near 0 means no straight-line connection. Near −1 or 1 means a strong one."
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Hypothesis function": {
@@ -1479,6 +2339,38 @@ Object.assign(LESSONS, {
 "hints": [
 "The formula is one line. NumPy does the rest.",
 "Call your function with <code>kms</code> to make <code>guesses</code>."
+],
+"quiz": [
+{
+"q": "Your data is a curve, and your model is a line. What happens?",
+"right": "no line can be good: this is underfitting",
+"wrong": [
+"the training bends the line",
+"the error becomes 0 with more epochs"
+],
+"see": 0,
+"why": "You choose the shape. The training finds only the numbers."
+},
+{
+"q": "Both thetas are 0. What does the model guess for 60000 km?",
+"right": "0",
+"wrong": [
+"60000",
+"an error"
+],
+"see": 1,
+"why": "0 + 0 × 60000 = 0. The subject asks for this before the training."
+},
+{
+"q": "What does ŷ mean?",
+"right": "the guess of the model",
+"wrong": [
+"the real value",
+"the error"
+],
+"see": 2,
+"why": "In code it is <code>y_pred</code>. The real value is <code>y</code>."
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Parameters (theta0, theta1)": {
@@ -1520,6 +2412,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Look at the JSON example in the course.",
 "In <code>load</code>, use <code>try</code> and <code>except FileNotFoundError</code>."
+],
+"quiz": [
+{
+"q": "What does theta0 do to the line?",
+"right": "it moves the line up or down",
+"wrong": [
+"it turns the line",
+"it makes the line shorter"
+],
+"see": 0,
+"why": "It is the price for 0 km. theta1 turns the line."
+},
+{
+"q": "Which one is a hyperparameter?",
+"right": "the learning rate",
+"wrong": [
+"theta1",
+"the price of a car"
+],
+"see": 1,
+"why": "You choose it before the training. The training finds the parameters."
+},
+{
+"q": "Why do we save the thetas in a file?",
+"right": "so that the prediction program can use them later",
+"wrong": [
+"to make the training faster",
+"because JSON improves the precision"
+],
+"see": 2,
+"why": "The memory of the training program disappears when it ends."
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Cost function: mean squared error": {
@@ -1573,6 +2497,48 @@ Object.assign(LESSONS, {
 "hints": [
 "One line is enough for the cost: predictions, minus y, squared, mean.",
 "In the loop, remember the smallest cost so far and its theta1."
+],
+"quiz": [
+{
+"q": "What is the MSE?",
+"right": "the average of the squared errors",
+"wrong": [
+"the square of the biggest error",
+"the average of the errors"
+],
+"see": 0,
+"why": "One number for all the cars. 0 is perfect."
+},
+{
+"q": "One error is 20 and another one is 10. How much more does the 20 cost?",
+"right": "4 times more",
+"wrong": [
+"2 times more",
+"10 times more"
+],
+"see": 1,
+"why": "20² = 400 and 10² = 100. Big errors cost a lot."
+},
+{
+"q": "Why do people often show the RMSE and not the MSE?",
+"right": "it has the same unit as the price",
+"wrong": [
+"it is always under 1",
+"it does not need the real prices"
+],
+"see": 2,
+"why": "The MSE is in \"price squared\", and this means nothing to a person."
+},
+{
+"q": "What is the shape of the cost for linear regression?",
+"right": "a bowl with only one bottom",
+"wrong": [
+"a line that always goes down",
+"many valleys"
+],
+"see": 3,
+"why": "So gradient descent cannot get stuck in a wrong place."
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Gradient descent": {
@@ -1627,6 +2593,38 @@ Object.assign(LESSONS, {
 "The body of the loop has five lines: error, two derivatives, two updates.",
 "The minus sign is important. With a plus, the cost goes up.",
 "Put <code>return</code> after the loop, not inside it."
+],
+"quiz": [
+{
+"q": "In which direction do you move the parameters?",
+"right": "the opposite of the gradient",
+"wrong": [
+"the direction of the gradient",
+"always to 0"
+],
+"see": 0,
+"why": "The gradient points up, and you want to go down."
+},
+{
+"q": "What does <code>(1/m) × Σ</code> mean in the formula?",
+"right": "an average over all the cars",
+"wrong": [
+"the sum of the thetas",
+"the learning rate"
+],
+"see": 1,
+"why": "Σ is the sum over the cars, and m is the number of cars."
+},
+{
+"q": "Why does the subject use tmp0 and tmp1?",
+"right": "to change both thetas at the same time",
+"wrong": [
+"to save memory",
+"to keep the old prices"
+],
+"see": 3,
+"why": "If theta0 changes first, the step of theta1 is computed with a wrong value."
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Learning rate": {
@@ -1674,6 +2672,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Compare <code>costs[-1]</code> with <code>costs[0]</code>.",
 "The order of the tests matters: check \"too big\" first."
+],
+"quiz": [
+{
+"q": "The cost goes up, and then you see <code>nan</code>. What is wrong?",
+"right": "the learning rate is too big",
+"wrong": [
+"the learning rate is too small",
+"there are not enough epochs"
+],
+"see": 1,
+"why": "The steps jump over the bottom. Divide the rate by 10."
+},
+{
+"q": "The cost goes down, but very slowly. What do you try?",
+"right": "a rate 3 times bigger",
+"wrong": [
+"a rate 10 times smaller",
+"other data"
+],
+"see": 1,
+"why": "The steps are too small."
+},
+{
+"q": "With the mileage in km, even a rate of 0.01 explodes. What is the right repair?",
+"right": "scale the mileage",
+"wrong": [
+"use a tiny learning rate",
+"remove the cars with a big mileage"
+],
+"see": 3,
+"why": "The mileage is around 100000, so the gradient is gigantic."
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Epochs and convergence": {
@@ -1722,6 +2752,38 @@ Object.assign(LESSONS, {
 "Append the cost to <code>costs</code>, then compare <code>costs[-1]</code> with <code>costs[-2]</code>.",
 "At the first epoch there is no cost before. Test <code>len(costs) &gt; 1</code> first.",
 "<code>break</code> leaves the loop."
+],
+"quiz": [
+{
+"q": "The cost becomes flat, but it is not 0. Is this a problem?",
+"right": "no, the points are not perfectly on a line",
+"wrong": [
+"yes, the training must continue until 0",
+"yes, the learning rate is negative"
+],
+"see": 0,
+"why": "The best line still has some error."
+},
+{
+"q": "What is the learning curve?",
+"right": "the cost at each epoch",
+"wrong": [
+"the price for each mileage",
+"the learning rate at each step"
+],
+"see": 0,
+"why": "Always draw it. It is the best tool to see if the training works."
+},
+{
+"q": "What is a good moment to stop?",
+"right": "when the cost almost does not change any more",
+"wrong": [
+"after the first epoch",
+"when theta0 is 0"
+],
+"see": 1,
+"why": "This is the convergence: you are at the bottom."
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Feature scaling (normalization)": {
@@ -1779,6 +2841,38 @@ Object.assign(LESSONS, {
 "Keep <code>mean</code> and <code>std</code> in variables, because you need them again at the end.",
 "Use the same loop as in the gradient descent lesson, with the scaled x.",
 "The two last lines are the conversion from the course."
+],
+"quiz": [
+{
+"q": "After standardization, what are the mean and the std?",
+"right": "mean 0 and std 1",
+"wrong": [
+"mean 1 and std 0",
+"between 0 and 1"
+],
+"see": 0,
+"why": "<code>(x - mean) / std</code>. Min-max is the one that gives values between 0 and 1."
+},
+{
+"q": "What does scaling change in your data?",
+"right": "only the unit, the information is the same",
+"wrong": [
+"it removes the strange values",
+"it makes the points a perfect line"
+],
+"see": 1,
+"why": "But the gradient is no longer gigantic, so the training works."
+},
+{
+"q": "You trained with the scaled mileage. What must you do before you save the thetas?",
+"right": "convert them back to normal km",
+"wrong": [
+"multiply them by 100",
+"nothing"
+],
+"see": 2,
+"why": "With a normal mileage, the thetas of the scaled x give an absurd price."
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::R² score": {
@@ -1826,6 +2920,38 @@ Object.assign(LESSONS, {
 "hints": [
 "The average in the lazy model is the average of the <strong>real</strong> values.",
 "Compute the guesses first: <code>10000 - 0.038 * df[&quot;km&quot;]</code>."
+],
+"quiz": [
+{
+"q": "What does an R² of 0 mean?",
+"right": "the model is no better than the average price",
+"wrong": [
+"the model is perfect",
+"the model is always wrong"
+],
+"see": 0,
+"why": "R² compares your error with the error of a lazy model that always says the average."
+},
+{
+"q": "Why is R² easier to read than the MSE?",
+"right": "it has no unit",
+"wrong": [
+"it is always bigger",
+"it uses fewer cars"
+],
+"see": 1,
+"why": "An MSE of 50000 says nothing without the unit and the size of the prices."
+},
+{
+"q": "R² is 0.9 on the training data. What does it prove about new data?",
+"right": "nothing yet",
+"wrong": [
+"90% of the new prices will be right",
+"the model is ready"
+],
+"see": 2,
+"why": "R² is not a percentage of right answers, and you must test on new data."
+}
 ]
 },
 "ft_linear_regression::build::Read and plot the dataset": {
@@ -1871,6 +2997,38 @@ Object.assign(LESSONS, {
 "Catch <code>FileNotFoundError</code>, then raise your own <code>ValueError</code>.",
 "With <code>DictReader</code>, a missing column gives <code>None</code>. <code>float(None)</code> raises a <code>TypeError</code>, so catch both errors.",
 "After the loop, test whether your list is empty."
+],
+"quiz": [
+{
+"q": "What do you do before any training?",
+"right": "look for missing or impossible values, and draw the points",
+"wrong": [
+"choose the learning rate",
+"save the thetas"
+],
+"see": 1,
+"why": "A chart shows a strange point in one second."
+},
+{
+"q": "Your evaluator gives an empty file. What should your program do?",
+"right": "show a clear message",
+"wrong": [
+"show the long Python error",
+"train with invented cars"
+],
+"see": 2,
+"why": "Decide what happens in each bad case."
+},
+{
+"q": "What is <code>model.py</code> for in this project?",
+"right": "the functions that both programs use",
+"wrong": [
+"the data of the cars",
+"the chart"
+],
+"see": 0,
+"why": "So you write the hypothesis one time only."
+}
 ]
 },
 "ft_linear_regression::build::Write the training program with gradient descent": {
@@ -1910,6 +3068,38 @@ Object.assign(LESSONS, {
 "Turn the lists into arrays first: <code>np.array(kms, dtype=float)</code>.",
 "Test <code>if std == 0</code> before you scale.",
 "The rest is the <code>train_cars</code> exercise from the feature scaling lesson."
+],
+"quiz": [
+{
+"q": "What comes just after the gradient descent?",
+"right": "convert the thetas back to normal km",
+"wrong": [
+"scale the mileage",
+"load the data again"
+],
+"see": 0,
+"why": "Then save them."
+},
+{
+"q": "Why is <code>np.polyfit</code> not allowed?",
+"right": "it does everything alone",
+"wrong": [
+"it is too slow",
+"it gives a wrong line"
+],
+"see": 1,
+"why": "But you can use it once, for yourself, to check your result."
+},
+{
+"q": "The cost goes down, but the line is far from the points. Where do you look?",
+"right": "at the conversion back to km",
+"wrong": [
+"at the name of the file",
+"at the number of epochs"
+],
+"see": 2,
+"why": "The training worked, so the mistake is after it."
+}
 ]
 },
 "ft_linear_regression::build::Save theta0 and theta1 to a file": {
@@ -1952,6 +3142,38 @@ Object.assign(LESSONS, {
 "<code>math.isfinite(x)</code> is False for <code>nan</code> and for infinite numbers.",
 "<code>json.JSONDecodeError</code> is already a kind of <code>ValueError</code>.",
 "A missing key raises a <code>KeyError</code>, and <code>[][&quot;theta0&quot;]</code> raises a <code>TypeError</code>. Catch both, and raise a <code>ValueError</code>."
+],
+"quiz": [
+{
+"q": "Which thetas are the simplest to save?",
+"right": "the ones for normal km",
+"wrong": [
+"the scaled ones alone",
+"all the thetas of every epoch"
+],
+"see": 0,
+"why": "With the scaled ones, you must also save the mean and the std."
+},
+{
+"q": "The file does not exist yet. Which thetas does the prediction use?",
+"right": "0 and 0",
+"wrong": [
+"1 and 1",
+"random ones"
+],
+"see": 1,
+"why": "The subject wants a guess of 0 before the training."
+},
+{
+"q": "theta1 is <code>nan</code> after the training. What do you do?",
+"right": "do not save it, the training failed",
+"wrong": [
+"save it as 0",
+"save it, the prediction will repair it"
+],
+"see": 1,
+"why": "<code>math.isfinite</code> finds this problem."
+}
 ]
 },
 "ft_linear_regression::build::Write the program that asks for a mileage and gives a price": {
@@ -2006,6 +3228,38 @@ Object.assign(LESSONS, {
 "Use <code>while True</code> with <code>try</code>, <code>except ValueError</code> and <code>break</code>.",
 "<code>max(0, price)</code> gives 0 when the price is negative.",
 "<code>nan</code> compared with anything is False. So test what is <strong>good</strong>: <code>if km &gt;= 0:</code> accepts, everything else is refused. Also refuse <code>inf</code> with <code>math.isfinite</code>."
+],
+"quiz": [
+{
+"q": "What type does <code>input()</code> return?",
+"right": "always text",
+"wrong": [
+"a number if the user types a number",
+"<code>None</code>"
+],
+"see": 0,
+"why": "Convert it with <code>float()</code>, inside a <code>try</code>."
+},
+{
+"q": "The user types <code>abc</code>. What should the program do?",
+"right": "show a message and ask again",
+"wrong": [
+"stop with an error",
+"use 0"
+],
+"see": 1,
+"why": "<code>float(&quot;abc&quot;)</code> gives a <code>ValueError</code>. Catch it, and stay in the loop."
+},
+{
+"q": "Why must you also test for <code>nan</code> and <code>inf</code>?",
+"right": "<code>float(&quot;nan&quot;)</code> works without an error",
+"wrong": [
+"<code>input()</code> refuses them",
+"they are negative"
+],
+"see": 2,
+"why": "They pass through <code>float()</code>, so you must refuse them yourself."
+}
 ]
 },
 "ft_linear_regression::build::Bonus: draw the regression line over the data": {
@@ -2047,6 +3301,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Build the two ends as in the solved exercise.",
 "<code>plt.xlabel</code>, <code>plt.ylabel</code> and <code>plt.title</code>."
+],
+"quiz": [
+{
+"q": "How do the data and the model look on a good chart?",
+"right": "points for the cars, a line for the model",
+"wrong": [
+"a line for the cars, points for the model",
+"two lines"
+],
+"see": 0,
+"why": "Add the unit on each axis, and a legend."
+},
+{
+"q": "What does a small vertical line between a point and the model show?",
+"right": "the error for this car",
+"wrong": [
+"the slope",
+"the mileage"
+],
+"see": 1,
+"why": "The training makes the squares of these lines as small as possible."
+},
+{
+"q": "Almost all the points are above the line. What does this say?",
+"right": "the line is not in the middle, so the model is not good yet",
+"wrong": [
+"the model is perfect",
+"the axes have no names"
+],
+"see": 0,
+"why": "There should be about as many points above as below."
+}
 ]
 },
 "ft_linear_regression::build::Bonus: calculate the precision of your model": {
@@ -2092,6 +3378,38 @@ Object.assign(LESSONS, {
 "Turn the lists into arrays first.",
 "One line for the errors, then one line for each of the three numbers.",
 "Compute the \"lazy\" sum first, and test whether it is 0."
+],
+"quiz": [
+{
+"q": "The RMSE is much bigger than the MAE. What do you look for?",
+"right": "a strange point with a big error",
+"wrong": [
+"a missing file",
+"a smaller learning rate"
+],
+"see": 0,
+"why": "The square gives a lot of weight to one very bad guess."
+},
+{
+"q": "Which number is the average distance, without squares?",
+"right": "the MAE",
+"wrong": [
+"the RMSE",
+"R²"
+],
+"see": 0,
+"why": "A very bad guess changes the MAE less than the RMSE."
+},
+{
+"q": "What does an R² of 0.7 mean?",
+"right": "the model explains 70% of the changes in the price",
+"wrong": [
+"70% of the prices are right",
+"the price is wrong by 0.7"
+],
+"see": 1,
+"why": "Compare it with the lazy model that always says the average."
+}
 ]
 }
 });

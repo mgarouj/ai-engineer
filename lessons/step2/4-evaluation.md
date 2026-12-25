@@ -83,6 +83,25 @@ assert not np.array_equal(split(A, b, .2, 1)[3], b2), "Another seed must give an
 ### hints
 - `order = np.random.default_rng(seed).permutation(len(X))`.
 - Cut `order` into two parts, then use `X[part]` and `y[part]`.
+### quiz
+? What is the validation part for?
++ to choose the features and the learning rate
+- to learn the thetas
+- to give the final grade
+@ The three parts
+> The test part is for the final grade, only once.
+? The file is sorted by house, and you cut without shuffling. What can happen?
++ the test part has only one house
+- the training becomes slower
+- nothing
+@ Shuffle, then cut
+> Shuffle, and then cut.
+? What does a fixed seed give you?
++ the same "random" order each time
+- a better accuracy
+- a different order each time
+@ The seed
+> So you can compare two versions fairly.
 
 ## Data leakage
 ### overview
@@ -171,6 +190,25 @@ assert np.allclose(r1[1], [[98 / s], [0]]), f"Prepare the test part with the med
 ### hints
 - `everything` is the problem. It should not exist.
 - The median, the mean and the std come only from `train`.
+### quiz
+? When do you compute the mean and the std?
++ after the split, on the train part
+- before the split, on all the data
+- after the split, on the test part
+@ The right order
+> Else the test data has already influenced the training.
+? You predict a disease, and one column is "medicine for this disease". What is the problem?
++ the answer is hidden in a feature
+- the column has too many texts
+- there is no problem
+@ Three ways to make this mistake
+> In real life, you do not know this column before the answer.
+? You get 100% on the first try. What do you do?
++ look for a leak
+- stop, the model is ready
+- train longer
+@ A good reflex
+> A result that is too beautiful is often false.
 
 ## Accuracy
 ### overview
@@ -248,6 +286,25 @@ assert baseline(["a"]) == 1, "With one category, the lazy model is always right.
 ### hints
 - `zip(real, guess)` stops at the shorter list without a warning. So test the lengths first.
 - For `baseline`: count each category, and take the biggest count.
+### quiz
+? 5 patients of 100 are sick, and the model always says healthy. What is its accuracy?
++ 95%, but it is useless
+- 5%
+- 50%
+@ When it lies
+> When one category is very common, accuracy hides the problem.
+? What does the lazy model do?
++ it always answers the most common category
+- it answers at random
+- it never answers
+@ Always compare with the lazy model
+> Your model must be clearly better than this one.
+? You test with 10 students. How much does one mistake change the accuracy?
++ 10%
+- 1%
+- 0.1%
+@ Do not trust a small test
+> Do not trust a small test.
 
 ## Confusion matrix
 ### overview
@@ -323,6 +380,25 @@ assert worst_mix([[5, 0], [0, 9]], ["a", "b"]) is None, "With no mistake, return
 ### hints
 - Start with a table of zeros: `[[0] * n for _ in range(n)]`. Do not write `[[0] * n] * n`, because all the rows would be the same list.
 - `labels.index(x)` gives the position of a label.
+### quiz
+? Where are the right answers?
++ on the diagonal
+- in the first row
+- outside of the diagonal
+@ Read one
+> There, the real category and the guess are the same.
+? What is a false positive?
++ the model said yes, and it was wrong
+- the model said no, and it was wrong
+- the model said yes, and it was right
+@ With two categories, the cells have names
+> The second word is what the model said.
+? How does the matrix help you to improve `dslr`?
++ it shows which two houses are mixed
+- it gives the best learning rate
+- it removes the holes
+@ How to use it in your project
+> Then look for a course that separates these two.
 
 ## Precision and recall
 ### overview
@@ -401,6 +477,25 @@ assert tuple(precision_recall(a, b, "S")) == (1, 1), "S is perfect here."
 ### hints
 - Count three things with `zip(real, guess)`: TP, all the guesses equal to the label, all the real ones equal to the label.
 - `x / y if y else 0` protects the division.
+### quiz
+? What does the recall say?
++ how many of the real yes were found
+- how often a "yes" is right
+- how many answers are right
+@ The formulas
+> The precision looks at the "yes" of the model. The recall looks at the real yes.
+? TP = 8, FP = 2, FN = 12. What is the precision?
++ 0.8
+- 0.4
+- 0.6
+@ The formulas
+> 8 / (8 + 2) = 0.8. The recall is 8 / 20 = 0.4.
+? You use a higher limit for "yes". What happens in general?
++ more precision, less recall
+- less precision, more recall
+- both go up
+@ You can exchange one for the other
+> The model says yes only when it is very sure.
 
 ## F1 score
 ### overview
@@ -475,6 +570,25 @@ assert macro_f1(["x", "y"], ["x", "y"]) == 1, "A perfect model has 1."
 ### hints
 - There is a shorter formula: `2 × TP / (number of guesses + number of real)`. It gives the same result.
 - `set(real)` gives each label once.
+### quiz
+? The precision is 0.01 and the recall is 1. What is F1?
++ about 0.02
+- about 0.5
+- 1
+@ Why not a normal average?
+> F1 stays near the smaller number.
+? How do you compute the macro F1?
++ F1 for each house, then the average
+- F1 of the biggest house
+- the sum of all the F1
+@ For many categories
+> Each house has the same importance, even a small one.
+? Missing a case is terrible. Which number do you look at first?
++ recall
+- precision
+- accuracy
+@ Which number should I look at?
+> If a false alarm is terrible, look at the precision.
 
 ## Overfitting and underfitting
 ### overview
@@ -563,6 +677,25 @@ for seed, f in ((1, lambda v: 2 * v), (2, lambda v: 3 * v ** 2), (3, lambda v: n
 ### hints
 - `c = np.polyfit(x, y, degree)` trains, and `np.polyval(c, x_val)` predicts.
 - Remember the smallest error and its degree in the loop.
+### quiz
+? The error is small on the train part and big on the validation part. What is it?
++ overfitting
+- underfitting
+- a good model
+@ How to know which one you have
+> The model learned the noise by heart.
+? The error is big on both parts. What is it?
++ underfitting
+- overfitting
+- a leak
+@ How to know which one you have
+> The model is too simple, or it did not train enough.
+? What helps against overfitting?
++ more data, or fewer features
+- a stronger model
+- a longer training
+@ What to do
+> The two others help against underfitting.
 
 ## Regularization (L1, L2)
 ### overview
@@ -655,6 +788,25 @@ assert t.tolist() == [.5, -1, 2], "You changed theta. Work on a copy."
 ### hints
 - First the normal gradient, in a variable `g`.
 - Then `g[1:] += lam / len(y) * theta[1:]`.
+### quiz
+? What does regularization add to the cost?
++ a price for big thetas
+- a price for each student
+- more features
+@ The new cost
+> Small thetas give a calmer model.
+? Which one can put useless thetas to exactly 0?
++ L1
+- L2
+- both, always
+@ The difference
+> So L1 also selects the features.
+? Where do you choose lambda?
++ on the validation part
+- on the test part
+- on the train part
+@ How to choose lambda
+> Try 0, 0.01, 0.1, 1 and 10, and take the best.
 
 ## Cross-validation
 ### overview
@@ -733,6 +885,25 @@ assert np.allclose(r, [2.5, np.std([1, 2, 3, 4])]), f"Return the mean and the st
 ### hints
 - The loop of the course is almost the full answer.
 - Collect the scores in a list, then `np.mean(scores), np.std(scores)`.
+### quiz
+? With 5 folds, how many times is one student in the test?
++ 1
+- 5
+- 4
+@ The k turns
+> Each fold is the test once, and in the training the other times.
+? Which model is more solid?
++ 0.90 ± 0.01
+- 0.90 ± 0.12
+- they are the same
+@ Read the result
+> A big std means that the result depends on luck.
+? Where do you compute the mean and the std for the scaling?
++ inside each turn, on its train part
+- one time, on all the data
+- on the test fold
+@ Rules
+> Otherwise it is a leak.
 
 ## scikit-learn basics
 ### overview
@@ -844,3 +1015,22 @@ assert abs(result - want) < .021, f"result should be about {want:.3f}, but it is
 ### hints
 - `make_pipeline(step1, step2, step3)` with three new objects.
 - `fit` on the train part, then `score` on the test part.
+### quiz
+? What does `fit` do?
++ it learns from the data
+- it gives answers
+- it draws the result
+@ Always the same three words
+> `predict` gives the answers.
+? What is the big advantage of a pipeline?
++ each step learns on the train part only
+- it finds the best features alone
+- it removes the need for a test
+@ The pipeline: no more leaks
+> So it protects you from leaks.
+? Your code has 60%, and scikit-learn has 98% with the same features. What do you conclude?
++ there is a bug in your code
+- your features are bad
+- scikit-learn cheats
+@ Use it to check your own code
+> If both have 60%, the problem is in the features.

@@ -87,6 +87,25 @@ assert score >= .9, f"You have {score:.0%}. You need 90%. Choose limits near the
 - Which houses have a high grade in Potions? And in Runes?
 - A good limit is in the middle of two means. For Potions, that is about 58.
 - Four cases: high and high, high and low, low and high, low and low.
+### quiz
+? What stays almost the same in a classification?
++ the training with gradient descent
+- the cost function
+- the way to measure the quality
+@ What changes and what stays
+> The output, the error and the quality measure change.
+? Your project has four houses, and one is right. What is it called?
++ multiclass
+- binary
+- regression
+@ Two or more categories
+> Binary means only two answers.
+? Why is a line bad for yes = 1 and no = 0?
++ it goes over 1 and under 0
+- it cannot be drawn
+- it needs more than two features
+@ Why not use a line?
+> 3.3 is not a probability. And one extreme student moves the full line.
 
 ## Sigmoid function
 ### overview
@@ -177,6 +196,25 @@ assert l is not None and np.allclose(l, [0, 2.19722458]), f"logit([0.5, 0.9]) sh
 ### hints
 - `np.clip(z, -500, 500)` before the formula.
 - `np.log` is the natural logarithm, the one that you need here.
+### quiz
+? What is `sigmoid(0)`?
++ 0.5
+- 0
+- 1
+@ Three facts to remember
+> The model does not know: one chance out of two.
+? Can the sigmoid give exactly 1?
++ no, only very near to 1
+- yes, for every positive z
+- yes, for z = 1
+@ Three facts to remember
+> In the formula, the model is never 100% sure.
+? `np.exp(1000)` becomes `inf`. What is the simple solution?
++ keep z between −500 and 500
+- use another file
+- change the learning rate to 0
+@ A technical problem
+> The result does not change: at 500, the sigmoid is already 1 for the computer.
 
 ## Logistic regression
 ### overview
@@ -284,6 +322,31 @@ assert np.array_equal(predict_proba(X_, t) > .5, [False, False, True, True]), "A
 - `theta = np.zeros(X.shape[1])` makes one theta per column.
 - In the loop: probabilities, then `error = p - y`, then the gradient, then the update.
 - `X.T @ error / len(y)` is the full gradient.
+### quiz
+? What is logistic regression?
++ a line, then a sigmoid
+- a line, then the mean squared error
+- four lines
+@ From grades to a probability
+> In spite of its name, it is a classification model.
+? The theta of a feature is near 0. What does it say?
++ this feature almost does not matter
+- this feature means "yes"
+- the training failed
+@ From grades to a probability
+> Positive pushes to yes, and negative pushes to no.
+? What is different in the gradient, compared with linear regression?
++ only the guess, it goes through the sigmoid
+- everything
+- the learning rate disappears
+@ The training
+> The form stays `X.T @ error / m`.
+? Which values can y have?
++ 0 or 1
+- the names of the houses
+- 1 to 4
+@ Two details
+> One model answers only yes or no.
 
 ## Decision boundary
 ### overview
@@ -381,6 +444,25 @@ assert np.asarray(decide(np.array([.1, .3, .9]), .2)).tolist() == [0, 1, 1], "Us
 ### hints
 - Write the equation on paper and move x2 alone to one side.
 - `(p >= limit).astype(int)` changes True and False into 1 and 0.
+### quiz
+? What is the probability exactly on the boundary?
++ 0.5
+- 0
+- 1
+@ Where is it?
+> There z = 0, and the model changes its mind.
+? A test looks for a serious disease. Which limit do you prefer?
++ 0.2
+- 0.5
+- 0.9
+@ You can move the limit
+> You prefer to warn too often than to miss a sick person.
+? One group is inside a circle of another group. Can a straight line separate them?
++ no, you need new features or a neural network
+- yes, with more epochs
+- yes, with a limit of 0.9
+@ When a straight line is not enough
+> Logistic regression always has a straight boundary.
 
 ## Log loss
 ### overview
@@ -468,6 +550,25 @@ assert lazy is not None and abs(lazy - np.log(2)) < 1e-3, f"lazy should be -log(
 - First line: `p = np.clip(p, 1e-15, 1 - 1e-15)`.
 - For `lazy`, call your function with any y and p = 0.5 everywhere.
 - Remember this 0.693: a model with a higher log loss is worse than no model.
+### quiz
+? Which answer costs the most?
++ sure and wrong
+- not sure and wrong
+- sure and right
+@ The idea
+> With 0.01 for the right answer, the cost is 4.6.
+? y is 1. Which part of the formula is left?
++ `log(p)`
+- `log(1 − p)`
+- both parts
+@ The formula
+> One half always disappears, because y is 0 or 1.
+? Why do we keep p a little away from 0 and 1?
++ the logarithm of 0 is infinite
+- to make the training faster
+- because a probability cannot be small
+@ Never compute log(0)
+> `np.clip(p, 1e-15, 1 - 1e-15)` does it.
 
 ## Batch, stochastic and mini-batch gradient descent
 ### overview
@@ -582,6 +683,25 @@ assert np.allclose(one, .5 * X_.T @ (y_ - .5) / 300), "With one group of everybo
 - `order = rng.permutation(n)`, then cut it with `order[s:s + size]`.
 - Two loops in `train`: epochs, then the groups.
 - For one group `g`, use `X[g]` and `y[g]` in place of `X` and `y`.
+### quiz
+? You have 200 students and groups of 50. How many steps are in one epoch?
++ 4
+- 50
+- 1
+@ The same loop, with other groups
+> 200 / 50 = 4. An epoch is one pass over all the data.
+? Why do we shuffle at the start of each epoch?
++ so that each group is a good mix
+- to use fewer students
+- to make the file smaller
+@ Shuffle first
+> If the file is sorted, one group can contain only one house.
+? What is typical for the stochastic version?
++ fast steps, but they shake
+- one slow and calm step per epoch
+- it never uses all the data
+@ Compare them
+> One student is not a good picture of the whole class.
 
 ## One-vs-all
 ### overview
@@ -681,3 +801,28 @@ assert list(predict_all(X_[:3], {"z": np.array([0, 0, 0, 0.0]), "a": np.array([5
 - The labels: `np.unique(labels)`. For one label: `y = (labels == label).astype(int)`.
 - In `predict_all`: `names = list(models)`, then one column of z per model with `np.column_stack`.
 - `argmax(axis=1)` gives the position of the winner in each row.
+### quiz
+? What changes between the four trainings?
++ only y
+- only the features
+- the students
+@ Four targets from one column
+> For each house: 1 if it is this house, else 0.
+? The four probabilities are 0.2, 0.4, 0.3 and 0.1. What is the answer?
++ the house with 0.4
+- no house, because all are under 0.5
+- the two best houses
+@ Choose the winner
+> Always choose the highest one.
+? Why do the four probabilities not add up to 1?
++ each model works alone
+- there is a bug
+- one house is absent
+@ The four probabilities do not add up to 1
+> You only compare them, so this is not a problem.
+? What must you save with the thetas?
++ the features, the mean, the std and the values for the holes
+- only the learning rate
+- the full training file
+@ What to save
+> The prediction must do exactly the same preparation.

@@ -118,6 +118,25 @@ x = torch.tensor([[1.0, 2.0], [3.0, 4.0]], requires_grad=True)
 print(x.grad)
 ```
 You should see the version, and then `tensor([[2., 4.], [6., 8.]])`. If this works, copy one exercise of this step in a file and run it there too.
+### quiz
+? What is `axis=1` of NumPy called in PyTorch?
++ `dim=1`
+- `row=1`
+- `axis=1` only
+@ Almost like NumPy
+> Most of the rest is almost like NumPy.
+? Your features come from NumPy, and the layer refuses them. What is the usual reason?
++ they are float64, and the layer wants float32
+- they have no names
+- they are too small
+@ Types are strict
+> Use `.float()`. Class numbers must be `int64`.
+? You want only the position of the biggest score in each row. What do you write?
++ `x.argmax(dim=1)`
+- `x.max()`
+- `x.sort()`
+@ max gives two things
+> `x.max(dim=1)` gives the values and the positions.
 
 ## Autograd
 ### overview
@@ -216,6 +235,25 @@ assert abs(r[0] - 2) < .01 and abs(r[1] - 1) < .01, f"The line is y = 2x + 1, bu
 - `a = torch.tensor(0.0, requires_grad=True)`, and the same for b.
 - Update in `with torch.no_grad():` with `a -= rate * a.grad`.
 - After the update: `a.grad = None` and `b.grad = None`.
+### quiz
+? Where do you find the slope of `w` after `loss.backward()`?
++ in `w.grad`
+- in `loss`
+- in `w.shape`
+@ Three steps
+> It works because `w` has `requires_grad=True`.
+? You forget to put the gradients back to zero. What happens?
++ the new gradients are added to the old ones
+- PyTorch stops with an error
+- the gradients stay at 0
+@ Gradients add up
+> This is the most famous PyTorch bug.
+? What do you save in your list of losses?
++ `loss.item()`
+- `loss`
+- `loss.backward()`
+@ Leave the graph
+> With `loss`, you keep all the graphs in memory.
 
 ## nn.Module
 ### overview
@@ -343,6 +381,25 @@ assert torch.allclose(d(x), d(x)), "After model.eval() the result should always 
 - Three `nn.Linear` and one `nn.Dropout` in `__init__`. The same dropout layer can be used two times.
 - In `forward`: `x = self.drop(torch.relu(self.first(x)))`.
 - `self(x).softmax(dim=1)` inside `with torch.no_grad():`.
+### quiz
+? What is `nn.Linear(4, 16)`?
++ your `X @ W + b`, with 4 inputs and 16 outputs
+- 4 layers of 16 neurons
+- a straight line through 16 points
+@ A layer
+> PyTorch stores the weight as (16, 4).
+? You put the layers in a normal Python list in `self`. What happens?
++ they never learn
+- they learn faster
+- an error at the first line
+@ A model
+> `parameters()` does not see them. Use `nn.ModuleList` or `nn.Sequential`.
+? What should the model return for `nn.CrossEntropyLoss`?
++ the raw scores
+- the softmax of the scores
+- the name of the class
+@ No softmax at the end
+> This loss does the softmax itself.
 
 ## Dataset and DataLoader
 ### overview
@@ -466,6 +523,25 @@ assert Y.dtype == torch.int64, f"The labels of a batch should be int64, but they
 - `df[["radius", "texture", "edge", "spots"]].to_numpy()` for the features.
 - Test with `if mean is None`. A test like `if not mean` does not work with arrays.
 - Do all the preparation in `__init__`, and keep two tensors in `self`. Then `__getitem__` has one line.
+### quiz
+? Which two questions does a Dataset answer?
++ how many examples, and what is example number i
+- how many layers, and how many epochs
+- which loss, and which rate
+@ A Dataset
+> These are `__len__` and `__getitem__`.
+? Where do you use `shuffle=True`?
++ only for the training
+- only for the validation
+- for both
+@ The useful options
+> For the validation, the order changes nothing in the score.
+? What does a DataLoader give you at each turn?
++ one batch
+- one layer
+- the full dataset
+@ A DataLoader
+> It puts several examples together in one tensor.
 
 ## Training loop
 ### overview
@@ -602,6 +678,25 @@ assert abs(accuracy(m, X, 1 - y) - (1 - a)) < 1e-6, "accuracy does not compare w
 - Create the optimizer and the loss function one time, before the loops.
 - For the mean: add `loss.item()` in each batch, then divide by `len(loader)`.
 - `(model(X).argmax(dim=1) == y).float().mean().item()`.
+### quiz
+? What comes just after `loss.backward()`?
++ `optimizer.step()`
+- `optimizer.zero_grad()`
+- `model(X)`
+@ The five lines
+> backward computes the gradients, and step changes the weights.
+? What does `model.eval()` do?
++ it turns the dropout off
+- it computes the accuracy
+- it turns the gradients off
+@ train() and eval()
+> For the gradients, add `torch.no_grad()`.
+? Your network does not learn. What is a good first test?
++ try to learn one small batch by heart
+- add 10 layers
+- train for one day
+@ When it does not learn
+> If the loss does not go near 0, there is a bug.
 
 ## Saving and loading a model
 ### overview
@@ -709,6 +804,25 @@ assert [tuple(p.shape) for p in load_model("t2.pth")[0].parameters()][0] == (5, 
 - `torch.save({"sizes": sizes, "mean": mean, "std": std, "weights": model.state_dict()}, path)`.
 - In `load_model`: load the dictionary, build the model with its sizes, then `load_state_dict`.
 - `model.eval()` before the return.
+### quiz
+? What is in the `state_dict`?
++ the name and the values of each weight
+- the code of the model
+- the training data
+@ Save and load
+> So you must first build the same model, and then load the weights.
+? What do you need, besides the weights, to predict later?
++ the sizes, the mean and the std
+- the training loss
+- the batch size
+@ The weights are not enough
+> Put everything in one checkpoint.
+? Why must you be careful with a model file from another person?
++ it can run hidden code
+- it is always too big
+- it works only on a GPU
+@ Be careful with files from other people
+> `torch.load` uses pickle. Keep `weights_only=True`.
 
 ## Training on a GPU
 ### overview
@@ -848,3 +962,22 @@ print(device)
 ```
 2. Measure one epoch with `cpu`, then with your device. With a very small network, the processor is often faster: sending the data costs more than the calculation.
 3. In Colab, save your model on your own disk. The computer of the notebook is erased after the session.
+### quiz
+? What must be on the GPU?
++ the model and each batch
+- only the model
+- only the data
+@ Move the model and the data
+> If one of them is missing, you get the error "same device".
+? Why is `x.to(device)` alone on a line useless?
++ it returns a new tensor, and x does not change
+- it works only for models
+- it deletes x
+@ The famous error
+> Write `x = x.to(device)`.
+? You see `CUDA out of memory`. What do you do first?
++ use a smaller batch
+- use a bigger batch
+- add a layer
+@ Out of memory
+> Try 64, then 32, then 16.

@@ -102,6 +102,25 @@ assert list(problems(G + " word" * 40)) == ["too long"] and list(problems("I nee
 - `set(marks) != set(weights)` finds absent and extra names.
 - `a["last_time"] is not None and a["last_time"] <= 30`: 0 is a good value.
 - `re.search(r"\bbut\b", text)` looks for the complete word.
+### quiz
+? Which question is good for a user?
++ "When did you have this problem the last time?"
+- "Would you use my app?"
+- "Do you like AI?"
+@ Talk to 5 people
+> Ask about the past. Everybody says yes to be kind.
+? For which task is a language model a bad choice?
++ exact calculations
+- summaries
+- questions about a text
+@ Is AI the right tool?
+> Use normal code for them.
+? What does the first version do?
++ one thing for one type of user
+- everything a little
+- only the design
+@ Make it small
+> If it helps without a function, remove the function.
 
 ## Build it with RAG or an agent
 ### overview
@@ -206,6 +225,25 @@ n = len(S); assert fb(2).status_code == 404 and fb(99).status_code == 404 and fb
 - `def ask(body: Question, x_user: str = Header())`: FastAPI changes `x_user` to `X-User`.
 - `raise HTTPException(429, "Too many questions", headers={"Retry-After": str(seconds)})`.
 - `@app.post("/feedback", status_code=204)`, and a dict `owner` id → user inside `create_app`.
+### quiz
+? The user gives a short text, and wants an explanation. What do you build?
++ only a prompt
+- RAG
+- an agent
+@ RAG, agent, or only a prompt?
+> Take the first one that is enough.
+? What is online on day 1?
++ a thin version that answers "hello"
+- nothing
+- a perfect search
+@ First a thin line through everything
+> Then replace part after part.
+? Why do you put 👍 and 👎 under each answer?
++ they give you evaluation data for free
+- they make the model faster
+- the law asks for it
+@ The page
+> And show the sources as links.
 
 ## Write an evaluation set before you launch
 ### overview
@@ -294,6 +332,25 @@ assert tuple(launch({"a": (29, 100), "b": (0, 1)}, {"a": .29})) == (True, []), "
 - `" ".join(question.lower().split())` is the form for the comparison.
 - The word of the refusal is `do not know` in small letters.
 - `math.floor(100 * good / n + 1e-9)`, and compare with `good / n < limit - 1e-9`.
+### quiz
+? Which questions must also be in the set?
++ questions without an answer in the documents
+- only the easy ones
+- only questions in English
+@ The mix
+> And mistakes, other words, and attacks.
+? When do you decide the limits to launch?
++ before you see the numbers
+- after you see the numbers
+- after the launch
+@ Decide the limits before
+> Else you always find a reason to launch.
+? Five people try your product. What do you do?
++ look at them, without helping
+- explain each button
+- answer for them
+@ Real users at the end
+> Each surprise is a new case.
 
 ## Deploy it with a public link
 ### overview
@@ -401,6 +458,25 @@ B = DayBudget(.3, lambda: 0); assert [B.spend(.1) for _ in range(4)] == [True, T
 - One `if / elif` chain for each check gives at most one problem.
 - `for i in range(tries): if i: sleep(1)` puts the pause only between the questions.
 - `day = clock() // 86400`. If it is another day than the saved one, the sum is 0 again.
+### quiz
+? What do you need before you give the link to anybody?
++ a limit of money per day
+- a perfect design
+- 1,000 users
+@ Before you give the link to anybody
+> A robot will find you.
+? What is a smoke test?
++ a fast check after a deploy that the main pages work
+- a test of all the questions
+- a test of the GPU
+@ After each deploy: a smoke test
+> It tells you at once that something is broken.
+? The new container never becomes healthy. What do the users see?
++ the old version
+- an error
+- an empty page
+@ Two versions at the same time
+> The old one stops only after the new one works.
 
 ## Write a clear README and record a short demo
 ### overview
@@ -502,3 +578,22 @@ assert "late" in check_demo([]) and "too short" in check_demo([]), "An empty dem
 - First remove the blocks of code: `re.sub(r"```.*?(```|\Z)", "", text, flags=re.S)`. Search the titles in the rest.
 - `set(re.findall(r"[a-z]+(?:-[a-z]+)*", text.lower())) & EMPTY`.
 - Go through `parts` with a counter `now` to find when the first `product` starts.
+### quiz
+? Which part makes your project different from 1,000 others?
++ your measured numbers and your decisions
+- a long list of tools
+- a big logo
+@ The README, from top to bottom
+> Only few people measured their project.
+? What do you not show in the demo?
++ the installation
+- the problem
+- a question without an answer
+@ The demo: 60 to 90 seconds
+> 60 to 90 seconds are only for the problem, the product and the numbers.
+? They ask: "What happens if the model is down?" What is a good preparation?
++ know what your code does in this case
+- say that it never happens
+- change the subject
+@ Prepare the questions of an interview
+> Say what you measured, and also what did not work.

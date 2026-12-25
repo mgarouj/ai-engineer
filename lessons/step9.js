@@ -43,6 +43,38 @@ Object.assign(LESSONS, {
 "Keep a variable for the list that is open: <code>now = None</code>, and set it to <code>&quot;must&quot;</code> or <code>&quot;nice&quot;</code> when you see the title.",
 "<code>line[2:].strip().lower()</code> is the skill.",
 "Change <code>me</code> into a set of small letters first."
+],
+"quiz": [
+{
+"q": "What does an AI engineer mostly do?",
+"right": "build products with existing models",
+"wrong": [
+"train new models from zero",
+"only write reports"
+],
+"see": 0,
+"why": "But read the tasks of the offer, and not the title."
+},
+{
+"q": "You have most of the \"must\" list, but not all of it. What do you do?",
+"right": "apply",
+"wrong": [
+"wait one year",
+"say that you know everything"
+],
+"see": 2,
+"why": "An offer is often a list of wishes."
+},
+{
+"q": "Why does your web experience help?",
+"right": "many AI products are mostly normal software",
+"wrong": [
+"React trains models",
+"it does not help"
+],
+"see": 3,
+"why": "API, login, database, page and tests."
+}
 ]
 },
 "Get the job::Get the interview::CV and GitHub": {
@@ -94,6 +126,38 @@ Object.assign(LESSONS, {
 "Words: <code>re.findall(r&quot;[a-z]+(?:-[a-z]+)*&quot;, line.lower())</code> keeps <code>cutting-edge</code> together.",
 "<code>if found: problems.append(&quot;empty words: &quot; + &quot;, &quot;.join(found))</code>.",
 "Sort key: <code>(-len(p[&quot;topics&quot;] &amp; wanted), not p[&quot;link&quot;], not p[&quot;number&quot;], p[&quot;name&quot;])</code>."
+],
+"quiz": [
+{
+"q": "Which line is strong?",
+"right": "\"Built a search over 1,200 pages, right in 43 of 50 questions\"",
+"wrong": [
+"\"Worked on a chatbot\"",
+"\"I love AI\""
+],
+"see": 0,
+"why": "A verb, what it does for somebody, a number, and the tools."
+},
+{
+"q": "You tested with only 50 questions. What do you write?",
+"right": "the honest number, with the 50",
+"wrong": [
+"a bigger number",
+"nothing about it"
+],
+"see": 1,
+"why": "They will ask how you measured it."
+},
+{
+"q": "How many repositories do you pin?",
+"right": "the two best ones",
+"wrong": [
+"all of them",
+"none"
+],
+"see": 3,
+"why": "Most people open only one."
+}
 ]
 },
 "Get the job::Get the interview::Find and apply": {
@@ -145,6 +209,38 @@ Object.assign(LESSONS, {
 "<code>STATES.index(app[&quot;reached&quot;]) &gt;= i</code> says if it reached the state number <code>i</code>.",
 "For the steps: <code>zip(STATES, STATES[1:])</code>.",
 "<code>min(steps, key=...)</code> returns the first one if two are equal."
+],
+"quiz": [
+{
+"q": "Which way is usually the strongest?",
+"right": "somebody who knows you",
+"wrong": [
+"the form on the website",
+"the same email to 100 companies"
+],
+"see": 0,
+"why": "So tell people what you are looking for."
+},
+{
+"q": "You get many first talks, but few technical rounds. What do you practice?",
+"right": "speaking about yourself and your projects",
+"wrong": [
+"the design of your CV",
+"nothing"
+],
+"see": 2,
+"why": "Your own numbers show where to work."
+},
+{
+"q": "A company wants money from you before the contract. What do you do?",
+"right": "stop, this is not a real offer",
+"wrong": [
+"pay quickly",
+"send your bank data"
+],
+"see": 4,
+"why": "A real company does not ask for this."
+}
 ]
 },
 "Get the job::Talk in the interview::The steps of the interviews": {
@@ -189,6 +285,38 @@ Object.assign(LESSONS, {
 "hints": [
 "The chance of <strong>no</strong> offer in n processes is <code>(1 - p) ** n</code>. Count n up until <code>1 - (1 - p) ** n &gt;= goal</code>. A tiny <code>+ 1e-12</code> protects you from rounding.",
 "In <code>best_round</code>, calculate the product for each changed round, and keep the best one. Replace it only if the new one is more than <code>1e-9</code> bigger."
+],
+"quiz": [
+{
+"q": "Which answer is the weakest?",
+"right": "\"It worked well.\"",
+"wrong": [
+"\"43 of 50 questions were right.\"",
+"\"Here I would not use an agent.\""
+],
+"see": 1,
+"why": "They want to know how you measured."
+},
+{
+"q": "You want to use AI in the live coding. What do you do?",
+"right": "ask before",
+"wrong": [
+"use it in secret",
+"never speak about it"
+],
+"see": 2,
+"why": "Some companies forbid it, and some want to see it."
+},
+{
+"q": "You did not understand the question. What do you do?",
+"right": "ask",
+"wrong": [
+"answer something else",
+"say nothing"
+],
+"see": 4,
+"why": "To ask is a part of the job."
+}
 ]
 },
 "Get the job::Talk in the interview::Explain a concept clearly": {
@@ -240,6 +368,38 @@ Object.assign(LESSONS, {
 "<code>round(len(text.split()) / speed * 60)</code>.",
 "Words: <code>re.findall(r&quot;[a-z]+&quot;, text.lower())</code>.",
 "<code>answer.get(part, &quot;&quot;).strip()</code> is empty for an absent part and for an empty one."
+],
+"quiz": [
+{
+"q": "What is the form of a good answer?",
+"right": "what, why, how, limit",
+"wrong": [
+"history, formula, joke",
+"how, how, how"
+],
+"see": 0,
+"why": "Then stop. They ask if they want more."
+},
+{
+"q": "How many words are about one minute?",
+"right": "130",
+"wrong": [
+"30",
+"500"
+],
+"see": 2,
+"why": "Most people speak at about this speed."
+},
+{
+"q": "You do not know the concept. What do you say?",
+"right": "\"I never used it\", and how you would find out",
+"wrong": [
+"an invented answer",
+"nothing"
+],
+"see": 3,
+"why": "They want to see how you think."
+}
 ]
 },
 "Get the job::Talk in the interview::Tell the story of a project": {
@@ -285,6 +445,38 @@ Object.assign(LESSONS, {
 "<code>len(text.split())</code> for the words. For <code>total</code>, add the words first and round one time.",
 "<code>re.search(r&quot;\\bI\\b&quot;, text)</code> finds the word I, and <code>re.search(r&quot;\\bwe\\b&quot;, text, re.I)</code> finds we and We.",
 "<code>story.get(part, &quot;&quot;).strip()</code> for absent and empty parts."
+],
+"quiz": [
+{
+"q": "What is the heart of the story?",
+"right": "the difficult moment",
+"wrong": [
+"the list of tools",
+"the date"
+],
+"see": 0,
+"why": "There, they see the way you think."
+},
+{
+"q": "How do you tell a 42 project?",
+"right": "with your own difficult moment",
+"wrong": [
+"by reading the subject",
+"with the grade only"
+],
+"see": 3,
+"why": "The subject was the same for everybody."
+},
+{
+"q": "When do you say \"I\"?",
+"right": "for your own part",
+"wrong": [
+"for the work of the team",
+"never"
+],
+"see": 4,
+"why": "Say \"we\" for the team."
+}
 ]
 },
 "Get the job::Talk in the interview::Questions about you": {
@@ -336,6 +528,38 @@ Object.assign(LESSONS, {
 "<code>min(fitting, key=lambda n: (-len(stories[n] &amp; themes), len(stories[n]), n))</code>.",
 "<code>set().union(*stories.values())</code> are all the themes that you have.",
 "Try the sizes 0, 1, 2 …: <code>for size in range(len(stories) + 1): for names in combinations(sorted(stories), size)</code>. The first one that covers everything is the answer."
+],
+"quiz": [
+{
+"q": "Which part of the story is the biggest?",
+"right": "the action, what you did",
+"wrong": [
+"the situation",
+"the introduction"
+],
+"see": 0,
+"why": "Then the result, and what you learned."
+},
+{
+"q": "They ask about a mistake. What is a good answer?",
+"right": "a real one, and what you changed after it",
+"wrong": [
+"\"I work too much\"",
+"\"I never make mistakes\""
+],
+"see": 1,
+"why": "Take a mistake that is not terrible."
+},
+{
+"q": "They give you an offer. When must you answer?",
+"right": "after some days, ask for it in writing",
+"wrong": [
+"at once",
+"never"
+],
+"see": 4,
+"why": "Two or three days are normal."
+}
 ]
 },
 "Get the job::Technical rounds::Live coding: text and data": {
@@ -381,6 +605,38 @@ Object.assign(LESSONS, {
 "<code>top_k</code>: first a dict id → best score. Then <code>sorted(best, key=lambda i: (-best[i], i))[:k]</code>.",
 "<code>LRU</code>: <code>OrderedDict</code> has <code>move_to_end(key)</code> and <code>popitem(last=False)</code> (removes the oldest).",
 "<code>shortest_part</code>: move the end to the right until all words are inside. Then move the start to the right as long as all are still inside. Count the words with a dict."
+],
+"quiz": [
+{
+"q": "What do you do first?",
+"right": "repeat the problem, and ask questions",
+"wrong": [
+"write the fastest solution",
+"stay silent and think"
+],
+"see": 0,
+"why": "Ask about empty input, size and equal values."
+},
+{
+"q": "You need the 5 biggest numbers of a long list. What do you use?",
+"right": "<code>heapq.nlargest</code>",
+"wrong": [
+"<code>Counter</code>",
+"<code>deque</code>"
+],
+"see": 1,
+"why": "It does not sort the full list."
+},
+{
+"q": "You are stuck. What do you do?",
+"right": "say what you know, and what is missing",
+"wrong": [
+"stay silent for ten minutes",
+"delete everything"
+],
+"see": 3,
+"why": "Taking a hint well is a good sign."
+}
 ]
 },
 "Get the job::Technical rounds::Live coding: models from zero": {
@@ -426,6 +682,38 @@ Object.assign(LESSONS, {
 "All distances: <code>((x[:, None] - centers[None]) ** 2).sum(axis=2)</code> has the shape (n, k). <code>argmin(axis=1)</code> takes the first one.",
 "<code>np.argsort(-p, kind=&quot;stable&quot;)</code> keeps the smaller index first. In top-p, a token stays if the sum <strong>before</strong> it is under <code>p</code>.",
 "Rounding: compare with <code>p - 1e-12</code>. For the cosine: divide by <code>np.where(n == 0, 1, n)</code>."
+],
+"quiz": [
+{
+"q": "What do you write next to each line?",
+"right": "the shape",
+"wrong": [
+"the time",
+"your name"
+],
+"see": 1,
+"why": "It finds most errors before you run anything."
+},
+{
+"q": "How do you avoid <code>exp(1000)</code>?",
+"right": "subtract the maximum first",
+"wrong": [
+"use a longer list",
+"round the numbers"
+],
+"see": 2,
+"why": "exp(1000) is infinite for the computer."
+},
+{
+"q": "A model knows nothing about 4 classes. What is its cross-entropy?",
+"right": "ln 4 = 1.386",
+"wrong": [
+"0",
+"4"
+],
+"see": 3,
+"why": "Use a case that you know as a test."
+}
 ]
 },
 "Get the job::Technical rounds::AI system design": {
@@ -471,6 +759,38 @@ Object.assign(LESSONS, {
 "<code>at_once</code>: <code>questions * busy / 3600 * seconds</code>. Use <code>math.ceil(x - 1e-9)</code>, so that a small rounding error does not add one.",
 "Parts of one document: 1, plus <code>ceil((words - chunk) / (chunk - overlap))</code> if it is longer than one part.",
 "<code>route</code>: <code>cheap + checked + (1 - easy) * big</code>."
+],
+"quiz": [
+{
+"q": "What do you do in the first 5 minutes?",
+"right": "ask who uses it, and which data there is",
+"wrong": [
+"name many tools",
+"write the code"
+],
+"see": 0,
+"why": "Then say the goal as numbers."
+},
+{
+"q": "What do you draw first?",
+"right": "the simplest system",
+"wrong": [
+"five agents",
+"the biggest model"
+],
+"see": 1,
+"why": "Then say why you add something."
+},
+{
+"q": "When do you check the permissions of the user?",
+"right": "before the search",
+"wrong": [
+"after the answer",
+"never"
+],
+"see": 3,
+"why": "A user may only find documents that they can open."
+}
 ]
 },
 "Get the job::Technical rounds::Find the problem in an AI system": {
@@ -522,6 +842,38 @@ Object.assign(LESSONS, {
 "In <code>sort_cases</code>, check in this order: right, wanted is <code>None</code>, wanted in the sources.",
 "<code>first_wrong</code>: find the first False. Then go back from it while the step before is not True.",
 "<code>versions.count(&quot;new&quot;) == 1</code>, and <code>versions.index(&quot;new&quot;)</code> is the place."
+],
+"quiz": [
+{
+"q": "\"The answers are wrong since Monday.\" What do you look at first?",
+"right": "20 real cases",
+"wrong": [
+"a new model",
+"the price"
+],
+"see": 0,
+"why": "Is it true, and is it one type of question? Then: what changed?"
+},
+{
+"q": "The right text is in the sources, but the answer is wrong. Where is the problem?",
+"right": "in the prompt or the model",
+"wrong": [
+"in the search",
+"in the documents"
+],
+"see": 1,
+"why": "The search did its work."
+},
+{
+"q": "An agent fails. Which step do you look for in the trace?",
+"right": "the first wrong one",
+"wrong": [
+"the last one",
+"the longest one"
+],
+"see": 2,
+"why": "The errors after it are only its results."
+}
 ]
 },
 "Get the job::Technical rounds::Take-home task": {
@@ -573,6 +925,38 @@ Object.assign(LESSONS, {
 "Collect three lists of True and False: <code>found</code>, <code>right</code>, <code>refused</code>. At the end: <code>round(sum(x) / len(x), 2) if x else None</code>.",
 "<code>all(w.lower() in text.lower() for w in q[&quot;words&quot;])</code>.",
 "Put only the call of <code>answer</code> in the <code>try</code>."
+],
+"quiz": [
+{
+"q": "What do they look at?",
+"right": "an evaluation with honest numbers",
+"wrong": [
+"the number of functions",
+"the most modern tools"
+],
+"see": 0,
+"why": "And that it starts with the commands of the README."
+},
+{
+"q": "When do you write the test questions?",
+"right": "before you improve the system",
+"wrong": [
+"after the last change",
+"never"
+],
+"see": 3,
+"why": "Add also questions without an answer."
+},
+{
+"q": "The task needs a full week. What do you do?",
+"right": "ask for a shorter version",
+"wrong": [
+"work day and night",
+"say nothing, and stop"
+],
+"see": 4,
+"why": "4 to 8 hours are normal."
+}
 ]
 },
 "Get the job::build::Write your CV for this job": {
@@ -618,6 +1002,38 @@ Object.assign(LESSONS, {
 "Email: <code>re.search(r&quot;\\S+@\\S+\\.\\w+&quot;, text)</code>.",
 "For whole words with signs like <code>C++</code>: <code>re.search(r&quot;(?&lt;!\\w)&quot; + re.escape(word) + r&quot;(?!\\w)&quot;, text, re.I)</code>.",
 "Lines: <code>[l for l in text.split(&quot;\\n&quot;) if &quot;@&quot; not in l and re.search(r&quot;\\d&quot;, l)]</code>."
+],
+"quiz": [
+{
+"q": "Which words do you cut?",
+"right": "motivated, dynamic, passionate",
+"wrong": [
+"the names of the tools",
+"your numbers"
+],
+"see": 0,
+"why": "Everybody writes them, and they prove nothing."
+},
+{
+"q": "Why do you use one column and normal letters?",
+"right": "a program sometimes reads the CV first",
+"wrong": [
+"it is cheaper to print",
+"it looks longer"
+],
+"see": 1,
+"why": "Tables and pictures can confuse it."
+},
+{
+"q": "What do you never write in a CV?",
+"right": "your passport number",
+"wrong": [
+"your email",
+"your city"
+],
+"see": 2,
+"why": "And your full address is not needed."
+}
 ]
 },
 "Get the job::build::Prepare two projects to show": {
@@ -663,6 +1079,38 @@ Object.assign(LESSONS, {
 "Result: <code>re.search(r&quot;\\d\\s?%|\\b0\\.\\d+&quot;, readme)</code>.",
 "Key: <code>re.search(r&quot;\\b(?:sk|key)-[A-Za-z0-9]{16,}&quot;, text)</code>.",
 "<code>(d.get(&quot;why&quot;) or &quot;&quot;).strip()</code> is empty for an absent and for an empty reason."
+],
+"quiz": [
+{
+"q": "Which two projects do you choose?",
+"right": "one near the job, and one that shows the base",
+"wrong": [
+"the two newest ones",
+"the two with the most code"
+],
+"see": 0,
+"why": "For example a RAG, and the network from zero."
+},
+{
+"q": "Where do you search for keys?",
+"right": "in the full history of git",
+"wrong": [
+"only in the last version",
+"only in the README"
+],
+"see": 1,
+"why": "A key that was public one time must be replaced."
+},
+{
+"q": "Internet does not work on the day. What saves you?",
+"right": "a video of the demo",
+"wrong": [
+"a new project",
+"an excuse"
+],
+"see": 3,
+"why": "Prepare 60 seconds, and three tested questions."
+}
 ]
 },
 "Get the job::build::Practice the questions on every topic": {
@@ -708,6 +1156,38 @@ Object.assign(LESSONS, {
 "All topics: <code>set(known) | set(weight)</code>.",
 "The rounding of <code>1 - 0.9</code> is not exact. Use <code>round(..., 9)</code> in the sort key.",
 "<code>cycle</code> from <code>itertools</code> gives the topics again and again: <code>next(it)</code>."
+],
+"quiz": [
+{
+"q": "What do you do before you open the good answer?",
+"right": "speak your own answer",
+"wrong": [
+"read all the points",
+"go to the next question"
+],
+"see": 0,
+"why": "Reading alone trains only reading."
+},
+{
+"q": "Which questions come first on the page?",
+"right": "new ones, and then the weak ones",
+"wrong": [
+"the easy ones",
+"always the same ones"
+],
+"see": 1,
+"why": "So you work where it helps the most."
+},
+{
+"q": "What do you learn by heart?",
+"right": "the points, not the sentences",
+"wrong": [
+"each sentence",
+"nothing"
+],
+"see": 4,
+"why": "If you know a better reason, use yours."
+}
 ]
 },
 "Get the job::build::Do a mock interview with a person": {
@@ -750,6 +1230,38 @@ Object.assign(LESSONS, {
 "Collect the marks: <code>marks.setdefault(name, []).append(mark)</code>.",
 "<code>min(marks, key=lambda n: (mean, change, n))</code>.",
 "Keep a <code>run</code> for the turn: add if it is you, else set it back to 0. After each step: <code>longest = max(longest, run)</code>."
+],
+"quiz": [
+{
+"q": "Must the person know AI?",
+"right": "no, the page tells them what to listen for",
+"wrong": [
+"yes, always",
+"yes, they must work in AI"
+],
+"see": 0,
+"why": "A friend is enough."
+},
+{
+"q": "You made a mistake in the middle. What do you do?",
+"right": "continue",
+"wrong": [
+"start again",
+"stop the interview"
+],
+"see": 1,
+"why": "In the real one, you cannot start again."
+},
+{
+"q": "What does good feedback have?",
+"right": "one thing to keep, and one thing to change",
+"wrong": [
+"only \"it was good\"",
+"a list of 50 mistakes"
+],
+"see": 2,
+"why": "And one moment that they did not understand."
+}
 ]
 },
 "Get the job::build::Apply and learn from each answer": {
@@ -801,6 +1313,38 @@ Object.assign(LESSONS, {
 "Collect all answers of each question in order: <code>answers.setdefault(q, []).append(good)</code>.",
 "Learned: <code>len(a) &gt;= 2 and a[-1] and a[-2]</code>. Weak: <code>a.count(False)</code>.",
 "<code>top = max(weights.values())</code>, and an offer is out if <code>any(marks[k] == 1 for k, w in weights.items() if w == top)</code>."
+],
+"quiz": [
+{
+"q": "When do you write down the questions of the interview?",
+"right": "in the hour after it",
+"wrong": [
+"after one month",
+"never"
+],
+"see": 0,
+"why": "Then learn the ones where you stopped."
+},
+{
+"q": "The answer is no. What do you ask?",
+"right": "\"What should I learn to be a better fit?\"",
+"wrong": [
+"\"Why are you wrong?\"",
+"nothing, never"
+],
+"see": 2,
+"why": "Ask one time, politely."
+},
+{
+"q": "What counts a lot in the first job?",
+"right": "the people from whom you learn",
+"wrong": [
+"the size of the office",
+"the name of the title"
+],
+"see": 3,
+"why": "And read the contract calmly."
+}
 ]
 }
 });

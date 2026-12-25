@@ -113,6 +113,25 @@ for _ in range(60):
 - `top_k`: first a dict id → best score. Then `sorted(best, key=lambda i: (-best[i], i))[:k]`.
 - `LRU`: `OrderedDict` has `move_to_end(key)` and `popitem(last=False)` (removes the oldest).
 - `shortest_part`: move the end to the right until all words are inside. Then move the start to the right as long as all are still inside. Count the words with a dict.
+### quiz
+? What do you do first?
++ repeat the problem, and ask questions
+- write the fastest solution
+- stay silent and think
+@ Six steps, always the same
+> Ask about empty input, size and equal values.
+? You need the 5 biggest numbers of a long list. What do you use?
++ `heapq.nlargest`
+- `Counter`
+- `deque`
+@ Tools that solve many problems
+> It does not sort the full list.
+? You are stuck. What do you do?
++ say what you know, and what is missing
+- stay silent for ten minutes
+- delete everything
+@ If you are stuck
+> Taking a hint well is a good sign.
 
 ## Live coding: models from zero
 ### overview
@@ -213,6 +232,25 @@ assert [int(i) for i in r] == [1, 4, 2, 0], f"The length does not count, so 1 an
 - All distances: `((x[:, None] - centers[None]) ** 2).sum(axis=2)` has the shape (n, k). `argmin(axis=1)` takes the first one.
 - `np.argsort(-p, kind="stable")` keeps the smaller index first. In top-p, a token stays if the sum **before** it is under `p`.
 - Rounding: compare with `p - 1e-12`. For the cosine: divide by `np.where(n == 0, 1, n)`.
+### quiz
+? What do you write next to each line?
++ the shape
+- the time
+- your name
+@ Shapes first
+> It finds most errors before you run anything.
+? How do you avoid `exp(1000)`?
++ subtract the maximum first
+- use a longer list
+- round the numbers
+@ Say the traps before they ask
+> exp(1000) is infinite for the computer.
+? A model knows nothing about 4 classes. What is its cross-entropy?
++ ln 4 = 1.386
+- 0
+- 4
+@ Test with a case that you know
+> Use a case that you know as a test.
 
 ## AI system design
 ### overview
@@ -311,6 +349,25 @@ assert route(0.7, 0.001, 0.02) == 0.007 and route(0.7, 0.001, 0.02, 0.002) == 0.
 - `at_once`: `questions * busy / 3600 * seconds`. Use `math.ceil(x - 1e-9)`, so that a small rounding error does not add one.
 - Parts of one document: 1, plus `ceil((words - chunk) / (chunk - overlap))` if it is longer than one part.
 - `route`: `cheap + checked + (1 - easy) * big`.
+### quiz
+? What do you do in the first 5 minutes?
++ ask who uses it, and which data there is
+- name many tools
+- write the code
+@ The road through 45 minutes
+> Then say the goal as numbers.
+? What do you draw first?
++ the simplest system
+- five agents
+- the biggest model
+@ Start simple, and say why you add something
+> Then say why you add something.
+? When do you check the permissions of the user?
++ before the search
+- after the answer
+- never
+@ Words that they want to hear, with a reason
+> A user may only find documents that they can open.
 
 ## Find the problem in an AI system
 ### overview
@@ -405,6 +462,25 @@ assert reason({(o, o): 0.9, (n, o): 0.89, (o, n): 0.95, (n, n): 0.2}) is None, "
 - In `sort_cases`, check in this order: right, wanted is `None`, wanted in the sources.
 - `first_wrong`: find the first False. Then go back from it while the step before is not True.
 - `versions.count("new") == 1`, and `versions.index("new")` is the place.
+### quiz
+? "The answers are wrong since Monday." What do you look at first?
++ 20 real cases
+- a new model
+- the price
+@ The order
+> Is it true, and is it one type of question? Then: what changed?
+? The right text is in the sources, but the answer is wrong. Where is the problem?
++ in the prompt or the model
+- in the search
+- in the documents
+@ Cut a RAG in the middle
+> The search did its work.
+? An agent fails. Which step do you look for in the trace?
++ the first wrong one
+- the last one
+- the longest one
+@ Cut an agent in the middle
+> The errors after it are only its results.
 
 ## Take-home task
 ### overview
@@ -495,3 +571,22 @@ r = evaluate([Q("n2", None)], F.get, ans); assert r["recall"] is None and r["rig
 - Collect three lists of True and False: `found`, `right`, `refused`. At the end: `round(sum(x) / len(x), 2) if x else None`.
 - `all(w.lower() in text.lower() for w in q["words"])`.
 - Put only the call of `answer` in the `try`.
+### quiz
+? What do they look at?
++ an evaluation with honest numbers
+- the number of functions
+- the most modern tools
+@ What they look at
+> And that it starts with the commands of the README.
+? When do you write the test questions?
++ before you improve the system
+- after the last change
+- never
+@ A small evaluation is enough
+> Add also questions without an answer.
+? The task needs a full week. What do you do?
++ ask for a shorter version
+- work day and night
+- say nothing, and stop
+@ Protect yourself
+> 4 to 8 hours are normal.

@@ -86,6 +86,25 @@ assert best_round([("a", 0.95), ("b", 0.95)]) == "a" and best_round([("a", 1.0),
 ### hints
 - The chance of **no** offer in n processes is `(1 - p) ** n`. Count n up until `1 - (1 - p) ** n >= goal`. A tiny `+ 1e-12` protects you from rounding.
 - In `best_round`, calculate the product for each changed round, and keep the best one. Replace it only if the new one is more than `1e-9` bigger.
+### quiz
+? Which answer is the weakest?
++ "It worked well."
+- "43 of 50 questions were right."
+- "Here I would not use an agent."
+@ What is special for AI jobs
+> They want to know how you measured.
+? You want to use AI in the live coding. What do you do?
++ ask before
+- use it in secret
+- never speak about it
+@ May I use AI in the interview?
+> Some companies forbid it, and some want to see it.
+? You did not understand the question. What do you do?
++ ask
+- answer something else
+- say nothing
+@ The day itself
+> To ask is a part of the job.
 
 ## Explain a concept clearly
 ### overview
@@ -171,6 +190,25 @@ assert "no example" not in check({"what": "x"}, set()), "If how is absent, say o
 - `round(len(text.split()) / speed * 60)`.
 - Words: `re.findall(r"[a-z]+", text.lower())`.
 - `answer.get(part, "").strip()` is empty for an absent part and for an empty one.
+### quiz
+? What is the form of a good answer?
++ what, why, how, limit
+- history, formula, joke
+- how, how, how
+@ The form: what, why, how, limit
+> Then stop. They ask if they want more.
+? How many words are about one minute?
++ 130
+- 30
+- 500
+@ How long is one minute?
+> Most people speak at about this speed.
+? You do not know the concept. What do you say?
++ "I never used it", and how you would find out
+- an invented answer
+- nothing
+@ If you do not know it
+> They want to see how you think.
 
 ## Tell the story of a project
 ### overview
@@ -263,6 +301,25 @@ assert "only we" not in review({"problem": "Answers went away"}), "'went' and 'a
 - `len(text.split())` for the words. For `total`, add the words first and round one time.
 - `re.search(r"\bI\b", text)` finds the word I, and `re.search(r"\bwe\b", text, re.I)` finds we and We.
 - `story.get(part, "").strip()` for absent and empty parts.
+### quiz
+? What is the heart of the story?
++ the difficult moment
+- the list of tools
+- the date
+@ The form of the story
+> There, they see the way you think.
+? How do you tell a 42 project?
++ with your own difficult moment
+- by reading the subject
+- with the grade only
+@ 42 projects as stories
+> The subject was the same for everybody.
+? When do you say "I"?
++ for your own part
+- for the work of the team
+- never
+@ Team, and AI help
+> Say "we" for the team.
 
 ## Questions about you
 ### overview
@@ -359,3 +416,22 @@ assert list(smallest_set(S, {"x"})) == ["a"] and smallest_set(S, {"x", "k"}) is 
 - `min(fitting, key=lambda n: (-len(stories[n] & themes), len(stories[n]), n))`.
 - `set().union(*stories.values())` are all the themes that you have.
 - Try the sizes 0, 1, 2 …: `for size in range(len(stories) + 1): for names in combinations(sorted(stories), size)`. The first one that covers everything is the answer.
+### quiz
+? Which part of the story is the biggest?
++ the action, what you did
+- the situation
+- the introduction
+@ The form: situation, action, result, lesson
+> Then the result, and what you learned.
+? They ask about a mistake. What is a good answer?
++ a real one, and what you changed after it
+- "I work too much"
+- "I never make mistakes"
+@ A real mistake
+> Take a mistake that is not terrible.
+? They give you an offer. When must you answer?
++ after some days, ask for it in writing
+- at once
+- never
+@ Money and contract
+> Two or three days are normal.

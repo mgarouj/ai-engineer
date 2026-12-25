@@ -73,6 +73,25 @@ assert "Speed: 60.0 km/h" in output, "Print exactly: Speed: 60.0 km/h"
 - `distance` is a text. Turn it into a number with `float(distance)`.
 - Speed is the distance divided by the time.
 - For 1 decimal, use an f-string with `:.1f`.
+### quiz
+? What does `price = 8000` do?
++ it makes the name `price` point to 8000
+- it asks if `price` is equal to 8000
+- it creates a type with the name `price`
+@ Create a variable
+> One `=` gives a value to a name. To ask if two values are equal, write `==`.
+? What is the result of `7 // 2`?
++ `3`
+- `3.5`
+- `1`
+@ Do maths
+> `//` divides and drops the decimals. `7 / 2` is 3.5, and `7 % 2` is 1.
+? What does `"5" + 1` do?
++ it stops with an error
+- it gives `6`
+- it gives `"51"`
+@ Change a type
+> Text and numbers do not mix. Convert first: `int("5") + 1`.
 
 ## Lists, tuples, dicts, sets
 ### overview
@@ -160,6 +179,31 @@ assert unique_count == 2, f"unique_count should be 2, but it is {unique_count}."
 - `cars[-1]` is the last tuple. The price is at position 1 inside it.
 - You can write the dict by hand first. A shorter way is `dict(cars)`, because it is a list of pairs.
 - Put the prices in a set, then use `len()`.
+### quiz
+? `prices = [9100, 8450, 7700]`. What is `prices[-1]`?
++ `7700`
+- `9100`
+- an error
+@ List
+> Negative positions count from the end, so -1 is the last value.
+? `car` is a dict without the key `"year"`. What does `car.get("year", "unknown")` give?
++ `"unknown"`
+- an error
+- `"year"`
+@ Dict
+> `get` gives your second value when the key is missing. `car["year"]` would stop with an error.
+? What is `len({"red", "blue", "red"})`?
++ `2`
+- `3`
+- `1`
+@ Set
+> A set keeps each value one time only.
+? `b = a`, and `a` is a list. Then you write `b.append(5)`. What happens to `a`?
++ `a` has the 5 too
+- `a` does not change
+- `a` becomes empty
+@ A common trap
+> Both names point to the same list. Use `a.copy()` for a real copy.
 
 ## Loops and comprehensions
 ### overview
@@ -259,6 +303,31 @@ assert list(big) == [250, 200], f"big should be [250, 200], but it is {big}. Rem
 - `zip(guess, real)` gives you both numbers together.
 - For `total_square`, use an accumulator that starts at 0, and add `e * e`.
 - `abs(e)` removes the minus sign, so one test covers both sides.
+### quiz
+? How does Python know which lines are inside a loop?
++ from the spaces at the start of the line
+- from the braces `{ }`
+- from an empty line after the loop
+@ for: once per value
+> The indentation, 4 spaces, says what is inside.
+? Which numbers does `range(3)` give?
++ 0, 1, 2
+- 1, 2, 3
+- 0, 1, 2, 3
+@ range, enumerate and zip
+> It starts at 0 and stops before 3.
+? When does a `while` loop never end?
++ when its condition never becomes false
+- when the list is empty
+- when there is no `else`
+@ while: until something changes
+> Something inside the loop must change the condition.
+? What is `[p * 2 for p in [1, 5, 8] if p > 4]`?
++ `[10, 16]`
+- `[2, 10, 16]`
+- `[5, 8]`
+@ Comprehension
+> First keep the values over 4, then double them.
 
 ## Functions and arguments
 ### overview
@@ -342,6 +411,31 @@ assert abs(estimate(10, theta1=2) - 20) < 1e-9, "estimate(10, theta1=2) should b
 ### hints
 - First compute the price and keep it in a variable.
 - Then use `if` to test whether it is below 0.
+### quiz
+? When does the code inside a function run?
++ when you call the function
+- when Python reads `def`
+- when the program ends
+@ Define and call
+> `def` only defines it. The parentheses in `predict(60000)` run it.
+? A function prints a result but has no `return`. What is in `a = show(5)`?
++ `None`
+- the printed number
+- `0`
+@ return is not print
+> `print` shows a value to a person. Only `return` gives it back to the program.
+? `def train(data, rate=0.1)`. What happens with `train(rows)`?
++ it runs, and `rate` is 0.1
+- an error, because `rate` is missing
+- it runs, and `rate` is `None`
+@ Default values and names
+> An argument with a default value can be left out.
+? You create a variable inside a function. Can you use it after the function ends?
++ no, it is gone
+- yes, everywhere in the file
+- yes, but only one time
+@ Local variables
+> It is local: it lives only inside the function.
 
 ## Type hints
 ### overview
@@ -419,6 +513,25 @@ assert h["return"] in (float | None, typing.Optional[float]), "The result is flo
 ### hints
 - Test for the empty list first. If you divide by `len([])`, you divide by zero.
 - `if not values:` is true for an empty list.
+### quiz
+? In `def total(prices: list[float]) -> float:`, what does `-> float` say?
++ the function gives back a float
+- the function receives a float
+- the prices are changed into floats
+@ Write a hint
+> The part after `->` is the type of the result.
+? A function returns a price, or `None` if the car is unknown. Which hint is right?
++ `float | None`
+- `float`
+- `None`
+@ A value that can be missing
+> `|` means "or", so the reader knows that the value can be missing.
+? `def double(x: int)`. What does Python do with `double("ha")`?
++ it runs the function without checking the hint
+- it stops with a type error at the call
+- it changes "ha" into a number
+@ Hints are not checked at run time
+> Hints are for people and for your editor. `mypy` finds this mistake.
 
 ## Modules and imports
 ### overview
@@ -498,6 +611,25 @@ assert "mean" in output, "main() must print the result."
 ### hints
 - `statistics.mean(values)` and `statistics.median(values)` do the work.
 - Build the dict directly after `return`: `{"mean": ..., "median": ...}`.
+### quiz
+? How do you use the function `predict` of your file `model.py`?
++ `from model import predict`
+- `from model.py import predict`
+- `import predict from model`
+@ Your own module
+> Write the name of the file without `.py`.
+? When does the code under `if __name__ == "__main__":` run?
++ only when you start this file yourself
+- only when another file imports it
+- always, at every import
+@ The line you see in every program
+> An import runs the whole file, so this line protects your `main()`.
+? Why is `random.py` a bad name for your own file?
++ Python imports your file instead of the real module
+- names of files cannot be English words
+- the file becomes slower to import
+@ A trap
+> Never give your file the name of a module that you use.
 
 ## venv and pip
 ### overview
@@ -567,6 +699,25 @@ assert clean(save).replace(" ", "") in ("pipfreeze>requirements.txt", "pip3freez
 ```
 ### hints
 - All four commands are in the course above. Try to write them from memory first.
+### quiz
+? You open a new terminal. What must you do before you use the packages of your project?
++ turn on the venv with `source .venv/bin/activate`
+- create the venv again
+- install all the packages again
+@ 2. Turn it on, each time you open a terminal
+> You create it once, but you turn it on in each new terminal.
+? What is in `requirements.txt`?
++ the list of the packages with their versions
+- the code of the packages
+- the subject of the project
+@ 4. Save the list
+> `pip freeze` writes it, and `pip install -r` reads it.
+? What do you commit to git?
++ `requirements.txt`, but not `.venv`
+- `.venv`, but not `requirements.txt`
+- both of them
+@ What goes to git
+> `.venv` is big, and everybody can create it again from the list.
 
 ## Reading files and CSV
 ### overview
@@ -654,6 +805,25 @@ assert tuple(map(list, read_data("other.csv"))) == ([1.0], [2.0]), "Your functio
 - Start with two empty lists before the loop, and `append` to each one.
 - Use `path` inside `open()`, not the text `"cars.csv"`.
 - `return kms, prices` gives back both lists.
+### quiz
+? You read the line `60000,7700` from a file and cut it at the comma. What type are the two values?
++ text
+- int
+- float
+@ Go through the lines
+> Everything from a file is text. Convert it before any maths.
+? What does `with open(...)` do for you?
++ it closes the file, even after an error
+- it converts the numbers
+- it creates a copy of the file
+@ Read a file as text
+> You do not need `close()`.
+? `result.txt` has 10 lines. You open it with `"w"` and write one line. What is in it now?
++ only the new line
+- 11 lines
+- the 10 old lines
+@ Write a file
+> `"w"` erases the old content. `"a"` adds at the end.
 
 ## Exceptions
 ### overview
@@ -757,6 +927,31 @@ else:
 ### hints
 - Two things can happen: the conversion fails, or the number is negative. Handle them separately.
 - If you `raise ValueError` inside the `try`, your own `except` catches it. Test for the negative number **after** the try block.
+### quiz
+? The second line of a `try` block fails. What happens to the third line?
++ it is skipped, and Python jumps to `except`
+- it runs before `except`
+- it runs after `except`
+@ See one, then catch it
+> The rest of the `try` block never runs.
+? Which error does `float("hi")` give?
++ `ValueError`
+- `TypeError`
+- `KeyError`
+@ Errors you will meet
+> The type is right, a text, but its value is not a number.
+? Why should you not write `except:` alone?
++ it also hides your own mistakes
+- it is slower
+- it works only with files
+@ Catch only what you expect
+> Catch only the error that you expect.
+? Your function receives a mileage of -5. What is `raise` for here?
++ it stops with a clear error for the caller
+- it changes -5 into 5
+- it prints a warning and continues
+@ Raise your own
+> Raise an error when your function cannot work with a value.
 
 ## Classes and objects
 ### overview
@@ -863,3 +1058,22 @@ assert other.predict(10) == 0, "Two models must not share their parameters. Use 
 ### hints
 - Write `__init__(self)` and put the two zeros there.
 - Every method starts with `self`, and you read the parameters with `self.theta0`.
+### quiz
+? What is `self` inside a method?
++ the object itself
+- the class of the object
+- the first argument that you write in the call
+@ A class and two objects
+> It is like `this`. Python gives it to the method for you.
+? You create two cars, `a` and `b`, and you change `a.km`. What happens to `b.km`?
++ nothing, each object has its own
+- it changes too
+- it is deleted
+@ A class and two objects
+> `self.km` belongs to one object.
+? Where does a model keep what it has learned?
++ in the values of `self`
+- in the name of the class
+- in local variables of `fit`
+@ An object can change
+> The training changes the parameters in `self`, so `predict` can use them later.

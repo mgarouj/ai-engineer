@@ -137,6 +137,25 @@ print(tokenizer.decode(out[0][inputs.input_ids.shape[1]:], skip_special_tokens=T
 3. Print `text` too. You will see the special tokens of this model: they are not the same as those of `tiny`.
 
 Your 42 subject can demand another model or forbid some functions of this library. Read it first.
+### quiz
+? Where do you take the tokenizer from?
++ the same name as the model
+- any other model
+- your own list of words
+@ The four steps
+> A model with another tokenizer gives nonsense.
+? What is in the result of `generate`?
++ the prompt and the answer
+- only the answer
+- only the scores
+@ Details that make trouble
+> Cut the prompt to get only the answer.
+? A model has 7 billion weights in 16 bits. How much memory does it need?
++ about 14 GB
+- about 7 GB
+- about 112 GB
+@ How much memory?
+> 16 bits are 2 bytes, so 7 × 2 = 14.
 
 ## System, user and assistant messages
 ### overview
@@ -249,6 +268,25 @@ d, e = Chat("1", m), Chat("2", m); d.ask("x"); assert len(e.messages) == 1, "Two
 - `re.sub(r"<\|\w+\|>", "", text)`.
 - Call the model with `self.messages + [new]`. Add the two messages to the list only after the answer.
 - `reset` can be `self.messages = self.messages[:1]`.
+### quiz
+? What does the chat template do?
++ it changes the list of messages into one text
+- it chooses the best answer
+- it translates the messages
+@ In the end, it is one text
+> It adds the special tokens of this model.
+? How do you continue a conversation?
++ send all the messages again, with the new one
+- send only the new question
+- load the model again
+@ The model does not remember
+> The model does not remember.
+? Can you put a password in the system message?
++ no, a user can make the model show it
+- yes, it is hidden
+- yes, if the message is long
+@ Security
+> The system message is stronger, but it is not a wall.
 
 ## Prompt engineering
 ### overview
@@ -357,6 +395,25 @@ assert best_prompt(lambda p: ("yes" if p[-1] in "ac" else "no") if "good" in p e
 - `lines = [goal] + [f"- {r}" for r in rules] + [...]`, then `"\n".join(lines)`.
 - `answer.strip().lower() == right.strip().lower()`.
 - `max(prompts, key=lambda n: (score(...), -length))`: Python compares the first value, then the second.
+### quiz
+? Which order is the clearest?
++ Maximum 50 words.
+- Do not be too long.
+- Write a good text.
+@ Weak and strong
+> Say exactly what you want.
+? Why do you put the text of the user between tags?
++ so the model does not mix it with your rules
+- to make it shorter
+- to hide it from the model
+@ The parts of a good prompt
+> The tags show where it starts and ends.
+? How do you know that a prompt is better?
++ test both on the same list of examples
+- it is longer
+- one answer looks nicer
+@ Measure, do not feel
+> Change one thing, then count.
 
 ## Few-shot examples
 ### overview
@@ -470,6 +527,25 @@ assert [x[0] for x in r] == ["Nice", "Ok"], "'too DARK' is in the test set, with
 - Make a dict label → list of examples. A dict keeps the order of the first appearance.
 - Then go round after round: `for i in range(longest): for group in groups.values(): if i < len(group): …`.
 - `{t.strip().lower() for t, _ in test}` is the set of the forbidden texts.
+### quiz
+? What do the examples in a prompt change?
++ only the text that the model sees
+- the weights of the model
+- the tokenizer
+@ See the difference
+> The model sees the pattern and continues it.
+? All your examples have the label "up". What is the risk?
++ the model always says "up"
+- the model refuses to answer
+- there is no risk
+@ Rules for good examples
+> Every kind of answer must be there.
+? Can you put your test examples in the prompt?
++ no, it would be cheating
+- yes, it is the best way
+- yes, but only two
+@ Rules for good examples
+> Then your score says nothing about new questions.
 
 ## JSON Schema
 ### overview
@@ -583,6 +659,25 @@ for v, t, ok in [(True, "integer", 0), (True, "number", 0), (True, "boolean", 1)
 - Make a function `has_type(value, name)`. Test the booleans first: `isinstance(value, bool)`.
 - The function calls itself: `errors(value[key], sub_schema, f"{place}.{key}")` for a key, and `f"{place}[{i}]"` for an element.
 - Collect all the errors in a list with `extend`, and return it at the end.
+### quiz
+? Which text is valid JSON?
++ `{"a": true}`
+- `{'a': 1}`
+- `{"a": 1,}`
+@ JSON is strict
+> Only double quotes, and no comma at the end.
+? You forget the list `required`. What happens?
++ every key is optional
+- every key is required
+- the schema is refused
+@ A schema
+> Write the keys that must be there.
+? Who reads the `description` of a key?
++ the model, to know which value to put
+- only the JSON parser
+- nobody
+@ The description is for the model
+> "City name, without the country" is better than "city".
 
 ## Pydantic
 ### overview
@@ -720,6 +815,25 @@ assert bad(load_functions, json.dumps([{"name": "x"}])), "A function without a d
 - `type: Literal["number", "integer", "string", "boolean"]`.
 - `name: str = Field(pattern=r"^[a-z_][a-z0-9_]*$")`.
 - `items = [Function.model_validate(x) for x in json.loads(text)]`. Compare the number of different names with `len(items)`.
+### quiz
+? What does `ge=1` mean?
++ greater or equal to 1
+- exactly 1
+- smaller than 1
+@ A model
+> And `le` is "less or equal".
+? What does Pydantic do by default with `"3"` for an `int`?
++ it converts it to 3
+- it raises an error
+- it keeps the text
+@ Strict or not?
+> Use `strict=True` if the text must be refused.
+? What do you get from one class?
++ the check of the data and the JSON Schema
+- a trained model
+- a database
+@ From JSON, and to a schema
+> You write the description only one time.
 
 ## Function calling
 ### overview
@@ -851,6 +965,25 @@ assert find_call('[{"name": "c"}]') == {"name": "c"}, "The object can be in a li
 - `inspect.signature(function).parameters` gives the arguments. Each one has `.annotation` and `.default` (`inspect.Parameter.empty` if there is none). `inspect.getdoc(function)` cleans the docstring.
 - Test `bool` before the numbers: `type(value) is bool`.
 - `json.JSONDecoder().raw_decode(text, i)` reads one JSON value that starts at place `i`, and ignores the text after it. Try it at each `{`.
+### quiz
+? Who runs the function?
++ your code
+- the model
+- the tokenizer
+@ The full circle
+> The model only writes the name and the arguments. Your code decides.
+? The function raises an error. What do you do?
++ catch it, and send the message to the model
+- stop the program
+- hide it, and invent a result
+@ What can go wrong?
+> Then the model can try again or explain.
+? Why do you never use `eval` on the answer?
++ the model could write any code
+- it is too slow
+- it cannot read numbers
+@ Never use eval
+> Read JSON, and look for the name in your own dict.
 
 ## Quantization
 ### overview
@@ -974,6 +1107,25 @@ It downloads about 520 MB, and the original file has 1.5 GB. Ask a few questions
 3. Compare with a bigger one: `ollama run qwen3:4b` (2.5 GB). Ask the same questions. Which errors disappear?
 
 **Good to know:** Ollama does not let you change the logits. For constrained decoding with your own code, you need Transformers.
+### quiz
+? What do we save in place of the real number?
++ a small integer, with a scale for the group
+- the square of the number
+- only its sign
+@ The idea: a ruler with few marks
+> `real number ≈ integer × scale`.
+? One weight of the group is very big. What is the problem?
++ the small weights lose their details
+- the file becomes bigger
+- the group is deleted
+@ The idea: a ruler with few marks
+> The scale is big. So we use one scale for each small group.
+? How do you choose the number of bits?
++ measure your own task
+- always take 2 bits
+- take the same as your friend
+@ On our real model
+> The model is good until some point, and then it falls.
 
 ## LoRA fine-tuning
 ### overview
@@ -1136,3 +1288,22 @@ model = get_peft_model(model, config)
 model.print_trainable_parameters()
 ```
 You should see that much less than 5% of the weights are trained. You can do this part on a processor. For the training itself, use Colab or Kaggle.
+### quiz
+? Which weights learn with LoRA?
++ only the two small tables
+- all the weights
+- only the embeddings
+@ The trick
+> The big table is frozen.
+? Why does B start with zeros?
++ so that nothing changes at the start
+- to save memory
+- because zeros learn faster
+@ The trick
+> `x A B` is 0, so the output is the one of the old model.
+? Your model does not know the facts of your company. What do you try before fine-tuning?
++ RAG
+- a bigger rank
+- a smaller learning rate
+@ Before you fine-tune
+> Fine-tuning is good for behaviour, and not very good for facts.

@@ -109,6 +109,25 @@ for n, o in ((200, 40), (2000, 200)):
 - `re.compile(r"^(?=def |async def |class |@)", re.M)` finds the places **before** these lines. After a line with `@`, do not cut before the next one.
 - `path.relative_to(folder).as_posix()` gives the name, and `.parts` its folders.
 - First make the list of the borders, then the parts, then `pack` with places in place of sizes.
+### quiz
+? Why do you not use `strip` on the text of a file?
++ the start and the end would be wrong
+- it is too slow
+- it deletes the file
+@ Read them safely
+> The places must be those of the original file.
+? What do you do first?
++ cut by functions or titles
+- cut by size
+- join the small parts
+@ Structure first, size after
+> Structure first, and size after.
+? Which files do you read?
++ those with an ending from your list
+- all the files, also the images
+- only the biggest ones
+@ Which files?
+> And skip folders like `.git` and `node_modules`.
 
 ## Build and save the search index
 ### overview
@@ -212,6 +231,25 @@ assert Index.load("ix/i.json", {"size": 9}).table == x.table, "If the saving fai
 - `build` and `load` are `@classmethod` functions: `self = cls()`, fill it, `return self`.
 - After `json.loads`, the inner keys are texts: `{w: {int(i): c for i, c in d.items()} for w, d in table.items()}`.
 - One `try` around the reading: `except (ValueError, KeyError, TypeError, AttributeError) as e: raise ValueError("... build it again") from e`.
+### quiz
+? Why do you save the settings with the index?
++ to not use an old index with a new program
+- to make the file bigger
+- to hide the words
+@ What to save
+> Else you get strange results without an error.
+? What is the danger of a pickle file from another person?
++ loading it runs what is in it
+- it is always empty
+- it cannot be deleted
+@ JSON, pickle, SQLite?
+> JSON is safe.
+? How do you save without a broken file?
++ write a temporary file, then rename it
+- write two times
+- close the program quickly
+@ Save without breaking
+> The rename is one single action.
 
 ## Return the best sources for a question
 ### overview
@@ -323,6 +361,25 @@ assert ok, "k = 0 should raise a ValueError."
 - Calculate all the scores, sort with `key=lambda i: (-score[i], file, start)`, and then choose one after the other.
 - The covered part: `min(ends) − max(starts)`, only in the same file.
 - `file.startswith(folder + "/")` and not only `startswith(folder)`.
+### quiz
+? How do you prepare the question?
++ with the same function as the texts
+- with no change
+- in capital letters
+@ Prepare the question like the texts
+> `verify_signature` must be cut in the same way in both.
+? Two results are neighbours and almost the same. What do you do?
++ skip the worse one
+- keep both
+- remove both
+@ Double results
+> More different places give a better chance.
+? What helps to find `docs/refunds.md` for a question about refunds?
++ add the name of the file to its words
+- rename all the files
+- add more spaces
+@ Help the search
+> The name contains the word already.
 
 ## Generate an answer from those sources
 ### overview
@@ -432,6 +489,25 @@ for s, l in ((lambda q, k: [], 100), (se, 3)): assert answer("Q?", s, X, M(), 3,
 - Keep a list `used` of the sources that are in the prompt. Citation `[n]` is `used[n - 1]`.
 - A small function `good(text)` returns the set of the numbers, or `None` if it is not good.
 - The loop: `for i in range(2)`, with a `try / except TimeoutError: text = ""`.
+### quiz
+? The search finds nothing. What does the code do?
++ it says "I do not know", without the model
+- it asks the model to guess
+- it stops with an error
+@ What can go wrong?
+> The model has no source to read.
+? An answer is wrong. What do you look at first?
++ if the good text was in the prompt
+- the length of the answer
+- the name of the user
+@ Save everything for each answer
+> Then you know if the problem is the search or the model.
+? Why do you use a temperature of 0?
++ to repeat a result, and compare
+- to get more ideas
+- to write faster
+@ The full way
+> The same prompt then gives the same answer, almost always.
 
 ## Measure recall@5 on code and docs
 ### overview
@@ -523,6 +599,25 @@ r = measure(se, [], 5); assert r == {"docs": None, "code": None, "all": None, "m
 - Write a function that returns `None` (found) or the reason. The rest is counting.
 - `common >= share * (end - start)`, and also `common > 0`.
 - `except Exception:` around `search(...)` only, not around your own calculation. Else you hide your own errors.
+### quiz
+? Why do you measure code and documents separately?
++ they often need different settings
+- code has no words
+- the subject forbids to mix them
+@ The report
+> One mean hides the weaker part.
+? What do you do with a question that failed?
++ write why it failed
+- remove it
+- give it another right answer
+@ Read the failures
+> Count the reasons, and repair the biggest one first.
+? With 12 questions, recall goes from 0.75 to 0.83. What does it mean?
++ one more question, so it can be luck
+- a big and sure progress
+- the dataset is wrong
+@ Small datasets
+> One question is 8%.
 
 ## Compare BM25 with hybrid search
 ### overview
@@ -644,3 +739,22 @@ assert t.strip() == "| method | recall@1 | recall@5 |\n|---|---|---|\n| a | 0.00
 - `hit = lambda p, k: p is not None and p <= k`.
 - For the exact gain, add a very small number: `if new - now >= gain - 1e-9`.
 - Sort the methods with `key=lambda n: (-recall(methods[n], ks[-1]), n)`.
+### quiz
+? How do you compare the two searches?
++ the same questions and the same k
+- new questions for each one
+- only with the time
+@ The table
+> And look question by question.
+? What does a small p in the sign test say?
++ the difference is probably not luck
+- the search is slow
+- the two are equal
+@ Is the difference real?
+> 5 wins and 1 loss look good, but it is not sure yet.
+? The gain of hybrid is very small. What do you choose?
++ the simple search
+- hybrid, always
+- both, one after the other
+@ The price of the better one
+> Hybrid needs more memory, and it is one more part that can break.

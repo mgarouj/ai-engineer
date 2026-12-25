@@ -67,6 +67,25 @@ assert order_1_2_3_2 == 20, "Order 1, 2, 3, 2: the last 5 is added after the mul
 ```
 ### hints
 - Write the value of `total` after every single run, one line each.
+### quiz
+? You run the cell `prices.append(6900)` two times. What is in the list?
++ the price 6900 two times
+- the price 6900 one time
+- an error
+@ The big trap: the order
+> Each run changes the memory, even if the page looks the same.
+? A result looks strange. What is the first thing to do?
++ Restart and Run All
+- delete the last cell
+- copy the code into a new cell
+@ The big trap: the order
+> Then the memory follows the order of the page again.
+? Where should the final program of your project be?
++ in `.py` files
+- in one notebook
+- in text cells
+@ Notebook or .py file?
+> A notebook is good to explore. Code to import and to give to 42 goes in `.py` files.
 
 ## NumPy arrays and shapes
 ### overview
@@ -164,6 +183,25 @@ assert km_column[2, 0] == 150000, "km_column must contain the km."
 - `cars.shape` is a tuple, so you can write `n_cars, n_columns = cars.shape`.
 - `cars[:, 2] > 5` tells you which rows to keep.
 - Take the km column, then use `reshape(-1, 1)`.
+### quiz
+? An array of cars has the shape `(100, 3)`. What does it mean?
++ 100 cars with 3 features
+- 3 cars with 100 features
+- 300 cars
+@ Two dimensions
+> The shape is (rows, columns). One row is one example.
+? An array has 6 numbers. What is the shape of `a.reshape(-1, 1)`?
++ `(6, 1)`
+- `(1, 6)`
+- `(6,)`
+@ Reshape
+> -1 means "find this size for me". With one column, there must be 6 rows.
+? `p = np.array([9100, 7700, 6900])`. What is `p[p > 7000]`?
++ the values 9100 and 7700
+- True, True, False
+- the positions 0 and 1
+@ Choose with a condition
+> `p > 7000` gives True or False, and `p[...]` keeps the True ones.
 
 ## Vectorized operations
 ### overview
@@ -271,6 +309,25 @@ assert not any(isinstance(n, (ast.For, ast.While, ast.comprehension)) for n in a
 ### hints
 - `t0 + t1 * km` gives all the predictions at once.
 - Multiply the errors by `km`, position by position, then take the mean.
+### quiz
+? What is `np.array([1, 2]) * 2`?
++ `[2, 4]`
+- `[1, 2, 1, 2]`
+- an error
+@ No loop needed
+> An array multiplies each number. A Python list would repeat itself.
+? A table has the shape (3, 2). What is the shape of `table.sum(axis=0)`?
++ `(2,)`
+- `(3,)`
+- `(3, 2)`
+@ From many values to one
+> `axis=0` makes the rows disappear: one sum per column stays.
+? Why is a vectorized operation faster than your loop?
++ the loop runs in compiled C code
+- NumPy skips some of the values
+- the numbers become smaller
+@ How much faster?
+> There is still a loop, but not a slow Python one.
 
 ## Broadcasting
 ### overview
@@ -359,6 +416,25 @@ assert np.allclose(share[0], [1/3, .4, 8/30]), "share is not right yet."
 ### hints
 - For `bonus`, add the array `np.array([1, 2, 0])`. Its shape (3,) matches the 3 columns.
 - For `share`, you need one total per row, with the shape (2, 1). Use `sum(axis=1, keepdims=True)`.
+### quiz
+? Can NumPy add the shapes (3, 2) and (2,)?
++ yes, the row is repeated 3 times
+- no, they have different sizes
+- yes, but the result has the shape (2,)
+@ The rule
+> Align the shapes on the right: 2 and 2 are equal, and a missing number counts as 1.
+? You want to subtract the maximum of each row. What does `keepdims=True` give you?
++ a column with the shape (3, 1)
+- a row with the shape (3,)
+- a copy of the table
+@ Subtract something from each row
+> With (3, 1), each maximum meets its own row.
+? `real` has the shape (3,) and `guess` has the shape (3, 1). What is the shape of `guess - real`?
++ (3, 3), without any error
+- (3,)
+- NumPy stops with an error
+@ The dangerous case
+> This is the dangerous case: the result looks normal, but it is wrong. Print the shapes.
 
 ## Pandas DataFrame
 ### overview
@@ -451,6 +527,25 @@ assert n_expensive == 5, f"n_expensive should be 5, but it is {n_expensive}."
 - `len(df)` gives the number of rows.
 - `df["price"].idxmin()` gives the row number of the lowest price. Then use `df.loc[row, "km"]`.
 - A True counts as 1, so `sum()` on a True/False column counts the True values.
+### quiz
+? You receive a new CSV. What do you do first?
++ load it and look at `head`, `shape` and `describe`
+- train a model on it
+- convert it to NumPy
+@ Load and look
+> Always look at a new dataset before anything else.
+? What does `df[df["km"] < 50000]` give?
++ the rows with less than 50000 km
+- the column `km`
+- True or False for each row
+@ Take columns and rows
+> The condition gives True or False, and `df[...]` keeps the True rows.
+? What is `NaN` in a DataFrame?
++ a missing value
+- the number zero
+- a text
+@ Missing values
+> Drop the row or fill the hole before you train.
 
 ## Matplotlib: scatter and line plots
 ### overview
@@ -558,3 +653,22 @@ assert ax.get_legend() is not None and len(ax.get_legend().get_texts()) == 2, "A
 - `plt.scatter(df["km"], df["price"], label="cars")`
 - Make the x values of the line with `np.linspace(0, 200000, 50)`, then compute y from them.
 - `plt.legend()` shows the names you gave with `label=`.
+### quiz
+? You have 100 cars with a mileage and a price. Which chart shows the data?
++ `scatter`, one point per car
+- `plot`, a line through all the cars
+- no chart, only the mean
+@ A scatter plot
+> Points are for data. A line is for a model, or for something that changes over time.
+? How do you put the points and the line of the model on the same chart?
++ call both functions before `show()`
+- call `show()` between them
+- save two files
+@ Data and model together
+> Everything that you draw before `show()` shares one chart.
+? When do you call `plt.savefig("cars.png")`?
++ before `plt.show()`
+- after `plt.show()`
+- before you draw the points
+@ Save it
+> Save the chart when it is drawn, but before it is shown.

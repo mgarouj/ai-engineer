@@ -55,6 +55,38 @@ Object.assign(LESSONS, {
 "<code>image @ np.array([0.299, 0.587, 0.114])</code> multiplies and adds the three channels at once.",
 "<code>image.astype(int) + amount</code>, then <code>np.clip(..., 0, 255)</code>, then <code>.astype(np.uint8)</code>.",
 "<code>[::-1]</code> turns a list around. On the last axis: <code>image[:, :, ::-1]</code>."
+],
+"quiz": [
+{
+"q": "What is <code>image[100, 120]</code>?",
+"right": "the pixel in row 100, column 120",
+"wrong": [
+"the pixel in column 100, row 120",
+"the first 100 pixels"
+],
+"see": 0,
+"why": "The row comes first."
+},
+{
+"q": "Why is HSV good to find the green parts of a photo?",
+"right": "the color is one number, separate from the light",
+"wrong": [
+"it has more pixels",
+"it has no dark colors"
+],
+"see": 3,
+"why": "In RGB, a dark green and a light green have very different numbers."
+},
+{
+"q": "A <code>uint8</code> pixel is 250, and you add 10. What do you get?",
+"right": "4",
+"wrong": [
+"260",
+"an error"
+],
+"see": 4,
+"why": "After 255 it starts again from 0. Convert first, and use <code>np.clip</code>."
+}
 ]
 },
 "Leaffliction::Images::OpenCV basics": {
@@ -106,6 +138,38 @@ Object.assign(LESSONS, {
 "<code>if image is None: raise FileNotFoundError(f&quot;cannot read {path}&quot;)</code>.",
 "<code>image[y:y + height, x:x + width].copy()</code>.",
 "<code>cv2.rectangle(copy, (x, y), (x + width, y + height), (255, 0, 0), 1)</code>."
+],
+"quiz": [
+{
+"q": "The file does not exist. What does <code>cv2.imread</code> do?",
+"right": "it returns <code>None</code>, without an error",
+"wrong": [
+"it stops with a clear error",
+"it returns a black image"
+],
+"see": 0,
+"why": "So test for <code>None</code> directly."
+},
+{
+"q": "Your orange spots are blue on the screen. What did you forget?",
+"right": "to convert BGR to RGB",
+"wrong": [
+"to resize the photo",
+"to divide by 255"
+],
+"see": 1,
+"why": "OpenCV reads blue, green, red."
+},
+{
+"q": "In which order does <code>cv2.resize</code> want the size?",
+"right": "(width, height)",
+"wrong": [
+"(height, width)",
+"(channels, width)"
+],
+"see": 3,
+"why": "OpenCV functions use x, y. NumPy uses row, column."
+}
 ]
 },
 "Leaffliction::Images::Resize and normalize": {
@@ -157,6 +221,38 @@ Object.assign(LESSONS, {
 "<code>side = max(image.shape[:2])</code>, then <code>cv2.copyMakeBorder(image, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(0, 0, 0))</code>.",
 "<code>images.mean(axis=(0, 1, 2))</code>.",
 "Broadcasting does the rest: the last axis of the images has 3 values, like the mean."
+],
+"quiz": [
+{
+"q": "You use images 2 times bigger in each direction. How many more pixels are there?",
+"right": "4 times",
+"wrong": [
+"2 times",
+"8 times"
+],
+"see": 0,
+"why": "More details, but also more work."
+},
+{
+"q": "A photo is 256 × 192, and the network wants a square. How do you keep the shape of the leaf?",
+"right": "add a border, then resize",
+"wrong": [
+"resize directly to a square",
+"turn the photo"
+],
+"see": 2,
+"why": "You can also cut a square in the middle."
+},
+{
+"q": "On which images do you compute the mean of each channel?",
+"right": "the training images only",
+"wrong": [
+"the validation images only",
+"all the images"
+],
+"see": 3,
+"why": "It is the same rule as in dslr."
+}
 ]
 },
 "Leaffliction::Images::Blur, mask and contours": {
@@ -220,6 +316,38 @@ Object.assign(LESSONS, {
 "The first lines of <code>leaf_mask</code> are in the course: blur, HSV, saturation, Otsu.",
 "For the biggest zone: find the contours, take the biggest, make a mask of zeros, then <code>cv2.drawContours(new, [biggest], -1, 255, -1)</code>. The last −1 means \"full\".",
 "<code>cv2.boundingRect(contour)</code> gives the four numbers."
+],
+"quiz": [
+{
+"q": "Why do you blur a photo before you make a mask?",
+"right": "to remove the small noise",
+"wrong": [
+"to make the colors stronger",
+"to make the photo smaller"
+],
+"see": 0,
+"why": "But with a size that is too big, the small spots disappear too."
+},
+{
+"q": "What does Otsu do?",
+"right": "it finds a good limit for each photo",
+"wrong": [
+"it draws the contour",
+"it changes the colors"
+],
+"see": 1,
+"why": "So you do not write a number that works for only one photo."
+},
+{
+"q": "There are small black holes in the white leaf of your mask. What do you use?",
+"right": "close",
+"wrong": [
+"open",
+"blur with size 4"
+],
+"see": 3,
+"why": "Open removes small white points. Close fills small black holes."
+}
 ]
 },
 "Leaffliction::Images::Image as a tensor": {
@@ -271,6 +399,38 @@ Object.assign(LESSONS, {
 "<code>torch.from_numpy(image).permute(2, 0, 1).float() / 255</code>.",
 "For the way back: <code>tensor.permute(1, 2, 0).numpy() * 255</code>, then <code>np.clip</code>, <code>.round()</code> and <code>.astype(np.uint8)</code>.",
 "<code>torch.stack([to_tensor(i) for i in images])</code>."
+],
+"quiz": [
+{
+"q": "Which order does PyTorch want for a batch?",
+"right": "batch, channels, height, width",
+"wrong": [
+"batch, height, width, channels",
+"height, width, channels, batch"
+],
+"see": 0,
+"why": "You will see it written N, C, H, W."
+},
+{
+"q": "Why is <code>reshape</code> wrong to move the channels first?",
+"right": "the shape is right, but the image is destroyed",
+"wrong": [
+"it gives an error",
+"it is too slow"
+],
+"see": 1,
+"why": "<code>permute(2, 0, 1)</code> really moves the axes."
+},
+{
+"q": "You have one photo with the shape (3, 32, 32). What does the model want?",
+"right": "(1, 3, 32, 32)",
+"wrong": [
+"(3, 32, 32)",
+"(32, 32, 3)"
+],
+"see": 2,
+"why": "The model always wants a batch: use <code>unsqueeze(0)</code>."
+}
 ]
 },
 "Leaffliction::Convolutional networks::Convolution and filters": {
@@ -331,6 +491,38 @@ Object.assign(LESSONS, {
 "The result has <code>H - h + 1</code> rows and <code>W - w + 1</code> columns.",
 "Two loops, for the row i and the column j: <code>(image[i:i + h, j:j + w] * kernel).sum()</code>.",
 "Start with <code>np.zeros((rows, columns))</code>: its type is float, so nothing is rounded."
+],
+"quiz": [
+{
+"q": "What is the advantage of a filter over a normal layer?",
+"right": "few weights, and it finds the spot everywhere",
+"wrong": [
+"it sees the full photo at once",
+"it has no weights"
+],
+"see": 0,
+"why": "The same small table is used at each place."
+},
+{
+"q": "How do you compute one step of a convolution?",
+"right": "multiply each pair, then add everything",
+"wrong": [
+"take the biggest pixel",
+"take the mean of the zone"
+],
+"see": 1,
+"why": "The result is one number for this place."
+},
+{
+"q": "Who chooses the numbers in the filters?",
+"right": "gradient descent, from random numbers",
+"wrong": [
+"you, before the training",
+"OpenCV"
+],
+"see": 3,
+"why": "The first layers usually find borders and colors."
+}
 ]
 },
 "Leaffliction::Convolutional networks::Stride and padding": {
@@ -376,6 +568,38 @@ Object.assign(LESSONS, {
 "The formula is <code>(n + 2 * padding - kernel) // stride + 1</code>.",
 "<code>np.pad(image, padding)</code> adds zeros around a 2D array.",
 "In the loops, the zone starts at <code>i * stride</code> and <code>j * stride</code>."
+],
+"quiz": [
+{
+"q": "The image is 32 wide, the kernel is 3, the padding is 1 and the stride is 1. How wide is the output?",
+"right": "32",
+"wrong": [
+"30",
+"16"
+],
+"see": 2,
+"why": "(32 + 2 − 3) // 1 + 1 = 32."
+},
+{
+"q": "What does a stride of 2 do?",
+"right": "the result is 2 times smaller in each direction",
+"wrong": [
+"the result has 2 times more channels",
+"the filter becomes 2 times bigger"
+],
+"see": 1,
+"why": "The filter jumps 2 pixels at each step."
+},
+{
+"q": "Why do we add zeros around the image?",
+"right": "so that the size stays, and the border is used too",
+"wrong": [
+"to make the image darker",
+"to have more channels"
+],
+"see": 0,
+"why": "Without padding, each 3 × 3 filter removes 2 rows and 2 columns."
+}
 ]
 },
 "Leaffliction::Convolutional networks::Feature maps": {
@@ -427,6 +651,38 @@ Object.assign(LESSONS, {
 "Three loops: the filter f, the row i, the column j.",
 "<code>(x[:, i:i + k, j:j + k] * W[f]).sum() + b[f]</code>: the sum adds the channels too.",
 "Each new layer adds 2 pixels to the receptive field."
+],
+"quiz": [
+{
+"q": "A layer has 16 filters. How many feature maps does it give?",
+"right": "16",
+"wrong": [
+"3",
+"48"
+],
+"see": 0,
+"why": "One filter gives one map, also when the input has 3 channels."
+},
+{
+"q": "The photo becomes 2 times bigger. What happens to the number of weights of a convolution?",
+"right": "nothing",
+"wrong": [
+"it is 4 times bigger",
+"it is 2 times bigger"
+],
+"see": 1,
+"why": "It depends on the filters and the channels, and not on the photo."
+},
+{
+"q": "Why can the last layers find a full spot?",
+"right": "each of their pixels looks at a big zone of the photo",
+"wrong": [
+"they have the biggest filters",
+"they see the original photo"
+],
+"see": 3,
+"why": "This zone is the receptive field. It grows with each layer."
+}
 ]
 },
 "Leaffliction::Convolutional networks::Pooling": {
@@ -478,6 +734,38 @@ Object.assign(LESSONS, {
 "With <code>h, w = height // size, width // size</code>, cut x: <code>x[:, :h * size, :w * size]</code>.",
 "<code>.reshape(c, h, size, w, size).max(axis=(2, 4))</code> does the pooling without a loop. Loops are fine too.",
 "For the backward: in each square, <code>np.argmax(square)</code> gives the place in a flat list. <code>divmod(place, 2)</code> gives the row and the column."
+],
+"quiz": [
+{
+"q": "What does max pooling keep in each square of 2 × 2?",
+"right": "the biggest number",
+"wrong": [
+"the mean",
+"the first number"
+],
+"see": 0,
+"why": "It is the strongest signal of the zone."
+},
+{
+"q": "How many weights has a pooling layer?",
+"right": "none",
+"wrong": [
+"4",
+"one per channel"
+],
+"see": 1,
+"why": "It has nothing to learn."
+},
+{
+"q": "What does global average pooling give?",
+"right": "one number per map",
+"wrong": [
+"one number per pixel",
+"one map per photo"
+],
+"see": 2,
+"why": "Then the network accepts photos of any size."
+}
 ]
 },
 "Leaffliction::Convolutional networks::CNN architecture": {
@@ -529,6 +817,38 @@ Object.assign(LESSONS, {
 "Write a function <code>block(a, b)</code> like in the course, with the channels 3 → 8 → 16 → 32.",
 "In <code>forward</code>: <code>x = self.features(x)</code>, then <code>x = x.mean(dim=(2, 3))</code>, then the Linear layer.",
 "<code>sum(p.numel() for p in model.parameters())</code>."
+],
+"quiz": [
+{
+"q": "How do the shapes change from the start to the end of a CNN?",
+"right": "smaller maps, more channels",
+"wrong": [
+"bigger maps, fewer channels",
+"nothing changes"
+],
+"see": 1,
+"why": "We lose the exact position, but we know more about what is there."
+},
+{
+"q": "You change the size of the photos, and PyTorch says that the shapes cannot be multiplied. What do you change?",
+"right": "the number of inputs of the first Linear layer",
+"wrong": [
+"the learning rate",
+"the names of the classes"
+],
+"see": 1,
+"why": "It must be channels × height × width at the end."
+},
+{
+"q": "What is the usual order in a block?",
+"right": "convolution, batch norm, ReLU, pooling",
+"wrong": [
+"pooling, ReLU, convolution, batch norm",
+"softmax, convolution, pooling"
+],
+"see": 0,
+"why": "Find the features first, and then make the maps smaller."
+}
 ]
 },
 "Leaffliction::Convolutional networks::Batch normalization": {
@@ -580,6 +900,38 @@ Object.assign(LESSONS, {
 "<code>x.mean(axis=(0, 2, 3))</code> and <code>x.var(axis=(0, 2, 3))</code> give one number per channel.",
 "For the broadcasting, (C,) must become (C, 1, 1): <code>mean[:, None, None]</code>.",
 "Choose the mean and the variance with an <code>if training</code>, then write the calculation only one time."
+],
+"quiz": [
+{
+"q": "What does a batch norm do for each channel?",
+"right": "mean 0 and std 1, then a learned scale",
+"wrong": [
+"it removes the channel",
+"it keeps the biggest value"
+],
+"see": 1,
+"why": "The two learned numbers let the network choose another scale."
+},
+{
+"q": "You forget <code>model.eval()</code> for one photo. What is wrong?",
+"right": "the photo is compared only with itself",
+"wrong": [
+"the photo is resized",
+"nothing"
+],
+"see": 2,
+"why": "In evaluation mode, the layer uses the moving averages of the training."
+},
+{
+"q": "Which batch size is bad for a batch norm?",
+"right": "2",
+"wrong": [
+"32",
+"64"
+],
+"see": 3,
+"why": "Very small batches give bad means."
+}
 ]
 },
 "Leaffliction::Convolutional networks::Residual connections (ResNet)": {
@@ -637,6 +989,38 @@ Object.assign(LESSONS, {
 "<code>self.main = nn.Sequential(...)</code> with the five layers. No ReLU at the end.",
 "The condition for the simple case: <code>stride == 1 and inputs == outputs</code>.",
 "<code>return torch.relu(self.main(x) + self.shortcut(x))</code>."
+],
+"quiz": [
+{
+"q": "In <code>F(x) + x</code>, what does the block learn?",
+"right": "only what to change",
+"wrong": [
+"to copy the input",
+"the class of the photo"
+],
+"see": 0,
+"why": "To change nothing, F only has to give 0."
+},
+{
+"q": "Why does the gradient pass well?",
+"right": "the + x adds 1 to the derivative",
+"wrong": [
+"there are fewer layers",
+"the learning rate is bigger"
+],
+"see": 1,
+"why": "Even if the slope of F is almost 0, the 1 stays."
+},
+{
+"q": "The block changes the number of channels. What do you do with x?",
+"right": "a convolution of 1 × 1",
+"wrong": [
+"add it without any change",
+"remove it"
+],
+"see": 3,
+"why": "You can only add two tensors with the same shape."
+}
 ]
 },
 "Leaffliction::Working with real data::Class imbalance": {
@@ -688,6 +1072,38 @@ Object.assign(LESSONS, {
 "<code>np.bincount(labels)</code> counts each class number.",
 "For one class: <code>places = np.flatnonzero(labels == c)</code>, then <code>rng.choice(places, biggest - len(places))</code>.",
 "<code>(guesses[labels == c] == c).mean()</code> is the recall of the class c."
+],
+"quiz": [
+{
+"q": "The accuracy is 86%, but all the leaves with rust are missed. What do you look at?",
+"right": "the recall of each class",
+"wrong": [
+"the training time",
+"the size of the images"
+],
+"see": 0,
+"why": "A mean over all the photos hides the small classes."
+},
+{
+"q": "What do class weights change?",
+"right": "an error on a small class costs more",
+"wrong": [
+"the small class gets more photos",
+"the big class is removed"
+],
+"see": 2,
+"why": "A class with an average size has a weight of 1."
+},
+{
+"q": "Which part do you balance?",
+"right": "only the training part",
+"wrong": [
+"only the validation part",
+"both parts"
+],
+"see": 3,
+"why": "The validation must look like the real world."
+}
 ]
 },
 "Leaffliction::Working with real data::Data augmentation": {
@@ -736,6 +1152,38 @@ Object.assign(LESSONS, {
 "<code>image[:, ::-1].copy()</code>.",
 "<code>cv2.getRotationMatrix2D((width / 2, height / 2), angle, 1)</code>, then <code>cv2.warpAffine(image, matrix, (width, height), borderMode=cv2.BORDER_REPLICATE)</code>.",
 "<code>if rng.random() &lt; 0.5: image = flip(image)</code>, then <code>rng.uniform(-25, 25)</code>."
+],
+"quiz": [
+{
+"q": "Which transformation is dangerous for rust, which has orange spots?",
+"right": "changing the color a lot",
+"wrong": [
+"a mirror",
+"a small rotation"
+],
+"see": 1,
+"why": "Always ask: does the label stay right?"
+},
+{
+"q": "What is the advantage of augmentation on the fly?",
+"right": "a new random version at each epoch",
+"wrong": [
+"the validation is easier",
+"the images are saved on the disk"
+],
+"see": 2,
+"why": "The network almost never sees exactly the same photo."
+},
+{
+"q": "When do you augment?",
+"right": "after the split, only the training images",
+"wrong": [
+"before the split",
+"after the split, all the images"
+],
+"see": 3,
+"why": "Two versions of one leaf in the two parts is a leak."
+}
 ]
 },
 "Leaffliction::Working with real data::Experiment tracking": {
@@ -787,6 +1235,38 @@ Object.assign(LESSONS, {
 "<code>datetime.now().isoformat(timespec=&quot;seconds&quot;)</code> gives a text like 2027-03-20T18:05:12.",
 "<code>os.path.exists(path)</code>, or catch the <code>FileNotFoundError</code>.",
 "<code>max(good, key=lambda run: run[&quot;results&quot;][name])</code>, after you kept only the runs that have this name."
+],
+"quiz": [
+{
+"q": "Why do you save all the settings of a run?",
+"right": "to do the same run again",
+"wrong": [
+"to make it faster",
+"to hide the bad runs"
+],
+"see": 0,
+"why": "Settings, results, time and weights: by program, and not by hand."
+},
+{
+"q": "You change the rate and the augmentation, and the score goes up. What do you know?",
+"right": "not which change helped",
+"wrong": [
+"the rate was the reason",
+"both changes are good"
+],
+"see": 3,
+"why": "Change one thing at a time."
+},
+{
+"q": "Two runs have 91% and 92%. What do you do before you say \"better\"?",
+"right": "try several seeds",
+"wrong": [
+"keep the second one",
+"round the numbers"
+],
+"see": 3,
+"why": "With a small validation part, the score moves by luck."
+}
 ]
 },
 "Leaffliction::Working with real data::Transfer learning": {
@@ -844,6 +1324,38 @@ Object.assign(LESSONS, {
 "<code>for p in model.parameters(): p.requires_grad = False</code>, and only then <code>model.fc = nn.Linear(...)</code>.",
 "Give only the last layer to the optimizer: <code>torch.optim.Adam(model.fc.parameters(), lr=rate)</code>.",
 "Call <code>model.eval()</code> before the loop. The gradients still work in this mode."
+],
+"quiz": [
+{
+"q": "What do you do first?",
+"right": "freeze the old weights",
+"wrong": [
+"replace the first layer",
+"train everything with a big rate"
+],
+"see": 1,
+"why": "Then replace the last layer, and train only this one."
+},
+{
+"q": "Why does a network trained on other photos help for leaves?",
+"right": "borders, colors and circles are useful everywhere",
+"wrong": [
+"it already knows the diseases",
+"it has fewer layers"
+],
+"see": 0,
+"why": "You do not need to learn them again."
+},
+{
+"q": "How do you prepare your photos?",
+"right": "exactly like in the first training",
+"wrong": [
+"as you like",
+"without any normalization"
+],
+"see": 2,
+"why": "Else the network receives numbers that it does not know."
+}
 ]
 },
 "Leaffliction::Working with real data::Fine-tuning a pretrained model": {
@@ -889,6 +1401,38 @@ Object.assign(LESSONS, {
 "<code>layers = list(model.features)</code>, then the last n are <code>layers[len(layers) - n:]</code>. This also works with n = 0.",
 "<code>model.requires_grad_(False)</code> freezes everything at once. It works for one layer too.",
 "<code>model.eval()</code> before the loop is enough here, because this network has no dropout."
+],
+"quiz": [
+{
+"q": "Why do you train only the new layer first?",
+"right": "its big first gradients would destroy the old layers",
+"wrong": [
+"the old layers have no weights",
+"the new layer is slower"
+],
+"see": 0,
+"why": "Its weights are random at the start."
+},
+{
+"q": "Which learning rate do the old layers get?",
+"right": "a smaller one than the new layer",
+"wrong": [
+"a bigger one",
+"the same one"
+],
+"see": 2,
+"why": "Often 10 times smaller: adjust, and do not start again."
+},
+{
+"q": "You have few photos, and your task is similar to the old one. What do you train?",
+"right": "only the last layer",
+"wrong": [
+"everything from zero",
+"only the first layer"
+],
+"see": 1,
+"why": "With many photos, you can fine-tune everything."
+}
 ]
 },
 "Leaffliction::Working with real data::Grad-CAM: see what the model looks at": {
@@ -943,6 +1487,38 @@ Object.assign(LESSONS, {
 "<code>maps = features(photo.unsqueeze(0))</code>, then <code>maps.retain_grad()</code>, then <code>head(maps)[0, label].backward()</code>.",
 "<code>weights = maps.grad.mean(dim=(2, 3), keepdim=True)</code> keeps the shape (1, C, 1, 1), so it multiplies the maps directly.",
 "<code>heat / (heat.max() + 1e-8)</code> never divides by 0. For the size: <code>cv2.resize(heat, (photo.shape[2], photo.shape[1]))</code>."
+],
+"quiz": [
+{
+"q": "The heatmap is hot on the background, and not on the leaf. What do you conclude?",
+"right": "the model learned the wrong thing",
+"wrong": [
+"the model is excellent",
+"the photo is too small"
+],
+"see": 0,
+"why": "Like the network that looked at the snow and not at the wolf."
+},
+{
+"q": "Which layer does Grad-CAM use?",
+"right": "the last convolution",
+"wrong": [
+"the first convolution",
+"the softmax"
+],
+"see": 1,
+"why": "It still knows where things are, and already what they are."
+},
+{
+"q": "Which photos do you look at first?",
+"right": "the wrong answers",
+"wrong": [
+"the most beautiful ones",
+"the training photos"
+],
+"see": 4,
+"why": "They teach you the most."
+}
 ]
 },
 "Leaffliction::build::Show how many images each class has": {
@@ -1000,6 +1576,38 @@ Object.assign(LESSONS, {
 "<code>Path(folder).iterdir()</code> raises a <code>FileNotFoundError</code> for you, when you really read it.",
 "<code>sum(1 for f in d.iterdir() if f.suffix.lower() in ENDINGS)</code>.",
 "<code>sorted(counts, key=counts.get, reverse=True)</code> gives the names from the biggest class to the smallest."
+],
+"quiz": [
+{
+"q": "Where are the labels in this dataset?",
+"right": "in the names of the folders",
+"wrong": [
+"in a CSV file",
+"in the pixels"
+],
+"see": 0,
+"why": "This is a very common format."
+},
+{
+"q": "Why do you always use <code>sorted</code>?",
+"right": "the class numbers must be the same on every computer",
+"wrong": [
+"the photos become smaller",
+"to remove the copies"
+],
+"see": 1,
+"why": "The order of the files is different from one computer to another."
+},
+{
+"q": "You counted the images. What else do you do?",
+"right": "open some photos of each class",
+"wrong": [
+"start the training at once",
+"delete the small classes"
+],
+"see": 3,
+"why": "Look for photos in the wrong folder, black photos and copies."
+}
 ]
 },
 "Leaffliction::build::Balance the dataset with augmentation": {
@@ -1051,6 +1659,38 @@ Object.assign(LESSONS, {
 "<code>rng = random.Random(seed)</code>, then <code>rng.sample(files, round(len(files) * part))</code> for each class.",
 "Make a dict name → function, for example <code>{&quot;flip&quot;: lambda im: cv2.flip(im, 1), ...}</code>, and use <code>work_list</code> from the solved exercise.",
 "<code>cv2.imread</code> and <code>cv2.imwrite</code> both use BGR, so the colors stay right if you do not convert."
+],
+"quiz": [
+{
+"q": "What do you do first?",
+"right": "split into training and validation",
+"wrong": [
+"make the new images",
+"train the network"
+],
+"see": 0,
+"why": "Else the same leaf can be in the two parts."
+},
+{
+"q": "Where do you write the new images?",
+"right": "in a new folder",
+"wrong": [
+"in the folder of the dataset",
+"in place of the originals"
+],
+"see": 1,
+"why": "Then you can delete them and start again."
+},
+{
+"q": "You need 10 versions of each photo of rust. What is the problem?",
+"right": "many images, but few different leaves",
+"wrong": [
+"the disk is full",
+"the class becomes too big"
+],
+"see": 3,
+"why": "The class stays poor."
+}
 ]
 },
 "Leaffliction::build::Extract features from the leaves": {
@@ -1102,6 +1742,38 @@ Object.assign(LESSONS, {
 "<code>inside = mask &gt; 0</code>, then <code>values = image[inside].astype(int)</code>: one line per leaf pixel, with 3 columns.",
 "<code>brown = (values[:, 0] &gt; 0.88 * values[:, 1]).mean()</code>. For dark: <code>v = values.max(axis=1)</code>, then compare v with <code>0.72 * np.median(v)</code>.",
 "<code>is_sick</code> can be <code>features[&quot;brown&quot;] &gt; a or features[&quot;dark&quot;] &gt; b</code>. Look at the healthy leaves to find a and b."
+],
+"quiz": [
+{
+"q": "Why do you count the colors only inside the mask?",
+"right": "the background would hide everything",
+"wrong": [
+"the mask has more colors",
+"it is a rule of PyTorch"
+],
+"see": 1,
+"why": "You want the leaf, and not the table behind it."
+},
+{
+"q": "Your mask works on one photo. Are you finished?",
+"right": "no, try 20 photos of each class",
+"wrong": [
+"yes",
+"yes, if the photo is big"
+],
+"see": 2,
+"why": "The shadow and the light change in real photos."
+},
+{
+"q": "What is such a feature good for today?",
+"right": "to understand the data, and as a simple model",
+"wrong": [
+"to replace the labels",
+"nothing at all"
+],
+"see": 0,
+"why": "Before deep learning, it was the only way."
+}
 ]
 },
 "Leaffliction::build::Train the classifier": {
@@ -1153,6 +1825,38 @@ Object.assign(LESSONS, {
 "<code>torch.manual_seed(seed)</code> one time, then <code>torch.randperm(len(X))</code> at each epoch.",
 "Start with <code>best = -1</code>. After each epoch: <code>if accuracy &gt; best:</code> keep <code>copy.deepcopy(model.state_dict())</code>.",
 "After the loop: <code>model.load_state_dict(best_weights)</code>, then <code>model.eval()</code>."
+],
+"quiz": [
+{
+"q": "Which weights do you keep?",
+"right": "those of the best epoch, as a real copy",
+"wrong": [
+"those of the last epoch",
+"those of the first epoch"
+],
+"see": 2,
+"why": "Without <code>deepcopy</code>, your best weights are always the last ones."
+},
+{
+"q": "What do you save with the weights?",
+"right": "the names of the classes and the size of the images",
+"wrong": [
+"all the photos",
+"the validation accuracy of each photo"
+],
+"see": 0,
+"why": "The next program needs them."
+},
+{
+"q": "Why is the validation score a little too optimistic?",
+"right": "you chose the epoch with it",
+"wrong": [
+"the photos are too easy",
+"the network saw these photos in the training"
+],
+"see": 3,
+"why": "A test part, used one time, is honest."
+}
 ]
 },
 "Leaffliction::build::Predict the disease of one leaf": {
@@ -1201,6 +1905,38 @@ Object.assign(LESSONS, {
 "<code>cv2.imread(path)</code> returns <code>None</code> if it cannot read the file. Test this first.",
 "<code>model = Net(len(saved[&quot;names&quot;]))</code>, then <code>model.load_state_dict(saved[&quot;weights&quot;])</code>, then <code>model.eval()</code>.",
 "In <code>predict</code>: <code>with torch.no_grad():</code>, then <code>torch.softmax(scores, dim=1)[0]</code>."
+],
+"quiz": [
+{
+"q": "How do you make sure that the preparation is the same as in the training?",
+"right": "one function that both programs import",
+"wrong": [
+"write it again from memory",
+"use a smaller photo"
+],
+"see": 0,
+"why": "Then the two cannot be different."
+},
+{
+"q": "You give a photo of a cat. What does the network say?",
+"right": "one of the 4 diseases",
+"wrong": [
+"\"I do not know\"",
+"\"cat\""
+],
+"see": 2,
+"why": "It can only choose one of its classes."
+},
+{
+"q": "The network says 98%. What does it mean?",
+"right": "not much about being right, networks are often too sure",
+"wrong": [
+"it is right 98 times out of 100",
+"98% of the leaf is sick"
+],
+"see": 2,
+"why": "Be careful with this number."
+}
 ]
 },
 "Leaffliction::build::Pass 90% accuracy on validation images": {
@@ -1246,6 +1982,38 @@ Object.assign(LESSONS, {
 "Images of 32 × 32 and three blocks (8, 16, 16 filters: convolution, batch norm, ReLU, max pooling), then a flatten and a Linear layer, are enough.",
 "Augment each batch on the tensor: <code>x.flip(3)</code> is a mirror, <code>x.flip(2)</code> is up and down, <code>x.permute(0, 1, 3, 2)</code> exchanges the two directions. Use them at random, one time out of two.",
 "About 24 epochs with Adam and a rate of 0.003. Divide the rate by 6 after 16 epochs: <code>for group in optimizer.param_groups: group[&quot;lr&quot;] /= 6</code>."
+],
+"quiz": [
+{
+"q": "Training 99% and validation 80%. What do you do?",
+"right": "augmentation or dropout",
+"wrong": [
+"a bigger network",
+"more epochs"
+],
+"see": 0,
+"why": "This is overfitting."
+},
+{
+"q": "Which picture shows the classes that are exchanged?",
+"right": "the confusion matrix",
+"wrong": [
+"the learning curve",
+"the pie chart"
+],
+"see": 1,
+"why": "Then look at exactly these photos."
+},
+{
+"q": "With 28 validation photos, one photo changes the score by 3.6%. What do you conclude?",
+"right": "use many more photos",
+"wrong": [
+"the model is bad",
+"the score is exact"
+],
+"see": 2,
+"why": "This is why the subject asks for many images."
+}
 ]
 }
 });

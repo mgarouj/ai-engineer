@@ -91,6 +91,25 @@ assert len(rd("d.csv")) - 1 == m // 2 + (300 - m) // 2, "Use the value of part."
 - `rng = random.Random(seed)`, then `rng.shuffle(a_list)`.
 - Make a dict: class → list of rows. Shuffle each list, then cut it at `int(len(rows) * part)`.
 - Shuffle the two final lists before you write them.
+### quiz
+? 39% of the tumors are malignant. How many should be malignant in the validation part?
++ about 39%
+- 50%
+- all of them
+@ Keep the same proportion
+> This is a stratified split: cut each class separately.
+? Why do you fix the seed?
++ to compare two networks on the same split
+- to get a better score
+- to hide the data
+@ Fix the seed
+> The split is then always the same.
+? Which values do you write in the two files?
++ the original ones
+- the standardized ones
+- only the mean
+@ Do not standardize here
+> The mean and the std are computed later, on the training part only.
 
 ## Write feedforward and backpropagation
 ### overview
@@ -216,6 +235,25 @@ assert one.backward(y % 2)[0][0].shape == (4, 2), "The class should also work wi
 - In `forward`: `self.A = [X]`, and add the output of each layer.
 - `for i in reversed(range(len(self.W)))` goes from the last layer to the first.
 - Make `dW = [None] * len(self.W)` first, then fill `dW[i]`. The order is then right.
+### quiz
+? What must `forward` keep for `backward`?
++ the output of each layer
+- only the last output
+- the loss of each epoch
+@ Two methods
+> Each gradient of W needs the input of its layer.
+? Why do you use a list and a loop for the layers?
++ the user chooses how many layers there are
+- a loop is faster than NumPy
+- a list uses no memory
+@ Why "any number of layers"?
+> And there are fewer mistakes than with W1, W2, W3.
+? What do you do before you start the training?
++ the gradient check
+- the learning curves
+- the prediction program
+@ Work in small steps
+> If the gradients are wrong, the training teaches you nothing.
 
 ## Train with at least two hidden layers
 ### overview
@@ -332,6 +370,25 @@ assert acc >= .93, f"The validation accuracy is {acc:.2f}, and the goal is 0.93.
 - `predict` can be a function defined inside `train_network`: it remembers `mean`, `std` and the network.
 - `[4, 16, 16, 2]` with your Adam at 0.005 and batches of 32 is a good start.
 - For your optimizer, `net.W + net.b` is one list with all the arrays, and `dW + db` is the list of the gradients in the same order.
+### quiz
+? When do you compute the two losses that you print?
++ at the end of the epoch, on all the data
+- after the first batch
+- only after the last epoch
+@ What one epoch does
+> For the training data and for the validation data.
+? You forget to standardize the features. What do you see?
++ a very slow training
+- a better network
+- no change
+@ Prepare the features
+> "radius" is far bigger than "edge", so one learning rate is not good for both.
+? Why do you compare with a logistic regression?
++ to know if the network is useful
+- because the subject forbids networks
+- to choose the seed
+@ Is a network useful here?
+> If a simple model is as good, you do not need a network.
 
 ## Plot loss and accuracy curves
 ### overview
@@ -434,6 +491,25 @@ plt.close("all"); plot_history(h)
 - `epochs = range(1, len(history["loss"]) + 1)`.
 - A loop avoids writing everything two times: `for ax, key in zip(axes, ["loss", "accuracy"])`.
 - The best epoch: `history["val_loss"].index(min(history["val_loss"])) + 1`.
+### quiz
+? Which lines are on each chart?
++ training and validation
+- loss and accuracy
+- weights and biases
+@ One figure, two charts
+> One chart for the loss, and one for the accuracy.
+? What makes the charts easy to read?
++ the same color for "training" in both
+- a new color for each epoch
+- no legend
+@ Make them easy to read
+> And names on the axes.
+? What do you do before you change something in the network?
++ say in one sentence what the curves show
+- delete the old curves
+- change three things at once
+@ Read before you change
+> Read first, and then change.
 
 ## Save the network and predict from it
 ### overview
@@ -555,6 +631,25 @@ assert np.isfinite(evaluate(m, X, y)[0]), "With a very sure network, the result 
 - `[w.tolist() for w in model["W"]]` for the lists of arrays, and `np.array(...)` in the other direction.
 - In `evaluate`: standardize, then your forward loop, then softmax.
 - `p = np.clip(P[:, 1], 1e-15, 1 - 1e-15)`.
+### quiz
+? Why do you save the mean and the std of the training?
++ to prepare the new data in the same way
+- to train again
+- to make the file bigger
+@ What goes in the file
+> The weights know only features that are prepared like this.
+? Why do we keep p between 1e-15 and 1 − 1e-15?
++ log(0) is infinite
+- the subject wants small numbers
+- to round the result
+@ Binary cross-entropy
+> Protect the logarithm.
+? Which mistake is the worst for a cancer?
++ a false negative
+- a false positive
+- they are the same
+@ Which mistakes matter?
+> The tumor is malignant, and the network says benign.
 
 ## Rebuild the same network in PyTorch to compare
 ### overview
@@ -690,3 +785,22 @@ assert all(np.array_equal(a[0], b[0]) for a, b in zip(L, keep)), "Do not change 
 - For each layer: `linear = nn.Linear(W.shape[0], W.shape[1])`, then copy inside `torch.no_grad()`.
 - Remove the last ReLU: `nn.Sequential(*parts[:-1])`.
 - In `compare`: `scores = model(torch.tensor(X).float())`, then `scores.detach().numpy()` for the difference.
+### quiz
+? What do you do with your W before you put it in `nn.Linear`?
++ turn it around: `W.T`
+- divide it by 2
+- nothing
+@ Turn W around
+> PyTorch stores (neurons, inputs).
+? What do you compare first?
++ the scores, for the same weights
+- two full trainings
+- the time
+@ Compare in this order
+> Then the loss, the gradients, and one step.
+? The scores and the loss are the same, but the gradients are not. Where is the bug?
++ in your backward
+- in your forward
+- in PyTorch
+@ Compare in this order
+> You do not need to look anywhere else.

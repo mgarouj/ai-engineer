@@ -79,6 +79,25 @@ assert list(f) == [1, 5, 10, 11], f"Lines 1, 5, 10 and 11. (monkey contains 'key
 - `(env.get(name) or "").strip()` works for absent and for empty values.
 - `sorted((s for s in secrets if s), key=len, reverse=True)`.
 - `re.search(r"(?i)\w*(?:key|token|secret|password)\w*[\"']?\s*[=:]\s*([\"'])(.{8,}?)\1", line)`: group 2 is the value.
+### quiz
+? Your React app needs the model. Where is the key?
++ on your server only
+- in the React code
+- in the address of the page
+@ Rule 2: never in the browser
+> Everything in the browser is public.
+? A key was in a public commit. What do you do first?
++ make a new key, and stop the old one
+- delete the commit
+- wait and look
+@ It is public. What now?
+> Git keeps the history, and copies exist.
+? What goes in `.env.example`?
++ the names, without the values
+- the real keys
+- nothing
+@ Rule 1: never in the code
+> And the real `.env` is in `.gitignore`.
 
 ## Privacy and user data
 ### overview
@@ -173,6 +192,25 @@ assert list(e) == [1, 9], f"The chat of day 69 is 31 days old: delete. Day 70 is
 - A phone: `(?<![\w+])(?<!\d[ .-])\+?\d(?:[ .-]?\d){8,14}(?![ .-]?\d)`. The ends stop it from taking a part of a longer number.
 - For the same value: a dict `value.lower()` → mark.
 - `re.sub(r"\[[A-Z]+\d+\]", lambda m: table.get(m[0], m[0]), text)`.
+### quiz
+? You do not know why you need a piece of data. What do you do?
++ do not collect it
+- save it, maybe it is useful later
+- sell it
+@ Questions for each piece of data
+> What you do not save cannot be stolen.
+? Is a vector of a private text private too?
++ yes, a part of the text can be found from it
+- no, it is only numbers
+- no, if it is short
+@ Where is the data of an AI product?
+> Private data is also in the logs, the cache and the backups.
+? You hide emails and phone numbers with patterns. Is the text anonymous?
++ no, names and addresses can stay
+- yes
+- yes, if you do it two times
+@ Hide before you send
+> The risk is only smaller.
 
 ## Responsible AI
 ### overview
@@ -259,6 +297,25 @@ c["data"] = "some data"; del c["not for"]; c["contact"] = ""; assert list(card_p
 - Make the lists for each group first. True and False can be summed.
 - `yes < min_ratio * biggest - 1e-9` avoids the division, and small errors of floats.
 - `len(card.get(part, "").split()) < 5`.
+### quiz
+? The global result is 84%. What can it hide?
++ one group has a much worse result
+- the model is too fast
+- nothing
+@ Unfair without wanting it
+> Always calculate the numbers by group.
+? Who decides in the end about a loan or a job?
++ a person
+- the model
+- nobody
+@ The questions to ask
+> And people must be able to complain.
+? What is in a model card?
++ what the model is for, and its known errors
+- only the price
+- the private data
+@ Say the limits
+> Honest limits make more trust than "99% perfect".
 
 ## Guardrails
 ### overview
@@ -361,6 +418,25 @@ assert m == {"missed": .5, "refused": .5} and measure(short, [], []) == {"missed
 - A function `first(checks, *args)` returns the first reason or `None`, with the `try / except` inside.
 - `for _ in range(tries): answer = model(question, hint); hint = first(after, question, answer)`; return if `hint is None`.
 - `sum(check(t) is None for t in bad) / len(bad) if bad else 0`.
+### quiz
+? What is a guardrail?
++ a check in normal code, before or after the model
+- a better model
+- a longer prompt
+@ Before and after
+> It stops the worst cases, but it does not make the model better.
+? Which check comes after the model?
++ do the citations exist?
+- is the question too long?
+- is it our subject?
+@ Which checks?
+> The two others come before.
+? Which two errors do you measure?
++ bad things that pass, and good things that are refused
+- slow answers and long answers
+- old users and new users
+@ Too strict is bad too
+> Too strict is bad too.
 
 ## Docker for AI apps
 ### overview
@@ -479,6 +555,25 @@ docker images my-app
 2. Start it, and look at its health after a minute: `docker run --rm -p 8080:8000 my-app`, and then `docker ps` in another terminal.
 3. **On a laptop without a GPU**, the service `model` with vLLM will not start. Run Ollama outside of Docker. With Docker Desktop, the container finds it at `http://host.docker.internal:11434/v1`.
 4. Look inside before you publish it: `docker run --rm my-app ls -a`. There must be no `.env`.
+### quiz
+? Why do you copy `requirements.txt` before the code?
++ the libraries are not installed again after each change
+- the image is safer
+- Python reads it first
+@ The order saves minutes
+> If a line changes, all the lines after it run again.
+? Where do you put the weights of the model?
++ in a volume
+- in the image
+- in git
+@ Where are the weights?
+> They are downloaded one time, and used again after each restart.
+? The model runs in another container. What does your app not need?
++ PyTorch
+- FastAPI
+- the address of the model
+@ Size
+> So your image stays small.
 
 ## CI/CD
 ### overview
@@ -589,6 +684,25 @@ assert bad([5, 5, 100]) and bad([25, 5, 100]) and bad([5, 50]) and bad([]), "The
 4. Put the key in **Settings**, then **Secrets and variables**, then **Actions**. Never write it in the file.
 
 The numbers after `@` (like `checkout@v7`) are versions, and they change. Look at the page of each action.
+### quiz
+? Why do normal tests not call a real model?
++ it is slow, expensive and different each time
+- it is forbidden by GitHub
+- a model cannot be tested
+@ Fast tests without a model
+> Give a false model.
+? "right" is better, but the citations fall under the limit. What does the gate do?
++ it says no
+- it says yes
+- it takes the mean
+@ The gate
+> Each number has its own limit.
+? What is a canary?
++ first only a few users get the new version
+- a test that is always red
+- a copy of the database
+@ When it goes online
+> Look at the numbers, and then give it to all.
 
 ## Logging and tracing
 ### overview
@@ -706,6 +820,25 @@ assert r == {"a": "m", "b": "s"}, f"0 ms is a real value for b. You have {r}."
 - `json.dumps(data, ensure_ascii=False, default=str)`.
 - `token = var.set(id)` before, and `var.reset(token)` in `finally`. Write the event `failed` in the `except`, before the reset.
 - `round((clock() - start) * 1000)`.
+### quiz
+? How do you write a good log?
++ one JSON line per event, with fields
+- long sentences with `print`
+- only the errors
+@ Events, not sentences
+> Then you can search by a field.
+? How do you find all the lines of one request?
++ they have the same id
+- they have the same second
+- they are next to each other
+@ The same id everywhere
+> The user sees this id too, in case of an error.
+? The first try failed, and the second worked. Which level is it?
++ warning
+- error
+- debug
+@ Levels
+> An error means that somebody did not get an answer.
 
 ## Monitoring quality
 ### overview
@@ -809,3 +942,22 @@ assert [tuple(x) for x in m] == [("a", 2), ("b", 2), ("d", 1)], f"0.5 is not und
 - One `deque(maxlen=window)` for each name. It removes the oldest value itself.
 - `distance >= limit - 1e-9`. A set `self.ringing` contains the names that already rang.
 - In `sample`, work with the places: `chosen = [i for i, x in enumerate(items) if must(x)][:n]`, then `rng.sample(rest, …)`.
+### quiz
+? What can you measure without knowing the right answer?
++ how often people ask again in another way
+- the exact accuracy
+- nothing
+@ What can you measure without knowing the right answer?
+> Also the clicks, the refusals and the citations.
+? Today 15% are bad in place of 10%, with 20 answers. What is it?
++ probably luck
+- surely a real problem
+- an error in the code
+@ Is it only luck?
+> With 2,000 answers, it is surely real.
+? What do questions with a low search score show?
++ the documents that you must write
+- the best users
+- the price of the model
+@ Drift
+> People ask about something that is in no document.

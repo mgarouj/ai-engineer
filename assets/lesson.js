@@ -1,7 +1,7 @@
 /* Shows one lesson. The address says which: lesson.html#1/variables-and-types
    lesson.html#guide shows the page "Before you start". */
 let shown = 0; // the step of this lesson: it gives the colors and the drawing
-const PARTS = [["overview", "Overview"], ["diagram", "Diagram"], ["course", "Course"], ["solved", "Solved exercise"], ["practice", "Your turn"], ["real", "On your computer"]];
+const PARTS = [["overview", "Overview"], ["diagram", "Diagram"], ["course", "Course"], ["solved", "Solved exercise"], ["practice", "Your turn"], ["real", "On your computer"], ["quiz", "Quiz"]];
 
 function blocksHTML(blocks) { // a block is { h: html } or { c: code }
   return (blocks || []).map((b) => b.h ?? `<div data-code="${esc(b.c)}"></div>`).join("");
@@ -24,6 +24,45 @@ function drawGuide() {
   $("lesson").innerHTML = GUIDE.map((g, i) => `<section class="part" id="part-${i}" tabindex="-1"><h2>${esc(g.name)}</h2>${blocksHTML(g.blocks)}</section>`).join("")
     + `<div class="end"><a class="btn main" href="${lessonURL(0, first)}">Next: ${esc(first.name)}</a></div>`;
   connect($("lesson"));
+}
+
+/* The questions at the end. A wrong answer gives a link to the title of the course that explains it. */
+function mountQuiz(box, quiz) {
+  const titles = $("part-course").querySelectorAll("h3"), first = []; // first[i]: was the first try of question i right?
+  const mix = (list) => list.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const link = (i) => `<a href="#" data-see="${i}">${titles[quiz[i].see].innerHTML}</a>`;
+  box.innerHTML = `<p>Choose an answer. If it is wrong, you get a link to the part that you should read again.</p>${quiz.map((q, i) => `<div class="ask" role="group" aria-labelledby="ask-${i}" id="q-${i}" tabindex="-1">
+    <p class="q" id="ask-${i}">${i + 1}. ${q.q}</p>${mix([[q.right, 1], ...q.wrong.map((w) => [w, 0])]).map(([t, ok]) => `<button class="opt" data-ok="${ok}"><span>${t}</span></button>`).join("")}<p class="reply" role="status"></p></div>`).join("")}<div class="result" role="status"></div>`;
+  box.onclick = (e) => {
+    const opt = e.target.closest(".opt"), see = e.target.closest("[data-see]");
+    if (see) { e.preventDefault(); return lookAgain(+see.dataset.see); }
+    if (e.target.closest("[data-again]")) { mountQuiz(box, quiz); return box.querySelector(".ask").focus(); }
+    if (!opt || opt.ariaDisabled) return;
+    const ask = opt.closest(".ask"), i = +ask.id.slice(2), ok = opt.dataset.ok === "1", reply = ask.querySelector(".reply");
+    first[i] ??= ok;
+    opt.classList.add(ok ? "ok" : "no");
+    opt.ariaDisabled = "true"; // not "disabled": the words of a used answer can still be clicked for Arabic
+    reply.className = "reply " + (ok ? "ok" : "no");
+    reply.innerHTML = ok ? `<b>Right.</b> ${quiz[i].why}` : `<b>Not right.</b> Read this part again: ${link(i)}. Then try another answer.`;
+    if (!ok) return;
+    ask.querySelectorAll(".opt").forEach((b) => { b.ariaDisabled = "true"; });
+    if (box.querySelectorAll(".opt.ok").length < quiz.length) return;
+    const missed = [...new Map(quiz.map((q, n) => [q.see, n]).filter(([, n]) => !first[n])).values()];
+    box.querySelector(".result").innerHTML = `<p><b>${quiz.length - first.filter((x) => !x).length} of ${quiz.length} right on the first try.</b> ${missed.length ? "Read again:" : "You missed nothing in these questions."}</p>
+      ${missed.length ? `<ul>${missed.map((n) => `<li>${link(n)}</li>`).join("")}</ul>` : ""}<button class="btn" data-again>Start the quiz again</button>`;
+  };
+  function lookAgain(i) {
+    document.querySelectorAll(".again").forEach((x) => x.classList.remove("again"));
+    document.querySelectorAll(".return").forEach((x) => x.remove());
+    const h = titles[quiz[i].see];
+    h.classList.add("again");
+    h.tabIndex = -1;
+    h.insertAdjacentHTML("afterend", `<p class="return"><a href="#">Back to question ${i + 1}</a></p>`);
+    h.nextElementSibling.onclick = (e) => { e.preventDefault(); const q = $("q-" + i); q.scrollIntoView({ block: "center" }); q.focus({ preventScroll: true }); follow(); };
+    h.scrollIntoView();
+    h.focus({ preventScroll: true });
+    follow();
+  }
 }
 
 function drawLesson() {
@@ -56,6 +95,7 @@ function drawLesson() {
     ${parts.map(([id, t]) => `<section class="part ${id === "practice" ? "task" : id}" id="part-${id}" tabindex="-1"><h2>${label(id, t)}</h2>${
       id === "diagram" ? '<div class="dia"></div>'
       : id === "solved" ? blocksHTML(lesson.solved) + `<h3>How to think about it</h3>${blocksHTML(lesson.plan)}<details><summary>Show the solution</summary>${blocksHTML(lesson.solution)}</details>`
+      : id === "quiz" ? '<div class="quiz"></div>'
       : id === "practice" ? blocksHTML(lesson.practice) + '<div class="answer"></div>' + (lesson.hints || []).map((h, n) => `<details><summary>Hint ${n + 1}</summary><p>${h}</p></details>`).join("")
       : blocksHTML(lesson[id])}</section>`).join("")}
     <div class="end"><button class="btn" id="mark"></button>${prev ? `<a class="btn" href="${lessonURL(si, prev)}">Back: ${esc(prev.name)}</a>` : ""}${next ? `<a class="btn main" href="${lessonURL(si, next)}">Next: ${esc(next.name)}</a>` : '<a class="btn main" href="index.html">Back to the roadmap</a>'}</div>`;
@@ -67,6 +107,7 @@ function drawLesson() {
   paintMark();
   if (diagram) mountDiagram(root.querySelector(".dia"), diagram);
   connect(root);
+  if (lesson.quiz) mountQuiz(root.querySelector(".quiz"), lesson.quiz);
   if (lesson.practice) mountCode(root.querySelector(".answer"), { code: lesson.starter, tests: lesson.tests, storeKey: "ai-lesson::" + item.key, onPass: () => { setDone(true); say("This lesson is now ticked on your roadmap."); } });
 }
 // The menu on the left can be hidden. The browser remembers it for the next lessons.

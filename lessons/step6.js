@@ -49,6 +49,38 @@ Object.assign(LESSONS, {
 "<code>set(re.findall(r&quot;\\w+&quot;, text.lower()))</code> gives the words of a text.",
 "To sort by score (big first) and then by name: <code>sorted(names, key=lambda n: (-score[n], n))</code>.",
 "Make a list of lines for the prompt, then <code>&quot;\\n&quot;.join(lines)</code>."
+],
+"quiz": [
+{
+"q": "What does the model do in RAG?",
+"right": "it reads the right page, and answers from it",
+"wrong": [
+"it learns all your files by heart",
+"it searches on the web alone"
+],
+"see": 0,
+"why": "It is like an exam with an open book."
+},
+{
+"q": "Why not put all the documents in the prompt?",
+"right": "it is expensive, and it may not fit",
+"wrong": [
+"the model cannot read documents",
+"the answer would be too short"
+],
+"see": 4,
+"why": "And with too much text, the model can miss the good line."
+},
+{
+"q": "Your facts change every week. What do you choose?",
+"right": "RAG",
+"wrong": [
+"fine-tuning",
+"a higher temperature"
+],
+"see": 5,
+"why": "Fine-tuning is better for a style or a format."
+}
 ]
 },
 "RAG against the machine::Search::Chunking": {
@@ -100,6 +132,38 @@ Object.assign(LESSONS, {
 "The loop: <code>while start &lt; len(text)</code>. If <code>len(text) - start &lt;= size</code>, add the last chunk and stop.",
 "<code>text.rfind(mark, start, start + size)</code> finds the last place where the mark is <strong>completely</strong> inside. The end of the chunk is <code>place + len(mark)</code>.",
 "Try the three marks in order, with a <code>break</code> at the first one that is found."
+],
+"quiz": [
+{
+"q": "What is wrong with chunks that are too big?",
+"right": "the search is not precise",
+"wrong": [
+"they lose their context",
+"they cannot be saved"
+],
+"see": 0,
+"why": "One chunk speaks about many things. Too small chunks lose their context."
+},
+{
+"q": "Where is a good place to cut?",
+"right": "at a title or an empty line",
+"wrong": [
+"after exactly 400 letters",
+"in the middle of a sentence"
+],
+"see": 2,
+"why": "Go to the limit, then go back to the last good place."
+},
+{
+"q": "What do you save with each chunk?",
+"right": "the file, the start and the end",
+"wrong": [
+"only the text",
+"the question"
+],
+"see": 3,
+"why": "You need them to show the source, and to measure the search."
+}
 ]
 },
 "RAG against the machine::Search::Chunk overlap": {
@@ -148,6 +212,38 @@ Object.assign(LESSONS, {
 "In <code>windows</code>, first test the errors, then the length 0, then the loop.",
 "In <code>join</code>, sort first. A list of tuples is sorted by file, then by start.",
 "For <code>smallest_overlap</code>, simply try 0, 1, 2, … up to <code>size - 1</code>, and stop at the first one that works."
+],
+"quiz": [
+{
+"q": "What does the overlap repair?",
+"right": "an answer that is cut at a border",
+"wrong": [
+"a document with mistakes",
+"a slow search"
+],
+"see": 0,
+"why": "The sentence near the border is complete in one of the two chunks."
+},
+{
+"q": "The size is 400 and the overlap is 50. How far does each step go?",
+"right": "350",
+"wrong": [
+"400",
+"450"
+],
+"see": 1,
+"why": "Each step advances by size − overlap."
+},
+{
+"q": "The overlap is as big as the size. What happens?",
+"right": "the loop never ends",
+"wrong": [
+"there is no overlap",
+"the chunks are perfect"
+],
+"see": 1,
+"why": "Each step advances by 0."
+}
 ]
 },
 "RAG against the machine::Search::Chunking code vs chunking text": {
@@ -199,6 +295,38 @@ Object.assign(LESSONS, {
 "The first line of a function with decorators is the smallest <code>lineno</code> of the node and of its <code>decorator_list</code>.",
 "Make a list of borders: the start of each function and the end of each function. The rest between them has the name <code>&quot;&quot;</code>, or is joined with the chunk before if <code>.strip()</code> is empty.",
 "For the text, go line by line with a place <code>i</code>, and change a variable <code>inside</code> at each line that starts with <code> </code>`<code> </code>."
+],
+"quiz": [
+{
+"q": "Which module of Python gives you the functions of a file?",
+"right": "<code>ast</code>",
+"wrong": [
+"<code>json</code>",
+"<code>re</code>"
+],
+"see": 0,
+"why": "You get each function and each class, with its first and last line."
+},
+{
+"q": "\"It works for 1 hour\" is a bad chunk alone. What do you add?",
+"right": "the title above it",
+"wrong": [
+"the next document",
+"the number of words"
+],
+"see": 1,
+"why": "The title gives the subject, for example \"Password\"."
+},
+{
+"q": "A Python file has an error, and <code>ast.parse</code> stops. What do you do?",
+"right": "cut this file by lines",
+"wrong": [
+"stop the program",
+"delete the file"
+],
+"see": 3,
+"why": "Always have a second solution."
+}
 ]
 },
 "RAG against the machine::Search::Inverted index": {
@@ -253,6 +381,38 @@ Object.assign(LESSONS, {
 "Save two dicts in <code>__init__</code>: word → {name: count}, and name → set of its words. The second makes <code>remove</code> easy.",
 "<code>add</code> can start with <code>self.remove(name)</code>.",
 "<code>find</code>: take the set of names for each word, then <code>set.intersection(*sets)</code>."
+],
+"quiz": [
+{
+"q": "What does an inverted index save?",
+"right": "for each word, the texts that contain it",
+"wrong": [
+"for each text, its title",
+"the words in the opposite order"
+],
+"see": 0,
+"why": "Like the index at the end of a book."
+},
+{
+"q": "Which texts go through the function that prepares the words?",
+"right": "the documents and the questions",
+"wrong": [
+"only the documents",
+"only the questions"
+],
+"see": 1,
+"why": "Else the words do not match."
+},
+{
+"q": "What is stemming?",
+"right": "<code>refunded</code> becomes <code>refund</code>",
+"wrong": [
+"<code>Password</code> becomes <code>password</code>",
+"<code>the</code> is removed"
+],
+"see": 1,
+"why": "It cuts the ends of the words."
+}
 ]
 },
 "RAG against the machine::Search::TF-IDF": {
@@ -313,6 +473,38 @@ Object.assign(LESSONS, {
 "<code>Counter(w for words in texts.values() for w in set(words))</code> counts in how many texts each word is.",
 "Calculate <code>idf(texts)</code> one time in <code>rank</code>, and not for each word.",
 "<code>sorted(set(words), key=lambda w: (-score(w), w))[:k]</code>."
+],
+"quiz": [
+{
+"q": "A word is in all the texts. What is its IDF?",
+"right": "0",
+"wrong": [
+"1",
+"very big"
+],
+"see": 0,
+"why": "log(N / n) = log(1) = 0. This word says nothing."
+},
+{
+"q": "Which word gets a high score?",
+"right": "often in this text, and rare in the others",
+"wrong": [
+"often in all the texts",
+"never in this text"
+],
+"see": 0,
+"why": "TF is about this text, and IDF is about all the texts."
+},
+{
+"q": "How do you get the score of a text for a question?",
+"right": "add the TF-IDF of the words of the question",
+"wrong": [
+"count all the words of the text",
+"take its rarest word"
+],
+"see": 2,
+"why": "You can also compare two vectors with the cosine."
+}
 ]
 },
 "RAG against the machine::Search::BM25": {
@@ -364,6 +556,38 @@ Object.assign(LESSONS, {
 "In <code>__init__</code>: a <code>Counter</code> per text, the lengths, the mean, and in how many texts each word is.",
 "Faster: an index word → list of <code>(place, count)</code>. Then you visit only the texts that contain the word.",
 "The mean of an empty list is a division by zero: use <code>or 1</code>."
+],
+"quiz": [
+{
+"q": "A word is there 20 times and not 1 time. How much better is the text in BM25?",
+"right": "a little, there is a limit",
+"wrong": [
+"20 times",
+"not at all"
+],
+"see": 0,
+"why": "Each new time counts less."
+},
+{
+"q": "What does the setting b do?",
+"right": "it says how much the length of the text counts",
+"wrong": [
+"it chooses the number of results",
+"it removes the small words"
+],
+"see": 1,
+"why": "A long text contains many words by chance."
+},
+{
+"q": "For which question is BM25 weak?",
+"right": "one with other words for the same idea",
+"wrong": [
+"one with the exact name of a function",
+"one with the code of an error"
+],
+"see": 3,
+"why": "It compares words, and not the meaning."
+}
 ]
 },
 "RAG against the machine::Semantic search::Text embeddings": {
@@ -429,6 +653,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p>You should see <code>(3, 384)</code>, and the first two sentences nearer to each other than to the cat. No word is the same in these two sentences: this is what <code>mini</code> can only imitate.</p><ol start=\"3\"><li>This model is for English, and it cuts long texts. For French or Arabic, look for a <strong>multilingual</strong> model.</li></ol>"
 }
+],
+"quiz": [
+{
+"q": "What does a text embedding give?",
+"right": "one vector for the full text",
+"wrong": [
+"one vector for each letter",
+"a shorter text"
+],
+"see": 0,
+"why": "Texts with a near meaning have near vectors."
+},
+{
+"q": "You change the embedding model. What do you do with the old vectors?",
+"right": "calculate all of them again",
+"wrong": [
+"keep them",
+"divide them by 2"
+],
+"see": 3,
+"why": "Vectors of two models cannot be compared."
+},
+{
+"q": "A chunk is longer than the maximum of the model. What happens?",
+"right": "the end is ignored, without an error",
+"wrong": [
+"the model stops with an error",
+"the model cuts it in two vectors"
+],
+"see": 3,
+"why": "So the size of your chunks must fit."
+}
 ]
 },
 "RAG against the machine::Semantic search::Cosine similarity": {
@@ -480,6 +736,38 @@ Object.assign(LESSONS, {
 "<code>length = np.linalg.norm(table, axis=-1, keepdims=True)</code>, then <code>table / np.where(length == 0, 1, length)</code>.",
 "<code>argpartition(-scores, k)</code> gives an error if <code>k</code> is as big as the table. In this case, use <code>argsort</code>.",
 "<code>np.triu(s &gt;= limit, 1)</code> keeps only <code>i &lt; j</code>, and <code>np.argwhere</code> gives the places in order."
+],
+"quiz": [
+{
+"q": "What does the cosine compare?",
+"right": "the directions of the two vectors",
+"wrong": [
+"their lengths",
+"the number of words"
+],
+"see": 0,
+"why": "1 is the same direction, and 0 is no relation."
+},
+{
+"q": "Each vector has a length of 1. What is the fast way to get the cosine?",
+"right": "the dot product",
+"wrong": [
+"the sum of the vector",
+"sorting the vector"
+],
+"see": 1,
+"why": "Divide by the length one time, when you save."
+},
+{
+"q": "Is a cosine of 0.7 a good score?",
+"right": "it depends on the model",
+"wrong": [
+"yes, always",
+"no, never"
+],
+"see": 2,
+"why": "Compare the scores between them, and look at your own examples."
+}
 ]
 },
 "RAG against the machine::Semantic search::Approximate nearest neighbours (HNSW)": {
@@ -525,6 +813,38 @@ Object.assign(LESSONS, {
 "<code>np.argsort(distances[i])</code> starts with the point itself. Remove <code>i</code> before you take the <code>m</code> first.",
 "<code>results</code> can be a list of <code>(distance, place)</code>. After you add the neighbours: <code>results = sorted(results)[:ef]</code>.",
 "<code>next(((d, i) for d, i in results if i not in opened), None)</code> gives the next point to open. <code>None</code> means stop."
+],
+"quiz": [
+{
+"q": "How does HNSW search?",
+"right": "it walks from neighbour to neighbour",
+"wrong": [
+"it compares with all the vectors",
+"it sorts the texts by date"
+],
+"see": 0,
+"why": "So it looks at only some hundreds of vectors."
+},
+{
+"q": "<code>ef_search</code> is bigger. What changes?",
+"right": "better results, but slower",
+"wrong": [
+"faster, but worse results",
+"less memory"
+],
+"see": 2,
+"why": "It is the size of the list of candidates."
+},
+{
+"q": "You have 5,000 vectors. What is a good start?",
+"right": "the exact search with NumPy",
+"wrong": [
+"an HNSW index with many levels",
+"a cluster of servers"
+],
+"see": 4,
+"why": "Up to about 100,000 vectors, it takes only some milliseconds."
+}
 ]
 },
 "RAG against the machine::Semantic search::Vector database": {
@@ -570,6 +890,38 @@ Object.assign(LESSONS, {
 "Save the vectors as lists of <code>float</code>: JSON does not know NumPy arrays.",
 "One function for the filter: <code>all(meta.get(k) == v for k, v in where.items())</code>.",
 "<code>load</code> is a <code>@staticmethod</code> or a <code>@classmethod</code>: make an empty store, and fill its rows."
+],
+"quiz": [
+{
+"q": "What is the metadata of a chunk?",
+"right": "information like the file, the date and the language",
+"wrong": [
+"the vector",
+"the answer of the model"
+],
+"see": 0,
+"why": "You need it to show the source, and to filter."
+},
+{
+"q": "You want the 5 best French texts. When do you filter?",
+"right": "before the search",
+"wrong": [
+"after the search",
+"never"
+],
+"see": 2,
+"why": "If you filter after, maybe nothing is left."
+},
+{
+"q": "A file changes. What do you do with its old chunks?",
+"right": "delete them, and add the new ones",
+"wrong": [
+"keep both",
+"change only their date"
+],
+"see": 3,
+"why": "Else your answers come from old texts."
+}
 ]
 },
 "RAG against the machine::Semantic search::pgvector": {
@@ -644,6 +996,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p>The first line of the result must be the id 1.</p><ol start=\"3\"><li>Leave with <code>\\q</code>, and stop it with <code>docker stop vectors</code>. Because of <code>--rm</code>, the data is lost. In a project, add a volume.</li></ol>"
 }
+],
+"quiz": [
+{
+"q": "Why is <code>ORDER BY</code> with <code>&lt;=&gt;</code> from small to big?",
+"right": "it is a distance, so small means near",
+"wrong": [
+"SQL knows only this order",
+"the vectors are sorted by date"
+],
+"see": 1,
+"why": "It is 1 − cosine."
+},
+{
+"q": "The index is <code>vector_cosine_ops</code>, and the query uses <code>&lt;-&gt;</code>. What happens?",
+"right": "the index is not used",
+"wrong": [
+"the query is faster",
+"the table is deleted"
+],
+"see": 3,
+"why": "The operator of the index must be the one of the query."
+},
+{
+"q": "How do you put the text of a user in a query?",
+"right": "as a parameter",
+"wrong": [
+"with a <code>+</code>",
+"with an f-string"
+],
+"see": 4,
+"why": "Else the user can write SQL too. This is SQL injection."
+}
 ]
 },
 "RAG against the machine::Semantic search::Hybrid search": {
@@ -695,6 +1079,38 @@ Object.assign(LESSONS, {
 "<code>list(dict.fromkeys(ranking))</code> would change the places of the next names. Use <code>enumerate</code> on the full list and a set <code>seen</code>.",
 "<code>sorted(score.items(), key=lambda p: (-p[1], p[0]))</code>.",
 "In <code>mix</code>: <code>names = set(a) | set(b)</code>, and <code>a.get(name, 0)</code> after the scale."
+],
+"quiz": [
+{
+"q": "Why can you not simply add the two scores?",
+"right": "the numbers of BM25 are much bigger",
+"wrong": [
+"one of them is always 0",
+"they are texts"
+],
+"see": 0,
+"why": "BM25 would decide everything."
+},
+{
+"q": "What does RRF use?",
+"right": "only the place in each list",
+"wrong": [
+"the scores",
+"the length of the texts"
+],
+"see": 1,
+"why": "A text that is good in both lists goes to the top."
+},
+{
+"q": "Hybrid search is better on the shop. What do you do for your own data?",
+"right": "measure again",
+"wrong": [
+"nothing, it is always better",
+"use only BM25"
+],
+"see": 2,
+"why": "These numbers are for this small project."
+}
 ]
 },
 "RAG against the machine::Semantic search::Reranking": {
@@ -752,6 +1168,38 @@ Object.assign(LESSONS, {
 "<code>different = list(dict.fromkeys(candidates))</code> removes the doubles and keeps the order. <code>sorted</code> keeps the order of equal elements.",
 "Write <code>if limit is not None</code>, because 0 is also False.",
 "In <code>mmr</code>, a loop: calculate the value of each place that is not chosen, and take the best with <code>max(..., key=...)</code>."
+],
+"quiz": [
+{
+"q": "Why is a reranker more precise?",
+"right": "it reads the question and the text together",
+"wrong": [
+"it has more memory",
+"it uses only exact words"
+],
+"see": 0,
+"why": "An embedding is made before the question is known."
+},
+{
+"q": "The good text is not in the 50 candidates. What can the reranker do?",
+"right": "nothing, the text is lost",
+"wrong": [
+"find it in the index",
+"write it again"
+],
+"see": 3,
+"why": "So the first step needs a good recall."
+},
+{
+"q": "The 5 best texts say the same thing. What helps?",
+"right": "MMR",
+"wrong": [
+"a bigger k1",
+"a longer prompt"
+],
+"see": 4,
+"why": "It chooses texts that are near the question, but different from each other."
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Grounded prompts": {
@@ -820,6 +1268,38 @@ Object.assign(LESSONS, {
 {
 "h": "<ol start=\"3\"><li>Put this <code>model</code> in the place of <code>Reader</code>, and ask 10 questions. Include two that have <strong>no</strong> answer in the sources. Count how many times it says that it does not know.</li></ol>"
 }
+],
+"quiz": [
+{
+"q": "Which rule is necessary in a grounded prompt?",
+"right": "what to write if the answer is not there",
+"wrong": [
+"the name of the user",
+"the date of the training"
+],
+"see": 0,
+"why": "With an exact refusal, your program can recognize it."
+},
+{
+"q": "Where do you put the best source?",
+"right": "first",
+"wrong": [
+"in the middle",
+"it does not matter"
+],
+"see": 2,
+"why": "Models often read the start and the end better than the middle."
+},
+{
+"q": "Does a grounded prompt stop all the invented answers?",
+"right": "no, so check the answer",
+"wrong": [
+"yes",
+"yes, with a temperature of 1"
+],
+"see": 2,
+"why": "It only reduces them."
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Citing sources": {
@@ -877,6 +1357,38 @@ Object.assign(LESSONS, {
 "<code>re.split(r&quot;(?&lt;=[.!?])\\s+&quot;, answer.strip())</code> cuts after a point that is followed by a space.",
 "For the last line, look at the character <code>end - 1</code>: <code>text.count(&quot;\\n&quot;, 0, end - 1) + 1</code>.",
 "Keep the dict <code>new</code> (old number → new number). Its order gives the list of the sources."
+],
+"quiz": [
+{
+"q": "There are 3 sources, and the answer says <code>[7]</code>. What do you know?",
+"right": "this citation is invented",
+"wrong": [
+"the answer is very good",
+"4 sources are hidden"
+],
+"see": 1,
+"why": "This is the easiest check."
+},
+{
+"q": "How do you check, without a model, that a source supports a sentence?",
+"right": "look for the short quote in the text",
+"wrong": [
+"count the citations",
+"ask the user"
+],
+"see": 1,
+"why": "A quote that is not in the text is a strong sign of invention."
+},
+{
+"q": "Which sources do you show to the person?",
+"right": "only those that the answer uses",
+"wrong": [
+"all the results of the search",
+"none"
+],
+"see": 3,
+"why": "Number them again, in the order of the answer."
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Evaluation dataset": {
@@ -922,6 +1434,38 @@ Object.assign(LESSONS, {
 "<code>text.count(part) != 1</code> finds the two bad cases (0 and 2). An empty text is a special case.",
 "<code>&quot; &quot;.join(question.lower().split())</code> is a good form to compare two questions.",
 "<code>mixed = items[:]</code> makes a copy. Then <code>random.Random(seed).shuffle(mixed)</code>."
+],
+"quiz": [
+{
+"q": "Why do you save the place in the file, and not the number of the chunk?",
+"right": "the place stays right if the size of the chunks changes",
+"wrong": [
+"the place is shorter",
+"a chunk has no number"
+],
+"see": 0,
+"why": "Then you can compare two ways to cut."
+},
+{
+"q": "When do you write the questions?",
+"right": "before you look at the document",
+"wrong": [
+"with the text open, to copy its words",
+"after the search"
+],
+"see": 1,
+"why": "Else BM25 looks too good."
+},
+{
+"q": "Why do you keep a second part of the questions?",
+"right": "you learn the first part by heart when you change the settings",
+"wrong": [
+"to make the search faster",
+"to have easier questions"
+],
+"see": 3,
+"why": "Use it only at the end."
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Recall@k": {
@@ -973,6 +1517,38 @@ Object.assign(LESSONS, {
 "The number of common characters is <code>min(ends) − max(starts)</code>, and never less than 0.",
 "<code>any(covers(c, e, share) for c in found[:k])</code> for each expected place <code>e</code>.",
 "The mean of True and False works: <code>sum(...) / len(...)</code>."
+],
+"quiz": [
+{
+"q": "There are 2 good sources, and one is in the first 5. What is recall@5?",
+"right": "0.5",
+"wrong": [
+"0.2",
+"1"
+],
+"see": 0,
+"why": "1 found of 2 good ones."
+},
+{
+"q": "Model A has recall@5 = 0.7, and B has recall@10 = 0.8. Which one is better?",
+"right": "you cannot say",
+"wrong": [
+"B",
+"A"
+],
+"see": 2,
+"why": "Recall grows with k. Compare with the same k."
+},
+{
+"q": "Recall is 1 with chunks of a full file. Is this good?",
+"right": "no, such a chunk is useless",
+"wrong": [
+"yes, it is perfect",
+"yes, but slow"
+],
+"see": 2,
+"why": "Bigger chunks cover more, so keep the limit of the size."
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Precision@k and MRR": {
@@ -1024,6 +1600,38 @@ Object.assign(LESSONS, {
 "<code>next((1 / i for i, x in enumerate(found[:k], 1) if x in good), 0)</code>. With <code>k = None</code>, <code>found[:None]</code> is the full list.",
 "The best order: <code>sorted(points.values(), reverse=True)[:k]</code>.",
 "First make the list of the rows with a good name, then calculate the three means."
+],
+"quiz": [
+{
+"q": "What does precision@k say?",
+"right": "how many of the k results are good",
+"wrong": [
+"how many good ones were found",
+"how fast the search is"
+],
+"see": 0,
+"why": "It shows how much noise there is."
+},
+{
+"q": "The first good result is at place 4. What is the reciprocal rank?",
+"right": "0.25",
+"wrong": [
+"4",
+"0.4"
+],
+"see": 1,
+"why": "It is 1 / place."
+},
+{
+"q": "There is one good source per question. What is the maximum of precision@5?",
+"right": "0.2",
+"wrong": [
+"1",
+"0.5"
+],
+"see": 2,
+"why": "1 of 5. This is normal, so look at recall and MRR."
+}
 ]
 },
 "RAG against the machine::Answering and measuring::LLM as a judge": {
@@ -1075,6 +1683,38 @@ Object.assign(LESSONS, {
 "<code>text[text.find(&quot;{&quot;):text.rfind(&quot;}&quot;) + 1]</code> takes the biggest part between braces. <code>json.loads</code> raises a <code>ValueError</code> if it is broken.",
 "Check that the object is a dict. A list as a mark is not a problem for <code>in allowed</code> if <code>allowed</code> is a list.",
 "<code>share = lambda marks, m: marks.count(m) / len(marks)</code>."
+],
+"quiz": [
+{
+"q": "Which question is good for a judge?",
+"right": "\"Is each fact in the sources?\"",
+"wrong": [
+"\"Is it good, from 1 to 100?\"",
+"\"Do you like this answer?\""
+],
+"see": 0,
+"why": "One thing at a time, with few levels."
+},
+{
+"q": "A judge compares A and B. How do you avoid the error of position?",
+"right": "ask two times, with A and B exchanged",
+"wrong": [
+"ask with a longer prompt",
+"always put A first"
+],
+"see": 1,
+"why": "Judges often prefer the first or the second."
+},
+{
+"q": "The judge always says \"yes\", and it agrees with the person in 90%. What shows the problem?",
+"right": "Cohen's kappa",
+"wrong": [
+"the percentage",
+"the time"
+],
+"see": 2,
+"why": "It removes the part of chance: here it is 0."
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Latency and cost": {
@@ -1132,6 +1772,38 @@ Object.assign(LESSONS, {
 "<code>max(1, math.ceil(p * n / 100)) - 1</code> is the place in the sorted list.",
 "Add the seconds of each stage in a dict or a <code>Counter</code>, then <code>max(total, key=total.get)</code>.",
 "<code>{**row, &quot;model&quot;: model}</code> is a copy of the row with another model."
+],
+"quiz": [
+{
+"q": "What usually takes the most time?",
+"right": "writing the answer",
+"wrong": [
+"searching",
+"reading the question"
+],
+"see": 0,
+"why": "The tokens come one by one. A shorter answer is faster."
+},
+{
+"q": "p95 is 3 seconds. What does it mean?",
+"right": "95% of the people wait less than 3 seconds",
+"wrong": [
+"the mean is 3 seconds",
+"95 people wait 3 seconds"
+],
+"see": 2,
+"why": "The mean can be a time that nobody had."
+},
+{
+"q": "How do you save money in RAG?",
+"right": "send fewer and shorter chunks",
+"wrong": [
+"send more sources",
+"write longer answers"
+],
+"see": 3,
+"why": "The input is big, because of the sources."
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Prompt injection from documents": {
@@ -1177,6 +1849,38 @@ Object.assign(LESSONS, {
 "<code>urlsplit(url).hostname</code> gives the real host, in small letters, without the user and the port. A strange address can raise a <code>ValueError</code>: catch it.",
 "<code>host == h or host.endswith(&quot;.&quot; + h)</code>: the point is important.",
 "In <code>clean</code>, first the images (they start with <code>!</code>), then the links, then the naked addresses."
+],
+"quiz": [
+{
+"q": "What is indirect prompt injection?",
+"right": "an order hidden in a text that the model reads",
+"wrong": [
+"a very long question",
+"an error in the SQL"
+],
+"see": 0,
+"why": "The model has no sure way to know what is data and what is an order."
+},
+{
+"q": "Which protection does not depend on the model?",
+"right": "give it no secrets and no dangerous tools",
+"wrong": [
+"ask it to be careful",
+"write \"please\""
+],
+"see": 3,
+"why": "Little power is a strong wall."
+},
+{
+"q": "Why is a list of bad words not enough?",
+"right": "the attack can be written in many other ways",
+"wrong": [
+"it is too slow",
+"the model does not read it"
+],
+"see": 4,
+"why": "It finds the easy attacks only. Use it as an alarm."
+}
 ]
 },
 "RAG against the machine::build::Split the code and docs into chunks": {
@@ -1228,6 +1932,38 @@ Object.assign(LESSONS, {
 "<code>re.compile(r&quot;^(?=def |async def |class |@)&quot;, re.M)</code> finds the places <strong>before</strong> these lines. After a line with <code>@</code>, do not cut before the next one.",
 "<code>path.relative_to(folder).as_posix()</code> gives the name, and <code>.parts</code> its folders.",
 "First make the list of the borders, then the parts, then <code>pack</code> with places in place of sizes."
+],
+"quiz": [
+{
+"q": "Why do you not use <code>strip</code> on the text of a file?",
+"right": "the start and the end would be wrong",
+"wrong": [
+"it is too slow",
+"it deletes the file"
+],
+"see": 2,
+"why": "The places must be those of the original file."
+},
+{
+"q": "What do you do first?",
+"right": "cut by functions or titles",
+"wrong": [
+"cut by size",
+"join the small parts"
+],
+"see": 3,
+"why": "Structure first, and size after."
+},
+{
+"q": "Which files do you read?",
+"right": "those with an ending from your list",
+"wrong": [
+"all the files, also the images",
+"only the biggest ones"
+],
+"see": 1,
+"why": "And skip folders like <code>.git</code> and <code>node_modules</code>."
+}
 ]
 },
 "RAG against the machine::build::Build and save the search index": {
@@ -1279,6 +2015,38 @@ Object.assign(LESSONS, {
 "<code>build</code> and <code>load</code> are <code>@classmethod</code> functions: <code>self = cls()</code>, fill it, <code>return self</code>.",
 "After <code>json.loads</code>, the inner keys are texts: <code>{w: {int(i): c for i, c in d.items()} for w, d in table.items()}</code>.",
 "One <code>try</code> around the reading: <code>except (ValueError, KeyError, TypeError, AttributeError) as e: raise ValueError(&quot;... build it again&quot;) from e</code>."
+],
+"quiz": [
+{
+"q": "Why do you save the settings with the index?",
+"right": "to not use an old index with a new program",
+"wrong": [
+"to make the file bigger",
+"to hide the words"
+],
+"see": 0,
+"why": "Else you get strange results without an error."
+},
+{
+"q": "What is the danger of a pickle file from another person?",
+"right": "loading it runs what is in it",
+"wrong": [
+"it is always empty",
+"it cannot be deleted"
+],
+"see": 1,
+"why": "JSON is safe."
+},
+{
+"q": "How do you save without a broken file?",
+"right": "write a temporary file, then rename it",
+"wrong": [
+"write two times",
+"close the program quickly"
+],
+"see": 2,
+"why": "The rename is one single action."
+}
 ]
 },
 "RAG against the machine::build::Return the best sources for a question": {
@@ -1330,6 +2098,38 @@ Object.assign(LESSONS, {
 "Calculate all the scores, sort with <code>key=lambda i: (-score[i], file, start)</code>, and then choose one after the other.",
 "The covered part: <code>min(ends) − max(starts)</code>, only in the same file.",
 "<code>file.startswith(folder + &quot;/&quot;)</code> and not only <code>startswith(folder)</code>."
+],
+"quiz": [
+{
+"q": "How do you prepare the question?",
+"right": "with the same function as the texts",
+"wrong": [
+"with no change",
+"in capital letters"
+],
+"see": 1,
+"why": "<code>verify_signature</code> must be cut in the same way in both."
+},
+{
+"q": "Two results are neighbours and almost the same. What do you do?",
+"right": "skip the worse one",
+"wrong": [
+"keep both",
+"remove both"
+],
+"see": 3,
+"why": "More different places give a better chance."
+},
+{
+"q": "What helps to find <code>docs/refunds.md</code> for a question about refunds?",
+"right": "add the name of the file to its words",
+"wrong": [
+"rename all the files",
+"add more spaces"
+],
+"see": 2,
+"why": "The name contains the word already."
+}
 ]
 },
 "RAG against the machine::build::Generate an answer from those sources": {
@@ -1378,6 +2178,38 @@ Object.assign(LESSONS, {
 "Keep a list <code>used</code> of the sources that are in the prompt. Citation <code>[n]</code> is <code>used[n - 1]</code>.",
 "A small function <code>good(text)</code> returns the set of the numbers, or <code>None</code> if it is not good.",
 "The loop: <code>for i in range(2)</code>, with a <code>try / except TimeoutError: text = &quot;&quot;</code>."
+],
+"quiz": [
+{
+"q": "The search finds nothing. What does the code do?",
+"right": "it says \"I do not know\", without the model",
+"wrong": [
+"it asks the model to guess",
+"it stops with an error"
+],
+"see": 1,
+"why": "The model has no source to read."
+},
+{
+"q": "An answer is wrong. What do you look at first?",
+"right": "if the good text was in the prompt",
+"wrong": [
+"the length of the answer",
+"the name of the user"
+],
+"see": 2,
+"why": "Then you know if the problem is the search or the model."
+},
+{
+"q": "Why do you use a temperature of 0?",
+"right": "to repeat a result, and compare",
+"wrong": [
+"to get more ideas",
+"to write faster"
+],
+"see": 0,
+"why": "The same prompt then gives the same answer, almost always."
+}
 ]
 },
 "RAG against the machine::build::Measure recall@5 on code and docs": {
@@ -1423,6 +2255,38 @@ Object.assign(LESSONS, {
 "Write a function that returns <code>None</code> (found) or the reason. The rest is counting.",
 "<code>common &gt;= share * (end - start)</code>, and also <code>common &gt; 0</code>.",
 "<code>except Exception:</code> around <code>search(...)</code> only, not around your own calculation. Else you hide your own errors."
+],
+"quiz": [
+{
+"q": "Why do you measure code and documents separately?",
+"right": "they often need different settings",
+"wrong": [
+"code has no words",
+"the subject forbids to mix them"
+],
+"see": 0,
+"why": "One mean hides the weaker part."
+},
+{
+"q": "What do you do with a question that failed?",
+"right": "write why it failed",
+"wrong": [
+"remove it",
+"give it another right answer"
+],
+"see": 1,
+"why": "Count the reasons, and repair the biggest one first."
+},
+{
+"q": "With 12 questions, recall goes from 0.75 to 0.83. What does it mean?",
+"right": "one more question, so it can be luck",
+"wrong": [
+"a big and sure progress",
+"the dataset is wrong"
+],
+"see": 3,
+"why": "One question is 8%."
+}
 ]
 },
 "RAG against the machine::build::Compare BM25 with hybrid search": {
@@ -1474,6 +2338,38 @@ Object.assign(LESSONS, {
 "<code>hit = lambda p, k: p is not None and p &lt;= k</code>.",
 "For the exact gain, add a very small number: <code>if new - now &gt;= gain - 1e-9</code>.",
 "Sort the methods with <code>key=lambda n: (-recall(methods[n], ks[-1]), n)</code>."
+],
+"quiz": [
+{
+"q": "How do you compare the two searches?",
+"right": "the same questions and the same k",
+"wrong": [
+"new questions for each one",
+"only with the time"
+],
+"see": 0,
+"why": "And look question by question."
+},
+{
+"q": "What does a small p in the sign test say?",
+"right": "the difference is probably not luck",
+"wrong": [
+"the search is slow",
+"the two are equal"
+],
+"see": 1,
+"why": "5 wins and 1 loss look good, but it is not sure yet."
+},
+{
+"q": "The gain of hybrid is very small. What do you choose?",
+"right": "the simple search",
+"wrong": [
+"hybrid, always",
+"both, one after the other"
+],
+"see": 2,
+"why": "Hybrid needs more memory, and it is one more part that can break."
+}
 ]
 }
 });

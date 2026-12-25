@@ -83,6 +83,25 @@ assert match({"must": [], "nice": ["x"]}, []) == {"score": 1.0, "missing": [], "
 - Keep a variable for the list that is open: `now = None`, and set it to `"must"` or `"nice"` when you see the title.
 - `line[2:].strip().lower()` is the skill.
 - Change `me` into a set of small letters first.
+### quiz
+? What does an AI engineer mostly do?
++ build products with existing models
+- train new models from zero
+- only write reports
+@ Four jobs that sound the same
+> But read the tasks of the offer, and not the title.
+? You have most of the "must" list, but not all of it. What do you do?
++ apply
+- wait one year
+- say that you know everything
+@ An offer is a list of wishes
+> An offer is often a list of wishes.
+? Why does your web experience help?
++ many AI products are mostly normal software
+- React trains models
+- it does not help
+@ What you bring from web development
+> API, login, database, page and tests.
 
 ## CV and GitHub
 ### overview
@@ -168,6 +187,25 @@ assert list(r) == ["d", "e", "b", "c"], f"d has 2 topics. Then e (link and numbe
 - Words: `re.findall(r"[a-z]+(?:-[a-z]+)*", line.lower())` keeps `cutting-edge` together.
 - `if found: problems.append("empty words: " + ", ".join(found))`.
 - Sort key: `(-len(p["topics"] & wanted), not p["link"], not p["number"], p["name"])`.
+### quiz
+? Which line is strong?
++ "Built a search over 1,200 pages, right in 43 of 50 questions"
+- "Worked on a chatbot"
+- "I love AI"
+@ One line that works
+> A verb, what it does for somebody, a number, and the tools.
+? You tested with only 50 questions. What do you write?
++ the honest number, with the 50
+- a bigger number
+- nothing about it
+@ Which numbers?
+> They will ask how you measured it.
+? How many repositories do you pin?
++ the two best ones
+- all of them
+- none
+@ Your GitHub
+> Most people open only one.
 
 ## Find and apply
 ### overview
@@ -256,3 +294,22 @@ assert list(r) == ["a", "c", "e"], f"e was sent exactly 10 days ago, f only 9. d
 - `STATES.index(app["reached"]) >= i` says if it reached the state number `i`.
 - For the steps: `zip(STATES, STATES[1:])`.
 - `min(steps, key=...)` returns the first one if two are equal.
+### quiz
+? Which way is usually the strongest?
++ somebody who knows you
+- the form on the website
+- the same email to 100 companies
+@ Three ways, from weak to strong
+> So tell people what you are looking for.
+? You get many first talks, but few technical rounds. What do you practice?
++ speaking about yourself and your projects
+- the design of your CV
+- nothing
+@ Look at the numbers
+> Your own numbers show where to work.
+? A company wants money from you before the contract. What do you do?
++ stop, this is not a real offer
+- pay quickly
+- send your bank data
+@ Be careful with strange offers
+> A real company does not ask for this.

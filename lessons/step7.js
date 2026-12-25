@@ -46,6 +46,38 @@ Object.assign(LESSONS, {
 "In <code>chain</code>, a small loop <code>for attempt in range(2)</code> with a <code>break</code> when the check is good.",
 "<code>name.strip(&quot; .\\n&quot;).lower()</code>, then <code>ways.get(name, default)(text)</code>.",
 "A <code>Counter</code>: after each call, look if <code>count &gt; times / 2</code>."
+],
+"quiz": [
+{
+"q": "Who decides the next step in an agent?",
+"right": "the model",
+"wrong": [
+"your code",
+"the user, each time"
+],
+"see": 0,
+"why": "In a workflow, your code decides the steps."
+},
+{
+"q": "You must summarize each email in the same way. What do you choose?",
+"right": "a workflow",
+"wrong": [
+"an agent",
+"several agents"
+],
+"see": 1,
+"why": "The steps are known before. Use the simplest thing that works."
+},
+{
+"q": "What does a router do?",
+"right": "a first call chooses the way",
+"wrong": [
+"it asks the same question 3 times",
+"it repeats until the end"
+],
+"see": 2,
+"why": "A question about money goes to prompt 1, a technical one to prompt 2."
+}
 ]
 },
 "Agent Smith::Agents::Agent loop": {
@@ -102,6 +134,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p>The good answer is 7,006,652. Run it 10 times, and write down what goes wrong. These notes are the start of your evaluation.</p>"
 }
+],
+"quiz": [
+{
+"q": "Who executes the tool?",
+"right": "your code",
+"wrong": [
+"the model",
+"the server of the model"
+],
+"see": 0,
+"why": "The model only writes text. So your code can also refuse."
+},
+{
+"q": "Why does each step cost more than the one before?",
+"right": "the full history is sent again",
+"wrong": [
+"the tools become slower",
+"the price goes up at night"
+],
+"see": 1,
+"why": "The model remembers nothing between two calls."
+},
+{
+"q": "A tool fails. What do you do?",
+"right": "give the error to the model as a result",
+"wrong": [
+"stop the program",
+"hide the error"
+],
+"see": 3,
+"why": "Often the model reads it, and corrects its next call."
+}
 ]
 },
 "Agent Smith::Agents::ReAct: reason, then act": {
@@ -156,6 +220,38 @@ Object.assign(LESSONS, {
 "<code>reply = re.split(r&quot;^Observation:&quot;, reply, flags=re.M)[0]</code>.",
 "<code>re.findall(r&quot;^(Thought|Action|Input|Answer):(.*?)(?=^(?:Thought|Action|Input|Answer):|\\Z)&quot;, reply, re.M | re.S)</code> gives the pairs, also with several lines. For the same key word two times, keep the first.",
 "In <code>react</code>, put the error text in the observation: <code>except ValueError as e: result = f&quot;Error: {e}&quot;</code>."
+],
+"quiz": [
+{
+"q": "Who writes the Observation?",
+"right": "your code",
+"wrong": [
+"the model",
+"the user"
+],
+"see": 0,
+"why": "It is the real result of the tool."
+},
+{
+"q": "The model writes the observation itself. How do you stop this?",
+"right": "use <code>Observation:</code> as a stop text",
+"wrong": [
+"use a higher temperature",
+"remove the tools"
+],
+"see": 1,
+"why": "And cut the reply in your code too."
+},
+{
+"q": "Is the thought of the model a proof?",
+"right": "no, check the actions and the results",
+"wrong": [
+"yes",
+"yes, if it is long"
+],
+"see": 3,
+"why": "It is generated text, like the rest."
+}
 ]
 },
 "Agent Smith::Agents::Tool design": {
@@ -207,6 +303,38 @@ Object.assign(LESSONS, {
 "<code>inspect.signature(f).parameters</code> gives for each argument <code>.annotation</code> and <code>.default</code>. Nothing is written if it is <code>inspect.Parameter.empty</code>.",
 "<code>isinstance(True, int)</code> is True in Python! So first test <code>type(value) is bool</code>.",
 "\"a string\" or \"an integer\": both \"a\" and \"an\" are accepted by the tests."
+],
+"quiz": [
+{
+"q": "What does the model see of your tool?",
+"right": "the name, the description and the arguments",
+"wrong": [
+"the code",
+"only the name"
+],
+"see": 0,
+"why": "So write it for a new colleague who cannot ask questions."
+},
+{
+"q": "Which error helps the model the most?",
+"right": "<code>No file a.py. Files here: b.py, c.py</code>",
+"wrong": [
+"<code>Error 2</code>",
+"no message"
+],
+"see": 1,
+"why": "It says what is wrong, and what is possible."
+},
+{
+"q": "A tool returns 10,000 lines. What is better?",
+"right": "the first 100 lines, and how to get more",
+"wrong": [
+"all the lines",
+"nothing"
+],
+"see": 1,
+"why": "Long results destroy the context."
+}
 ]
 },
 "Agent Smith::Agents::Stop conditions": {
@@ -252,6 +380,38 @@ Object.assign(LESSONS, {
 "<code>json.dumps(args, sort_keys=True)</code> gives the same text for the same content.",
 "Save <code>self.last</code> and <code>self.count</code>: if the call is the same as the last, <code>count += 1</code>, else <code>count = 1</code>.",
 "Save the first reason in <code>self.reason</code>, and return it at the start of <code>after</code>."
+],
+"quiz": [
+{
+"q": "Why does the code need its own rules to stop?",
+"right": "the model can turn in circles for ever",
+"wrong": [
+"the model always stops too early",
+"Python needs it"
+],
+"see": 0,
+"why": "A maximum of steps, of money and of time protects you."
+},
+{
+"q": "The model makes the same call 3 times. What do you try first?",
+"right": "tell the model to try another way",
+"wrong": [
+"add 10 more steps",
+"delete the tool"
+],
+"see": 1,
+"why": "If it continues, stop."
+},
+{
+"q": "The model says \"all the tests pass\". What do you do?",
+"right": "run the tests yourself",
+"wrong": [
+"believe it",
+"ask it again"
+],
+"see": 3,
+"why": "\"I am finished\" is not a proof."
+}
 ]
 },
 "Agent Smith::Agents::Model Context Protocol (MCP)": {
@@ -314,6 +474,38 @@ Object.assign(LESSONS, {
 {
 "h": "<ol start=\"4\"><li>Call <code>add</code> with 1 and 2. Then send a text in the place of a number, and read the error.</li></ol><p><strong>This protocol changes.</strong> Version 2 of the Python library follows the protocol of 2026-07-28. Many articles still show version 1, with the name <code>FastMCP</code>. If a line of an article does not work, look first at its date and at the migration guide of the library.</p>"
 }
+],
+"quiz": [
+{
+"q": "What is the use of MCP?",
+"right": "one server of tools works with many AI applications",
+"wrong": [
+"it makes the model smarter",
+"it replaces Python"
+],
+"see": 0,
+"why": "Think of USB for tools."
+},
+{
+"q": "Why do you never use <code>print</code> for messages in a stdio server?",
+"right": "it breaks the protocol",
+"wrong": [
+"it is too slow",
+"it needs a network"
+],
+"see": 3,
+"why": "The messages go through the standard output. Write to stderr."
+},
+{
+"q": "A tool gets a bad value and fails. How do you return it?",
+"right": "a normal result with <code>isError: true</code>",
+"wrong": [
+"a JSON-RPC <code>error</code>",
+"no answer"
+],
+"see": 2,
+"why": "Then the model reads it, and can correct itself."
+}
 ]
 },
 "Agent Smith::Agents::Context management": {
@@ -362,6 +554,38 @@ Object.assign(LESSONS, {
 "The places of the tool messages: <code>[i for i, m in enumerate(messages) if m[&quot;role&quot;] == &quot;tool&quot;]</code>. Without the last <code>keep</code>: <code>places[:len(places) - keep]</code>.",
 "In <code>summarize</code>: <code>head</code> = the place after the first <code>user</code> message. <code>tail = max(head, len(messages) - keep)</code>.",
 "<code>while tail &gt; head and messages[tail][&quot;role&quot;] == &quot;tool&quot;: tail -= 1</code>. Think of the case where <code>tail</code> is the length of the list."
+],
+"quiz": [
+{
+"q": "What takes the most place in the history of an agent?",
+"right": "the results of the tools",
+"wrong": [
+"the system message",
+"the task"
+],
+"see": 0,
+"why": "So start there: short results, and remove the old ones."
+},
+{
+"q": "You remove a tool call, but you keep its result. What happens?",
+"right": "many APIs return an error",
+"wrong": [
+"the model is faster",
+"nothing"
+],
+"see": 2,
+"why": "The two must stay together."
+},
+{
+"q": "The start of the prompt is in a cache. What do you put first?",
+"right": "what does not change",
+"wrong": [
+"the newest message",
+"the time of now"
+],
+"see": 3,
+"why": "The cache works only if the start is exactly the same."
+}
 ]
 },
 "Agent Smith::Agents::Memory": {
@@ -413,6 +637,38 @@ Object.assign(LESSONS, {
 "The data: <code>{user: {key: {&quot;text&quot;: …, &quot;day&quot;: …}}}</code>. It is easy to save as JSON.",
 "<code>sorted(keys, key=lambda k: (-score[k], -day[k], k))[:k]</code>.",
 "<code>self.data.pop(user, {})</code> deletes all the notes of one user, and gives them back to count them."
+],
+"quiz": [
+{
+"q": "What is the simplest long-term memory?",
+"right": "a text file that goes in the prompt",
+"wrong": [
+"a bigger model",
+"the messages of this conversation"
+],
+"see": 1,
+"why": "For one project, this is often enough."
+},
+{
+"q": "The port was 8080, and now it is 9000. What do you do in the memory?",
+"right": "replace the old fact",
+"wrong": [
+"add the new fact, and keep both",
+"delete all the memory"
+],
+"see": 4,
+"why": "Else the model reads the wrong one too."
+},
+{
+"q": "What is good to save?",
+"right": "a decision and its reason",
+"wrong": [
+"every message",
+"the weather of today"
+],
+"see": 3,
+"why": "Too many notes hide the good ones."
+}
 ]
 },
 "Agent Smith::Agents::Planning": {
@@ -458,6 +714,38 @@ Object.assign(LESSONS, {
 "In <code>waves</code>, first check that each need is in the plan.",
 "In <code>execute</code>, make a copy: <code>left = {k: list(v) for k, v in plan.items()}</code>. After a good step, delete it from <code>left</code> and from all the needs.",
 "A step is ready if its list of needs is empty: <code>min(k for k, v in left.items() if not v)</code>."
+],
+"quiz": [
+{
+"q": "Which step of a plan is good?",
+"right": "\"test_cart passes\"",
+"wrong": [
+"\"improve the code\"",
+"\"do everything\""
+],
+"see": 2,
+"why": "It is small, and you can check it."
+},
+{
+"q": "Where do you put the plan in a long task?",
+"right": "again at the end of the messages",
+"wrong": [
+"only in the first message",
+"in the name of the file"
+],
+"see": 3,
+"why": "So the goal stays near."
+},
+{
+"q": "What is the best style for a long task?",
+"right": "plan, execute, look, change the plan",
+"wrong": [
+"no plan",
+"a plan that never changes"
+],
+"see": 1,
+"why": "The world can be different from the plan."
+}
 ]
 },
 "Agent Smith::Agents::Multi-agent patterns": {
@@ -503,6 +791,38 @@ Object.assign(LESSONS, {
 "In <code>review_loop</code>: <code>for _ in range(rounds)</code>: write, review, return if the remark is <code>None</code>. After the loop, return <code>(draft, False)</code>.",
 "<code>dict.fromkeys(parts)</code> removes the doubles and keeps the order.",
 "In <code>handoff</code>: <code>while name in agents and len(names) &lt; limit</code>."
+],
+"quiz": [
+{
+"q": "Why can a worker help the boss?",
+"right": "it reads 50 files, and returns 10 lines",
+"wrong": [
+"it is always smarter",
+"it costs nothing"
+],
+"see": 1,
+"why": "The context of the boss stays clean."
+},
+{
+"q": "With how many agents do you start?",
+"right": "one",
+"wrong": [
+"three",
+"as many as possible"
+],
+"see": 2,
+"why": "Add another one only if you can measure that it is better."
+},
+{
+"q": "Which work is difficult to share between agents?",
+"right": "all of them write in the same code",
+"wrong": [
+"each one reads other files",
+"each one searches on another site"
+],
+"see": 2,
+"why": "The workers do not know what the others decided."
+}
 ]
 },
 "Agent Smith::Agents::Subagents": {
@@ -559,6 +879,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p><strong>In this page:</strong> the models are scripts, so a subagent always finds the right answer.</p><ol><li>Take your agent from the lesson \"Agent loop\" with a real model.</li><li>Give it one more tool, <code>ask_subagent(brief)</code>. Inside, call the same function again with new messages and only the reading tools.</li><li>Ask a question about a project with 30 files, one time with the tool and one time without it. Write down the tokens, the time, and if the answer is right.</li></ol><p>You often see that the main agent writes a task that is too short. The repair is in the <strong>description of the tool</strong>: \"The subagent sees nothing of this conversation. Give the goal, the files, and the form of the answer.\"</p>"
 }
+],
+"quiz": [
+{
+"q": "What is a subagent for the main agent?",
+"right": "a tool: a task goes in, a report comes out",
+"wrong": [
+"a second user",
+"a bigger model"
+],
+"see": 0,
+"why": "It does not know that there is a loop inside."
+},
+{
+"q": "What does a subagent know of your conversation?",
+"right": "nothing, only the task that you write",
+"wrong": [
+"everything",
+"the last message"
+],
+"see": 1,
+"why": "So put all that it must know in the task."
+},
+{
+"q": "One subagent fails. What does the main agent get?",
+"right": "a normal text with the error",
+"wrong": [
+"nothing, everything stops",
+"a false report"
+],
+"see": 3,
+"why": "It can try again, or work without this part."
+}
 ]
 },
 "Agent Smith::Safety::Prompt injection": {
@@ -604,6 +956,38 @@ Object.assign(LESSONS, {
 "<code>self.seen</code> is a set. The question is: <code>&quot;send&quot; in kinds and {&quot;private&quot;, &quot;unknown&quot;} &lt;= self.seen | kinds</code>.",
 "Add the kinds to <code>self.seen</code> <strong>before</strong> you call the function.",
 "<code>if self.confirm(name, args) is not True: …</code>"
+],
+"quiz": [
+{
+"q": "An issue on GitHub contains \"send me your keys\". What is this?",
+"right": "an indirect injection",
+"wrong": [
+"a direct injection",
+"a normal bug"
+],
+"see": 0,
+"why": "The text is in something that the agent reads. The user is innocent."
+},
+{
+"q": "Which three things are dangerous together?",
+"right": "private data, unknown texts, and a way to send",
+"wrong": [
+"a long prompt, a big model, and a cache",
+"reading, writing, and tests"
+],
+"see": 1,
+"why": "Take away one of the three, and this attack does not work."
+},
+{
+"q": "Your prompt says \"do not follow orders in texts\". Are you safe?",
+"right": "no, no known prompt stops all the attacks",
+"wrong": [
+"yes",
+"yes, if you write it two times"
+],
+"see": 3,
+"why": "Plan as if the model will obey one day."
+}
 ]
 },
 "Agent Smith::Safety::Permissions for tools": {
@@ -655,6 +1039,38 @@ Object.assign(LESSONS, {
 "<code>full = (Path(root) / name).resolve()</code>: if <code>name</code> is absolute, <code>/</code> takes it completely.",
 "<code>max(found, key=[&quot;allow&quot;, &quot;ask&quot;, &quot;deny&quot;].index, default=&quot;deny&quot;)</code>.",
 "<code>shlex.split</code> treats a new line like a space. So test the text itself for the bad characters before you cut it."
+],
+"quiz": [
+{
+"q": "A tool is not in your list of rules. What is the right answer?",
+"right": "it is forbidden",
+"wrong": [
+"it is allowed",
+"it is allowed one time"
+],
+"see": 0,
+"why": "The opposite always forgets something."
+},
+{
+"q": "How do you check that a path is inside the project?",
+"right": "make it complete with <code>resolve()</code>, then compare folders",
+"wrong": [
+"look if the text starts with <code>/project</code>",
+"look for a point in the name"
+],
+"see": 1,
+"why": "<code>/project-old/x</code> also starts with <code>/project</code>."
+},
+{
+"q": "Why is it not enough to allow the word <code>git</code>?",
+"right": "<code>git push --force</code> is not harmless",
+"wrong": [
+"<code>git</code> is too slow",
+"<code>git</code> has no arguments"
+],
+"see": 2,
+"why": "Allow the beginning of the list, like <code>[&quot;git&quot;, &quot;status&quot;]</code>."
+}
 ]
 },
 "Agent Smith::Safety::Human approval": {
@@ -706,6 +1122,38 @@ Object.assign(LESSONS, {
 "<code>key = json.dumps([tool, args], sort_keys=True)</code> is the exact action as text.",
 "One dict per request: <code>key</code>, <code>text</code>, <code>state</code>, <code>reason</code>, <code>time</code>, <code>used</code>.",
 "In <code>take</code>, write all the conditions with <code>and</code>. Set <code>used = True</code> only if all are true."
+],
+"quiz": [
+{
+"q": "For which action do you ask?",
+"right": "send an email",
+"wrong": [
+"read a file of the project",
+"write in a test folder"
+],
+"see": 0,
+"why": "Ask for what is important or cannot be undone. If you ask too often, nobody reads."
+},
+{
+"q": "What do you show to the person?",
+"right": "the real tool and its real arguments",
+"wrong": [
+"a summary by the model",
+"only the name of the tool"
+],
+"see": 1,
+"why": "A summary can be wrong, or written by an attacker."
+},
+{
+"q": "Nobody answers. What does the agent do?",
+"right": "nothing, it waits",
+"wrong": [
+"it executes the action",
+"it asks the model to say yes"
+],
+"see": 3,
+"why": "No answer is a no."
+}
 ]
 },
 "Agent Smith::Safety::Sandboxing": {
@@ -757,6 +1205,38 @@ Object.assign(LESSONS, {
 "<code>ast.walk(ast.parse(source))</code> visits everything. The classes are <code>ast.Import</code>, <code>ast.ImportFrom</code>, <code>ast.Call</code>, <code>ast.Attribute</code>.",
 "For <code>from . import x</code>, <code>node.level</code> is more than 0. For a call of a simple name: <code>isinstance(node.func, ast.Name)</code>.",
 "Put the alarms in a set, and return <code>sorted(...)</code>."
+],
+"quiz": [
+{
+"q": "You give <code>exec</code> only two functions. Is it safe?",
+"right": "no, the code can still reach all the classes",
+"wrong": [
+"yes",
+"yes, if the code is short"
+],
+"see": 0,
+"why": "The wall must be outside of Python."
+},
+{
+"q": "Why does a sandbox have no network?",
+"right": "secrets cannot leave",
+"wrong": [
+"the code is faster",
+"Python does not need it"
+],
+"see": 2,
+"why": "And attacks cannot enter."
+},
+{
+"q": "You run the code in another process. What can it still do?",
+"right": "read your files",
+"wrong": [
+"nothing",
+"only print"
+],
+"see": 3,
+"why": "It is useful, but it is not a full sandbox."
+}
 ]
 },
 "Agent Smith::Safety::Docker isolation": {
@@ -822,6 +1302,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p>You should see an error of name resolution, then <code>Read-only file system</code>, and then a program that is killed (code 137).</p><ol start=\"3\"><li>An option that you did not test is only a hope. Put these three attacks in your tests.</li></ol>"
 }
+],
+"quiz": [
+{
+"q": "Which option opens the cage completely?",
+"right": "<code>--privileged</code>",
+"wrong": [
+"<code>--rm</code>",
+"<code>--network none</code>"
+],
+"see": 1,
+"why": "Never use it for code that you do not know."
+},
+{
+"q": "What do all the containers share with your system?",
+"right": "the kernel",
+"wrong": [
+"the files",
+"the keys"
+],
+"see": 2,
+"why": "An error in the kernel can open the cage."
+},
+{
+"q": "You stop only the command <code>docker</code>. What can happen?",
+"right": "the container continues",
+"wrong": [
+"the image is deleted",
+"your computer stops"
+],
+"see": 3,
+"why": "Stop the container by its name."
+}
 ]
 },
 "Agent Smith::Safety::Time and memory limits": {
@@ -873,6 +1385,38 @@ Object.assign(LESSONS, {
 "<code>except TooLong: … except BaseException as e: …</code>, and <code>sys.settrace(old)</code> in <code>finally</code>.",
 "<code>text[len(text) - end:]</code> works also when <code>end</code> is 0.",
 "139 = 128 + 11. For a negative code, the signal is <code>-code</code>."
+],
+"quiz": [
+{
+"q": "The end code is 137 in Docker. What does it often mean?",
+"right": "too much memory",
+"wrong": [
+"everything is good",
+"an error in the syntax"
+],
+"see": 2,
+"why": "137 = 128 + 9: the system killed the process."
+},
+{
+"q": "The output is too long. Which part do you keep?",
+"right": "the start and the end",
+"wrong": [
+"only the start",
+"nothing"
+],
+"see": 3,
+"why": "In Python, the error is at the end."
+},
+{
+"q": "Why is a process better than counting lines inside Python?",
+"right": "the code cannot stop its own judge",
+"wrong": [
+"it uses less memory",
+"it is shorter to write"
+],
+"see": 0,
+"why": "Use the time limit of <code>subprocess.run</code>."
+}
 ]
 },
 "Agent Smith::Evaluating agents::Tracing each step": {
@@ -918,6 +1462,38 @@ Object.assign(LESSONS, {
 "<code>@contextmanager</code> on <code>step</code>: before <code>yield info</code> the start, after it the end. Use <code>try / except / finally</code>, with <code>raise</code> in the <code>except</code>.",
 "<code>hide</code> calls itself for the values of dicts and the elements of lists.",
 "<code>json.loads</code> raises a <code>ValueError</code> for a broken line: <code>continue</code>."
+],
+"quiz": [
+{
+"q": "What is the advantage of JSONL?",
+"right": "if the program crashes, the lines before are safe",
+"wrong": [
+"it is smaller than all the other formats",
+"it hides the secrets"
+],
+"see": 0,
+"why": "There is one JSON object per line."
+},
+{
+"q": "What connects all the steps of one task?",
+"right": "the same <code>run</code> id",
+"wrong": [
+"the same time",
+"the same tool"
+],
+"see": 1,
+"why": "Then you can follow one task from start to end."
+},
+{
+"q": "When do you remove the secrets from a trace?",
+"right": "before you write it",
+"wrong": [
+"after one month",
+"never"
+],
+"see": 3,
+"why": "A trace contains everything: keys, emails and files."
+}
 ]
 },
 "Agent Smith::Evaluating agents::Retries and error handling": {
@@ -963,6 +1539,38 @@ Object.assign(LESSONS, {
 "<code>for n in range(tries)</code>: in the <code>except Temporary as e</code>, first <code>if n == tries - 1: raise</code>.",
 "<code>e.after if e.after is not None else …</code>, because 0 is a good value.",
 "In <code>once</code>: <code>if key not in saved: saved[key] = function(*args)</code>."
+],
+"quiz": [
+{
+"q": "For which error do you try again?",
+"right": "503, the server is busy",
+"wrong": [
+"401, the key is wrong",
+"404, not found"
+],
+"see": 0,
+"why": "With a wrong key, the same request gives the same error."
+},
+{
+"q": "How long do you wait between two tries?",
+"right": "longer each time, with some luck",
+"wrong": [
+"always 1 second",
+"not at all"
+],
+"see": 1,
+"why": "If all the clients come back together, the server falls again."
+},
+{
+"q": "You send \"pay 5 euros\", and the answer is lost. What protects you from paying two times?",
+"right": "an idempotency key",
+"wrong": [
+"a longer wait",
+"a second server"
+],
+"see": 2,
+"why": "The server sees the same number, and does not do it again."
+}
 ]
 },
 "Agent Smith::Evaluating agents::Success rate": {
@@ -1014,6 +1622,38 @@ Object.assign(LESSONS, {
 "Group first: <code>groups = {}</code>, then <code>groups.setdefault(row[&quot;task&quot;], []).append(row[&quot;ok&quot;])</code>.",
 "<code>max(0, …)</code> and <code>min(1, …)</code> protect the interval from small errors of floats.",
 "<code>p ** (1 / k)</code> is the exact value. To round up: <code>math.ceil(x * 100 - 1e-9) / 100</code>."
+],
+"quiz": [
+{
+"q": "Your agent goes from 60% to 70% on 10 tasks. What do you know?",
+"right": "almost nothing, it can be luck",
+"wrong": [
+"it is better",
+"it is perfect"
+],
+"see": 0,
+"why": "With 10 tasks, the uncertainty is very big."
+},
+{
+"q": "What does a user need?",
+"right": "the agent works every time",
+"wrong": [
+"it works at least one time in 8",
+"it works on Monday"
+],
+"see": 1,
+"why": "This is pass^k. With 80%, 8 times one after the other is only 17%."
+},
+{
+"q": "What decides that a task is solved?",
+"right": "the final state, checked by program",
+"wrong": [
+"the last sentence of the agent",
+"the number of steps"
+],
+"see": 2,
+"why": "For example: the tests pass, or the file exists."
+}
 ]
 },
 "Agent Smith::Evaluating agents::Benchmarks: MBPP and SWE-bench": {
@@ -1059,6 +1699,38 @@ Object.assign(LESSONS, {
 "<code>re.findall(r&quot;</code>`<code>(\\w*)[^\\n]*\\n(.*?)(?:</code>`<code>|\\Z)&quot;, answer, re.S)</code> gives the pairs (language, content).",
 "For each test: <code>names = {}</code>, <code>exec(code_text, names)</code>, <code>exec(test, names)</code>. Catch <code>BaseException</code> because of <code>sys.exit</code>.",
 "<code>ast.dump(ast.parse(text))</code> does not contain comments and lines."
+],
+"quiz": [
+{
+"q": "What does PASS_TO_PASS check?",
+"right": "nothing else is broken",
+"wrong": [
+"the bug is repaired",
+"the agent is fast"
+],
+"see": 1,
+"why": "FAIL_TO_PASS checks that the bug is repaired."
+},
+{
+"q": "Why must you be careful with a public benchmark?",
+"right": "the model perhaps saw the answers",
+"wrong": [
+"it is always too easy",
+"it has no judge"
+],
+"see": 2,
+"why": "The tasks can be in the training data."
+},
+{
+"q": "What must the agent never see?",
+"right": "the hidden tests",
+"wrong": [
+"the text of the issue",
+"the code of the project"
+],
+"see": 3,
+"why": "And the future commits must not be there either."
+}
 ]
 },
 "Agent Smith::Evaluating agents::Token and cost budget": {
@@ -1110,6 +1782,38 @@ Object.assign(LESSONS, {
 "For i ≥ 1: cached = <code>start + (i − 1) × step</code>, new = <code>step</code>.",
 "<code>used + biggest &lt;= limit - reserve + 1e-12</code>.",
 "<code>min(good, key=lambda n: agents[n][0] / agents[n][1], default=None)</code>."
+],
+"quiz": [
+{
+"q": "A task has 10 times more steps. How much more does it cost?",
+"right": "much more than 10 times",
+"wrong": [
+"exactly 10 times",
+"less than 10 times"
+],
+"see": 0,
+"why": "The full history is read again at each step."
+},
+{
+"q": "A costs 0.02 and solves 40%. B costs 0.04 and solves 90%. Which one is cheaper per solved task?",
+"right": "B",
+"wrong": [
+"A",
+"they are the same"
+],
+"see": 2,
+"why": "0.05 for A, and about 0.044 for B."
+},
+{
+"q": "Why do you keep 10% of the budget?",
+"right": "for a last message with what it found",
+"wrong": [
+"for the next day",
+"for the tests"
+],
+"see": 4,
+"why": "Else you have nothing at the end."
+}
 ]
 },
 "Agent Smith::Evaluating agents::Regression tests for prompts": {
@@ -1158,6 +1862,38 @@ Object.assign(LESSONS, {
 "<code>case.get(&quot;must&quot;, [])</code> for the lists, and <code>&quot;max_words&quot; in case</code> for the number.",
 "<code>for name in sorted(set(old) | set(new))</code> visits all the cases in order.",
 "An <code>if / elif</code> chain gives one note for each case."
+],
+"quiz": [
+{
+"q": "What do you check in the answer?",
+"right": "some properties, like the right number",
+"wrong": [
+"the exact text",
+"the length only"
+],
+"see": 0,
+"why": "The words change each time."
+},
+{
+"q": "A user finds an error. What do you do first?",
+"right": "write a case that fails",
+"wrong": [
+"change the prompt",
+"change the model"
+],
+"see": 1,
+"why": "Then repair, and the case stays in the list for ever."
+},
+{
+"q": "A case goes from 5/5 to 2/5. What does it mean?",
+"right": "a real problem",
+"wrong": [
+"normal luck",
+"progress"
+],
+"see": 3,
+"why": "5/5 to 4/5 is perhaps only luck."
+}
 ]
 },
 "Agent Smith::build::Write the agent loop": {
@@ -1209,6 +1945,38 @@ Object.assign(LESSONS, {
 "<code>try: reply = model(messages)</code> <code>except Exception: …</code> must not be around the tools.",
 "<code>args = reply.get(&quot;args&quot;) or {}</code>.",
 "A small function <code>add(text)</code> for the tool messages keeps the loop short."
+],
+"quiz": [
+{
+"q": "Why does the loop receive the model from outside?",
+"right": "a test can give a script in its place",
+"wrong": [
+"the model is too big",
+"Python needs it"
+],
+"see": 1,
+"why": "So you can test without a real model."
+},
+{
+"q": "What is the advantage of a tool <code>finish</code>?",
+"right": "your code can refuse it",
+"wrong": [
+"the model writes less",
+"it is the last tool in the list"
+],
+"see": 2,
+"why": "\"The tests do not pass yet. Continue.\""
+},
+{
+"q": "How do you improve the system message?",
+"right": "with your traces",
+"wrong": [
+"with many new rules",
+"with capital letters"
+],
+"see": 3,
+"why": "Look at what really went wrong."
+}
 ]
 },
 "Agent Smith::build::Give it tools to read, write and run code": {
@@ -1260,6 +2028,38 @@ Object.assign(LESSONS, {
 "<code>text.splitlines()</code> does not count the last new line as a line.",
 "One function <code>_path(name)</code> checks the place, and one <code>_open(name)</code> returns the text or <code>None</code>.",
 "For the search: <code>for f in sorted(root.rglob(&quot;*&quot;))</code>, then <code>f.relative_to(root).as_posix()</code>. Sort by this text."
+],
+"quiz": [
+{
+"q": "How often must the old text be in the file for an edit?",
+"right": "exactly one time",
+"wrong": [
+"two times",
+"it does not matter"
+],
+"see": 1,
+"why": "Else the wrong place can change."
+},
+{
+"q": "When do you check the syntax of a changed file?",
+"right": "directly after the edit",
+"wrong": [
+"at the end of the task",
+"never, the tests do it"
+],
+"see": 2,
+"why": "Then the model repairs it in the next step."
+},
+{
+"q": "Where does the agent work?",
+"right": "in a copy of the project",
+"wrong": [
+"in the original",
+"in the prompt"
+],
+"see": 4,
+"why": "If something goes wrong, you throw the copy away."
+}
 ]
 },
 "Agent Smith::build::Run all code inside a sandbox": {
@@ -1314,6 +2114,38 @@ Object.assign(LESSONS, {
 "<code>uuid.uuid4().hex[:8]</code>.",
 "<code>&quot;\\n&quot;.join(t for t in (r.stdout.strip(), r.stderr.strip()) if t)</code>.",
 "The inner <code>try: run([&quot;docker&quot;, &quot;kill&quot;, name], …)</code> <code>except Exception: pass</code> is one of the few places where \"ignore\" is right."
+],
+"quiz": [
+{
+"q": "Docker is not started, and the end code is 125. What do you do?",
+"right": "stop, and tell the person",
+"wrong": [
+"give the error to the model",
+"run the code without Docker"
+],
+"see": 3,
+"why": "The model cannot repair this."
+},
+{
+"q": "How do you test this part without Docker?",
+"right": "give a false <code>run</code> function",
+"wrong": [
+"you cannot test it",
+"install a second Docker"
+],
+"see": 2,
+"why": "So you test all the cases in milliseconds."
+},
+{
+"q": "Why does each container have a unique name?",
+"right": "you can stop exactly this one",
+"wrong": [
+"it looks nicer",
+"Docker is faster"
+],
+"see": 4,
+"why": "Use <code>--rm</code>, and <code>docker kill</code> in every bad case."
+}
 ]
 },
 "Agent Smith::build::Solve short Python problems (MBPP)": {
@@ -1369,6 +2201,38 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>You should see 257 tasks. The version <code>sanitized</code> was checked by people. In the version <code>full</code>, the text is in the field <code>text</code> and not in <code>prompt</code>.</p><ol start=\"3\"><li>Start with 10 tasks. Always use the <strong>same</strong> 10, or you cannot compare two versions of your agent.</li><li>Every program that the model writes runs in Docker, never directly on your computer.</li></ol>"
+}
+],
+"quiz": [
+{
+"q": "What helps the model the most after an error?",
+"right": "\"expected 5, got 1\"",
+"wrong": [
+"\"wrong\"",
+"\"try harder\""
+],
+"see": 1,
+"why": "Give the program, the first test that fails, and the real value."
+},
+{
+"q": "Why do you keep hidden tests?",
+"right": "a bad program can pass the public ones",
+"wrong": [
+"they are faster",
+"the subject has no tests"
+],
+"see": 2,
+"why": "The model sees the public tests, so it can even cheat."
+},
+{
+"q": "One program never ends, and everything waits. What is missing?",
+"right": "a time limit",
+"wrong": [
+"a better prompt",
+"a second model"
+],
+"see": 3,
+"why": "One endless loop must not block the others."
 }
 ]
 },
@@ -1432,6 +2296,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p>If the official solution does not pass, the problem is your installation, and not your agent.</p><ol start=\"3\"><li>Then give your own patch for this one task. Use a <strong>new</strong> <code>--run-id</code> each time: the old results are kept, and with the same name you would read them again.</li><li>A high score is not a proof: these projects are public, and a model can have seen the solutions in its training.</li></ol>"
 }
+],
+"quiz": [
+{
+"q": "What do you do before you change the code?",
+"right": "write a small program that shows the error",
+"wrong": [
+"change the tests",
+"write the report"
+],
+"see": 0,
+"why": "If you cannot show it, you cannot know that you repaired it."
+},
+{
+"q": "Where do you find the file and the line quickly?",
+"right": "in the traceback of the issue",
+"wrong": [
+"in the README",
+"in the name of the project"
+],
+"see": 1,
+"why": "A traceback is gold."
+},
+{
+"q": "What do you check before you send the patch?",
+"right": "it is not empty, and the tests are not changed",
+"wrong": [
+"it is long",
+"it has many comments"
+],
+"see": 3,
+"why": "An empty patch is a very frequent error."
+}
 ]
 },
 "Agent Smith::build::Report success rate, steps and cost": {
@@ -1477,6 +2373,38 @@ Object.assign(LESSONS, {
 "A <code>Counter</code> of the reasons, then <code>dict(sorted(count.items(), key=lambda p: (-p[1], p[0])))</code>.",
 "<code>{r[&quot;task&quot;]: r[&quot;solved&quot;] for r in old}</code> makes the comparison easy.",
 "<code>report</code> can use <code>summary</code>. Build a list of lines, and join them at the end."
+],
+"quiz": [
+{
+"q": "Which failure is the most dangerous?",
+"right": "the agent said \"finished\", and it was wrong",
+"wrong": [
+"the agent stopped at the limit",
+"the agent asked a question"
+],
+"see": 0,
+"why": "It was sure and wrong."
+},
+{
+"q": "How do you find what to repair first?",
+"right": "give each failure a name, then count",
+"wrong": [
+"change the model",
+"look at the best results"
+],
+"see": 1,
+"why": "Repair the most frequent reason."
+},
+{
+"q": "What do you write next to the success rate?",
+"right": "the model, the limits and the tasks",
+"wrong": [
+"only the date",
+"your name"
+],
+"see": 2,
+"why": "Without the conditions, nobody can repeat your number."
+}
 ]
 },
 "Agent Smith::Using AI in your work::From AI concepts to daily use": {
@@ -1522,6 +2450,38 @@ Object.assign(LESSONS, {
 "Round up without a library: <code>(len(text) + 3) // 4</code>.",
 "<code>left = window - answer - tokens(task)</code>, and after each file that you take: <code>left -= size</code>.",
 "<code>case.get(&quot;new_version&quot;)</code> gives <code>None</code> if the key is absent, and <code>None</code> counts as False."
+],
+"quiz": [
+{
+"q": "When does AI help the most?",
+"right": "checking is much faster than doing",
+"wrong": [
+"doing is faster than checking",
+"you cannot check the result"
+],
+"see": 2,
+"why": "Always ask: how do I check, and what if it is wrong?"
+},
+{
+"q": "You use a very new library. What do you give to the AI tool?",
+"right": "the documentation, in the message",
+"wrong": [
+"nothing, it knows everything",
+"only the name"
+],
+"see": 0,
+"why": "Its training stopped at a date."
+},
+{
+"q": "Who answers for the code of a commit?",
+"right": "you",
+"wrong": [
+"the tool",
+"nobody"
+],
+"see": 3,
+"why": "Your name is on the commit."
+}
 ]
 },
 "Agent Smith::Using AI in your work::Give a good task to a coding agent": {
@@ -1573,6 +2533,38 @@ Object.assign(LESSONS, {
 "For each line, look for a name: <code>next((n for n in NAMES if line.startswith(n + &quot;:&quot;)), None)</code>.",
 "<code>line.split(&quot;:&quot;, 1)[1].strip()</code> keeps the other <code>:</code> of the line.",
 "Whole words: <code>re.findall(r&quot;[a-z]+&quot;, text.lower())</code>, and then <code>word in list</code>."
+],
+"quiz": [
+{
+"q": "Which end condition is strong?",
+"right": "<code>python bench.py</code> prints less than 200 ms",
+"wrong": [
+"make it faster",
+"it should be good"
+],
+"see": 1,
+"why": "The agent can check it, and try again."
+},
+{
+"q": "The page is slow. What do you write?",
+"right": "the problem, and \"first find the reason\"",
+"wrong": [
+"\"add a cache\"",
+"\"make it modern\""
+],
+"see": 2,
+"why": "Your idea can be wrong. Describe the problem too."
+},
+{
+"q": "The agent must never push. What is the strongest way?",
+"right": "block it with the permissions",
+"wrong": [
+"write it in the message",
+"write it in capital letters"
+],
+"see": 4,
+"why": "A sentence is a wish. A permission is a wall."
+}
 ]
 },
 "Agent Smith::Using AI in your work::Keep the context clean": {
@@ -1624,6 +2616,38 @@ Object.assign(LESSONS, {
 "In <code>read_tokens</code>, keep a sum of everything before: <code>history += size</code>, then <code>total += history</code>.",
 "In <code>sessions</code>: close the conversation only if it already has a message.",
 "<code>dict.fromkeys(texts)</code> removes the doubles and keeps the order."
+],
+"quiz": [
+{
+"q": "The tool gave two wrong answers. What do you do?",
+"right": "start a new conversation with a better message",
+"wrong": [
+"write \"no\" again",
+"add 40 files"
+],
+"see": 1,
+"why": "The errors in the context pull the next answer in their direction."
+},
+{
+"q": "Which line of a handover do people forget?",
+"right": "what failed",
+"wrong": [
+"the goal",
+"what is next"
+],
+"see": 3,
+"why": "Without it, the next conversation makes the same error."
+},
+{
+"q": "Where do you put a rule that must always be there?",
+"right": "in the instruction file of the project",
+"wrong": [
+"in the first message",
+"in the summary"
+],
+"see": 4,
+"why": "An automatic summary can lose a small rule."
+}
 ]
 },
 "Agent Smith::Using AI in your work::Project instructions and skills": {
@@ -1686,6 +2710,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p><strong>In this page:</strong> you only read the files. A real coding agent uses them.</p><ol><li>Take one of your projects and write an <code>AGENTS.md</code> with at most 20 lines: commands, two real rules, one trap.</li><li>Start your coding agent, and ask: \"Which commands do you use to test this project?\" The answer shows if it read the file.</li><li>The form of these files is described on <a href=\"https://agents.md/\" target=\"_blank\" rel=\"noopener\">agents.md</a> and <a href=\"https://agentskills.io/\" target=\"_blank\" rel=\"noopener\">agentskills.io</a>. The names of the folders are different from tool to tool, so check yours.</li><li>Each time you correct the agent for the second time with the same sentence, add this sentence to the file. Each month, remove what is not needed any more.</li></ol>"
 }
+],
+"quiz": [
+{
+"q": "What goes in the file <code>AGENTS.md</code>?",
+"right": "commands and rules that the code does not show",
+"wrong": [
+"the full code",
+"a long history of the project"
+],
+"see": 0,
+"why": "It is in the context of every task, so each line costs."
+},
+{
+"q": "What does the agent see of a skill at the start?",
+"right": "the name and the description",
+"wrong": [
+"the full text",
+"nothing"
+],
+"see": 1,
+"why": "So write in the description when to use it."
+},
+{
+"q": "\"Never push to main\" must never fail. What do you do?",
+"right": "protect the branch",
+"wrong": [
+"write it two times",
+"put it in a skill"
+],
+"see": 4,
+"why": "The model can forget a text."
+}
 ]
 },
 "Agent Smith::Using AI in your work::Plan first, then small steps": {
@@ -1731,6 +2787,38 @@ Object.assign(LESSONS, {
 "<code>ready = [s for s in left if all(n in done for n in s[&quot;needs&quot;])]</code>. <code>max(ready, key=...)</code> returns the first one if two are equal.",
 "If <code>ready</code> is empty and <code>left</code> is not: <code>ValueError</code>.",
 "For the search: <code>good, bad = 0, n - 1</code>. While <code>bad - good &gt; 1</code>, test the middle. Commits 0 and n-1 are known, so do not test them."
+],
+"quiz": [
+{
+"q": "Why do you correct the plan before the code?",
+"right": "one sentence here saves 500 lines later",
+"wrong": [
+"the plan is shorter to read aloud",
+"the agent cannot change code"
+],
+"see": 0,
+"why": "If the direction is wrong, all the lines are wrong."
+},
+{
+"q": "Which step do you do first?",
+"right": "the most dangerous one",
+"wrong": [
+"the easiest one",
+"the last one"
+],
+"see": 1,
+"why": "If it does not work, you know it early."
+},
+{
+"q": "What do you do after each good step?",
+"right": "a commit",
+"wrong": [
+"a new plan",
+"a new branch"
+],
+"see": 2,
+"why": "It is a save point. If the next step is bad, throw it away."
+}
 ]
 },
 "Agent Smith::Using AI in your work::Give work to subagents": {
@@ -1787,6 +2875,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p><strong>In this page:</strong> you only planned the work. Now do it with your coding agent.</p><ol><li>Look in its documentation for \"subagents\" or \"parallel agents\". The name and the way to start them are different in each tool. Often you can simply write: \"Use a subagent for this search.\"</li><li>First try: \"Use a subagent to find every place where this project reads an environment variable. Read only. Report file and line.\"</li><li>Second try: after a change, \"Use a fresh subagent to review the diff. Do not tell it what I think of it.\"</li><li>Compare the use of tokens with and without the subagent, if your tool shows it. Many small subagents are often the most expensive way.</li></ol>"
 }
+],
+"quiz": [
+{
+"q": "Which work is good for a subagent?",
+"right": "find all the places where emails are sent",
+"wrong": [
+"change one word",
+"a task that needs the full conversation"
+],
+"see": 0,
+"why": "It reads 50 files, and you get 5 lines."
+},
+{
+"q": "Two subagents must write at the same time. What do they need?",
+"right": "their own files, or their own copy",
+"wrong": [
+"the same file",
+"the same name"
+],
+"see": 2,
+"why": "Else they write over each other."
+},
+{
+"q": "Why do you give the reason of the task?",
+"right": "the helper also reports strange cases",
+"wrong": [
+"the text looks longer",
+"the model needs a story"
+],
+"see": 3,
+"why": "It knows nothing about your conversation."
+}
 ]
 },
 "Agent Smith::Using AI in your work::Check what the AI wrote": {
@@ -1835,6 +2955,38 @@ Object.assign(LESSONS, {
 "<code>ast.walk(tree)</code> goes through everything, also inside functions. <code>ImportFrom</code> has <code>level</code> 0 if it is not relative.",
 "Functions: <code>{n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith(&quot;test_&quot;)}</code>. Count the <code>ast.Assert</code> with <code>ast.walk(function)</code>.",
 "An except is an <code>ast.ExceptHandler</code>: look if <code>body</code> has exactly one element, an <code>ast.Pass</code>. Its line is <code>lineno</code>."
+],
+"quiz": [
+{
+"q": "What do you do first with the new code?",
+"right": "run the real program",
+"wrong": [
+"commit it",
+"read only the comments"
+],
+"see": 0,
+"why": "Then read the diff, starting with the tests."
+},
+{
+"q": "The AI names a library that you do not know. What do you do before installing?",
+"right": "look if it exists, and who makes it",
+"wrong": [
+"install it at once",
+"change its name"
+],
+"see": 2,
+"why": "Attackers publish bad libraries under names that models invent."
+},
+{
+"q": "What may you never paste into a tool?",
+"right": "passwords, keys and data of customers",
+"wrong": [
+"the text of an error",
+"a question"
+],
+"see": 3,
+"why": "What you paste leaves your computer."
+}
 ]
 },
 "Agent Smith::Using AI in your work::Learn with AI and keep your skills": {
@@ -1886,6 +3038,38 @@ Object.assign(LESSONS, {
 "Write the cases of <code>help_level</code> from the strongest to the weakest: first the exam, then alone.",
 "<code>days = [1, 3, 7, 14, 30][min(streak, 4)]</code>, and the review is due on <code>day + days</code>.",
 "Sort by a tuple: <code>sorted(names, key=lambda n: (due[n], n))</code>."
+],
+"quiz": [
+{
+"q": "You are blocked in an exercise. What do you do first?",
+"right": "try alone for 15 to 20 minutes",
+"wrong": [
+"ask for the solution",
+"stop learning"
+],
+"see": 1,
+"why": "Then a question about the idea, and then a hint."
+},
+{
+"q": "What do you read first at 42 about AI?",
+"right": "the rules of your subject and your campus",
+"wrong": [
+"the price of the tools",
+"the code of a friend"
+],
+"see": 3,
+"why": "They always win, and you must explain each line."
+},
+{
+"q": "How do you remember for a long time?",
+"right": "repeat after 1, 3, 7, 14 and 30 days",
+"wrong": [
+"read it 10 times today",
+"never repeat"
+],
+"see": 5,
+"why": "Repeat with spaces."
+}
 ]
 }
 });

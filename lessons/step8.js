@@ -43,6 +43,38 @@ Object.assign(LESSONS, {
 "<code>any(dominates(other, mine) for other in models.values())</code>. A model does not dominate itself, because nothing is strictly better.",
 "<code>min(good, key=lambda n: (cost, -quality, n), default=None)</code>.",
 "<code>first + (1 - accepted) * second</code>, for the cost and for the time."
+],
+"quiz": [
+{
+"q": "How do you choose a model?",
+"right": "test it on your own tasks",
+"wrong": [
+"take the first one of a public ranking",
+"take the biggest one"
+],
+"see": 0,
+"why": "The cheapest and fastest model that is good enough is the right one."
+},
+{
+"q": "When is a model dominated?",
+"right": "another one is as good in everything, and better in something",
+"wrong": [
+"it is small",
+"it is not the most expensive"
+],
+"see": 2,
+"why": "Remove such a model first."
+},
+{
+"q": "What is a cascade?",
+"right": "the small model tries first, and the large one repeats if a check fails",
+"wrong": [
+"two models write the same answer together",
+"the model is trained two times"
+],
+"see": 3,
+"why": "So you pay the large one only when you need it."
+}
 ]
 },
 "Your own AI product::Serving AI::FastAPI": {
@@ -105,6 +137,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p><strong>In this page:</strong> the real FastAPI, but without a network. <code>TestClient</code> calls your app directly.</p><ol><li><code>pip install &quot;fastapi[standard]&quot;</code></li><li>Put your app in <code>main.py</code>, and write <code>fastapi dev main.py</code>.</li><li>Open <code>http://127.0.0.1:8000/docs</code>. FastAPI made this page from your types. Send a good request there, and then a wrong one to see the code 422.</li><li>In a second terminal, call it like a real client: <code>curl http://127.0.0.1:8000/health</code></li></ol>"
 }
+],
+"quiz": [
+{
+"q": "The body of a request is wrong. What does FastAPI do?",
+"right": "it answers 422, and does not call your function",
+"wrong": [
+"it calls your function with <code>None</code>",
+"it stops the server"
+],
+"see": 0,
+"why": "The check comes from the types of your Pydantic model."
+},
+{
+"q": "Why do you give the model with <code>Depends</code>?",
+"right": "a test can replace it",
+"wrong": [
+"the model answers better",
+"it loads the model for each request"
+],
+"see": 2,
+"why": "And you load the real one only one time, at the start."
+},
+{
+"q": "You call something slow without <code>await</code> inside <code>async def</code>. What happens?",
+"right": "the full server waits",
+"wrong": [
+"only this user waits",
+"nothing"
+],
+"see": 3,
+"why": "In a normal <code>def</code>, FastAPI uses another thread."
+}
 ]
 },
 "Your own AI product::Serving AI::Streaming responses": {
@@ -162,6 +226,38 @@ Object.assign(LESSONS, {
 "A small function <code>message(data, event=None)</code> builds the text of one message.",
 "<code>self.rest += piece</code>, then <code>*full, self.rest = self.rest.split(&quot;\\n\\n&quot;)</code>.",
 "For the error: <code>try: for t in tokens: yield …</code> <code>except Exception as e: yield …; return</code>."
+],
+"quiz": [
+{
+"q": "What does <code>yield</code> do?",
+"right": "it gives one piece, and continues later",
+"wrong": [
+"it ends the function",
+"it sends an email"
+],
+"see": 0,
+"why": "This is exactly what a stream needs."
+},
+{
+"q": "How does one SSE message end?",
+"right": "with an empty line",
+"wrong": [
+"with a point",
+"with the word END"
+],
+"see": 1,
+"why": "Each message has lines that start with <code>data:</code>."
+},
+{
+"q": "Your React code receives half of a message. What do you do?",
+"right": "keep the rest for the next time",
+"wrong": [
+"throw it away",
+"ask the question again"
+],
+"see": 2,
+"why": "The network cuts the text at any place."
+}
 ]
 },
 "Your own AI product::Serving AI::Background jobs and queues": {
@@ -230,6 +326,38 @@ Object.assign(LESSONS, {
 {
 "h": "<ol start=\"4\"><li>Run <code>python send.py</code> two times: it ends immediately, and nobody works yet. Then write <code>rq worker</code> in another terminal, in the same folder. The two jobs were waiting, and now they are done.</li></ol><p>RQ works on Linux and macOS. On Windows, use WSL.</p>"
 }
+],
+"quiz": [
+{
+"q": "A job takes 5 minutes. What does the server answer?",
+"right": "at once, with the number of the job",
+"wrong": [
+"after 5 minutes, with the result",
+"an error"
+],
+"see": 0,
+"why": "The client asks for the state later."
+},
+{
+"q": "Why must a job be safe to run two times?",
+"right": "a worker can die in the middle, and another one starts again",
+"wrong": [
+"each user clicks two times",
+"the queue always copies the jobs"
+],
+"see": 2,
+"why": "This is the idea of idempotency."
+},
+{
+"q": "A job always fails. What do you do after 3 tries?",
+"right": "put it on a list of bad jobs",
+"wrong": [
+"try for ever",
+"delete all the queue"
+],
+"see": 2,
+"why": "Else it blocks the others for ever."
+}
 ]
 },
 "Your own AI product::Serving AI::Caching answers": {
@@ -275,6 +403,38 @@ Object.assign(LESSONS, {
 "The key can be a tuple: <code>(user, question, json.dumps(settings, sort_keys=True))</code>.",
 "A dict keeps its order. For LRU: <code>entry = self.d.pop(key)</code> and <code>self.d[key] = entry</code> moves it to the end. The first one is <code>next(iter(self.d))</code>.",
 "Each entry is <code>(answer, time)</code>. The time stays the same when you move it."
+],
+"quiz": [
+{
+"q": "What must be in the key of the cache?",
+"right": "everything that can change the answer",
+"wrong": [
+"only the question",
+"only the time"
+],
+"see": 0,
+"why": "For example the versions of the prompt and of the documents."
+},
+{
+"q": "\"Where is my order?\" is saved with a common key. What is the danger?",
+"right": "one user sees the order of another",
+"wrong": [
+"the cache is too fast",
+"the answer is too short"
+],
+"see": 2,
+"why": "Put the user in the key, or do not cache personal answers."
+},
+{
+"q": "What is the danger of a semantic cache?",
+"right": "near questions can have opposite answers",
+"wrong": [
+"it needs no memory",
+"it works only in English"
+],
+"see": 3,
+"why": "\"Can I return shoes?\" and \"Can I return used shoes?\" are very near."
+}
 ]
 },
 "Your own AI product::Serving AI::Rate limiting": {
@@ -326,6 +486,38 @@ Object.assign(LESSONS, {
 "A dict user → <code>[tokens, time]</code>. A function <code>_fill(user)</code> calculates the tokens now: <code>max(0, now - last)</code>.",
 "<code>math.ceil((cost - tokens) / per_second - 1e-9)</code>.",
 "<code>clean</code>: fill each bucket, and keep those with less than <code>size</code>."
+],
+"quiz": [
+{
+"q": "The bucket of a user is empty. What happens to the request?",
+"right": "it must wait, with the code 429",
+"wrong": [
+"it is accepted",
+"the user is deleted"
+],
+"see": 0,
+"why": "The bucket fills again slowly."
+},
+{
+"q": "Why do you also count the language tokens?",
+"right": "one very long request can cost more than 100 small ones",
+"wrong": [
+"the number of requests is always wrong",
+"the law asks for it"
+],
+"see": 1,
+"why": "Limit the tokens or the euros per day."
+},
+{
+"q": "Why is a limit only by IP address bad?",
+"right": "a full school can look like one user",
+"wrong": [
+"an IP address is secret",
+"it is too slow"
+],
+"see": 3,
+"why": "Use the key or the login."
+}
 ]
 },
 "Your own AI product::Serving AI::Model serving (vLLM)": {
@@ -394,6 +586,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p>The other place is the name of the model: <code>Qwen/Qwen3-0.6B</code> for vLLM, and <code>qwen3:0.6b</code> for Ollama. So put both in environment variables. If you rent a GPU, <strong>stop it</strong> when you finish: you pay for each hour, also when nobody uses it.</p>"
 }
+],
+"quiz": [
+{
+"q": "What is in the KV cache?",
+"right": "the keys and values of the tokens before",
+"wrong": [
+"the answers of old users",
+"the weights of the model"
+],
+"see": 1,
+"why": "So the model does not calculate them again."
+},
+{
+"q": "What does continuous batching do?",
+"right": "a new user takes a place as soon as one text is finished",
+"wrong": [
+"all the users wait for the longest text",
+"it cuts long texts"
+],
+"see": 2,
+"why": "So the GPU always has work."
+},
+{
+"q": "You have three requests per hour. What is cheaper?",
+"right": "an API",
+"wrong": [
+"your own GPU, always on",
+"two GPUs"
+],
+"see": 4,
+"why": "You pay for a GPU also when nobody uses it."
+}
 ]
 },
 "Your own AI product::Running it::Secrets management": {
@@ -439,6 +663,38 @@ Object.assign(LESSONS, {
 "<code>(env.get(name) or &quot;&quot;).strip()</code> works for absent and for empty values.",
 "<code>sorted((s for s in secrets if s), key=len, reverse=True)</code>.",
 "<code>re.search(r&quot;(?i)\\w*(?:key|token|secret|password)\\w*[\\&quot;&#x27;]?\\s*[=:]\\s*([\\&quot;&#x27;])(.{8,}?)\\1&quot;, line)</code>: group 2 is the value."
+],
+"quiz": [
+{
+"q": "Your React app needs the model. Where is the key?",
+"right": "on your server only",
+"wrong": [
+"in the React code",
+"in the address of the page"
+],
+"see": 1,
+"why": "Everything in the browser is public."
+},
+{
+"q": "A key was in a public commit. What do you do first?",
+"right": "make a new key, and stop the old one",
+"wrong": [
+"delete the commit",
+"wait and look"
+],
+"see": 3,
+"why": "Git keeps the history, and copies exist."
+},
+{
+"q": "What goes in <code>.env.example</code>?",
+"right": "the names, without the values",
+"wrong": [
+"the real keys",
+"nothing"
+],
+"see": 0,
+"why": "And the real <code>.env</code> is in <code>.gitignore</code>."
+}
 ]
 },
 "Your own AI product::Running it::Privacy and user data": {
@@ -484,6 +740,38 @@ Object.assign(LESSONS, {
 "A phone: <code>(?&lt;![\\w+])(?&lt;!\\d[ .-])\\+?\\d(?:[ .-]?\\d){8,14}(?![ .-]?\\d)</code>. The ends stop it from taking a part of a longer number.",
 "For the same value: a dict <code>value.lower()</code> → mark.",
 "<code>re.sub(r&quot;\\[[A-Z]+\\d+\\]&quot;, lambda m: table.get(m[0], m[0]), text)</code>."
+],
+"quiz": [
+{
+"q": "You do not know why you need a piece of data. What do you do?",
+"right": "do not collect it",
+"wrong": [
+"save it, maybe it is useful later",
+"sell it"
+],
+"see": 0,
+"why": "What you do not save cannot be stolen."
+},
+{
+"q": "Is a vector of a private text private too?",
+"right": "yes, a part of the text can be found from it",
+"wrong": [
+"no, it is only numbers",
+"no, if it is short"
+],
+"see": 2,
+"why": "Private data is also in the logs, the cache and the backups."
+},
+{
+"q": "You hide emails and phone numbers with patterns. Is the text anonymous?",
+"right": "no, names and addresses can stay",
+"wrong": [
+"yes",
+"yes, if you do it two times"
+],
+"see": 3,
+"why": "The risk is only smaller."
+}
 ]
 },
 "Your own AI product::Running it::Responsible AI": {
@@ -529,6 +817,38 @@ Object.assign(LESSONS, {
 "Make the lists for each group first. True and False can be summed.",
 "<code>yes &lt; min_ratio * biggest - 1e-9</code> avoids the division, and small errors of floats.",
 "<code>len(card.get(part, &quot;&quot;).split()) &lt; 5</code>."
+],
+"quiz": [
+{
+"q": "The global result is 84%. What can it hide?",
+"right": "one group has a much worse result",
+"wrong": [
+"the model is too fast",
+"nothing"
+],
+"see": 0,
+"why": "Always calculate the numbers by group."
+},
+{
+"q": "Who decides in the end about a loan or a job?",
+"right": "a person",
+"wrong": [
+"the model",
+"nobody"
+],
+"see": 1,
+"why": "And people must be able to complain."
+},
+{
+"q": "What is in a model card?",
+"right": "what the model is for, and its known errors",
+"wrong": [
+"only the price",
+"the private data"
+],
+"see": 2,
+"why": "Honest limits make more trust than \"99% perfect\"."
+}
 ]
 },
 "Your own AI product::Running it::Guardrails": {
@@ -574,6 +894,38 @@ Object.assign(LESSONS, {
 "A function <code>first(checks, *args)</code> returns the first reason or <code>None</code>, with the <code>try / except</code> inside.",
 "<code>for _ in range(tries): answer = model(question, hint); hint = first(after, question, answer)</code>; return if <code>hint is None</code>.",
 "<code>sum(check(t) is None for t in bad) / len(bad) if bad else 0</code>."
+],
+"quiz": [
+{
+"q": "What is a guardrail?",
+"right": "a check in normal code, before or after the model",
+"wrong": [
+"a better model",
+"a longer prompt"
+],
+"see": 0,
+"why": "It stops the worst cases, but it does not make the model better."
+},
+{
+"q": "Which check comes after the model?",
+"right": "do the citations exist?",
+"wrong": [
+"is the question too long?",
+"is it our subject?"
+],
+"see": 1,
+"why": "The two others come before."
+},
+{
+"q": "Which two errors do you measure?",
+"right": "bad things that pass, and good things that are refused",
+"wrong": [
+"slow answers and long answers",
+"old users and new users"
+],
+"see": 3,
+"why": "Too strict is bad too."
+}
 ]
 },
 "Your own AI product::Running it::Docker for AI apps": {
@@ -642,6 +994,38 @@ Object.assign(LESSONS, {
 {
 "h": "<ol start=\"2\"><li>Start it, and look at its health after a minute: <code>docker run --rm -p 8080:8000 my-app</code>, and then <code>docker ps</code> in another terminal.</li><li><strong>On a laptop without a GPU</strong>, the service <code>model</code> with vLLM will not start. Run Ollama outside of Docker. With Docker Desktop, the container finds it at <code>http://host.docker.internal:11434/v1</code>.</li><li>Look inside before you publish it: <code>docker run --rm my-app ls -a</code>. There must be no <code>.env</code>.</li></ol>"
 }
+],
+"quiz": [
+{
+"q": "Why do you copy <code>requirements.txt</code> before the code?",
+"right": "the libraries are not installed again after each change",
+"wrong": [
+"the image is safer",
+"Python reads it first"
+],
+"see": 1,
+"why": "If a line changes, all the lines after it run again."
+},
+{
+"q": "Where do you put the weights of the model?",
+"right": "in a volume",
+"wrong": [
+"in the image",
+"in git"
+],
+"see": 3,
+"why": "They are downloaded one time, and used again after each restart."
+},
+{
+"q": "The model runs in another container. What does your app not need?",
+"right": "PyTorch",
+"wrong": [
+"FastAPI",
+"the address of the model"
+],
+"see": 2,
+"why": "So your image stays small."
+}
 ]
 },
 "Your own AI product::Running it::CI/CD": {
@@ -698,6 +1082,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p><strong>In this page:</strong> nothing is sent to GitHub.</p><ol><li>Save the file as <code>.github/workflows/check.yml</code> in your repository, and push.</li><li>Open the tab <strong>Actions</strong> of the repository, and read the result.</li><li>Break a test on purpose, and push again. The cross must be red. A check that never fails does not check anything.</li><li>Put the key in <strong>Settings</strong>, then <strong>Secrets and variables</strong>, then <strong>Actions</strong>. Never write it in the file.</li></ol><p>The numbers after <code>@</code> (like <code>checkout@v7</code>) are versions, and they change. Look at the page of each action.</p>"
 }
+],
+"quiz": [
+{
+"q": "Why do normal tests not call a real model?",
+"right": "it is slow, expensive and different each time",
+"wrong": [
+"it is forbidden by GitHub",
+"a model cannot be tested"
+],
+"see": 1,
+"why": "Give a false model."
+},
+{
+"q": "\"right\" is better, but the citations fall under the limit. What does the gate do?",
+"right": "it says no",
+"wrong": [
+"it says yes",
+"it takes the mean"
+],
+"see": 2,
+"why": "Each number has its own limit."
+},
+{
+"q": "What is a canary?",
+"right": "first only a few users get the new version",
+"wrong": [
+"a test that is always red",
+"a copy of the database"
+],
+"see": 3,
+"why": "Look at the numbers, and then give it to all."
+}
 ]
 },
 "Your own AI product::Running it::Logging and tracing": {
@@ -749,6 +1165,38 @@ Object.assign(LESSONS, {
 "<code>json.dumps(data, ensure_ascii=False, default=str)</code>.",
 "<code>token = var.set(id)</code> before, and <code>var.reset(token)</code> in <code>finally</code>. Write the event <code>failed</code> in the <code>except</code>, before the reset.",
 "<code>round((clock() - start) * 1000)</code>."
+],
+"quiz": [
+{
+"q": "How do you write a good log?",
+"right": "one JSON line per event, with fields",
+"wrong": [
+"long sentences with <code>print</code>",
+"only the errors"
+],
+"see": 0,
+"why": "Then you can search by a field."
+},
+{
+"q": "How do you find all the lines of one request?",
+"right": "they have the same id",
+"wrong": [
+"they have the same second",
+"they are next to each other"
+],
+"see": 1,
+"why": "The user sees this id too, in case of an error."
+},
+{
+"q": "The first try failed, and the second worked. Which level is it?",
+"right": "warning",
+"wrong": [
+"error",
+"debug"
+],
+"see": 3,
+"why": "An error means that somebody did not get an answer."
+}
 ]
 },
 "Your own AI product::Running it::Monitoring quality": {
@@ -794,6 +1242,38 @@ Object.assign(LESSONS, {
 "One <code>deque(maxlen=window)</code> for each name. It removes the oldest value itself.",
 "<code>distance &gt;= limit - 1e-9</code>. A set <code>self.ringing</code> contains the names that already rang.",
 "In <code>sample</code>, work with the places: <code>chosen = [i for i, x in enumerate(items) if must(x)][:n]</code>, then <code>rng.sample(rest, …)</code>."
+],
+"quiz": [
+{
+"q": "What can you measure without knowing the right answer?",
+"right": "how often people ask again in another way",
+"wrong": [
+"the exact accuracy",
+"nothing"
+],
+"see": 0,
+"why": "Also the clicks, the refusals and the citations."
+},
+{
+"q": "Today 15% are bad in place of 10%, with 20 answers. What is it?",
+"right": "probably luck",
+"wrong": [
+"surely a real problem",
+"an error in the code"
+],
+"see": 2,
+"why": "With 2,000 answers, it is surely real."
+},
+{
+"q": "What do questions with a low search score show?",
+"right": "the documents that you must write",
+"wrong": [
+"the best users",
+"the price of the model"
+],
+"see": 3,
+"why": "People ask about something that is in no document."
+}
 ]
 },
 "Your own AI product::build::Choose one problem and one type of user": {
@@ -845,6 +1325,38 @@ Object.assign(LESSONS, {
 "<code>set(marks) != set(weights)</code> finds absent and extra names.",
 "<code>a[&quot;last_time&quot;] is not None and a[&quot;last_time&quot;] &lt;= 30</code>: 0 is a good value.",
 "<code>re.search(r&quot;\\bbut\\b&quot;, text)</code> looks for the complete word."
+],
+"quiz": [
+{
+"q": "Which question is good for a user?",
+"right": "\"When did you have this problem the last time?\"",
+"wrong": [
+"\"Would you use my app?\"",
+"\"Do you like AI?\""
+],
+"see": 1,
+"why": "Ask about the past. Everybody says yes to be kind."
+},
+{
+"q": "For which task is a language model a bad choice?",
+"right": "exact calculations",
+"wrong": [
+"summaries",
+"questions about a text"
+],
+"see": 2,
+"why": "Use normal code for them."
+},
+{
+"q": "What does the first version do?",
+"right": "one thing for one type of user",
+"wrong": [
+"everything a little",
+"only the design"
+],
+"see": 4,
+"why": "If it helps without a function, remove the function."
+}
 ]
 },
 "Your own AI product::build::Build it with RAG or an agent": {
@@ -890,6 +1402,38 @@ Object.assign(LESSONS, {
 "<code>def ask(body: Question, x_user: str = Header())</code>: FastAPI changes <code>x_user</code> to <code>X-User</code>.",
 "<code>raise HTTPException(429, &quot;Too many questions&quot;, headers={&quot;Retry-After&quot;: str(seconds)})</code>.",
 "<code>@app.post(&quot;/feedback&quot;, status_code=204)</code>, and a dict <code>owner</code> id → user inside <code>create_app</code>."
+],
+"quiz": [
+{
+"q": "The user gives a short text, and wants an explanation. What do you build?",
+"right": "only a prompt",
+"wrong": [
+"RAG",
+"an agent"
+],
+"see": 0,
+"why": "Take the first one that is enough."
+},
+{
+"q": "What is online on day 1?",
+"right": "a thin version that answers \"hello\"",
+"wrong": [
+"nothing",
+"a perfect search"
+],
+"see": 3,
+"why": "Then replace part after part."
+},
+{
+"q": "Why do you put 👍 and 👎 under each answer?",
+"right": "they give you evaluation data for free",
+"wrong": [
+"they make the model faster",
+"the law asks for it"
+],
+"see": 2,
+"why": "And show the sources as links."
+}
 ]
 },
 "Your own AI product::build::Write an evaluation set before you launch": {
@@ -935,6 +1479,38 @@ Object.assign(LESSONS, {
 "<code>&quot; &quot;.join(question.lower().split())</code> is the form for the comparison.",
 "The word of the refusal is <code>do not know</code> in small letters.",
 "<code>math.floor(100 * good / n + 1e-9)</code>, and compare with <code>good / n &lt; limit - 1e-9</code>."
+],
+"quiz": [
+{
+"q": "Which questions must also be in the set?",
+"right": "questions without an answer in the documents",
+"wrong": [
+"only the easy ones",
+"only questions in English"
+],
+"see": 0,
+"why": "And mistakes, other words, and attacks."
+},
+{
+"q": "When do you decide the limits to launch?",
+"right": "before you see the numbers",
+"wrong": [
+"after you see the numbers",
+"after the launch"
+],
+"see": 2,
+"why": "Else you always find a reason to launch."
+},
+{
+"q": "Five people try your product. What do you do?",
+"right": "look at them, without helping",
+"wrong": [
+"explain each button",
+"answer for them"
+],
+"see": 3,
+"why": "Each surprise is a new case."
+}
 ]
 },
 "Your own AI product::build::Deploy it with a public link": {
@@ -992,6 +1568,38 @@ Object.assign(LESSONS, {
 "One <code>if / elif</code> chain for each check gives at most one problem.",
 "<code>for i in range(tries): if i: sleep(1)</code> puts the pause only between the questions.",
 "<code>day = clock() // 86400</code>. If it is another day than the saved one, the sum is 0 again."
+],
+"quiz": [
+{
+"q": "What do you need before you give the link to anybody?",
+"right": "a limit of money per day",
+"wrong": [
+"a perfect design",
+"1,000 users"
+],
+"see": 2,
+"why": "A robot will find you."
+},
+{
+"q": "What is a smoke test?",
+"right": "a fast check after a deploy that the main pages work",
+"wrong": [
+"a test of all the questions",
+"a test of the GPU"
+],
+"see": 3,
+"why": "It tells you at once that something is broken."
+},
+{
+"q": "The new container never becomes healthy. What do the users see?",
+"right": "the old version",
+"wrong": [
+"an error",
+"an empty page"
+],
+"see": 4,
+"why": "The old one stops only after the new one works."
+}
 ]
 },
 "Your own AI product::build::Write a clear README and record a short demo": {
@@ -1037,6 +1645,38 @@ Object.assign(LESSONS, {
 "First remove the blocks of code: <code>re.sub(r&quot;</code>`<code>.*?(</code>`<code>|\\Z)&quot;, &quot;&quot;, text, flags=re.S)</code>. Search the titles in the rest.",
 "<code>set(re.findall(r&quot;[a-z]+(?:-[a-z]+)*&quot;, text.lower())) &amp; EMPTY</code>.",
 "Go through <code>parts</code> with a counter <code>now</code> to find when the first <code>product</code> starts."
+],
+"quiz": [
+{
+"q": "Which part makes your project different from 1,000 others?",
+"right": "your measured numbers and your decisions",
+"wrong": [
+"a long list of tools",
+"a big logo"
+],
+"see": 0,
+"why": "Only few people measured their project."
+},
+{
+"q": "What do you not show in the demo?",
+"right": "the installation",
+"wrong": [
+"the problem",
+"a question without an answer"
+],
+"see": 1,
+"why": "60 to 90 seconds are only for the problem, the product and the numbers."
+},
+{
+"q": "They ask: \"What happens if the model is down?\" What is a good preparation?",
+"right": "know what your code does in this case",
+"wrong": [
+"say that it never happens",
+"change the subject"
+],
+"see": 2,
+"why": "Say what you measured, and also what did not work."
+}
 ]
 }
 });

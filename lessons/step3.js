@@ -49,6 +49,38 @@ Object.assign(LESSONS, {
 "<code>X @ w + b</code> is enough for the function.",
 "For OR, the sums are 0, 1, 1 and 2. Only the 0 must finish below 0.",
 "For NOT, the weight is negative and the bias is positive."
+],
+"quiz": [
+{
+"q": "The inputs are 2 and 3, the weights are 1 and −1, and the bias is 4. What is z?",
+"right": "3",
+"wrong": [
+"5",
+"9"
+],
+"see": 0,
+"why": "2 × 1 + 3 × (−1) + 4 = 3."
+},
+{
+"q": "What does a negative weight say?",
+"right": "this input pushes to \"no\"",
+"wrong": [
+"this input is not used",
+"the neuron has a bug"
+],
+"see": 0,
+"why": "A big positive weight pushes to \"yes\"."
+},
+{
+"q": "Why can one neuron not learn XOR?",
+"right": "no straight line separates the yes from the no",
+"wrong": [
+"XOR needs more than two inputs",
+"the bias is always 0"
+],
+"see": 2,
+"why": "Two layers of neurons can do it."
+}
 ]
 },
 "multilayer-perceptron::Neural networks::Activation functions: sigmoid, tanh, ReLU": {
@@ -94,6 +126,48 @@ Object.assign(LESSONS, {
 "<code>np.maximum(0, z)</code> compares each value with 0. <code>np.max</code> is another function.",
 "In <code>sigmoid_slope</code>, call your <code>sigmoid</code> once and keep the result.",
 "<code>(z &gt; 0).astype(float)</code> gives 1 and 0."
+],
+"quiz": [
+{
+"q": "What happens in a network with no activation function?",
+"right": "all the layers together are only one straight line",
+"wrong": [
+"it learns faster",
+"it can learn only photos"
+],
+"see": 0,
+"why": "A line of a line is always a line."
+},
+{
+"q": "What is ReLU of −3?",
+"right": "0",
+"wrong": [
+"−3",
+"3"
+],
+"see": 1,
+"why": "ReLU keeps positive numbers, and gives 0 for the others."
+},
+{
+"q": "When does a sigmoid neuron almost stop learning?",
+"right": "when z is far from 0",
+"wrong": [
+"when z is 0",
+"when the bias is small"
+],
+"see": 2,
+"why": "There its slope is almost 0. We say that it is saturated."
+},
+{
+"q": "What is a dead ReLU?",
+"right": "a neuron that always gives 0 and never learns again",
+"wrong": [
+"a neuron without a bias",
+"a neuron of the output layer"
+],
+"see": 3,
+"why": "Its z is negative for every example, so its slope is always 0."
+}
 ]
 },
 "multilayer-perceptron::Neural networks::Layers: input, hidden, output": {
@@ -142,6 +216,38 @@ Object.assign(LESSONS, {
 "<code>zip(sizes, sizes[1:])</code> gives the pairs (4, 16), (16, 2).",
 "A tuple with one element needs a comma: <code>(16,)</code>.",
 "Two layers fit when <code>A.shape[1] == B.shape[0]</code>."
+],
+"quiz": [
+{
+"q": "X has the shape (5, 4), and the layer has 16 neurons. What is the shape of W?",
+"right": "(4, 16)",
+"wrong": [
+"(5, 16)",
+"(16, 5)"
+],
+"see": 1,
+"why": "(inputs, neurons). Then (5, 4) @ (4, 16) gives (5, 16)."
+},
+{
+"q": "How many parameters has a layer from 4 inputs to 3 neurons?",
+"right": "15",
+"wrong": [
+"12",
+"7"
+],
+"see": 2,
+"why": "4 × 3 = 12 weights, and 3 biases."
+},
+{
+"q": "What do the hidden layers do?",
+"right": "they build new features from the old ones",
+"wrong": [
+"they hide the data",
+"they only copy the inputs"
+],
+"see": 0,
+"why": "The input layer has no calculation, and the output layer gives the answer."
+}
 ]
 },
 "multilayer-perceptron::Neural networks::Weight initialization": {
@@ -187,6 +293,38 @@ Object.assign(LESSONS, {
 "<code>rng = np.random.default_rng(seed)</code>, once, before the loop.",
 "<code>rng.normal(0, size, (n_in, n_out))</code> gives normal values with the std <code>size</code>.",
 "<code>np.zeros(n_out)</code> for b."
+],
+"quiz": [
+{
+"q": "All the weights of a layer start at 0. What goes wrong?",
+"right": "all its neurons stay equal forever",
+"wrong": [
+"the loss is 0 at once",
+"the network has no output"
+],
+"see": 0,
+"why": "They compute the same thing and receive the same correction."
+},
+{
+"q": "The first weights are too big. What happens after many layers?",
+"right": "the numbers explode",
+"wrong": [
+"the numbers disappear",
+"nothing"
+],
+"see": 1,
+"why": "With too small weights, the signal disappears."
+},
+{
+"q": "Which rule is made for ReLU?",
+"right": "He",
+"wrong": [
+"Xavier",
+"zeros"
+],
+"see": 2,
+"why": "The 2 in its formula is there because ReLU deletes about half of the values."
+}
 ]
 },
 "multilayer-perceptron::Neural networks::Feedforward": {
@@ -235,6 +373,38 @@ Object.assign(LESSONS, {
 "Start with <code>values = [X]</code>. In the loop, <code>values[-1]</code> is the output of the layer before.",
 "<code>for i, (W, b) in enumerate(layers)</code> lets you know if it is the last one.",
 "The last one is <code>i == len(layers) - 1</code>."
+],
+"quiz": [
+{
+"q": "What does each layer do, in the right order?",
+"right": "multiply by W, add b, apply the activation",
+"wrong": [
+"apply the activation, multiply by W, add b",
+"add b, apply the activation, multiply by W"
+],
+"see": 0,
+"why": "The output of one layer is the input of the next one."
+},
+{
+"q": "You must choose one class among four. Which last activation do you use?",
+"right": "softmax",
+"wrong": [
+"ReLU",
+"nothing"
+],
+"see": 1,
+"why": "One neuron per class, and the probabilities add up to 1."
+},
+{
+"q": "Why do we keep the output of every layer during the training?",
+"right": "the learning needs them",
+"wrong": [
+"to print them",
+"to make the prediction faster"
+],
+"see": 2,
+"why": "To predict, only the last one is needed."
+}
 ]
 },
 "multilayer-perceptron::Neural networks::Softmax": {
@@ -292,6 +462,38 @@ Object.assign(LESSONS, {
 "<code>Z.max(axis=1, keepdims=True)</code> keeps a column, so the subtraction works row by row.",
 "The same <code>axis=1, keepdims=True</code> for the sum.",
 "<code>argmax(axis=1)</code> for <code>predict</code>."
+],
+"quiz": [
+{
+"q": "What is true for the result of a softmax?",
+"right": "all the numbers are positive, and their sum is 1",
+"wrong": [
+"the biggest number is always 1",
+"the numbers are between −1 and 1"
+],
+"see": 0,
+"why": "The highest score receives the highest probability."
+},
+{
+"q": "You add 100 to all the scores. What changes in the probabilities?",
+"right": "nothing",
+"wrong": [
+"they are 100 times bigger",
+"the smallest one wins"
+],
+"see": 1,
+"why": "Only the differences count."
+},
+{
+"q": "How do you avoid <code>nan</code> with very big scores?",
+"right": "subtract the biggest score first",
+"wrong": [
+"divide the scores by 2",
+"remove the biggest class"
+],
+"see": 2,
+"why": "The biggest becomes 0, and nothing explodes."
+}
 ]
 },
 "multilayer-perceptron::Neural networks::Cross-entropy loss": {
@@ -349,6 +551,38 @@ Object.assign(LESSONS, {
 "<code>P[np.arange(len(y)), y]</code> picks one value per row.",
 "<code>np.clip(values, 1e-15, 1)</code> before the log.",
 "For Y: copy P, remove 1 at the positions of the right classes, then divide by <code>len(y)</code>."
+],
+"quiz": [
+{
+"q": "Which probability does the cross-entropy look at?",
+"right": "the one of the right class",
+"wrong": [
+"the biggest one",
+"the smallest one"
+],
+"see": 0,
+"why": "Then it takes −log of it."
+},
+{
+"q": "What is the slope of the loss for the scores?",
+"right": "<code>P - Y</code>",
+"wrong": [
+"<code>P * Y</code>",
+"<code>log(P)</code>"
+],
+"see": 3,
+"why": "Probability minus truth, for softmax with cross-entropy."
+},
+{
+"q": "There are 10 classes, and the training has not started. Which loss is normal?",
+"right": "about 2.3",
+"wrong": [
+"about 0",
+"about 10"
+],
+"see": 4,
+"why": "log(10) = 2.3. If it is very different, look for a bug."
+}
 ]
 },
 "multilayer-perceptron::Training::Chain rule": {
@@ -406,6 +640,38 @@ Object.assign(LESSONS, {
 "First compute z, then a.",
 "The part that both slopes share: <code>2 * (a - y) * (1 - a ** 2)</code>.",
 "For w multiply it by x. For b multiply it by 1."
+],
+"quiz": [
+{
+"q": "y changes 3 times faster than u, and u changes 2 times faster than x. How fast does y change for x?",
+"right": "6 times",
+"wrong": [
+"5 times",
+"1.5 times"
+],
+"see": 0,
+"why": "Multiply the slopes along the chain."
+},
+{
+"q": "<code>z = w * x + b</code>. What is the slope of z for w?",
+"right": "x",
+"wrong": [
+"w",
+"1"
+],
+"see": 2,
+"why": "And the slope for b is 1."
+},
+{
+"q": "x influences y by two paths. What do you do with the two slopes?",
+"right": "add them",
+"wrong": [
+"multiply them",
+"keep the biggest"
+],
+"see": 3,
+"why": "Along one path you multiply. Between the paths you add."
+}
 ]
 },
 "multilayer-perceptron::Training::Computational graph": {
@@ -457,6 +723,38 @@ Object.assign(LESSONS, {
 "In the addition: <code>self.grad += out.grad</code> and the same for <code>other</code>.",
 "In the multiplication: <code>self.grad += other.data * out.grad</code>, and the opposite for <code>other</code>.",
 "Do not forget <code>out._back = back</code> and <code>return out</code>."
+],
+"quiz": [
+{
+"q": "<code>c = a × b</code>. What goes back to a?",
+"right": "the gradient of c × b",
+"wrong": [
+"the gradient of c × a",
+"the gradient of c"
+],
+"see": 0,
+"why": "A multiplication exchanges the values. An addition copies the gradient."
+},
+{
+"q": "In which order do you go through the points in the backward pass?",
+"right": "the opposite of the calculation",
+"wrong": [
+"the same as the calculation",
+"any order"
+],
+"see": 2,
+"why": "A point must first receive all of its gradient."
+},
+{
+"q": "Why do we write <code>grad += ...</code> and not <code>grad = ...</code>?",
+"right": "one value can be used several times",
+"wrong": [
+"it is faster",
+"it keeps the gradient positive"
+],
+"see": 3,
+"why": "The gradients of all its uses must be added."
+}
 ]
 },
 "multilayer-perceptron::Training::Backpropagation": {
@@ -514,6 +812,48 @@ Object.assign(LESSONS, {
 "For <code>P - Y</code>: <code>G2 = P.copy()</code>, then <code>G2[np.arange(n), y] -= 1</code>, then divide by n.",
 "<code>dW2 = A1.T @ G2</code> and <code>db2 = G2.sum(axis=0)</code>.",
 "<code>G1 = (G2 @ W2.T) * (Z1 &gt; 0)</code>, then the same two formulas with X."
+],
+"quiz": [
+{
+"q": "Where does backpropagation start?",
+"right": "at the last layer",
+"wrong": [
+"at the first layer",
+"at all the layers at once"
+],
+"see": 0,
+"why": "It starts with <code>P - Y</code>, and goes back to the first layer."
+},
+{
+"q": "What is the gradient of W?",
+"right": "<code>A_before.T @ G</code>",
+"wrong": [
+"<code>G @ W.T</code>",
+"the sum of G"
+],
+"see": 1,
+"why": "The input of the layer times its error."
+},
+{
+"q": "W has the shape (4, 3). What is the shape of its gradient?",
+"right": "(4, 3)",
+"wrong": [
+"(3, 4)",
+"(1, 3)"
+],
+"see": 3,
+"why": "Always the same shape as W. Use this to check yourself."
+},
+{
+"q": "When do you update the weights?",
+"right": "after all the gradients are computed",
+"wrong": [
+"after each layer, during the way back",
+"before the forward pass"
+],
+"see": 4,
+"why": "Else you go back through the new W, and this is wrong."
+}
 ]
 },
 "multilayer-perceptron::Training::Batch size": {
@@ -559,6 +899,38 @@ Object.assign(LESSONS, {
 "<code>order = rng.permutation(len(X))</code>.",
 "<code>for start in range(0, len(X), size)</code>, then <code>part = order[start:start + size]</code>.",
 "If <code>drop_last</code> is true and <code>len(part) &lt; size</code>, use <code>return</code>."
+],
+"quiz": [
+{
+"q": "You have 100 examples and batches of 25. How many steps has one epoch?",
+"right": "4",
+"wrong": [
+"25",
+"1"
+],
+"see": 0,
+"why": "One step is one update, with one batch."
+},
+{
+"q": "What is true for a small batch?",
+"right": "the direction is noisy, but there are many steps",
+"wrong": [
+"it needs a lot of memory",
+"the direction is very precise"
+],
+"see": 1,
+"why": "A little noise can help the network to leave a bad place."
+},
+{
+"q": "You make the batch much bigger. What should you test again?",
+"right": "the learning rate",
+"wrong": [
+"the names of the classes",
+"the validation split"
+],
+"see": 3,
+"why": "There are fewer steps, and each one is more precise."
+}
 ]
 },
 "multilayer-perceptron::Training::Vanishing and exploding gradients": {
@@ -604,6 +976,38 @@ Object.assign(LESSONS, {
 "The norm: <code>np.sqrt(sum((g ** 2).sum() for g in grads))</code>.",
 "The factor is <code>min(1, max_norm / norm)</code>. Be careful if the norm is 0.",
 "<code>np.isfinite(g).all()</code> is <code>False</code> if there is a <code>nan</code> or an <code>inf</code>."
+],
+"quiz": [
+{
+"q": "Why does the gradient vanish in a deep network with sigmoids?",
+"right": "many slopes smaller than 1 are multiplied",
+"wrong": [
+"the sigmoid is always 0",
+"the weights are deleted"
+],
+"see": 0,
+"why": "The biggest slope of a sigmoid is 0.25."
+},
+{
+"q": "The loss jumps, and then it is <code>nan</code>. What is it?",
+"right": "exploding gradients",
+"wrong": [
+"vanishing gradients",
+"a dead ReLU"
+],
+"see": 1,
+"why": "When they vanish, the loss goes down very slowly or not at all."
+},
+{
+"q": "What does gradient clipping do?",
+"right": "it makes a big gradient shorter, in the same direction",
+"wrong": [
+"it removes the small gradients",
+"it changes the direction"
+],
+"see": 3,
+"why": "All the gradients are divided by the same factor."
+}
 ]
 },
 "multilayer-perceptron::Training::Momentum": {
@@ -655,6 +1059,38 @@ Object.assign(LESSONS, {
 "Start with <code>self.speeds = None</code>. At the first step: <code>self.speeds = [np.zeros_like(p) for p in params]</code>.",
 "<code>for i, (p, g) in enumerate(zip(params, grads))</code>.",
 "<code>p -= self.rate * self.speeds[i]</code> changes the same array. <code>p = p - ...</code> makes a new one, and the network does not see it."
+],
+"quiz": [
+{
+"q": "What is the problem in a long and narrow valley?",
+"right": "the steps jump from one wall to the other",
+"wrong": [
+"there is no gradient",
+"the valley has no bottom"
+],
+"see": 0,
+"why": "So the way along the valley is very slow."
+},
+{
+"q": "What does beta = 0.9 mean?",
+"right": "we keep 90% of the speed at each step",
+"wrong": [
+"the learning rate is 0.9",
+"90% of the weights change"
+],
+"see": 1,
+"why": "Steps in the same direction add up, and zigzags cancel."
+},
+{
+"q": "You add momentum, and the loss explodes. What do you try?",
+"right": "a smaller learning rate",
+"wrong": [
+"a bigger learning rate",
+"a beta of 1"
+],
+"see": 4,
+"why": "With momentum, the steps are longer."
+}
 ]
 },
 "multilayer-perceptron::Training::RMSprop": {
@@ -706,6 +1142,38 @@ Object.assign(LESSONS, {
 "It is the class <code>Momentum</code> with two different lines.",
 "<code>self.s[i] = self.beta * self.s[i] + (1 - self.beta) * g ** 2</code>",
 "<code>p -= self.rate * g / (np.sqrt(self.s[i]) + self.eps)</code>"
+],
+"quiz": [
+{
+"q": "How big is a step with RMSprop, for every weight?",
+"right": "about the learning rate",
+"wrong": [
+"about the gradient",
+"always 1"
+],
+"see": 1,
+"why": "The gradient is divided by its own usual size."
+},
+{
+"q": "Why is there an <code>eps</code> in the formula?",
+"right": "to never divide by 0",
+"wrong": [
+"to make the steps bigger",
+"to count the steps"
+],
+"see": 0,
+"why": "It is a very small number, like 1e-8."
+},
+{
+"q": "What does RMSprop remember?",
+"right": "the squares of the gradients",
+"wrong": [
+"the old weights",
+"the direction of the last steps"
+],
+"see": 3,
+"why": "Momentum is the one that remembers the direction."
+}
 ]
 },
 "multilayer-perceptron::Training::Adam": {
@@ -763,6 +1231,38 @@ Object.assign(LESSONS, {
 "Keep <code>self.m</code>, <code>self.v</code> (two lists of zeros) and <code>self.t = 0</code>.",
 "<code>self.t += 1</code> at the start of <code>step</code>, before the loop.",
 "The corrected values are only for the update. Do not save them in <code>self.m</code>, or you correct two times."
+],
+"quiz": [
+{
+"q": "What is Adam made of?",
+"right": "Momentum and RMSprop, with a correction",
+"wrong": [
+"two learning rates",
+"dropout and momentum"
+],
+"see": 0,
+"why": "m gives the direction, and v gives the size."
+},
+{
+"q": "Why is there a correction for the first steps?",
+"right": "m and v start at 0, so they are too small",
+"wrong": [
+"the first batch is always bad",
+"the weights are not random"
+],
+"see": 1,
+"why": "After many steps, the correction does nothing."
+},
+{
+"q": "Is Adam always the best?",
+"right": "no, but it is a good first choice",
+"wrong": [
+"yes, for every model",
+"no, it almost never works"
+],
+"see": 3,
+"why": "For some big image models, SGD with momentum finishes better."
+}
 ]
 },
 "multilayer-perceptron::Training::Learning curves": {
@@ -808,6 +1308,38 @@ Object.assign(LESSONS, {
 "<code>train[-1]</code> is the last loss and <code>train[0]</code> is the first one.",
 "Four <code>if</code> in the order of the list, each one with a <code>return</code>.",
 "<code>validation.index(min(validation)) + 1</code>."
+],
+"quiz": [
+{
+"q": "The training loss goes down, and the validation loss goes up again. What is it?",
+"right": "overfitting",
+"wrong": [
+"underfitting",
+"a good training"
+],
+"see": 0,
+"why": "The network improves only on the examples that it already knows."
+},
+{
+"q": "The two losses stay high. What do you try?",
+"right": "more neurons or better features",
+"wrong": [
+"dropout",
+"a smaller network"
+],
+"see": 1,
+"why": "This is underfitting. The two others help against overfitting."
+},
+{
+"q": "The accuracy stays the same, but the validation loss goes up. What does it mean?",
+"right": "the network is more sure of its mistakes",
+"wrong": [
+"the network is better",
+"this is impossible"
+],
+"see": 2,
+"why": "The loss is more sensitive than the accuracy."
+}
 ]
 },
 "multilayer-perceptron::Training::Early stopping": {
@@ -859,6 +1391,38 @@ Object.assign(LESSONS, {
 "In <code>__init__</code>: <code>best_loss = float(&quot;inf&quot;)</code>, <code>best_params = None</code>, and two counters at 0.",
 "<code>[p.copy() for p in params]</code> for the copies.",
 "At the end of <code>step</code>: <code>return self.waiting &gt;= self.patience</code>."
+],
+"quiz": [
+{
+"q": "Which loss do you follow?",
+"right": "the validation loss",
+"wrong": [
+"the training loss",
+"the test loss"
+],
+"see": 0,
+"why": "Stop when it does not improve any more."
+},
+{
+"q": "What is the patience?",
+"right": "how many epochs you wait without a better score",
+"wrong": [
+"the time of one epoch",
+"the total number of epochs"
+],
+"see": 1,
+"why": "A patience of 1 stops too early, because the curve is not clean."
+},
+{
+"q": "Why do you need <code>.copy()</code> for the best weights?",
+"right": "else they continue to change with the training",
+"wrong": [
+"to save memory",
+"to make them smaller"
+],
+"see": 2,
+"why": "Without it, your \"best\" weights are always the last ones."
+}
 ]
 },
 "multilayer-perceptron::Training::Dropout": {
@@ -904,6 +1468,38 @@ Object.assign(LESSONS, {
 "In <code>__init__</code>: <code>self.rng = np.random.default_rng(seed)</code>.",
 "Save the full factor: <code>self.mask = (self.rng.random(A.shape) &gt;= self.p) / (1 - self.p)</code>.",
 "Then <code>A * self.mask</code> and <code>G * self.mask</code>."
+],
+"quiz": [
+{
+"q": "What does dropout do during the training?",
+"right": "it turns off some neurons at random",
+"wrong": [
+"it removes the bad examples",
+"it deletes the last layer"
+],
+"see": 0,
+"why": "So no neuron can count on one particular neighbour."
+},
+{
+"q": "What happens with dropout when you predict?",
+"right": "all the neurons work",
+"wrong": [
+"half of the neurons are off",
+"the output layer is off"
+],
+"see": 2,
+"why": "In PyTorch, <code>model.eval()</code> does this."
+},
+{
+"q": "With p = 0.5, why do we multiply the other neurons by 2?",
+"right": "to keep the same mean",
+"wrong": [
+"to learn two times faster",
+"to make more noise"
+],
+"see": 1,
+"why": "Half of the values are 0, so the sum would be too small."
+}
 ]
 },
 "multilayer-perceptron::PyTorch::Tensors": {
@@ -972,6 +1568,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p>You should see the version, and then <code>tensor([[2., 4.], [6., 8.]])</code>. If this works, copy one exercise of this step in a file and run it there too.</p>"
 }
+],
+"quiz": [
+{
+"q": "What is <code>axis=1</code> of NumPy called in PyTorch?",
+"right": "<code>dim=1</code>",
+"wrong": [
+"<code>row=1</code>",
+"<code>axis=1</code> only"
+],
+"see": 1,
+"why": "Most of the rest is almost like NumPy."
+},
+{
+"q": "Your features come from NumPy, and the layer refuses them. What is the usual reason?",
+"right": "they are float64, and the layer wants float32",
+"wrong": [
+"they have no names",
+"they are too small"
+],
+"see": 2,
+"why": "Use <code>.float()</code>. Class numbers must be <code>int64</code>."
+},
+{
+"q": "You want only the position of the biggest score in each row. What do you write?",
+"right": "<code>x.argmax(dim=1)</code>",
+"wrong": [
+"<code>x.max()</code>",
+"<code>x.sort()</code>"
+],
+"see": 4,
+"why": "<code>x.max(dim=1)</code> gives the values and the positions."
+}
 ]
 },
 "multilayer-perceptron::PyTorch::Autograd": {
@@ -1029,6 +1657,38 @@ Object.assign(LESSONS, {
 "<code>a = torch.tensor(0.0, requires_grad=True)</code>, and the same for b.",
 "Update in <code>with torch.no_grad():</code> with <code>a -= rate * a.grad</code>.",
 "After the update: <code>a.grad = None</code> and <code>b.grad = None</code>."
+],
+"quiz": [
+{
+"q": "Where do you find the slope of <code>w</code> after <code>loss.backward()</code>?",
+"right": "in <code>w.grad</code>",
+"wrong": [
+"in <code>loss</code>",
+"in <code>w.shape</code>"
+],
+"see": 0,
+"why": "It works because <code>w</code> has <code>requires_grad=True</code>."
+},
+{
+"q": "You forget to put the gradients back to zero. What happens?",
+"right": "the new gradients are added to the old ones",
+"wrong": [
+"PyTorch stops with an error",
+"the gradients stay at 0"
+],
+"see": 1,
+"why": "This is the most famous PyTorch bug."
+},
+{
+"q": "What do you save in your list of losses?",
+"right": "<code>loss.item()</code>",
+"wrong": [
+"<code>loss</code>",
+"<code>loss.backward()</code>"
+],
+"see": 3,
+"why": "With <code>loss</code>, you keep all the graphs in memory."
+}
 ]
 },
 "multilayer-perceptron::PyTorch::nn.Module": {
@@ -1086,6 +1746,38 @@ Object.assign(LESSONS, {
 "Three <code>nn.Linear</code> and one <code>nn.Dropout</code> in <code>__init__</code>. The same dropout layer can be used two times.",
 "In <code>forward</code>: <code>x = self.drop(torch.relu(self.first(x)))</code>.",
 "<code>self(x).softmax(dim=1)</code> inside <code>with torch.no_grad():</code>."
+],
+"quiz": [
+{
+"q": "What is <code>nn.Linear(4, 16)</code>?",
+"right": "your <code>X @ W + b</code>, with 4 inputs and 16 outputs",
+"wrong": [
+"4 layers of 16 neurons",
+"a straight line through 16 points"
+],
+"see": 0,
+"why": "PyTorch stores the weight as (16, 4)."
+},
+{
+"q": "You put the layers in a normal Python list in <code>self</code>. What happens?",
+"right": "they never learn",
+"wrong": [
+"they learn faster",
+"an error at the first line"
+],
+"see": 1,
+"why": "<code>parameters()</code> does not see them. Use <code>nn.ModuleList</code> or <code>nn.Sequential</code>."
+},
+{
+"q": "What should the model return for <code>nn.CrossEntropyLoss</code>?",
+"right": "the raw scores",
+"wrong": [
+"the softmax of the scores",
+"the name of the class"
+],
+"see": 3,
+"why": "This loss does the softmax itself."
+}
 ]
 },
 "multilayer-perceptron::PyTorch::Dataset and DataLoader": {
@@ -1137,6 +1829,38 @@ Object.assign(LESSONS, {
 "<code>df[[&quot;radius&quot;, &quot;texture&quot;, &quot;edge&quot;, &quot;spots&quot;]].to_numpy()</code> for the features.",
 "Test with <code>if mean is None</code>. A test like <code>if not mean</code> does not work with arrays.",
 "Do all the preparation in <code>__init__</code>, and keep two tensors in <code>self</code>. Then <code>__getitem__</code> has one line."
+],
+"quiz": [
+{
+"q": "Which two questions does a Dataset answer?",
+"right": "how many examples, and what is example number i",
+"wrong": [
+"how many layers, and how many epochs",
+"which loss, and which rate"
+],
+"see": 0,
+"why": "These are <code>__len__</code> and <code>__getitem__</code>."
+},
+{
+"q": "Where do you use <code>shuffle=True</code>?",
+"right": "only for the training",
+"wrong": [
+"only for the validation",
+"for both"
+],
+"see": 2,
+"why": "For the validation, the order changes nothing in the score."
+},
+{
+"q": "What does a DataLoader give you at each turn?",
+"right": "one batch",
+"wrong": [
+"one layer",
+"the full dataset"
+],
+"see": 1,
+"why": "It puts several examples together in one tensor."
+}
 ]
 },
 "multilayer-perceptron::PyTorch::Training loop": {
@@ -1188,6 +1912,38 @@ Object.assign(LESSONS, {
 "Create the optimizer and the loss function one time, before the loops.",
 "For the mean: add <code>loss.item()</code> in each batch, then divide by <code>len(loader)</code>.",
 "<code>(model(X).argmax(dim=1) == y).float().mean().item()</code>."
+],
+"quiz": [
+{
+"q": "What comes just after <code>loss.backward()</code>?",
+"right": "<code>optimizer.step()</code>",
+"wrong": [
+"<code>optimizer.zero_grad()</code>",
+"<code>model(X)</code>"
+],
+"see": 0,
+"why": "backward computes the gradients, and step changes the weights."
+},
+{
+"q": "What does <code>model.eval()</code> do?",
+"right": "it turns the dropout off",
+"wrong": [
+"it computes the accuracy",
+"it turns the gradients off"
+],
+"see": 2,
+"why": "For the gradients, add <code>torch.no_grad()</code>."
+},
+{
+"q": "Your network does not learn. What is a good first test?",
+"right": "try to learn one small batch by heart",
+"wrong": [
+"add 10 layers",
+"train for one day"
+],
+"see": 3,
+"why": "If the loss does not go near 0, there is a bug."
+}
 ]
 },
 "multilayer-perceptron::PyTorch::Saving and loading a model": {
@@ -1233,6 +1989,38 @@ Object.assign(LESSONS, {
 "<code>torch.save({&quot;sizes&quot;: sizes, &quot;mean&quot;: mean, &quot;std&quot;: std, &quot;weights&quot;: model.state_dict()}, path)</code>.",
 "In <code>load_model</code>: load the dictionary, build the model with its sizes, then <code>load_state_dict</code>.",
 "<code>model.eval()</code> before the return."
+],
+"quiz": [
+{
+"q": "What is in the <code>state_dict</code>?",
+"right": "the name and the values of each weight",
+"wrong": [
+"the code of the model",
+"the training data"
+],
+"see": 0,
+"why": "So you must first build the same model, and then load the weights."
+},
+{
+"q": "What do you need, besides the weights, to predict later?",
+"right": "the sizes, the mean and the std",
+"wrong": [
+"the training loss",
+"the batch size"
+],
+"see": 1,
+"why": "Put everything in one checkpoint."
+},
+{
+"q": "Why must you be careful with a model file from another person?",
+"right": "it can run hidden code",
+"wrong": [
+"it is always too big",
+"it works only on a GPU"
+],
+"see": 3,
+"why": "<code>torch.load</code> uses pickle. Keep <code>weights_only=True</code>."
+}
 ]
 },
 "multilayer-perceptron::PyTorch::Training on a GPU": {
@@ -1304,6 +2092,38 @@ Object.assign(LESSONS, {
 {
 "h": "<ol start=\"2\"><li>Measure one epoch with <code>cpu</code>, then with your device. With a very small network, the processor is often faster: sending the data costs more than the calculation.</li><li>In Colab, save your model on your own disk. The computer of the notebook is erased after the session.</li></ol>"
 }
+],
+"quiz": [
+{
+"q": "What must be on the GPU?",
+"right": "the model and each batch",
+"wrong": [
+"only the model",
+"only the data"
+],
+"see": 1,
+"why": "If one of them is missing, you get the error \"same device\"."
+},
+{
+"q": "Why is <code>x.to(device)</code> alone on a line useless?",
+"right": "it returns a new tensor, and x does not change",
+"wrong": [
+"it works only for models",
+"it deletes x"
+],
+"see": 2,
+"why": "Write <code>x = x.to(device)</code>."
+},
+{
+"q": "You see <code>CUDA out of memory</code>. What do you do first?",
+"right": "use a smaller batch",
+"wrong": [
+"use a bigger batch",
+"add a layer"
+],
+"see": 6,
+"why": "Try 64, then 32, then 16."
+}
 ]
 },
 "multilayer-perceptron::build::Split the dataset into training and validation": {
@@ -1349,6 +2169,38 @@ Object.assign(LESSONS, {
 "<code>rng = random.Random(seed)</code>, then <code>rng.shuffle(a_list)</code>.",
 "Make a dict: class → list of rows. Shuffle each list, then cut it at <code>int(len(rows) * part)</code>.",
 "Shuffle the two final lists before you write them."
+],
+"quiz": [
+{
+"q": "39% of the tumors are malignant. How many should be malignant in the validation part?",
+"right": "about 39%",
+"wrong": [
+"50%",
+"all of them"
+],
+"see": 2,
+"why": "This is a stratified split: cut each class separately."
+},
+{
+"q": "Why do you fix the seed?",
+"right": "to compare two networks on the same split",
+"wrong": [
+"to get a better score",
+"to hide the data"
+],
+"see": 3,
+"why": "The split is then always the same."
+},
+{
+"q": "Which values do you write in the two files?",
+"right": "the original ones",
+"wrong": [
+"the standardized ones",
+"only the mean"
+],
+"see": 4,
+"why": "The mean and the std are computed later, on the training part only."
+}
 ]
 },
 "multilayer-perceptron::build::Write feedforward and backpropagation": {
@@ -1394,6 +2246,38 @@ Object.assign(LESSONS, {
 "In <code>forward</code>: <code>self.A = [X]</code>, and add the output of each layer.",
 "<code>for i in reversed(range(len(self.W)))</code> goes from the last layer to the first.",
 "Make <code>dW = [None] * len(self.W)</code> first, then fill <code>dW[i]</code>. The order is then right."
+],
+"quiz": [
+{
+"q": "What must <code>forward</code> keep for <code>backward</code>?",
+"right": "the output of each layer",
+"wrong": [
+"only the last output",
+"the loss of each epoch"
+],
+"see": 0,
+"why": "Each gradient of W needs the input of its layer."
+},
+{
+"q": "Why do you use a list and a loop for the layers?",
+"right": "the user chooses how many layers there are",
+"wrong": [
+"a loop is faster than NumPy",
+"a list uses no memory"
+],
+"see": 1,
+"why": "And there are fewer mistakes than with W1, W2, W3."
+},
+{
+"q": "What do you do before you start the training?",
+"right": "the gradient check",
+"wrong": [
+"the learning curves",
+"the prediction program"
+],
+"see": 2,
+"why": "If the gradients are wrong, the training teaches you nothing."
+}
 ]
 },
 "multilayer-perceptron::build::Train with at least two hidden layers": {
@@ -1446,6 +2330,38 @@ Object.assign(LESSONS, {
 "<code>predict</code> can be a function defined inside <code>train_network</code>: it remembers <code>mean</code>, <code>std</code> and the network.",
 "<code>[4, 16, 16, 2]</code> with your Adam at 0.005 and batches of 32 is a good start.",
 "For your optimizer, <code>net.W + net.b</code> is one list with all the arrays, and <code>dW + db</code> is the list of the gradients in the same order."
+],
+"quiz": [
+{
+"q": "When do you compute the two losses that you print?",
+"right": "at the end of the epoch, on all the data",
+"wrong": [
+"after the first batch",
+"only after the last epoch"
+],
+"see": 0,
+"why": "For the training data and for the validation data."
+},
+{
+"q": "You forget to standardize the features. What do you see?",
+"right": "a very slow training",
+"wrong": [
+"a better network",
+"no change"
+],
+"see": 1,
+"why": "\"radius\" is far bigger than \"edge\", so one learning rate is not good for both."
+},
+{
+"q": "Why do you compare with a logistic regression?",
+"right": "to know if the network is useful",
+"wrong": [
+"because the subject forbids networks",
+"to choose the seed"
+],
+"see": 3,
+"why": "If a simple model is as good, you do not need a network."
+}
 ]
 },
 "multilayer-perceptron::build::Plot loss and accuracy curves": {
@@ -1491,6 +2407,38 @@ Object.assign(LESSONS, {
 "<code>epochs = range(1, len(history[&quot;loss&quot;]) + 1)</code>.",
 "A loop avoids writing everything two times: <code>for ax, key in zip(axes, [&quot;loss&quot;, &quot;accuracy&quot;])</code>.",
 "The best epoch: <code>history[&quot;val_loss&quot;].index(min(history[&quot;val_loss&quot;])) + 1</code>."
+],
+"quiz": [
+{
+"q": "Which lines are on each chart?",
+"right": "training and validation",
+"wrong": [
+"loss and accuracy",
+"weights and biases"
+],
+"see": 0,
+"why": "One chart for the loss, and one for the accuracy."
+},
+{
+"q": "What makes the charts easy to read?",
+"right": "the same color for \"training\" in both",
+"wrong": [
+"a new color for each epoch",
+"no legend"
+],
+"see": 1,
+"why": "And names on the axes."
+},
+{
+"q": "What do you do before you change something in the network?",
+"right": "say in one sentence what the curves show",
+"wrong": [
+"delete the old curves",
+"change three things at once"
+],
+"see": 3,
+"why": "Read first, and then change."
+}
 ]
 },
 "multilayer-perceptron::build::Save the network and predict from it": {
@@ -1542,6 +2490,38 @@ Object.assign(LESSONS, {
 "<code>[w.tolist() for w in model[&quot;W&quot;]]</code> for the lists of arrays, and <code>np.array(...)</code> in the other direction.",
 "In <code>evaluate</code>: standardize, then your forward loop, then softmax.",
 "<code>p = np.clip(P[:, 1], 1e-15, 1 - 1e-15)</code>."
+],
+"quiz": [
+{
+"q": "Why do you save the mean and the std of the training?",
+"right": "to prepare the new data in the same way",
+"wrong": [
+"to train again",
+"to make the file bigger"
+],
+"see": 0,
+"why": "The weights know only features that are prepared like this."
+},
+{
+"q": "Why do we keep p between 1e-15 and 1 − 1e-15?",
+"right": "log(0) is infinite",
+"wrong": [
+"the subject wants small numbers",
+"to round the result"
+],
+"see": 2,
+"why": "Protect the logarithm."
+},
+{
+"q": "Which mistake is the worst for a cancer?",
+"right": "a false negative",
+"wrong": [
+"a false positive",
+"they are the same"
+],
+"see": 3,
+"why": "The tumor is malignant, and the network says benign."
+}
 ]
 },
 "multilayer-perceptron::build::Rebuild the same network in PyTorch to compare": {
@@ -1587,6 +2567,38 @@ Object.assign(LESSONS, {
 "For each layer: <code>linear = nn.Linear(W.shape[0], W.shape[1])</code>, then copy inside <code>torch.no_grad()</code>.",
 "Remove the last ReLU: <code>nn.Sequential(*parts[:-1])</code>.",
 "In <code>compare</code>: <code>scores = model(torch.tensor(X).float())</code>, then <code>scores.detach().numpy()</code> for the difference."
+],
+"quiz": [
+{
+"q": "What do you do with your W before you put it in <code>nn.Linear</code>?",
+"right": "turn it around: <code>W.T</code>",
+"wrong": [
+"divide it by 2",
+"nothing"
+],
+"see": 1,
+"why": "PyTorch stores (neurons, inputs)."
+},
+{
+"q": "What do you compare first?",
+"right": "the scores, for the same weights",
+"wrong": [
+"two full trainings",
+"the time"
+],
+"see": 2,
+"why": "Then the loss, the gradients, and one step."
+},
+{
+"q": "The scores and the loss are the same, but the gradients are not. Where is the bug?",
+"right": "in your backward",
+"wrong": [
+"in your forward",
+"in PyTorch"
+],
+"see": 2,
+"why": "You do not need to look anywhere else."
+}
 ]
 }
 });

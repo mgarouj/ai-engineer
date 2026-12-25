@@ -136,7 +136,7 @@ const sentenceAt = (text, at) => {
   // A normal click works on text. On links, buttons and code, which have their own click, hold Option (Alt).
   addEventListener("click", (e) => {
     if (e.button || card?.contains(e.target)) return;
-    const busy = e.target.closest?.("a,button,summary,label,input,textarea,select");
+    const busy = e.target.closest?.("a,button:not([aria-disabled=true]),summary,label,input,textarea,select");
     if (busy && !e.altKey) return closeCard();
     if (!busy && !getSelection().isCollapsed && !card) return;
     const found = e.target.matches?.(".edit textarea") ? wordInEditor(e.target, e.clientX, e.clientY) : wordAt(e.clientX, e.clientY);

@@ -124,6 +124,25 @@ assert (im == keep).all(), "You changed the image that you received."
 - `image @ np.array([0.299, 0.587, 0.114])` multiplies and adds the three channels at once.
 - `image.astype(int) + amount`, then `np.clip(..., 0, 255)`, then `.astype(np.uint8)`.
 - `[::-1]` turns a list around. On the last axis: `image[:, :, ::-1]`.
+### quiz
+? What is `image[100, 120]`?
++ the pixel in row 100, column 120
+- the pixel in column 100, row 120
+- the first 100 pixels
+@ A photo is an array
+> The row comes first.
+? Why is HSV good to find the green parts of a photo?
++ the color is one number, separate from the light
+- it has more pixels
+- it has no dark colors
+@ HSV: the color in one number
+> In RGB, a dark green and a light green have very different numbers.
+? A `uint8` pixel is 250, and you add 10. What do you get?
++ 4
+- 260
+- an error
+@ The trap of uint8
+> After 255 it starts again from 0. Convert first, and use `np.clip`.
 
 ## OpenCV basics
 ### overview
@@ -247,6 +266,25 @@ assert not red[8:22, 33:39].any(), "The rectangle should be empty inside: only a
 - `if image is None: raise FileNotFoundError(f"cannot read {path}")`.
 - `image[y:y + height, x:x + width].copy()`.
 - `cv2.rectangle(copy, (x, y), (x + width, y + height), (255, 0, 0), 1)`.
+### quiz
+? The file does not exist. What does `cv2.imread` do?
++ it returns `None`, without an error
+- it stops with a clear error
+- it returns a black image
+@ Read a file
+> So test for `None` directly.
+? Your orange spots are blue on the screen. What did you forget?
++ to convert BGR to RGB
+- to resize the photo
+- to divide by 255
+@ BGR and RGB
+> OpenCV reads blue, green, red.
+? In which order does `cv2.resize` want the size?
++ (width, height)
+- (height, width)
+- (channels, width)
+@ x, y or row, column?
+> OpenCV functions use x, y. NumPy uses row, column.
 
 ## Resize and normalize
 ### overview
@@ -370,6 +408,25 @@ assert np.allclose(normalize(x, np.zeros(3), np.ones(3)), x), "normalize must us
 - `side = max(image.shape[:2])`, then `cv2.copyMakeBorder(image, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(0, 0, 0))`.
 - `images.mean(axis=(0, 1, 2))`.
 - Broadcasting does the rest: the last axis of the images has 3 values, like the mean.
+### quiz
+? You use images 2 times bigger in each direction. How many more pixels are there?
++ 4 times
+- 2 times
+- 8 times
+@ Resize
+> More details, but also more work.
+? A photo is 256 × 192, and the network wants a square. How do you keep the shape of the leaf?
++ add a border, then resize
+- resize directly to a square
+- turn the photo
+@ Do not crush the photo
+> You can also cut a square in the middle.
+? On which images do you compute the mean of each channel?
++ the training images only
+- the validation images only
+- all the images
+@ Normalize
+> It is the same rule as in dslr.
 
 ## Blur, mask and contours
 ### overview
@@ -509,6 +566,25 @@ assert leaf_box(np.zeros((9, 9), np.uint8)) is None, "For an empty mask, return 
 - The first lines of `leaf_mask` are in the course: blur, HSV, saturation, Otsu.
 - For the biggest zone: find the contours, take the biggest, make a mask of zeros, then `cv2.drawContours(new, [biggest], -1, 255, -1)`. The last −1 means "full".
 - `cv2.boundingRect(contour)` gives the four numbers.
+### quiz
+? Why do you blur a photo before you make a mask?
++ to remove the small noise
+- to make the colors stronger
+- to make the photo smaller
+@ Blur first
+> But with a size that is too big, the small spots disappear too.
+? What does Otsu do?
++ it finds a good limit for each photo
+- it draws the contour
+- it changes the colors
+@ A mask from the color
+> So you do not write a number that works for only one photo.
+? There are small black holes in the white leaf of your mask. What do you use?
++ close
+- open
+- blur with size 4
+@ Clean the mask
+> Open removes small white points. Close fills small black holes.
 
 ## Image as a tensor
 ### overview
@@ -627,3 +703,22 @@ assert (im == keep).all(), "You changed the image that you received."
 - `torch.from_numpy(image).permute(2, 0, 1).float() / 255`.
 - For the way back: `tensor.permute(1, 2, 0).numpy() * 255`, then `np.clip`, `.round()` and `.astype(np.uint8)`.
 - `torch.stack([to_tensor(i) for i in images])`.
+### quiz
+? Which order does PyTorch want for a batch?
++ batch, channels, height, width
+- batch, height, width, channels
+- height, width, channels, batch
+@ permute changes the order of the axes
+> You will see it written N, C, H, W.
+? Why is `reshape` wrong to move the channels first?
++ the shape is right, but the image is destroyed
+- it gives an error
+- it is too slow
+@ Never use reshape for this
+> `permute(2, 0, 1)` really moves the axes.
+? You have one photo with the shape (3, 32, 32). What does the model want?
++ (1, 3, 32, 32)
+- (3, 32, 32)
+- (32, 32, 3)
+@ Make a batch
+> The model always wants a batch: use `unsqueeze(0)`.

@@ -49,6 +49,38 @@ Object.assign(LESSONS, {
 "Use <code>while i &lt; len(pieces)</code>, because you sometimes move by 2.",
 "In <code>learn</code>, add <code>count</code> for each pair, not 1. <code>max(pairs, key=pairs.get)</code> returns the first one if two are equal.",
 "<code>cut</code> is a loop: <code>for pair in joins: pieces = join(pieces, pair)</code>."
+],
+"quiz": [
+{
+"q": "What does a tokenizer do with a rare word?",
+"right": "it cuts it into several pieces",
+"wrong": [
+"it removes it",
+"it stops with an error"
+],
+"see": 0,
+"why": "A frequent word is one piece. Nothing is unknown."
+},
+{
+"q": "Which pair does BPE join first?",
+"right": "the pair that comes most often",
+"wrong": [
+"the pair with the shortest letters",
+"the first pair of the text"
+],
+"see": 2,
+"why": "Then it counts again, and repeats."
+},
+{
+"q": "Are <code>&quot;yes&quot;</code> and <code>&quot; yes&quot;</code> the same token?",
+"right": "no, the space is a part of the token",
+"wrong": [
+"yes, always",
+"yes, if the model is big"
+],
+"see": 3,
+"why": "The space belongs to the start of a token."
+}
 ]
 },
 "Call Me Maybe::How language models work::Embeddings": {
@@ -103,6 +135,38 @@ Object.assign(LESSONS, {
 "Calculate the two lengths first. If one is 0, return 0.0.",
 "<code>sorted(others, key=lambda w: cosine(table[word], table[w]), reverse=True)[:k]</code>.",
 "For <code>analogy</code>, make the target vector with NumPy arrays, because lists cannot be subtracted."
+],
+"quiz": [
+{
+"q": "How does the model find the embedding of a token?",
+"right": "it takes one line of a table",
+"wrong": [
+"it computes the mean of its letters",
+"it asks the tokenizer"
+],
+"see": 0,
+"why": "There is no calculation. The numbers of the table are weights."
+},
+{
+"q": "Two embeddings have a cosine near 1. What does it mean?",
+"right": "they are used in the same way",
+"wrong": [
+"they have the same number of letters",
+"they are opposites, always"
+],
+"see": 1,
+"why": "Near means \"used in the same places\"."
+},
+{
+"q": "Why can \"awful\" be near happy words?",
+"right": "they are used in the same places of a sentence",
+"wrong": [
+"the table is broken",
+"they have the same meaning"
+],
+"see": 1,
+"why": "Even opposite words can be near each other."
+}
 ]
 },
 "Call Me Maybe::How language models work::Positional encoding": {
@@ -154,6 +218,38 @@ Object.assign(LESSONS, {
 "A loop on <code>range(d // 2)</code>: calculate <code>speed</code>, then append the sin and the cos.",
 "<code>np.array([encode_position(p, d) for p in range(len(x))])</code> gives a table of the same shape as <code>x</code>.",
 "<code>sorted(a) == sorted(b)</code>."
+],
+"quiz": [
+{
+"q": "What is lost without positions?",
+"right": "the order of the words",
+"wrong": [
+"the meaning of each word",
+"the number of tokens"
+],
+"see": 0,
+"why": "Attention sees a set of tokens, without order."
+},
+{
+"q": "What is the limit of a learned table of positions?",
+"right": "there is no line after the end of the table",
+"wrong": [
+"it works only in English",
+"it needs sine and cosine"
+],
+"see": 1,
+"why": "So the text cannot be longer than the table."
+},
+{
+"q": "What does RoPE do?",
+"right": "it turns the vectors by an angle that depends on the position",
+"wrong": [
+"it removes the positions",
+"it cuts the text into lines"
+],
+"see": 3,
+"why": "Then attention depends on the distance between two tokens."
+}
 ]
 },
 "Call Me Maybe::How language models work::Attention": {
@@ -205,6 +301,38 @@ Object.assign(LESSONS, {
 "<code>z - z.max(axis=-1, keepdims=True)</code> does not change the result, but it avoids infinity.",
 "<code>np.triu(np.ones((n, n), bool), 1)</code> is True for the future.",
 "<code>scores = np.where(future, -np.inf, scores)</code>."
+],
+"quiz": [
+{
+"q": "What are the three steps of attention?",
+"right": "score, softmax, mix",
+"wrong": [
+"cut, sort, join",
+"add, divide, round"
+],
+"see": 1,
+"why": "The scores become weights with a sum of 1, and then you mix the vectors."
+},
+{
+"q": "What does the causal mask forbid?",
+"right": "to look at the future tokens",
+"wrong": [
+"to look at the first token",
+"to use long texts"
+],
+"see": 2,
+"why": "The model must guess the next token, so it cannot see it."
+},
+{
+"q": "What changes for the word \"bank\" after attention?",
+"right": "its vector depends on the sentence",
+"wrong": [
+"it becomes another token",
+"nothing changes"
+],
+"see": 0,
+"why": "The embedding alone is the same in each sentence."
+}
 ]
 },
 "Call Me Maybe::How language models work::Queries, keys and values": {
@@ -259,6 +387,38 @@ Object.assign(LESSONS, {
 "<code>d = K.shape[-1]</code>.",
 "<code>if mask is not None: scores = np.where(mask, scores, -np.inf)</code>.",
 "In <code>look_up</code>, make a table with one line: <code>question[None, :]</code>. Then take line 0 of the result."
+],
+"quiz": [
+{
+"q": "In the library, what is the key?",
+"right": "the label on the back of the book",
+"wrong": [
+"your question",
+"the pages of the book"
+],
+"see": 0,
+"why": "The query is your question, and the value is the content."
+},
+{
+"q": "Q and K have the shape (5, 8). What is the shape of <code>Q @ K.T</code>?",
+"right": "(5, 5)",
+"wrong": [
+"(8, 8)",
+"(5, 8)"
+],
+"see": 1,
+"why": "One score for each pair of tokens."
+},
+{
+"q": "A text is 2 times longer. How many more scores are there?",
+"right": "4 times",
+"wrong": [
+"2 times",
+"the same number"
+],
+"see": 3,
+"why": "For n tokens there are n × n scores."
+}
 ]
 },
 "Call Me Maybe::How language models work::Multi-head attention": {
@@ -313,6 +473,38 @@ Object.assign(LESSONS, {
 "<code>n, size = x.shape</code>, then <code>x.reshape(n, heads, size // heads).transpose(1, 0, 2)</code>.",
 "<code>h.transpose(1, 0, 2).reshape(n, -1)</code>.",
 "With 3 axes, <code>q @ k.transpose(0, 2, 1)</code> does all the heads at once."
+],
+"quiz": [
+{
+"q": "There are 64 numbers per token and 4 heads. How many numbers does each head use?",
+"right": "16",
+"wrong": [
+"64",
+"4"
+],
+"see": 0,
+"why": "64 / 4 = 16. So the price is almost the same as one big attention."
+},
+{
+"q": "Why do we use several heads?",
+"right": "each one can look at something else",
+"wrong": [
+"one head cannot use softmax",
+"to have a shorter text"
+],
+"see": 0,
+"why": "One attention gives only one point of view."
+},
+{
+"q": "Who chooses the job of each head?",
+"right": "nobody, the training finds it",
+"wrong": [
+"the developer",
+"the tokenizer"
+],
+"see": 1,
+"why": "Often you cannot explain in words what a head does."
+}
 ]
 },
 "Call Me Maybe::How language models work::Transformer block": {
@@ -364,6 +556,38 @@ Object.assign(LESSONS, {
 "<code>x.mean(axis=1, keepdims=True)</code> and <code>x.var(axis=1, keepdims=True)</code>.",
 "Two lines for <code>run_block</code>: <code>x = x + attention(layer_norm(x))</code>, then the same with <code>mlp</code>.",
 "One block: <code>4 * size**2 + (4 * size**2 + 4 * size) + (4 * size**2 + size) + 4 * size</code>."
+],
+"quiz": [
+{
+"q": "What are the two main parts of a block?",
+"right": "attention and a small network",
+"wrong": [
+"a tokenizer and a softmax",
+"a convolution and a pooling"
+],
+"see": 0,
+"why": "The tokens exchange information, then each token thinks alone."
+},
+{
+"q": "What is the <code>x +</code> in <code>x = x + attention(...)</code>?",
+"right": "a residual connection",
+"wrong": [
+"the bias",
+"the learning rate"
+],
+"see": 0,
+"why": "The information and the gradient go straight through all the blocks."
+},
+{
+"q": "What does the last linear layer give?",
+"right": "one score for each token of the vocabulary",
+"wrong": [
+"one score for each block",
+"the text of the answer"
+],
+"see": 1,
+"why": "These scores are the logits."
+}
 ]
 },
 "Call Me Maybe::How language models work::Context window": {
@@ -409,6 +633,38 @@ Object.assign(LESSONS, {
 "Separate the system message first: <code>system = messages[:1] if messages and messages[0][&quot;role&quot;] == &quot;system&quot; else []</code>.",
 "<code>for m in reversed(rest)</code>, with a <code>break</code> when it does not fit.",
 "If nothing was kept but there were messages, the last one did not fit."
+],
+"quiz": [
+{
+"q": "What must fit in the context window?",
+"right": "the prompt and the answer",
+"wrong": [
+"only the prompt",
+"only the answer"
+],
+"see": 0,
+"why": "What is outside does not exist for the model."
+},
+{
+"q": "How does a chat model know your old messages?",
+"right": "your program sends them again each time",
+"wrong": [
+"the model saves them in its weights",
+"the tokenizer keeps them"
+],
+"see": 1,
+"why": "The model has no memory of your conversation."
+},
+{
+"q": "The window is almost full with the prompt. What happens to the answer?",
+"right": "it is cut",
+"wrong": [
+"it is better",
+"it is written in smaller letters"
+],
+"see": 3,
+"why": "Keep room for it. A cut answer is a broken JSON."
+}
 ]
 },
 "Call Me Maybe::How language models work::Pretraining and instruction tuning": {
@@ -460,6 +716,38 @@ Object.assign(LESSONS, {
 "<code>ids[max(0, i - size):i]</code> gives the tokens before position <code>i</code>.",
 "The loss is the mean of <code>-math.log(p)</code>.",
 "<code>[-100] * len(prompt) + answer</code>."
+],
+"quiz": [
+{
+"q": "Who writes the labels for pretraining?",
+"right": "nobody, the next token is the target",
+"wrong": [
+"people, for each sentence",
+"the user"
+],
+"see": 0,
+"why": "One sentence gives many exercises."
+},
+{
+"q": "You ask a base model a question. What can it do?",
+"right": "continue with another question",
+"wrong": [
+"always give a good answer",
+"refuse to write"
+],
+"see": 1,
+"why": "It only continues texts. Instruction tuning teaches it to answer."
+},
+{
+"q": "You want a model that follows your orders. Which name do you look for?",
+"right": "instruct",
+"wrong": [
+"base",
+"7B"
+],
+"see": 3,
+"why": "\"chat\" and \"it\" are also used. 7B is only the size."
+}
 ]
 },
 "Call Me Maybe::How language models work::Hallucination": {
@@ -505,6 +793,38 @@ Object.assign(LESSONS, {
 "<code>&quot; &quot;.join(text.lower().split())</code> removes the capitals and the extra spaces.",
 "Cut the answer into sentences with <code>re.split(r&quot;[.!?]+\\s*&quot;, answer)</code>, and into words with <code>re.findall(r&quot;\\w+&quot;, sentence)</code>. Skip the first word.",
 "Make a set with the words of the source: <code>set(re.findall(r&quot;\\w+&quot;, source.lower()))</code>."
+],
+"quiz": [
+{
+"q": "Why does a model invent an answer?",
+"right": "it writes the most probable next token",
+"wrong": [
+"it wants to lie",
+"its memory is full"
+],
+"see": 1,
+"why": "\"Probable\" and \"true\" are not the same thing."
+},
+{
+"q": "What helps against hallucination?",
+"right": "give the facts, and allow \"I do not know\"",
+"wrong": [
+"ask the question in capital letters",
+"use a higher temperature"
+],
+"see": 2,
+"why": "And check the result with code when you can."
+},
+{
+"q": "You force the model to write valid JSON. What can still be wrong?",
+"right": "the content",
+"wrong": [
+"the brackets",
+"nothing"
+],
+"see": 3,
+"why": "The shape is always right, but a value can be false."
+}
 ]
 },
 "Call Me Maybe::Generating text::Logits": {
@@ -556,6 +876,38 @@ Object.assign(LESSONS, {
 "<code>e = np.exp(z - z.max())</code>, and <code>np.exp(-np.inf)</code> is 0.",
 "<code>np.argsort(-p)[:k]</code> gives the places of the k best.",
 "<code>new = np.array(logits, dtype=float)</code> makes a copy with decimals."
+],
+"quiz": [
+{
+"q": "Which line of the logits do you use to continue the text?",
+"right": "the last one",
+"wrong": [
+"the first one",
+"the mean of all the lines"
+],
+"see": 0,
+"why": "<code>logits[0, -1]</code> has the scores of the next token."
+},
+{
+"q": "How do you forbid a token?",
+"right": "put its logit to −∞",
+"wrong": [
+"put its logit to 0",
+"remove it from the prompt"
+],
+"see": 2,
+"why": "After softmax, its probability is exactly 0."
+},
+{
+"q": "What does softmax do with the logits?",
+"right": "it makes probabilities with a sum of 1",
+"wrong": [
+"it chooses the token",
+"it sorts them"
+],
+"see": 1,
+"why": "A logit can be negative or bigger than 1. A probability cannot."
+}
 ]
 },
 "Call Me Maybe::Generating text::Greedy decoding": {
@@ -610,6 +962,38 @@ Object.assign(LESSONS, {
 "<code>new = max(range(len(scores)), key=lambda i: scores[i])</code>.",
 "For <code>beam</code>, start with <code>texts = [([], 1.0)]</code>. The last word is <code>words[-1]</code>, or <code>start</code> if the list is empty.",
 "At each step, make all the longer texts, sort by probability, and keep <code>[:width]</code>."
+],
+"quiz": [
+{
+"q": "Which token does greedy decoding take?",
+"right": "always the one with the best score",
+"wrong": [
+"one at random",
+"the shortest one"
+],
+"see": 0,
+"why": "So the same question always gives the same answer."
+},
+{
+"q": "For which work is greedy a good choice?",
+"right": "function calls and JSON",
+"wrong": [
+"funny stories",
+"a list of new ideas"
+],
+"see": 1,
+"why": "It is easy to test, because the result is always the same."
+},
+{
+"q": "Why can greedy miss the best sentence?",
+"right": "it takes the best token now, and does not look further",
+"wrong": [
+"it is too slow",
+"it knows only short words"
+],
+"see": 2,
+"why": "A smaller first choice can lead to a better full sentence."
+}
 ]
 },
 "Call Me Maybe::Generating text::Temperature, top-k, top-p": {
@@ -661,6 +1045,38 @@ Object.assign(LESSONS, {
 "<code>order = np.argsort(-p)</code> gives the places from the best to the worst.",
 "For top-p: <code>sums = np.cumsum(p[order])</code>, <code>keep = order[sums - p[order] &lt; limit - 1e-9]</code>. Then <code>q = np.zeros(len(p)); q[keep] = p[keep]</code>.",
 "<code>draw</code> can be a loop, or <code>np.searchsorted(np.cumsum(p), r, side=&quot;right&quot;)</code>."
+],
+"quiz": [
+{
+"q": "What does a temperature near 0 do?",
+"right": "almost the same as greedy",
+"wrong": [
+"all the tokens become equal",
+"the text becomes strange"
+],
+"see": 0,
+"why": "The best tokens become much stronger."
+},
+{
+"q": "What does top-p keep?",
+"right": "the best tokens until their sum reaches p",
+"wrong": [
+"exactly p tokens",
+"the tokens that start with p"
+],
+"see": 1,
+"why": "If the model is sure, it keeps only 1 or 2 tokens."
+},
+{
+"q": "You want the arguments of a function as JSON. Which setting do you use?",
+"right": "greedy",
+"wrong": [
+"T = 1 with top-p 0.9",
+"T = 2"
+],
+"see": 3,
+"why": "You do not want variety here."
+}
 ]
 },
 "Call Me Maybe::Generating text::Stop tokens": {
@@ -709,6 +1125,38 @@ Object.assign(LESSONS, {
 "A loop <code>for _ in range(limit)</code>, with a <code>return</code> inside. After the loop: <code>return decode(ids), &quot;length&quot;</code>.",
 "First test the end token, then add the token, then look for the stop texts.",
 "<code>places = [text.find(s) for s in stops if s in text]</code>."
+],
+"quiz": [
+{
+"q": "What happens if you do not stop at the end token?",
+"right": "the model continues with text that has no sense",
+"wrong": [
+"the model stops alone",
+"the answer is deleted"
+],
+"see": 0,
+"why": "In the training, nothing came after it."
+},
+{
+"q": "<code>finish_reason</code> is <code>&quot;length&quot;</code>. What does it mean?",
+"right": "the answer is cut",
+"wrong": [
+"the answer is complete",
+"the prompt was empty"
+],
+"see": 1,
+"why": "<code>max_new_tokens</code> was reached. <code>&quot;stop&quot;</code> means complete."
+},
+{
+"q": "Where do you look for a stop text like <code>&quot;END&quot;</code>?",
+"right": "in the full new text",
+"wrong": [
+"in each token alone",
+"in the prompt"
+],
+"see": 2,
+"why": "It can be in two tokens: <code>&quot;E&quot;</code> and <code>&quot;ND&quot;</code>."
+}
 ]
 },
 "Call Me Maybe::Generating text::Finite-state machine": {
@@ -760,6 +1208,38 @@ Object.assign(LESSONS, {
 "<code>rules.get(state, {})</code> avoids the KeyError.",
 "<code>read_string</code> has 4 states: start, inside, escape, end.",
 "In the state <code>escape</code>, a good sign goes back to <code>inside</code>. The end of the text in <code>escape</code> is \"not finished\"."
+],
+"quiz": [
+{
+"q": "There is no rule for this sign in this state. What does it mean?",
+"right": "the text is wrong",
+"wrong": [
+"the machine starts again",
+"the sign is ignored"
+],
+"see": 0,
+"why": "Each new sign must have a rule that gives the next state."
+},
+{
+"q": "In a machine for numbers, what is <code>3.</code>?",
+"right": "not finished",
+"wrong": [
+"complete",
+"wrong"
+],
+"see": 1,
+"why": "Nothing is wrong, but a digit is missing."
+},
+{
+"q": "Why do you need a stack for JSON?",
+"right": "objects can be inside objects",
+"wrong": [
+"JSON has too many letters",
+"a machine cannot read quotes"
+],
+"see": 2,
+"why": "A machine with fixed states cannot count without a limit."
+}
 ]
 },
 "Call Me Maybe::Generating text::Constrained decoding": {
@@ -817,6 +1297,38 @@ Object.assign(LESSONS, {
 "<code>[i for i, t in enumerate(vocabulary) if t and state(text + t) != &quot;wrong&quot;]</code>.",
 "<code>best = max(places, key=lambda i: scores[i])</code>.",
 "Test <code>state(text) == &quot;complete&quot;</code> after each new token, inside the loop. After the loop, raise the error."
+],
+"quiz": [
+{
+"q": "What do you do before each choice?",
+"right": "forbid every token that breaks the format",
+"wrong": [
+"ask the model to be careful",
+"write the prompt again"
+],
+"see": 1,
+"why": "Put their logits to −∞, then take the best one."
+},
+{
+"q": "When is a token allowed?",
+"right": "when <code>text + token</code> is still the start of a good answer",
+"wrong": [
+"when it is a letter",
+"when its score is positive"
+],
+"see": 2,
+"why": "Test the full token, not only its first letter."
+},
+{
+"q": "The right answer is not in your list of allowed answers. What does the model give?",
+"right": "a wrong answer in the right form",
+"wrong": [
+"the right answer",
+"nothing"
+],
+"see": 2,
+"why": "The constraint decides the form, and not the truth."
+}
 ]
 },
 "Call Me Maybe::Using models::Hugging Face Transformers": {
@@ -885,6 +1397,38 @@ Object.assign(LESSONS, {
 {
 "h": "<ol start=\"3\"><li>Print <code>text</code> too. You will see the special tokens of this model: they are not the same as those of <code>tiny</code>.</li></ol><p>Your 42 subject can demand another model or forbid some functions of this library. Read it first.</p>"
 }
+],
+"quiz": [
+{
+"q": "Where do you take the tokenizer from?",
+"right": "the same name as the model",
+"wrong": [
+"any other model",
+"your own list of words"
+],
+"see": 0,
+"why": "A model with another tokenizer gives nonsense."
+},
+{
+"q": "What is in the result of <code>generate</code>?",
+"right": "the prompt and the answer",
+"wrong": [
+"only the answer",
+"only the scores"
+],
+"see": 1,
+"why": "Cut the prompt to get only the answer."
+},
+{
+"q": "A model has 7 billion weights in 16 bits. How much memory does it need?",
+"right": "about 14 GB",
+"wrong": [
+"about 7 GB",
+"about 112 GB"
+],
+"see": 2,
+"why": "16 bits are 2 bytes, so 7 × 2 = 14."
+}
 ]
 },
 "Call Me Maybe::Using models::System, user and assistant messages": {
@@ -936,6 +1480,38 @@ Object.assign(LESSONS, {
 "<code>re.sub(r&quot;&lt;\\|\\w+\\|&gt;&quot;, &quot;&quot;, text)</code>.",
 "Call the model with <code>self.messages + [new]</code>. Add the two messages to the list only after the answer.",
 "<code>reset</code> can be <code>self.messages = self.messages[:1]</code>."
+],
+"quiz": [
+{
+"q": "What does the chat template do?",
+"right": "it changes the list of messages into one text",
+"wrong": [
+"it chooses the best answer",
+"it translates the messages"
+],
+"see": 1,
+"why": "It adds the special tokens of this model."
+},
+{
+"q": "How do you continue a conversation?",
+"right": "send all the messages again, with the new one",
+"wrong": [
+"send only the new question",
+"load the model again"
+],
+"see": 2,
+"why": "The model does not remember."
+},
+{
+"q": "Can you put a password in the system message?",
+"right": "no, a user can make the model show it",
+"wrong": [
+"yes, it is hidden",
+"yes, if the message is long"
+],
+"see": 3,
+"why": "The system message is stronger, but it is not a wall."
+}
 ]
 },
 "Call Me Maybe::Using models::Prompt engineering": {
@@ -987,6 +1563,38 @@ Object.assign(LESSONS, {
 "<code>lines = [goal] + [f&quot;- {r}&quot; for r in rules] + [...]</code>, then <code>&quot;\\n&quot;.join(lines)</code>.",
 "<code>answer.strip().lower() == right.strip().lower()</code>.",
 "<code>max(prompts, key=lambda n: (score(...), -length))</code>: Python compares the first value, then the second."
+],
+"quiz": [
+{
+"q": "Which order is the clearest?",
+"right": "Maximum 50 words.",
+"wrong": [
+"Do not be too long.",
+"Write a good text."
+],
+"see": 1,
+"why": "Say exactly what you want."
+},
+{
+"q": "Why do you put the text of the user between tags?",
+"right": "so the model does not mix it with your rules",
+"wrong": [
+"to make it shorter",
+"to hide it from the model"
+],
+"see": 0,
+"why": "The tags show where it starts and ends."
+},
+{
+"q": "How do you know that a prompt is better?",
+"right": "test both on the same list of examples",
+"wrong": [
+"it is longer",
+"one answer looks nicer"
+],
+"see": 3,
+"why": "Change one thing, then count."
+}
 ]
 },
 "Call Me Maybe::Using models::Few-shot examples": {
@@ -1041,6 +1649,38 @@ Object.assign(LESSONS, {
 "Make a dict label → list of examples. A dict keeps the order of the first appearance.",
 "Then go round after round: <code>for i in range(longest): for group in groups.values(): if i &lt; len(group): …</code>.",
 "<code>{t.strip().lower() for t, _ in test}</code> is the set of the forbidden texts."
+],
+"quiz": [
+{
+"q": "What do the examples in a prompt change?",
+"right": "only the text that the model sees",
+"wrong": [
+"the weights of the model",
+"the tokenizer"
+],
+"see": 0,
+"why": "The model sees the pattern and continues it."
+},
+{
+"q": "All your examples have the label \"up\". What is the risk?",
+"right": "the model always says \"up\"",
+"wrong": [
+"the model refuses to answer",
+"there is no risk"
+],
+"see": 2,
+"why": "Every kind of answer must be there."
+},
+{
+"q": "Can you put your test examples in the prompt?",
+"right": "no, it would be cheating",
+"wrong": [
+"yes, it is the best way",
+"yes, but only two"
+],
+"see": 2,
+"why": "Then your score says nothing about new questions."
+}
 ]
 },
 "Call Me Maybe::Using models::JSON Schema": {
@@ -1092,6 +1732,38 @@ Object.assign(LESSONS, {
 "Make a function <code>has_type(value, name)</code>. Test the booleans first: <code>isinstance(value, bool)</code>.",
 "The function calls itself: <code>errors(value[key], sub_schema, f&quot;{place}.{key}&quot;)</code> for a key, and <code>f&quot;{place}[{i}]&quot;</code> for an element.",
 "Collect all the errors in a list with <code>extend</code>, and return it at the end."
+],
+"quiz": [
+{
+"q": "Which text is valid JSON?",
+"right": "<code>{&quot;a&quot;: true}</code>",
+"wrong": [
+"<code>{&#x27;a&#x27;: 1}</code>",
+"<code>{&quot;a&quot;: 1,}</code>"
+],
+"see": 0,
+"why": "Only double quotes, and no comma at the end."
+},
+{
+"q": "You forget the list <code>required</code>. What happens?",
+"right": "every key is optional",
+"wrong": [
+"every key is required",
+"the schema is refused"
+],
+"see": 1,
+"why": "Write the keys that must be there."
+},
+{
+"q": "Who reads the <code>description</code> of a key?",
+"right": "the model, to know which value to put",
+"wrong": [
+"only the JSON parser",
+"nobody"
+],
+"see": 2,
+"why": "\"City name, without the country\" is better than \"city\"."
+}
 ]
 },
 "Call Me Maybe::Using models::Pydantic": {
@@ -1146,6 +1818,38 @@ Object.assign(LESSONS, {
 "<code>type: Literal[&quot;number&quot;, &quot;integer&quot;, &quot;string&quot;, &quot;boolean&quot;]</code>.",
 "<code>name: str = Field(pattern=r&quot;^[a-z_][a-z0-9_]*$&quot;)</code>.",
 "<code>items = [Function.model_validate(x) for x in json.loads(text)]</code>. Compare the number of different names with <code>len(items)</code>."
+],
+"quiz": [
+{
+"q": "What does <code>ge=1</code> mean?",
+"right": "greater or equal to 1",
+"wrong": [
+"exactly 1",
+"smaller than 1"
+],
+"see": 0,
+"why": "And <code>le</code> is \"less or equal\"."
+},
+{
+"q": "What does Pydantic do by default with <code>&quot;3&quot;</code> for an <code>int</code>?",
+"right": "it converts it to 3",
+"wrong": [
+"it raises an error",
+"it keeps the text"
+],
+"see": 2,
+"why": "Use <code>strict=True</code> if the text must be refused."
+},
+{
+"q": "What do you get from one class?",
+"right": "the check of the data and the JSON Schema",
+"wrong": [
+"a trained model",
+"a database"
+],
+"see": 1,
+"why": "You write the description only one time."
+}
 ]
 },
 "Call Me Maybe::Using models::Function calling": {
@@ -1191,6 +1895,38 @@ Object.assign(LESSONS, {
 "<code>inspect.signature(function).parameters</code> gives the arguments. Each one has <code>.annotation</code> and <code>.default</code> (<code>inspect.Parameter.empty</code> if there is none). <code>inspect.getdoc(function)</code> cleans the docstring.",
 "Test <code>bool</code> before the numbers: <code>type(value) is bool</code>.",
 "<code>json.JSONDecoder().raw_decode(text, i)</code> reads one JSON value that starts at place <code>i</code>, and ignores the text after it. Try it at each <code>{</code>."
+],
+"quiz": [
+{
+"q": "Who runs the function?",
+"right": "your code",
+"wrong": [
+"the model",
+"the tokenizer"
+],
+"see": 0,
+"why": "The model only writes the name and the arguments. Your code decides."
+},
+{
+"q": "The function raises an error. What do you do?",
+"right": "catch it, and send the message to the model",
+"wrong": [
+"stop the program",
+"hide it, and invent a result"
+],
+"see": 1,
+"why": "Then the model can try again or explain."
+},
+{
+"q": "Why do you never use <code>eval</code> on the answer?",
+"right": "the model could write any code",
+"wrong": [
+"it is too slow",
+"it cannot read numbers"
+],
+"see": 2,
+"why": "Read JSON, and look for the name in your own dict."
+}
 ]
 },
 "Call Me Maybe::Using models::Quantization": {
@@ -1252,6 +1988,38 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>It downloads about 520 MB, and the original file has 1.5 GB. Ask a few questions, and write <code>/bye</code> to leave.</p><ol start=\"3\"><li>Compare with a bigger one: <code>ollama run qwen3:4b</code> (2.5 GB). Ask the same questions. Which errors disappear?</li></ol><p><strong>Good to know:</strong> Ollama does not let you change the logits. For constrained decoding with your own code, you need Transformers.</p>"
+}
+],
+"quiz": [
+{
+"q": "What do we save in place of the real number?",
+"right": "a small integer, with a scale for the group",
+"wrong": [
+"the square of the number",
+"only its sign"
+],
+"see": 0,
+"why": "<code>real number ≈ integer × scale</code>."
+},
+{
+"q": "One weight of the group is very big. What is the problem?",
+"right": "the small weights lose their details",
+"wrong": [
+"the file becomes bigger",
+"the group is deleted"
+],
+"see": 0,
+"why": "The scale is big. So we use one scale for each small group."
+},
+{
+"q": "How do you choose the number of bits?",
+"right": "measure your own task",
+"wrong": [
+"always take 2 bits",
+"take the same as your friend"
+],
+"see": 1,
+"why": "The model is good until some point, and then it falls."
 }
 ]
 },
@@ -1315,6 +2083,38 @@ Object.assign(LESSONS, {
 {
 "h": "<p>You should see that much less than 5% of the weights are trained. You can do this part on a processor. For the training itself, use Colab or Kaggle.</p>"
 }
+],
+"quiz": [
+{
+"q": "Which weights learn with LoRA?",
+"right": "only the two small tables",
+"wrong": [
+"all the weights",
+"only the embeddings"
+],
+"see": 0,
+"why": "The big table is frozen."
+},
+{
+"q": "Why does B start with zeros?",
+"right": "so that nothing changes at the start",
+"wrong": [
+"to save memory",
+"because zeros learn faster"
+],
+"see": 0,
+"why": "<code>x A B</code> is 0, so the output is the one of the old model."
+},
+{
+"q": "Your model does not know the facts of your company. What do you try before fine-tuning?",
+"right": "RAG",
+"wrong": [
+"a bigger rank",
+"a smaller learning rate"
+],
+"see": 2,
+"why": "Fine-tuning is good for behaviour, and not very good for facts."
+}
 ]
 },
 "Call Me Maybe::build::Load the small model and read its logits": {
@@ -1364,6 +2164,38 @@ Object.assign(LESSONS, {
 "real": [
 {
 "h": "<p><strong>What changes with the real model of your subject:</strong></p><div class=\"scroll\"><table><tr><th></th><th><code>tiny</code>, in this page</th><th>a real small model</th></tr><tr><td>vocabulary</td><td>some hundreds of tokens</td><td>more than 100,000</td></tr><tr><td>one step</td><td>very fast</td><td>much slower on a processor</td></tr><tr><td>a word</td><td>often one token</td><td>often several tokens</td></tr><tr><td>spaces</td><td>easy to see</td><td>inside the token: <code>Ġhello</code> or <code>▁hello</code></td></tr></table></div><ul><li>With a big vocabulary, a Python loop over all the tokens at each step is too slow. Calculate the list of allowed tokens <strong>one time</strong> for each state, and keep it.</li><li>One token can contain several characters of the JSON, like <code>&quot;:</code> or <code>&quot;}</code>. Test the whole text of the token, not only its first character.</li><li>Try your program with the real model early, on the first day. Do not wait for the end.</li></ul>"
+}
+],
+"quiz": [
+{
+"q": "This page and your subject are different. What do you follow?",
+"right": "the subject",
+"wrong": [
+"this page",
+"the shorter one"
+],
+"see": 0,
+"why": "Read it two times, and write down what is allowed."
+},
+{
+"q": "When do you load the model?",
+"right": "one time, at the start",
+"wrong": [
+"for each request",
+"for each token"
+],
+"see": 0,
+"why": "Loading takes seconds."
+},
+{
+"q": "You choose a new token. What is the clean way to add it?",
+"right": "append its number to the list of ids",
+"wrong": [
+"encode the full text again",
+"replace the last token"
+],
+"see": 2,
+"why": "If you encode again, the tokens can change."
 }
 ]
 },
@@ -1416,6 +2248,38 @@ Object.assign(LESSONS, {
 "Write a function <code>problem_of(f, names)</code> that returns a message or None. Then the loop of <code>load</code> is short.",
 "Before <code>f.get(...)</code>, test <code>isinstance(f, dict)</code>. And test that a type is a text before you look for it in a set: a list cannot be in a set.",
 "<code>call_schema</code> has two levels. The two objects need <code>&quot;required&quot;</code> and <code>&quot;additionalProperties&quot;: False</code>."
+],
+"quiz": [
+{
+"q": "Why is <code>if name == &quot;add_numbers&quot;</code> wrong in your program?",
+"right": "the file can contain other functions",
+"wrong": [
+"Python cannot compare texts",
+"the name is too long"
+],
+"see": 2,
+"why": "The definitions are data."
+},
+{
+"q": "The file of the functions does not exist. What does your program do?",
+"right": "it says clearly what is wrong",
+"wrong": [
+"it shows a long Python error",
+"it invents some functions"
+],
+"see": 1,
+"why": "The correction can use other files than yours."
+},
+{
+"q": "Two functions are similar. What must their descriptions say?",
+"right": "the difference between them",
+"wrong": [
+"the same words",
+"nothing, the name is enough"
+],
+"see": 3,
+"why": "The model chooses with the descriptions."
+}
 ]
 },
 "Call Me Maybe::build::Block every token that breaks the JSON": {
@@ -1473,6 +2337,38 @@ Object.assign(LESSONS, {
 "For the boolean: use the function <code>compare</code> of the course with <code>true</code> and with <code>false</code>.",
 "For one function, go through its parts with a place <code>i</code>. If a part says \"wrong\" or \"not finished\", return it. At the end, the text must be finished too: <code>i == len(text)</code>.",
 "For all the functions, collect the states in a set. If \"complete\" is in it, return this. Then \"not finished\". Else \"wrong\"."
+],
+"quiz": [
+{
+"q": "What is a \"hole\" in the form?",
+"right": "a place where the type decides what is allowed",
+"wrong": [
+"a space in the text",
+"a missing function"
+],
+"see": 0,
+"why": "In a fixed part, only one text is right."
+},
+{
+"q": "Only one text is possible now. What is the fastest way?",
+"right": "add it yourself, without the model",
+"wrong": [
+"ask the model for each token",
+"start again"
+],
+"see": 2,
+"why": "The result is the same."
+},
+{
+"q": "The vocabulary has 150,000 tokens. How do you go faster with greedy decoding?",
+"right": "try the best tokens first, and stop at the first allowed one",
+"wrong": [
+"test only the first 100 tokens",
+"make the prompt longer"
+],
+"see": 3,
+"why": "The result is the same as if you test all of them."
+}
 ]
 },
 "Call Me Maybe::build::Pick the right function for each request": {
@@ -1524,6 +2420,38 @@ Object.assign(LESSONS, {
 "Keep a list <code>possible</code> with the names that start with the text. After each token, make it shorter.",
 "<code>forms = {n: n + &#x27;&quot;, &quot;arguments&quot;: {&#x27; for n in names}</code>, and compare with <code>form.startswith(text + token)</code>.",
 "The empty token is a trap: <code>text + &quot;&quot;</code> is always allowed. Skip it."
+],
+"quiz": [
+{
+"q": "When is the name of the function finished?",
+"right": "when the closing quote comes",
+"wrong": [
+"when it is the name of one function",
+"after one token"
+],
+"see": 1,
+"why": "<code>get_weather</code> can still become <code>get_weather_now</code>."
+},
+{
+"q": "The request is \"Tell me a joke\", and no function is right. What does the rule do?",
+"right": "it still forces a name",
+"wrong": [
+"it stops the program",
+"it writes the joke"
+],
+"see": 2,
+"why": "The JSON is perfect, and the choice has no sense. You must know this problem."
+},
+{
+"q": "The model takes the wrong function. What do you improve first?",
+"right": "the descriptions",
+"wrong": [
+"the size of the output file",
+"the number of tokens"
+],
+"see": 3,
+"why": "Then test again on all your requests."
+}
 ]
 },
 "Call Me Maybe::build::Extract arguments with the right types": {
@@ -1575,6 +2503,38 @@ Object.assign(LESSONS, {
 "Go through the tokens from the best to the worst: <code>for i in np.argsort(-scores(...))</code>. Take the first one that is allowed.",
 "Save the raw value with its space. Remove the space only when you test it: <code>raw[1:] if raw.startswith(&quot; &quot;) else raw</code>.",
 "For the text, use the loop of the solved exercise on the full value after each token."
+],
+"quiz": [
+{
+"q": "The type is number, but the model wants to write <code>&quot;12&quot;</code>. What stops it?",
+"right": "the rule forbids the quote",
+"wrong": [
+"the prompt says \"please\"",
+"nothing can stop it"
+],
+"see": 0,
+"why": "The type of the function decides, and not the taste of the model."
+},
+{
+"q": "How do you know that a number is finished?",
+"right": "the best token starts with <code>,</code> or <code>}</code>",
+"wrong": [
+"it has two digits",
+"a quote comes"
+],
+"see": 1,
+"why": "A number has no closing sign."
+},
+{
+"q": "What is the difference between the rules of <code>integer</code> and <code>number</code>?",
+"right": "<code>integer</code> has no point",
+"wrong": [
+"<code>integer</code> has no <code>-</code>",
+"there is no difference"
+],
+"see": 3,
+"why": "3.5 is a number, but not an integer."
+}
 ]
 },
 "Call Me Maybe::build::Test with empty, strange and wrong requests": {
@@ -1626,6 +2586,38 @@ Object.assign(LESSONS, {
 "Write a function <code>problem(call, functions)</code> that returns a text, or None if the call is right. Test in this order: is it a dict, the name, the arguments.",
 "<code>set(arguments) != set(functions[name])</code> finds missing and unknown arguments together.",
 "In the <code>except Exception as e</code> around one request, write <code>f&quot;{type(e).__name__}: {e}&quot;</code>: it is never empty."
+],
+"quiz": [
+{
+"q": "Where do you put the <code>try</code>?",
+"right": "around one request",
+"wrong": [
+"around the full loop",
+"around the imports"
+],
+"see": 2,
+"why": "One bad request must never stop the others."
+},
+{
+"q": "When do you write the expected result of a test?",
+"right": "before you run it",
+"wrong": [
+"after you see the answer",
+"never"
+],
+"see": 0,
+"why": "Else you accept what the program gives."
+},
+{
+"q": "What do you do just before the correction?",
+"right": "delete the output, and run from zero in a clean folder",
+"wrong": [
+"change the model",
+"add a new function"
+],
+"see": 3,
+"why": "You will see if a file or a dependency is missing."
+}
 ]
 }
 });

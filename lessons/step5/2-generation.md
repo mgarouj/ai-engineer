@@ -105,6 +105,25 @@ assert ok, "If no token is left, raise a ValueError. Softmax would give nan."
 - `e = np.exp(z - z.max())`, and `np.exp(-np.inf)` is 0.
 - `np.argsort(-p)[:k]` gives the places of the k best.
 - `new = np.array(logits, dtype=float)` makes a copy with decimals.
+### quiz
+? Which line of the logits do you use to continue the text?
++ the last one
+- the first one
+- the mean of all the lines
+@ Read them
+> `logits[0, -1]` has the scores of the next token.
+? How do you forbid a token?
++ put its logit to −∞
+- put its logit to 0
+- remove it from the prompt
+@ Two useful rules
+> After softmax, its probability is exactly 0.
+? What does softmax do with the logits?
++ it makes probabilities with a sum of 1
+- it chooses the token
+- it sorts them
+@ From scores to probabilities
+> A logit can be negative or bigger than 1. A probability cannot.
 
 ## Greedy decoding
 ### overview
@@ -205,6 +224,25 @@ assert list(beam(U, "s", 3, 3)[0]) == ["c", "x", "z"], "With a width of 3, the p
 - `new = max(range(len(scores)), key=lambda i: scores[i])`.
 - For `beam`, start with `texts = [([], 1.0)]`. The last word is `words[-1]`, or `start` if the list is empty.
 - At each step, make all the longer texts, sort by probability, and keep `[:width]`.
+### quiz
+? Which token does greedy decoding take?
++ always the one with the best score
+- one at random
+- the shortest one
+@ The loop
+> So the same question always gives the same answer.
+? For which work is greedy a good choice?
++ function calls and JSON
+- funny stories
+- a list of new ideas
+@ Good and bad sides
+> It is easy to test, because the result is always the same.
+? Why can greedy miss the best sentence?
++ it takes the best token now, and does not look further
+- it is too slow
+- it knows only short words
+@ When greedy misses the best sentence
+> A smaller first choice can lead to a better full sentence.
 
 ## Temperature, top-k, top-p
 ### overview
@@ -326,6 +364,25 @@ assert int(draw(np.array([0.0, 1.0]), 0.0)) == 1, "A token with the probability 
 - `order = np.argsort(-p)` gives the places from the best to the worst.
 - For top-p: `sums = np.cumsum(p[order])`, `keep = order[sums - p[order] < limit - 1e-9]`. Then `q = np.zeros(len(p)); q[keep] = p[keep]`.
 - `draw` can be a loop, or `np.searchsorted(np.cumsum(p), r, side="right")`.
+### quiz
+? What does a temperature near 0 do?
++ almost the same as greedy
+- all the tokens become equal
+- the text becomes strange
+@ Temperature
+> The best tokens become much stronger.
+? What does top-p keep?
++ the best tokens until their sum reaches p
+- exactly p tokens
+- the tokens that start with p
+@ The problem of the tail
+> If the model is sure, it keeps only 1 or 2 tokens.
+? You want the arguments of a function as JSON. Which setting do you use?
++ greedy
+- T = 1 with top-p 0.9
+- T = 2
+@ Which settings?
+> You do not want variety here.
 
 ## Stop tokens
 ### overview
@@ -420,6 +477,25 @@ r, n = play([0], 5); assert tuple(r) == ("", "stop"), "The end token can come fi
 - A loop `for _ in range(limit)`, with a `return` inside. After the loop: `return decode(ids), "length"`.
 - First test the end token, then add the token, then look for the stop texts.
 - `places = [text.find(s) for s in stops if s in text]`.
+### quiz
+? What happens if you do not stop at the end token?
++ the model continues with text that has no sense
+- the model stops alone
+- the answer is deleted
+@ The end token of our model
+> In the training, nothing came after it.
+? `finish_reason` is `"length"`. What does it mean?
++ the answer is cut
+- the answer is complete
+- the prompt was empty
+@ Three reasons to stop
+> `max_new_tokens` was reached. `"stop"` means complete.
+? Where do you look for a stop text like `"END"`?
++ in the full new text
+- in each token alone
+- in the prompt
+@ The trap: a stop text can be in two tokens
+> It can be in two tokens: `"E"` and `"ND"`.
 
 ## Finite-state machine
 ### overview
@@ -532,6 +608,25 @@ for t, w in C.items():
 - `rules.get(state, {})` avoids the KeyError.
 - `read_string` has 4 states: start, inside, escape, end.
 - In the state `escape`, a good sign goes back to `inside`. The end of the text in `escape` is "not finished".
+### quiz
+? There is no rule for this sign in this state. What does it mean?
++ the text is wrong
+- the machine starts again
+- the sign is ignored
+@ A door
+> Each new sign must have a rule that gives the next state.
+? In a machine for numbers, what is `3.`?
++ not finished
+- complete
+- wrong
+@ A machine for numbers
+> Nothing is wrong, but a digit is missing.
+? Why do you need a stack for JSON?
++ objects can be inside objects
+- JSON has too many letters
+- a machine cannot read quotes
+@ The limit
+> A machine with fixed states cannot count without a limit.
 
 ## Constrained decoding
 ### overview
@@ -659,3 +754,22 @@ assert constrained(lambda t: [1, 1, 1], ["y", "e", "s"], st, 3) == "yes", "The l
 - `[i for i, t in enumerate(vocabulary) if t and state(text + t) != "wrong"]`.
 - `best = max(places, key=lambda i: scores[i])`.
 - Test `state(text) == "complete"` after each new token, inside the loop. After the loop, raise the error.
+### quiz
+? What do you do before each choice?
++ forbid every token that breaks the format
+- ask the model to be careful
+- write the prompt again
+@ The loop with a filter
+> Put their logits to −∞, then take the best one.
+? When is a token allowed?
++ when `text + token` is still the start of a good answer
+- when it is a letter
+- when its score is positive
+@ Which tokens are allowed?
+> Test the full token, not only its first letter.
+? The right answer is not in your list of allowed answers. What does the model give?
++ a wrong answer in the right form
+- the right answer
+- nothing
+@ Which tokens are allowed?
+> The constraint decides the form, and not the truth.

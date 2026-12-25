@@ -41,6 +41,7 @@ Choose your start date on the roadmap, and it calculates the deadlines.
 - a solved exercise, with the way of thinking
 - an exercise for you, with hints and an automatic check
 - when the page uses an imitation: how to do it with the real tool on your computer
+- a quiz: a wrong answer gives you a link to the part of the course that you should read again
 
 Click any word to see its meaning in Arabic, for this sentence.
 

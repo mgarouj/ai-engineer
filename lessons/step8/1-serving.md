@@ -96,6 +96,25 @@ assert math.isclose(cascade(M, "small", "large", 1)["cost"], .2), "If everything
 - `any(dominates(other, mine) for other in models.values())`. A model does not dominate itself, because nothing is strictly better.
 - `min(good, key=lambda n: (cost, -quality, n), default=None)`.
 - `first + (1 - accepted) * second`, for the cost and for the time.
+### quiz
+? How do you choose a model?
++ test it on your own tasks
+- take the first one of a public ranking
+- take the biggest one
+@ Four questions
+> The cheapest and fastest model that is good enough is the right one.
+? When is a model dominated?
++ another one is as good in everything, and better in something
+- it is small
+- it is not the most expensive
+@ Which ones are never useful?
+> Remove such a model first.
+? What is a cascade?
++ the small model tries first, and the large one repeats if a check fails
+- two models write the same answer together
+- the model is trained two times
+@ Two models together
+> So you pay the large one only when you need it.
 
 ## FastAPI
 ### overview
@@ -238,6 +257,25 @@ assert c.get("/answers/abc").status_code == 422, "The number has the type int, s
 2. Put your app in `main.py`, and write `fastapi dev main.py`.
 3. Open `http://127.0.0.1:8000/docs`. FastAPI made this page from your types. Send a good request there, and then a wrong one to see the code 422.
 4. In a second terminal, call it like a real client: `curl http://127.0.0.1:8000/health`
+### quiz
+? The body of a request is wrong. What does FastAPI do?
++ it answers 422, and does not call your function
+- it calls your function with `None`
+- it stops the server
+@ A route
+> The check comes from the types of your Pydantic model.
+? Why do you give the model with `Depends`?
++ a test can replace it
+- the model answers better
+- it loads the model for each request
+@ Give the model as a dependency
+> And you load the real one only one time, at the start.
+? You call something slow without `await` inside `async def`. What happens?
++ the full server waits
+- only this user waits
+- nothing
+@ `def` or `async def`?
+> In a normal `def`, FastAPI uses another thread.
 
 ## Streaming responses
 ### overview
@@ -351,6 +389,25 @@ r = Reader(); assert r.feed(": hello\n\nevent: ping\n\n") == [] and [tuple(x) fo
 - A small function `message(data, event=None)` builds the text of one message.
 - `self.rest += piece`, then `*full, self.rest = self.rest.split("\n\n")`.
 - For the error: `try: for t in tokens: yield …` `except Exception as e: yield …; return`.
+### quiz
+? What does `yield` do?
++ it gives one piece, and continues later
+- it ends the function
+- it sends an email
+@ A generator
+> This is exactly what a stream needs.
+? How does one SSE message end?
++ with an empty line
+- with a point
+- with the word END
+@ Server-sent events (SSE)
+> Each message has lines that start with `data:`.
+? Your React code receives half of a message. What do you do?
++ keep the rest for the next time
+- throw it away
+- ask the question again
+@ In React
+> The network cuts the text at any place.
 
 ## Background jobs and queues
 ### overview
@@ -492,6 +549,25 @@ print(job.id)
 4. Run `python send.py` two times: it ends immediately, and nobody works yet. Then write `rq worker` in another terminal, in the same folder. The two jobs were waiting, and now they are done.
 
 RQ works on Linux and macOS. On Windows, use WSL.
+### quiz
+? A job takes 5 minutes. What does the server answer?
++ at once, with the number of the job
+- after 5 minutes, with the result
+- an error
+@ The way
+> The client asks for the state later.
+? Why must a job be safe to run two times?
++ a worker can die in the middle, and another one starts again
+- each user clicks two times
+- the queue always copies the jobs
+@ What can go wrong
+> This is the idea of idempotency.
+? A job always fails. What do you do after 3 tries?
++ put it on a list of bad jobs
+- try for ever
+- delete all the queue
+@ What can go wrong
+> Else it blocks the others for ever.
 
 ## Caching answers
 ### overview
@@ -580,6 +656,25 @@ C = AnswerCache(lambda: 0, 9, 9); C.put("a", "1", user="None"); assert C.get("a"
 - The key can be a tuple: `(user, question, json.dumps(settings, sort_keys=True))`.
 - A dict keeps its order. For LRU: `entry = self.d.pop(key)` and `self.d[key] = entry` moves it to the end. The first one is `next(iter(self.d))`.
 - Each entry is `(answer, time)`. The time stays the same when you move it.
+### quiz
+? What must be in the key of the cache?
++ everything that can change the answer
+- only the question
+- only the time
+@ The key
+> For example the versions of the prompt and of the documents.
+? "Where is my order?" is saved with a common key. What is the danger?
++ one user sees the order of another
+- the cache is too fast
+- the answer is too short
+@ Very dangerous: two users
+> Put the user in the key, or do not cache personal answers.
+? What is the danger of a semantic cache?
++ near questions can have opposite answers
+- it needs no memory
+- it works only in English
+@ Semantic cache
+> "Can I return shoes?" and "Can I return used shoes?" are very near.
 
 ## Rate limiting
 ### overview
@@ -689,6 +784,25 @@ L = Limiter(lambda: 0, 10, .1); L.check("a", 10); assert tuple(L.check("a", 3)) 
 - A dict user → `[tokens, time]`. A function `_fill(user)` calculates the tokens now: `max(0, now - last)`.
 - `math.ceil((cost - tokens) / per_second - 1e-9)`.
 - `clean`: fill each bucket, and keep those with less than `size`.
+### quiz
+? The bucket of a user is empty. What happens to the request?
++ it must wait, with the code 429
+- it is accepted
+- the user is deleted
+@ The token bucket
+> The bucket fills again slowly.
+? Why do you also count the language tokens?
++ one very long request can cost more than 100 small ones
+- the number of requests is always wrong
+- the law asks for it
+@ For AI: count tokens, not only requests
+> Limit the tokens or the euros per day.
+? Why is a limit only by IP address bad?
++ a full school can look like one user
+- an IP address is secret
+- it is too slow
+@ Who is "a user"?
+> Use the key or the login.
 
 ## Model serving (vLLM)
 ### overview
@@ -800,3 +914,22 @@ client = OpenAI(base_url="http://localhost:8000/v1",  api_key="not-used")   # vL
 client = OpenAI(base_url="http://localhost:11434/v1", api_key="not-used")   # Ollama
 ```
 The other place is the name of the model: `Qwen/Qwen3-0.6B` for vLLM, and `qwen3:0.6b` for Ollama. So put both in environment variables. If you rent a GPU, **stop it** when you finish: you pay for each hour, also when nobody uses it.
+### quiz
+? What is in the KV cache?
++ the keys and values of the tokens before
+- the answers of old users
+- the weights of the model
+@ Why is it fast? 1: the KV cache
+> So the model does not calculate them again.
+? What does continuous batching do?
++ a new user takes a place as soon as one text is finished
+- all the users wait for the longest text
+- it cuts long texts
+@ Why is it fast? 2: continuous batching
+> So the GPU always has work.
+? You have three requests per hour. What is cheaper?
++ an API
+- your own GPU, always on
+- two GPUs
+@ When not?
+> You pay for a GPU also when nobody uses it.

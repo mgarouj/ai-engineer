@@ -81,6 +81,25 @@ assert describe([{"a": "5"}])["a"]["std"] == 0, "With only one value, the std is
 - One small function that returns the list of floats of a column, or `None` if the column is not numeric.
 - When the values are sorted, the min is the first one and the max is the last one.
 - Use your `percentile` from the statistics lessons.
+### quiz
+? When is a column numeric?
++ when every value that exists can become a number
+- when the first value is a number
+- when it has no holes
+@ Which columns are numeric?
+> Holes do not count, but one real text is enough to refuse it.
+? Your std is a little different from Pandas. Why?
++ Pandas divides by n − 1
+- Pandas does not sort the values
+- Pandas counts the holes
+@ n or n − 1?
+> Know which one you use, and why.
+? What is a good way to build this program?
++ one small function per statistic
+- one big function for everything
+- call `describe()` and change its text
+@ Build it in pieces
+> You can test each piece alone.
 
 ## Draw the histogram, scatter plot and pair plot
 ### overview
@@ -174,6 +193,25 @@ assert ax.get_xlabel() and ax.get_ylabel(), "Give a name to both axes."
 - `edges = np.linspace(df[course].min(), df[course].max(), 21)` makes the limits of 20 bins.
 - `plt.hist(..., bins=edges)` uses them.
 - `df.groupby("House")` gives the name and the rows of each house.
+### quiz
+? Which chart answers "which two features are similar?"
++ the scatter plot
+- the histogram
+- the confusion matrix
+@ One program, one question
+> Similar features make a line.
+? Several histograms look almost the same. How do you decide?
++ confirm with a number
+- take the first one
+- use more colors
+@ Do not trust only your eyes
+> First your eyes, and then a measure.
+? What do you do with the chart at the evaluation?
++ say one clear sentence about what it shows
+- show only the code
+- read all the numbers
+@ At the evaluation
+> The point is to see something, and to explain it.
 
 ## Choose your features and explain why
 ### overview
@@ -256,6 +294,25 @@ assert r == {"Astronomy": "keep", "Runes": "similar to Astronomy"}, "The first c
 - `g = df.groupby("House")[course]`, then `g.mean().std() / g.std().mean()`.
 - Keep a list of the courses that you accepted, and compare each new course with this list.
 - `df[a].corr(df[b])` ignores the holes.
+### quiz
+? You remove one course, and the validation result does not change. What do you conclude?
++ you do not need this course
+- the model is broken
+- you must remove all the courses
+@ A simple method
+> A small list is easier to explain.
+? What is a good reason to refuse a course?
++ its histogram is the same for the four houses
+- I do not like its name
+- I tried it and it felt bad
+@ Write your reasons
+> Write each reason in your notes, with its chart.
+? Is there only one right list of features?
++ no, several lists can reach 98%
+- yes, the one of the subject
+- yes, the longest one
+@ Do not look for the perfect list
+> Choose one that you can explain.
 
 ## Train one classifier per house
 ### overview
@@ -359,6 +416,25 @@ assert s >= .95, f"Your model is right for {s:.1%} of the class. It should be at
 - `X = df[features].to_numpy(dtype=float)` makes a new array, so `df` is safe.
 - Then: fill, mean, std, standardize, column of ones, one training per house.
 - 2000 steps with a rate of 0.5 are enough here.
+### quiz
+? What do you do after the standardization, before the gradient descent?
++ add the column of ones
+- save the model
+- fill the holes
+@ The plan
+> The 1 is for theta0.
+? Why do you use `.tolist()` before saving?
++ JSON does not understand NumPy arrays
+- it makes the file secret
+- it sorts the thetas
+@ What must be in the file
+> A Python list becomes a JSON list.
+? The log loss stays at 0.693. What does it mean?
++ the model does not learn
+- the training is finished
+- the model is perfect
+@ Check that it learns
+> This is the cost when it says 0.5 for everybody. Look at the sign, the rate and the scaling.
 
 ## Predict houses and save them to a CSV
 ### overview
@@ -451,6 +527,25 @@ assert got == ["Gryffindor", "Slytherin", "Ravenclaw", "Ravenclaw"], f"The house
 - `X = df[model["features"]].to_numpy(dtype=float)` takes the columns in the order of the model.
 - The filling, the scaling and the column of ones are the same as in the training.
 - `enumerate(houses)` gives the index from 0.
+### quiz
+? Which mean do you use to standardize the new students?
++ the saved one from the training
+- a new one from the new file
+- 0
+@ The same preparation as in the training
+> With another mean, the thetas lose their meaning.
+? How many lines does the result file have for 400 students?
++ 401
+- 400
+- fewer, if some grades are missing
+@ Difficult cases
+> One header, and exactly one line per student.
+? The model file does not exist. What does the program do?
++ it says "train first" and stops
+- it gives a random house
+- it shows a long Python error
+@ Difficult cases
+> A clear message is always better.
 
 ## Reach 98% accuracy
 ### overview
@@ -540,3 +635,22 @@ assert s >= .95, f"You have {s:.1%} on new students. You need 95%. Which feature
 - The best features are the ones that you kept in the "Choose your features" page.
 - The order: fill, standardize with the numbers of `train`, column of ones, four trainings, `argmax`.
 - If you are just under 95%, use Astronomy to fill the holes of Runes.
+### quiz
+? What do you test first when the accuracy is low?
++ if there is a bug, by comparing with scikit-learn
+- another learning rate
+- another color for the charts
+@ A list to follow, in this order
+> If scikit-learn is much better with the same features, your code has a problem.
+? There is no bug. What is almost always the reason?
++ the features
+- the seed
+- the name of the columns
+@ A list to follow, in this order
+> Add a course that separates the houses that you mix.
+? How do you measure honestly?
++ on students that the training has not seen
+- on the training data
+- on the 10 best students
+@ Measure honestly
+> 99% on the training data proves nothing.

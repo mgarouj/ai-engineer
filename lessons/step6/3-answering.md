@@ -131,6 +131,25 @@ def model(prompt):
     return r.choices[0].message.content
 ```
 3. Put this `model` in the place of `Reader`, and ask 10 questions. Include two that have **no** answer in the sources. Count how many times it says that it does not know.
+### quiz
+? Which rule is necessary in a grounded prompt?
++ what to write if the answer is not there
+- the name of the user
+- the date of the training
+@ The parts
+> With an exact refusal, your program can recognize it.
+? Where do you put the best source?
++ first
+- in the middle
+- it does not matter
+@ What helps
+> Models often read the start and the end better than the middle.
+? Does a grounded prompt stop all the invented answers?
++ no, so check the answer
+- yes
+- yes, with a temperature of 1
+@ What helps
+> It only reduces them.
 
 ## Citing sources
 ### overview
@@ -234,6 +253,25 @@ assert finish("x [1, 7, 2].", S).startswith("x [1, 2]."), "In a group, remove on
 - `re.split(r"(?<=[.!?])\s+", answer.strip())` cuts after a point that is followed by a space.
 - For the last line, look at the character `end - 1`: `text.count("\n", 0, end - 1) + 1`.
 - Keep the dict `new` (old number → new number). Its order gives the list of the sources.
+### quiz
+? There are 3 sources, and the answer says `[7]`. What do you know?
++ this citation is invented
+- the answer is very good
+- 4 sources are hidden
+@ Three checks, from easy to difficult
+> This is the easiest check.
+? How do you check, without a model, that a source supports a sentence?
++ look for the short quote in the text
+- count the citations
+- ask the user
+@ Three checks, from easy to difficult
+> A quote that is not in the text is a strong sign of invention.
+? Which sources do you show to the person?
++ only those that the answer uses
+- all the results of the search
+- none
+@ For the person
+> Number them again, in the order of the answer.
 
 ## Evaluation dataset
 ### overview
@@ -329,6 +367,25 @@ assert any(split(A, .3, k)[1] != s[1] for k in range(2, 6)) and sorted(s[1]) != 
 - `text.count(part) != 1` finds the two bad cases (0 and 2). An empty text is a special case.
 - `" ".join(question.lower().split())` is a good form to compare two questions.
 - `mixed = items[:]` makes a copy. Then `random.Random(seed).shuffle(mixed)`.
+### quiz
+? Why do you save the place in the file, and not the number of the chunk?
++ the place stays right if the size of the chunks changes
+- the place is shorter
+- a chunk has no number
+@ What is in one line?
+> Then you can compare two ways to cut.
+? When do you write the questions?
++ before you look at the document
+- with the text open, to copy its words
+- after the search
+@ Good questions
+> Else BM25 looks too good.
+? Why do you keep a second part of the questions?
++ you learn the first part by heart when you change the settings
+- to make the search faster
+- to have easier questions
+@ Two parts
+> Use it only at the end.
 
 ## Recall@k
 ### overview
@@ -419,6 +476,25 @@ assert evaluate([("q", F, E)], 3, .9)[0] == 1 and evaluate([("q", F, E)], 2, .25
 - The number of common characters is `min(ends) − max(starts)`, and never less than 0.
 - `any(covers(c, e, share) for c in found[:k])` for each expected place `e`.
 - The mean of True and False works: `sum(...) / len(...)`.
+### quiz
+? There are 2 good sources, and one is in the first 5. What is recall@5?
++ 0.5
+- 0.2
+- 1
+@ The simple case
+> 1 found of 2 good ones.
+? Model A has recall@5 = 0.7, and B has recall@10 = 0.8. Which one is better?
++ you cannot say
+- B
+- A
+@ Read the number
+> Recall grows with k. Compare with the same k.
+? Recall is 1 with chunks of a full file. Is this good?
++ no, such a chunk is useless
+- yes, it is perfect
+- yes, but slow
+@ Read the number
+> Bigger chunks cover more, so keep the limit of the size.
 
 ## Precision@k and MRR
 ### overview
@@ -510,6 +586,25 @@ assert report([(["x", "y", "a"], {"a"})], 2) == {"precision": 0, "recall": 0, "m
 - `next((1 / i for i, x in enumerate(found[:k], 1) if x in good), 0)`. With `k = None`, `found[:None]` is the full list.
 - The best order: `sorted(points.values(), reverse=True)[:k]`.
 - First make the list of the rows with a good name, then calculate the three means.
+### quiz
+? What does precision@k say?
++ how many of the k results are good
+- how many good ones were found
+- how fast the search is
+@ The three together
+> It shows how much noise there is.
+? The first good result is at place 4. What is the reciprocal rank?
++ 0.25
+- 4
+- 0.4
+@ Reciprocal rank
+> It is 1 / place.
+? There is one good source per question. What is the maximum of precision@5?
++ 0.2
+- 1
+- 0.5
+@ Which one for what?
+> 1 of 5. This is normal, so look at recall and MRR.
 
 ## LLM as a judge
 ### overview
@@ -612,6 +707,25 @@ assert ok, "Without pairs, raise a ValueError."
 - `text[text.find("{"):text.rfind("}") + 1]` takes the biggest part between braces. `json.loads` raises a `ValueError` if it is broken.
 - Check that the object is a dict. A list as a mark is not a problem for `in allowed` if `allowed` is a list.
 - `share = lambda marks, m: marks.count(m) / len(marks)`.
+### quiz
+? Which question is good for a judge?
++ "Is each fact in the sources?"
+- "Is it good, from 1 to 100?"
+- "Do you like this answer?"
+@ A good question for a judge
+> One thing at a time, with few levels.
+? A judge compares A and B. How do you avoid the error of position?
++ ask two times, with A and B exchanged
+- ask with a longer prompt
+- always put A first
+@ Usual errors of judges
+> Judges often prefer the first or the second.
+? The judge always says "yes", and it agrees with the person in 90%. What shows the problem?
++ Cohen's kappa
+- the percentage
+- the time
+@ Judge the judge
+> It removes the part of chance: here it is 0.
 
 ## Latency and cost
 ### overview
@@ -715,6 +829,25 @@ assert R[0]["model"] == "big", "Do not change the rows."
 - `max(1, math.ceil(p * n / 100)) - 1` is the place in the sorted list.
 - Add the seconds of each stage in a dict or a `Counter`, then `max(total, key=total.get)`.
 - `{**row, "model": model}` is a copy of the row with another model.
+### quiz
+? What usually takes the most time?
++ writing the answer
+- searching
+- reading the question
+@ Where does the time go?
+> The tokens come one by one. A shorter answer is faster.
+? p95 is 3 seconds. What does it mean?
++ 95% of the people wait less than 3 seconds
+- the mean is 3 seconds
+- 95 people wait 3 seconds
+@ Not the mean!
+> The mean can be a time that nobody had.
+? How do you save money in RAG?
++ send fewer and shorter chunks
+- send more sources
+- write longer answers
+@ Money
+> The input is big, because of the sources.
 
 ## Prompt injection from documents
 ### overview
@@ -813,3 +946,22 @@ assert [x["t"] for x in m] == [1, 4], f"The user is in all and admin: chunks 1 a
 - `urlsplit(url).hostname` gives the real host, in small letters, without the user and the port. A strange address can raise a `ValueError`: catch it.
 - `host == h or host.endswith("." + h)`: the point is important.
 - In `clean`, first the images (they start with `!`), then the links, then the naked addresses.
+### quiz
+? What is indirect prompt injection?
++ an order hidden in a text that the model reads
+- a very long question
+- an error in the SQL
+@ See it
+> The model has no sure way to know what is data and what is an order.
+? Which protection does not depend on the model?
++ give it no secrets and no dangerous tools
+- ask it to be careful
+- write "please"
+@ Defense: many small walls
+> Little power is a strong wall.
+? Why is a list of bad words not enough?
++ the attack can be written in many other ways
+- it is too slow
+- the model does not read it
+@ Why not a list of bad words?
+> It finds the easy attacks only. Use it as an alarm.

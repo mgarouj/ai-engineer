@@ -98,6 +98,25 @@ assert vote(V("a", "a", "b", "b")[0], 4) is None and vote(V("a", "b", "c")[0], 3
 - In `chain`, a small loop `for attempt in range(2)` with a `break` when the check is good.
 - `name.strip(" .\n").lower()`, then `ways.get(name, default)(text)`.
 - A `Counter`: after each call, look if `count > times / 2`.
+### quiz
+? Who decides the next step in an agent?
++ the model
+- your code
+- the user, each time
+@ The difference in code
+> In a workflow, your code decides the steps.
+? You must summarize each email in the same way. What do you choose?
++ a workflow
+- an agent
+- several agents
+@ Which one?
+> The steps are known before. Use the simplest thing that works.
+? What does a router do?
++ a first call chooses the way
+- it asks the same question 3 times
+- it repeats until the end
+@ Useful workflows
+> A question about money goes to prompt 1, a technical one to prompt 2.
 
 ## Agent loop
 ### overview
@@ -226,6 +245,25 @@ for step in range(5):
         messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
 ```
 The good answer is 7,006,652. Run it 10 times, and write down what goes wrong. These notes are the start of your evaluation.
+### quiz
+? Who executes the tool?
++ your code
+- the model
+- the server of the model
+@ The model never does the action
+> The model only writes text. So your code can also refuse.
+? Why does each step cost more than the one before?
++ the full history is sent again
+- the tools become slower
+- the price goes up at night
+@ The history is the memory
+> The model remembers nothing between two calls.
+? A tool fails. What do you do?
++ give the error to the model as a result
+- stop the program
+- hide the error
+@ If a tool fails
+> Often the model reads it, and corrects its next call.
 
 ## ReAct: reason, then act
 ### overview
@@ -328,6 +366,25 @@ assert react("Q?", lambda t: "Action: up\nInput: a", {"up": str.upper}, 3) is No
 - `reply = re.split(r"^Observation:", reply, flags=re.M)[0]`.
 - `re.findall(r"^(Thought|Action|Input|Answer):(.*?)(?=^(?:Thought|Action|Input|Answer):|\Z)", reply, re.M | re.S)` gives the pairs, also with several lines. For the same key word two times, keep the first.
 - In `react`, put the error text in the observation: `except ValueError as e: result = f"Error: {e}"`.
+### quiz
+? Who writes the Observation?
++ your code
+- the model
+- the user
+@ The text format
+> It is the real result of the tool.
+? The model writes the observation itself. How do you stop this?
++ use `Observation:` as a stop text
+- use a higher temperature
+- remove the tools
+@ The classic problem
+> And cut the reply in your code too.
+? Is the thought of the model a proof?
++ no, check the actions and the results
+- yes
+- yes, if it is long
+@ Is the thought true?
+> It is generated text, like the rest.
 
 ## Tool design
 ### overview
@@ -447,6 +504,25 @@ assert s == "a\nb\n... 2 more lines" and shorten("a\nb", 2) == "a\nb" and shorte
 - `inspect.signature(f).parameters` gives for each argument `.annotation` and `.default`. Nothing is written if it is `inspect.Parameter.empty`.
 - `isinstance(True, int)` is True in Python! So first test `type(value) is bool`.
 - "a string" or "an integer": both "a" and "an" are accepted by the tests.
+### quiz
+? What does the model see of your tool?
++ the name, the description and the arguments
+- the code
+- only the name
+@ Bad and good
+> So write it for a new colleague who cannot ask questions.
+? Which error helps the model the most?
++ `No file a.py. Files here: b.py, c.py`
+- `Error 2`
+- no message
+@ Rules
+> It says what is wrong, and what is possible.
+? A tool returns 10,000 lines. What is better?
++ the first 100 lines, and how to get more
+- all the lines
+- nothing
+@ Rules
+> Long results destroy the context.
 
 ## Stop conditions
 ### overview
@@ -547,6 +623,25 @@ g = Guard(9, 99); a = {"l": [1]}; g.after("t", a, 1); a["l"].append(2); g.after(
 - `json.dumps(args, sort_keys=True)` gives the same text for the same content.
 - Save `self.last` and `self.count`: if the call is the same as the last, `count += 1`, else `count = 1`.
 - Save the first reason in `self.reason`, and return it at the start of `after`.
+### quiz
+? Why does the code need its own rules to stop?
++ the model can turn in circles for ever
+- the model always stops too early
+- Python needs it
+@ The rules
+> A maximum of steps, of money and of time protects you.
+? The model makes the same call 3 times. What do you try first?
++ tell the model to try another way
+- add 10 more steps
+- delete the tool
+@ First a warning, then stop
+> If it continues, stop.
+? The model says "all the tests pass". What do you do?
++ run the tests yourself
+- believe it
+- ask it again
+@ "I am finished" is not a proof
+> "I am finished" is not a proof.
 
 ## Model Context Protocol (MCP)
 ### overview
@@ -663,6 +758,25 @@ mcp dev server.py
 4. Call `add` with 1 and 2. Then send a text in the place of a number, and read the error.
 
 **This protocol changes.** Version 2 of the Python library follows the protocol of 2026-07-28. Many articles still show version 1, with the name `FastMCP`. If a line of an article does not work, look first at its date and at the migration guide of the library.
+### quiz
+? What is the use of MCP?
++ one server of tools works with many AI applications
+- it makes the model smarter
+- it replaces Python
+@ The three things that a server offers
+> Think of USB for tools.
+? Why do you never use `print` for messages in a stdio server?
++ it breaks the protocol
+- it is too slow
+- it needs a network
+@ How do they talk?
+> The messages go through the standard output. Write to stderr.
+? A tool gets a bad value and fails. How do you return it?
++ a normal result with `isError: true`
+- a JSON-RPC `error`
+- no answer
+@ Two kinds of errors
+> Then the model reads it, and can correct itself.
 
 ## Context management
 ### overview
@@ -750,6 +864,25 @@ assert summarize(S, md, 99) == S and not got and S == K, "keep can be bigger tha
 - The places of the tool messages: `[i for i, m in enumerate(messages) if m["role"] == "tool"]`. Without the last `keep`: `places[:len(places) - keep]`.
 - In `summarize`: `head` = the place after the first `user` message. `tail = max(head, len(messages) - keep)`.
 - `while tail > head and messages[tail]["role"] == "tool": tail -= 1`. Think of the case where `tail` is the length of the list.
+### quiz
+? What takes the most place in the history of an agent?
++ the results of the tools
+- the system message
+- the task
+@ What is big?
+> So start there: short results, and remove the old ones.
+? You remove a tool call, but you keep its result. What happens?
++ many APIs return an error
+- the model is faster
+- nothing
+@ What must always stay
+> The two must stay together.
+? The start of the prompt is in a cache. What do you put first?
++ what does not change
+- the newest message
+- the time of now
+@ Cache
+> The cache works only if the start is exactly the same.
 
 ## Memory
 ### overview
@@ -850,6 +983,25 @@ assert "sara" not in open("mm.json").read(), "After forget, the name of the user
 - The data: `{user: {key: {"text": …, "day": …}}}`. It is easy to save as JSON.
 - `sorted(keys, key=lambda k: (-score[k], -day[k], k))[:k]`.
 - `self.data.pop(user, {})` deletes all the notes of one user, and gives them back to count them.
+### quiz
+? What is the simplest long-term memory?
++ a text file that goes in the prompt
+- a bigger model
+- the messages of this conversation
+@ The simplest memory
+> For one project, this is often enough.
+? The port was 8080, and now it is 9000. What do you do in the memory?
++ replace the old fact
+- add the new fact, and keep both
+- delete all the memory
+@ Problems
+> Else the model reads the wrong one too.
+? What is good to save?
++ a decision and its reason
+- every message
+- the weather of today
+@ What to save?
+> Too many notes hide the good ones.
 
 ## Planning
 ### overview
@@ -943,6 +1095,25 @@ assert P == K, "Do not change the plan that you received."
 - In `waves`, first check that each need is in the plan.
 - In `execute`, make a copy: `left = {k: list(v) for k, v in plan.items()}`. After a good step, delete it from `left` and from all the needs.
 - A step is ready if its list of needs is empty: `min(k for k, v in left.items() if not v)`.
+### quiz
+? Which step of a plan is good?
++ "test_cart passes"
+- "improve the code"
+- "do everything"
+@ A good step
+> It is small, and you can check it.
+? Where do you put the plan in a long task?
++ again at the end of the messages
+- only in the first message
+- in the name of the file
+@ The plan in the prompt
+> So the goal stays near.
+? What is the best style for a long task?
++ plan, execute, look, change the plan
+- no plan
+- a plan that never changes
+@ Three styles
+> The world can be different from the plan.
 
 ## Multi-agent patterns
 ### overview
@@ -1035,6 +1206,25 @@ r = handoff(G, "d", "hi"); assert (r[0], list(r[1])) == (None, ["d"]), f"'zzz' d
 - In `review_loop`: `for _ in range(rounds)`: write, review, return if the remark is `None`. After the loop, return `(draft, False)`.
 - `dict.fromkeys(parts)` removes the doubles and keeps the order.
 - In `handoff`: `while name in agents and len(names) < limit`.
+### quiz
+? Why can a worker help the boss?
++ it reads 50 files, and returns 10 lines
+- it is always smarter
+- it costs nothing
+@ Why it can help
+> The context of the boss stays clean.
+? With how many agents do you start?
++ one
+- three
+- as many as possible
+@ Why it often does not
+> Add another one only if you can measure that it is better.
+? Which work is difficult to share between agents?
++ all of them write in the same code
+- each one reads other files
+- each one searches on another site
+@ Why it often does not
+> The workers do not know what the others decided.
 
 ## Subagents
 ### overview
@@ -1179,3 +1369,22 @@ assert top == 2, f"With limit=2, exactly 2 should run at the same time. You had 
 3. Ask a question about a project with 30 files, one time with the tool and one time without it. Write down the tokens, the time, and if the answer is right.
 
 You often see that the main agent writes a task that is too short. The repair is in the **description of the tool**: "The subagent sees nothing of this conversation. Give the goal, the files, and the form of the answer."
+### quiz
+? What is a subagent for the main agent?
++ a tool: a task goes in, a report comes out
+- a second user
+- a bigger model
+@ A subagent is a tool with a loop inside
+> It does not know that there is a loop inside.
+? What does a subagent know of your conversation?
++ nothing, only the task that you write
+- everything
+- the last message
+@ Four rules
+> So put all that it must know in the task.
+? One subagent fails. What does the main agent get?
++ a normal text with the error
+- nothing, everything stops
+- a false report
+@ If one fails
+> It can try again, or work without this part.

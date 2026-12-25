@@ -55,6 +55,38 @@ Object.assign(LESSONS, {
 "Skip the empty texts first, with <code>if t == &quot;&quot;: continue</code>.",
 "Use <code>float(t)</code> before you compare.",
 "Start <code>low</code> and <code>high</code> with <code>None</code>, as in the solved exercise."
+],
+"quiz": [
+{
+"q": "A column has 200 rows, and 5 grades are missing. What is the count?",
+"right": "195",
+"wrong": [
+"200",
+"5"
+],
+"see": 1,
+"why": "Count only the values that exist."
+},
+{
+"q": "You search the minimum. Why do you start with the first value and not with 0?",
+"right": "with 0, positive numbers would always give 0",
+"wrong": [
+"0 is not a number",
+"it is faster"
+],
+"see": 2,
+"why": "No positive value is smaller than 0, so 0 would stay."
+},
+{
+"q": "The minimum of a grade is −5. What does it tell you?",
+"right": "something is wrong in the file",
+"wrong": [
+"you need a smaller learning rate",
+"nothing, this is normal"
+],
+"see": 3,
+"why": "These simple numbers find impossible values."
+}
 ]
 },
 "dslr::Statistics::Percentiles and quartiles": {
@@ -111,6 +143,38 @@ Object.assign(LESSONS, {
 "hints": [
 "The position is <code>(len(v) - 1) * p / 100</code>.",
 "For the next value, use <code>min(low + 1, len(v) - 1)</code>, so you never go past the end."
+],
+"quiz": [
+{
+"q": "One person in a small group earns 1,000,000. What happens to the median?",
+"right": "almost nothing",
+"wrong": [
+"it jumps like the mean",
+"it becomes 0"
+],
+"see": 0,
+"why": "The median looks only at the middle, so it is hard to disturb."
+},
+{
+"q": "What is the first step to compute a percentile?",
+"right": "sort the values",
+"wrong": [
+"compute the mean",
+"remove the biggest value"
+],
+"see": 1,
+"why": "Then find the position <code>(n - 1) × p / 100</code>."
+},
+{
+"q": "The position is 1.5. Which value do you take?",
+"right": "one halfway between the positions 1 and 2",
+"wrong": [
+"the value at position 1",
+"the value at position 2"
+],
+"see": 1,
+"why": "This is interpolation."
+}
 ]
 },
 "dslr::Statistics::Outliers": {
@@ -161,6 +225,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>np.percentile(values, [25, 75])</code> gives both quartiles.",
 "A value is normal if <code>low &lt;= v &lt;= high</code>."
+],
+"quiz": [
+{
+"q": "Which part of the data is inside the IQR?",
+"right": "the middle half",
+"wrong": [
+"the biggest values",
+"all the values without holes"
+],
+"see": 0,
+"why": "It goes from the 25% to the 75%."
+},
+{
+"q": "A value is very far from the others, but it is possible. What do you do?",
+"right": "keep it",
+"wrong": [
+"remove it, so the result looks better",
+"replace it with 0"
+],
+"see": 2,
+"why": "Real life has extreme cases, and your model must know them."
+},
+{
+"q": "You find an age of −3. What do you do?",
+"right": "replace it with \"missing\", or remove the row",
+"wrong": [
+"keep it",
+"change it to 3"
+],
+"see": 2,
+"why": "It is impossible, so it is a mistake."
+}
 ]
 },
 "dslr::Statistics::Probability basics": {
@@ -214,6 +310,38 @@ Object.assign(LESSONS, {
 "hints": [
 "First keep only the rows where <code>b(row)</code> is true.",
 "Then count the rows where <code>a(row)</code> is true in this small list."
+],
+"quiz": [
+{
+"q": "The probability of A is 0.3. What is the probability of \"not A\"?",
+"right": "0.7",
+"wrong": [
+"0.3",
+"−0.3"
+],
+"see": 1,
+"why": "1 − 0.3 = 0.7."
+},
+{
+"q": "You throw a coin two times. What is the chance of two heads?",
+"right": "0.25",
+"wrong": [
+"0.5",
+"1"
+],
+"see": 1,
+"why": "The two throws are independent, so multiply: 0.5 × 0.5."
+},
+{
+"q": "How do you compute P(A | B)?",
+"right": "take only the cases where B is true, and count A inside them",
+"wrong": [
+"multiply P(A) and P(B)",
+"count A in all the cases"
+],
+"see": 2,
+"why": "It is the probability of A, given B. This is what a classifier does."
+}
 ]
 },
 "dslr::Statistics::Distribution": {
@@ -264,6 +392,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Compute the mean, then the std, as in the maths lessons of step 1.",
 "<code>inside</code> can call <code>z_scores</code> and count the values with <code>abs(z) &lt;= k</code>."
+],
+"quiz": [
+{
+"q": "In a normal distribution, how many values are at less than 2 std from the mean?",
+"right": "about 95%",
+"wrong": [
+"about 68%",
+"about 50%"
+],
+"see": 1,
+"why": "Remember 68, 95, 99.7 for 1, 2 and 3 std."
+},
+{
+"q": "A feature has two peaks. Why is this interesting?",
+"right": "it often separates two groups",
+"wrong": [
+"it means that the data is wrong",
+"its mean is always 0"
+],
+"see": 2,
+"why": "Two bells are often two groups mixed together."
+},
+{
+"q": "What does a z-score of 3 mean?",
+"right": "the value is 3 std above the mean, so it is rare",
+"wrong": [
+"the value is 3",
+"the value is 3% of the mean"
+],
+"see": 3,
+"why": "<code>z = (x − mean) / std</code>."
+}
 ]
 },
 "dslr::Statistics::Correlation": {
@@ -326,6 +486,38 @@ Object.assign(LESSONS, {
 "hints": [
 "First build the clean pairs: <code>[(x, y) for x, y in zip(xs, ys) if x is not None and y is not None]</code>.",
 "Compute the two means on the clean pairs only."
+],
+"quiz": [
+{
+"q": "Two courses have a correlation of −1. What does it mean?",
+"right": "they say the same thing, in opposite directions",
+"wrong": [
+"they have no connection",
+"one of them is wrong"
+],
+"see": 0,
+"why": "When one goes up, the other goes down, always."
+},
+{
+"q": "Ice cream sales and drownings go up together. What can you say?",
+"right": "something else can be the reason, like the summer",
+"wrong": [
+"ice cream is dangerous",
+"the data is false"
+],
+"see": 2,
+"why": "Correlation is not a cause."
+},
+{
+"q": "The correlation is 0. Are the two columns surely not connected?",
+"right": "no, there can be a curve",
+"wrong": [
+"yes, always",
+"yes, if there are more than 100 rows"
+],
+"see": 2,
+"why": "It measures only straight lines. Look at the chart too."
+}
 ]
 },
 "dslr::Data exploration::Histogram": {
@@ -377,6 +569,38 @@ Object.assign(LESSONS, {
 "All the grades together: <code>np.concatenate(list(groups.values()))</code>.",
 "Build the groups with <code>{h: g[course].dropna().to_numpy() for h, g in df.groupby(&quot;House&quot;)}</code>.",
 "<code>min(courses, key=...)</code> gives the course with the smallest result of a function."
+],
+"quiz": [
+{
+"q": "What is the height of one bar?",
+"right": "the number of values in this range",
+"wrong": [
+"the biggest value",
+"the mean of the range"
+],
+"see": 0,
+"why": "Each bar is one bin."
+},
+{
+"q": "In History, the four houses are on top of each other. Is this course useful?",
+"right": "no, it cannot help to guess the house",
+"wrong": [
+"yes, it is the best one",
+"yes, because it has no holes"
+],
+"see": 1,
+"why": "The distribution is homogeneous. Look for houses in different places."
+},
+{
+"q": "What happens with too many bins?",
+"right": "you see mostly noise",
+"wrong": [
+"the shape is hidden in two big bars",
+"the values change"
+],
+"see": 2,
+"why": "Start with 15 or 20, and try others."
+}
 ]
 },
 "dslr::Data exploration::Scatter plot": {
@@ -427,6 +651,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>df[a].corr(df[b])</code> gives the correlation and ignores the missing values.",
 "Use the two loops of the solved exercise, and remember the best pair so far."
+],
+"quiz": [
+{
+"q": "Two courses make a clean line. What do you do?",
+"right": "keep only one of them",
+"wrong": [
+"keep both, they are excellent",
+"remove both"
+],
+"see": 0,
+"why": "They say the same thing."
+},
+{
+"q": "Which picture is the best for a classifier?",
+"right": "separate groups",
+"wrong": [
+"one cloud",
+"one line"
+],
+"see": 0,
+"why": "If the groups are apart, the house is easy to guess."
+},
+{
+"q": "Why do you give a color to each house?",
+"right": "to see if the houses are in different places",
+"wrong": [
+"to make the points bigger",
+"to remove the holes"
+],
+"see": 1,
+"why": "With Potions and Runes, the four houses are almost separated."
+}
 ]
 },
 "dslr::Data exploration::Pair plot": {
@@ -472,6 +728,38 @@ Object.assign(LESSONS, {
 "Two loops with <code>enumerate</code>, one for the rows and one for the columns.",
 "<code>axes[i, j]</code> is the chart in row i, column j.",
 "Use <code>if i == j</code> to choose between <code>hist</code> and <code>scatter</code>."
+],
+"quiz": [
+{
+"q": "What is on the diagonal?",
+"right": "the histogram of each course",
+"wrong": [
+"the names of the houses",
+"a line of 1"
+],
+"see": 0,
+"why": "A course with itself has no scatter plot to show."
+},
+{
+"q": "Why do you need only half of the image?",
+"right": "the charts above the diagonal are the same as below, turned around",
+"wrong": [
+"the other half shows the test data",
+"the other half is empty"
+],
+"see": 0,
+"why": "x and y are only exchanged."
+},
+{
+"q": "All the colors are mixed in the row and the column of one course. What do you conclude?",
+"right": "this course does not help",
+"wrong": [
+"this course is the best one",
+"the file is broken"
+],
+"see": 1,
+"why": "A good course shows clean groups."
+}
 ]
 },
 "dslr::Data exploration::Missing values": {
@@ -528,6 +816,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>np.nanmedian(X, axis=0)</code> gives one median per column.",
 "<code>np.where(np.isnan(X), values, X)</code> takes the value where there is a hole. Broadcasting does the rest."
+],
+"quiz": [
+{
+"q": "One value of an array is <code>NaN</code>. What is <code>x.mean()</code>?",
+"right": "<code>NaN</code>",
+"wrong": [
+"the mean of the other values",
+"0"
+],
+"see": 1,
+"why": "One hole is enough to break the calculation. <code>np.nanmean</code> ignores the holes."
+},
+{
+"q": "Why can you not remove the rows with holes in the prediction?",
+"right": "every student needs an answer",
+"wrong": [
+"<code>dropna</code> does not work there",
+"the file would be too small to open"
+],
+"see": 2,
+"why": "In the training, removing a few rows is often fine."
+},
+{
+"q": "With which number do you fill a hole in the test data?",
+"right": "the median of the training data",
+"wrong": [
+"the median of the test data",
+"always 0"
+],
+"see": 3,
+"why": "Save this number with the model."
+}
 ]
 },
 "dslr::Data exploration::Encoding categories": {
@@ -575,6 +895,38 @@ Object.assign(LESSONS, {
 "hints": [
 "The solution above, inside <code>np.array(...)</code>, is almost <code>one_hot</code>.",
 "<code>np.argmax(table, axis=1)</code> gives the position of the biggest number in each row."
+],
+"quiz": [
+{
+"q": "What is wrong with Gryffindor = 0, Hufflepuff = 1, Ravenclaw = 2?",
+"right": "it says that one house is bigger than another",
+"wrong": [
+"a model cannot read 0",
+"there are too many numbers"
+],
+"see": 0,
+"why": "The numbers must not say something false."
+},
+{
+"q": "In a one-hot table, how many 1 are in each row?",
+"right": "one",
+"wrong": [
+"four",
+"it depends on the house"
+],
+"see": 1,
+"why": "One column per category, and only one of them is 1."
+},
+{
+"q": "The sizes are small, medium and big. Which encoding is good?",
+"right": "0, 1, 2",
+"wrong": [
+"only one-hot",
+"random numbers"
+],
+"see": 2,
+"why": "Here the order is real, so the numbers say something true."
+}
 ]
 },
 "dslr::Data exploration::Standardization": {
@@ -620,6 +972,38 @@ Object.assign(LESSONS, {
 "<code>X.mean(axis=0)</code> and <code>X.std(axis=0)</code>.",
 "<code>np.where(std == 0, 1, std)</code> replaces the zeros.",
 "Save the numbers in <code>self.mean</code> and <code>self.std</code>."
+],
+"quiz": [
+{
+"q": "Why do we use <code>axis=0</code> for the mean?",
+"right": "to get one mean per column",
+"wrong": [
+"to get one mean per student",
+"to get one mean for the whole table"
+],
+"see": 0,
+"why": "Each course needs its own mean and std."
+},
+{
+"q": "Which mean do you use for the test data?",
+"right": "the mean of the training data",
+"wrong": [
+"the mean of the test data",
+"the mean of both together"
+],
+"see": 1,
+"why": "Compute it one time on the training data, save it, and use it everywhere."
+},
+{
+"q": "A column always has the same value. What is the problem?",
+"right": "its std is 0, and you divide by 0",
+"wrong": [
+"its mean is 0",
+"nothing, it is a good feature"
+],
+"see": 2,
+"why": "It brings no information. Remove it, or replace the std by 1."
+}
 ]
 },
 "dslr::Data exploration::Feature selection": {
@@ -665,6 +1049,38 @@ Object.assign(LESSONS, {
 "First build a new dict with the good scores only.",
 "For each pair, test that both names are still in this dict. Then remove the weaker one with <code>del</code>.",
 "<code>sorted(kept, key=kept.get, reverse=True)</code> sorts the names by score."
+],
+"quiz": [
+{
+"q": "Which column do you remove?",
+"right": "one with the same histogram for every house",
+"wrong": [
+"one with houses in different places",
+"one with a few holes"
+],
+"see": 0,
+"why": "It does not separate the groups."
+},
+{
+"q": "What does a good feature look like?",
+"right": "the houses are far apart, and each house is close together",
+"wrong": [
+"all the students have the same grade",
+"the values are very big"
+],
+"see": 1,
+"why": "Compare the distance between the houses with the distance inside a house."
+},
+{
+"q": "Potions gives two groups, and Runes gives two groups. What do they give together?",
+"right": "four groups can be separated",
+"wrong": [
+"still two groups",
+"nothing more, so remove one"
+],
+"see": 2,
+"why": "Look at pairs too, not only at one column."
+}
 ]
 },
 "dslr::Classification::Regression vs classification": {
@@ -710,6 +1126,38 @@ Object.assign(LESSONS, {
 "Which houses have a high grade in Potions? And in Runes?",
 "A good limit is in the middle of two means. For Potions, that is about 58.",
 "Four cases: high and high, high and low, low and high, low and low."
+],
+"quiz": [
+{
+"q": "What stays almost the same in a classification?",
+"right": "the training with gradient descent",
+"wrong": [
+"the cost function",
+"the way to measure the quality"
+],
+"see": 0,
+"why": "The output, the error and the quality measure change."
+},
+{
+"q": "Your project has four houses, and one is right. What is it called?",
+"right": "multiclass",
+"wrong": [
+"binary",
+"regression"
+],
+"see": 1,
+"why": "Binary means only two answers."
+},
+{
+"q": "Why is a line bad for yes = 1 and no = 0?",
+"right": "it goes over 1 and under 0",
+"wrong": [
+"it cannot be drawn",
+"it needs more than two features"
+],
+"see": 2,
+"why": "3.3 is not a probability. And one extreme student moves the full line."
+}
 ]
 },
 "dslr::Classification::Sigmoid function": {
@@ -766,6 +1214,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>np.clip(z, -500, 500)</code> before the formula.",
 "<code>np.log</code> is the natural logarithm, the one that you need here."
+],
+"quiz": [
+{
+"q": "What is <code>sigmoid(0)</code>?",
+"right": "0.5",
+"wrong": [
+"0",
+"1"
+],
+"see": 1,
+"why": "The model does not know: one chance out of two."
+},
+{
+"q": "Can the sigmoid give exactly 1?",
+"right": "no, only very near to 1",
+"wrong": [
+"yes, for every positive z",
+"yes, for z = 1"
+],
+"see": 1,
+"why": "In the formula, the model is never 100% sure."
+},
+{
+"q": "<code>np.exp(1000)</code> becomes <code>inf</code>. What is the simple solution?",
+"right": "keep z between −500 and 500",
+"wrong": [
+"use another file",
+"change the learning rate to 0"
+],
+"see": 3,
+"why": "The result does not change: at 500, the sigmoid is already 1 for the computer."
+}
 ]
 },
 "dslr::Classification::Logistic regression": {
@@ -823,6 +1303,48 @@ Object.assign(LESSONS, {
 "<code>theta = np.zeros(X.shape[1])</code> makes one theta per column.",
 "In the loop: probabilities, then <code>error = p - y</code>, then the gradient, then the update.",
 "<code>X.T @ error / len(y)</code> is the full gradient."
+],
+"quiz": [
+{
+"q": "What is logistic regression?",
+"right": "a line, then a sigmoid",
+"wrong": [
+"a line, then the mean squared error",
+"four lines"
+],
+"see": 0,
+"why": "In spite of its name, it is a classification model."
+},
+{
+"q": "The theta of a feature is near 0. What does it say?",
+"right": "this feature almost does not matter",
+"wrong": [
+"this feature means \"yes\"",
+"the training failed"
+],
+"see": 0,
+"why": "Positive pushes to yes, and negative pushes to no."
+},
+{
+"q": "What is different in the gradient, compared with linear regression?",
+"right": "only the guess, it goes through the sigmoid",
+"wrong": [
+"everything",
+"the learning rate disappears"
+],
+"see": 1,
+"why": "The form stays <code>X.T @ error / m</code>."
+},
+{
+"q": "Which values can y have?",
+"right": "0 or 1",
+"wrong": [
+"the names of the houses",
+"1 to 4"
+],
+"see": 2,
+"why": "One model answers only yes or no."
+}
 ]
 },
 "dslr::Classification::Decision boundary": {
@@ -879,6 +1401,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Write the equation on paper and move x2 alone to one side.",
 "<code>(p &gt;= limit).astype(int)</code> changes True and False into 1 and 0."
+],
+"quiz": [
+{
+"q": "What is the probability exactly on the boundary?",
+"right": "0.5",
+"wrong": [
+"0",
+"1"
+],
+"see": 0,
+"why": "There z = 0, and the model changes its mind."
+},
+{
+"q": "A test looks for a serious disease. Which limit do you prefer?",
+"right": "0.2",
+"wrong": [
+"0.5",
+"0.9"
+],
+"see": 2,
+"why": "You prefer to warn too often than to miss a sick person."
+},
+{
+"q": "One group is inside a circle of another group. Can a straight line separate them?",
+"right": "no, you need new features or a neural network",
+"wrong": [
+"yes, with more epochs",
+"yes, with a limit of 0.9"
+],
+"see": 3,
+"why": "Logistic regression always has a straight boundary."
+}
 ]
 },
 "dslr::Classification::Log loss": {
@@ -939,6 +1493,38 @@ Object.assign(LESSONS, {
 "First line: <code>p = np.clip(p, 1e-15, 1 - 1e-15)</code>.",
 "For <code>lazy</code>, call your function with any y and p = 0.5 everywhere.",
 "Remember this 0.693: a model with a higher log loss is worse than no model."
+],
+"quiz": [
+{
+"q": "Which answer costs the most?",
+"right": "sure and wrong",
+"wrong": [
+"not sure and wrong",
+"sure and right"
+],
+"see": 0,
+"why": "With 0.01 for the right answer, the cost is 4.6."
+},
+{
+"q": "y is 1. Which part of the formula is left?",
+"right": "<code>log(p)</code>",
+"wrong": [
+"<code>log(1 − p)</code>",
+"both parts"
+],
+"see": 1,
+"why": "One half always disappears, because y is 0 or 1."
+},
+{
+"q": "Why do we keep p a little away from 0 and 1?",
+"right": "the logarithm of 0 is infinite",
+"wrong": [
+"to make the training faster",
+"because a probability cannot be small"
+],
+"see": 3,
+"why": "<code>np.clip(p, 1e-15, 1 - 1e-15)</code> does it."
+}
 ]
 },
 "dslr::Classification::Batch, stochastic and mini-batch gradient descent": {
@@ -990,6 +1576,38 @@ Object.assign(LESSONS, {
 "<code>order = rng.permutation(n)</code>, then cut it with <code>order[s:s + size]</code>.",
 "Two loops in <code>train</code>: epochs, then the groups.",
 "For one group <code>g</code>, use <code>X[g]</code> and <code>y[g]</code> in place of <code>X</code> and <code>y</code>."
+],
+"quiz": [
+{
+"q": "You have 200 students and groups of 50. How many steps are in one epoch?",
+"right": "4",
+"wrong": [
+"50",
+"1"
+],
+"see": 0,
+"why": "200 / 50 = 4. An epoch is one pass over all the data."
+},
+{
+"q": "Why do we shuffle at the start of each epoch?",
+"right": "so that each group is a good mix",
+"wrong": [
+"to use fewer students",
+"to make the file smaller"
+],
+"see": 1,
+"why": "If the file is sorted, one group can contain only one house."
+},
+{
+"q": "What is typical for the stochastic version?",
+"right": "fast steps, but they shake",
+"wrong": [
+"one slow and calm step per epoch",
+"it never uses all the data"
+],
+"see": 2,
+"why": "One student is not a good picture of the whole class."
+}
 ]
 },
 "dslr::Classification::One-vs-all": {
@@ -1041,6 +1659,48 @@ Object.assign(LESSONS, {
 "The labels: <code>np.unique(labels)</code>. For one label: <code>y = (labels == label).astype(int)</code>.",
 "In <code>predict_all</code>: <code>names = list(models)</code>, then one column of z per model with <code>np.column_stack</code>.",
 "<code>argmax(axis=1)</code> gives the position of the winner in each row."
+],
+"quiz": [
+{
+"q": "What changes between the four trainings?",
+"right": "only y",
+"wrong": [
+"only the features",
+"the students"
+],
+"see": 0,
+"why": "For each house: 1 if it is this house, else 0."
+},
+{
+"q": "The four probabilities are 0.2, 0.4, 0.3 and 0.1. What is the answer?",
+"right": "the house with 0.4",
+"wrong": [
+"no house, because all are under 0.5",
+"the two best houses"
+],
+"see": 1,
+"why": "Always choose the highest one."
+},
+{
+"q": "Why do the four probabilities not add up to 1?",
+"right": "each model works alone",
+"wrong": [
+"there is a bug",
+"one house is absent"
+],
+"see": 2,
+"why": "You only compare them, so this is not a problem."
+},
+{
+"q": "What must you save with the thetas?",
+"right": "the features, the mean, the std and the values for the holes",
+"wrong": [
+"only the learning rate",
+"the full training file"
+],
+"see": 3,
+"why": "The prediction must do exactly the same preparation."
+}
 ]
 },
 "dslr::Evaluating a model::Train, validation and test split": {
@@ -1085,6 +1745,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>order = np.random.default_rng(seed).permutation(len(X))</code>.",
 "Cut <code>order</code> into two parts, then use <code>X[part]</code> and <code>y[part]</code>."
+],
+"quiz": [
+{
+"q": "What is the validation part for?",
+"right": "to choose the features and the learning rate",
+"wrong": [
+"to learn the thetas",
+"to give the final grade"
+],
+"see": 0,
+"why": "The test part is for the final grade, only once."
+},
+{
+"q": "The file is sorted by house, and you cut without shuffling. What can happen?",
+"right": "the test part has only one house",
+"wrong": [
+"the training becomes slower",
+"nothing"
+],
+"see": 1,
+"why": "Shuffle, and then cut."
+},
+{
+"q": "What does a fixed seed give you?",
+"right": "the same \"random\" order each time",
+"wrong": [
+"a better accuracy",
+"a different order each time"
+],
+"see": 2,
+"why": "So you can compare two versions fairly."
+}
 ]
 },
 "dslr::Evaluating a model::Data leakage": {
@@ -1135,6 +1827,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>everything</code> is the problem. It should not exist.",
 "The median, the mean and the std come only from <code>train</code>."
+],
+"quiz": [
+{
+"q": "When do you compute the mean and the std?",
+"right": "after the split, on the train part",
+"wrong": [
+"before the split, on all the data",
+"after the split, on the test part"
+],
+"see": 1,
+"why": "Else the test data has already influenced the training."
+},
+{
+"q": "You predict a disease, and one column is \"medicine for this disease\". What is the problem?",
+"right": "the answer is hidden in a feature",
+"wrong": [
+"the column has too many texts",
+"there is no problem"
+],
+"see": 0,
+"why": "In real life, you do not know this column before the answer."
+},
+{
+"q": "You get 100% on the first try. What do you do?",
+"right": "look for a leak",
+"wrong": [
+"stop, the model is ready",
+"train longer"
+],
+"see": 3,
+"why": "A result that is too beautiful is often false."
+}
 ]
 },
 "dslr::Evaluating a model::Accuracy": {
@@ -1185,6 +1909,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>zip(real, guess)</code> stops at the shorter list without a warning. So test the lengths first.",
 "For <code>baseline</code>: count each category, and take the biggest count."
+],
+"quiz": [
+{
+"q": "5 patients of 100 are sick, and the model always says healthy. What is its accuracy?",
+"right": "95%, but it is useless",
+"wrong": [
+"5%",
+"50%"
+],
+"see": 1,
+"why": "When one category is very common, accuracy hides the problem."
+},
+{
+"q": "What does the lazy model do?",
+"right": "it always answers the most common category",
+"wrong": [
+"it answers at random",
+"it never answers"
+],
+"see": 2,
+"why": "Your model must be clearly better than this one."
+},
+{
+"q": "You test with 10 students. How much does one mistake change the accuracy?",
+"right": "10%",
+"wrong": [
+"1%",
+"0.1%"
+],
+"see": 3,
+"why": "Do not trust a small test."
+}
 ]
 },
 "dslr::Evaluating a model::Confusion matrix": {
@@ -1229,6 +1985,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Start with a table of zeros: <code>[[0] * n for _ in range(n)]</code>. Do not write <code>[[0] * n] * n</code>, because all the rows would be the same list.",
 "<code>labels.index(x)</code> gives the position of a label."
+],
+"quiz": [
+{
+"q": "Where are the right answers?",
+"right": "on the diagonal",
+"wrong": [
+"in the first row",
+"outside of the diagonal"
+],
+"see": 0,
+"why": "There, the real category and the guess are the same."
+},
+{
+"q": "What is a false positive?",
+"right": "the model said yes, and it was wrong",
+"wrong": [
+"the model said no, and it was wrong",
+"the model said yes, and it was right"
+],
+"see": 1,
+"why": "The second word is what the model said."
+},
+{
+"q": "How does the matrix help you to improve <code>dslr</code>?",
+"right": "it shows which two houses are mixed",
+"wrong": [
+"it gives the best learning rate",
+"it removes the holes"
+],
+"see": 3,
+"why": "Then look for a course that separates these two."
+}
 ]
 },
 "dslr::Evaluating a model::Precision and recall": {
@@ -1282,6 +2070,38 @@ Object.assign(LESSONS, {
 "hints": [
 "Count three things with <code>zip(real, guess)</code>: TP, all the guesses equal to the label, all the real ones equal to the label.",
 "<code>x / y if y else 0</code> protects the division."
+],
+"quiz": [
+{
+"q": "What does the recall say?",
+"right": "how many of the real yes were found",
+"wrong": [
+"how often a \"yes\" is right",
+"how many answers are right"
+],
+"see": 0,
+"why": "The precision looks at the \"yes\" of the model. The recall looks at the real yes."
+},
+{
+"q": "TP = 8, FP = 2, FN = 12. What is the precision?",
+"right": "0.8",
+"wrong": [
+"0.4",
+"0.6"
+],
+"see": 0,
+"why": "8 / (8 + 2) = 0.8. The recall is 8 / 20 = 0.4."
+},
+{
+"q": "You use a higher limit for \"yes\". What happens in general?",
+"right": "more precision, less recall",
+"wrong": [
+"less precision, more recall",
+"both go up"
+],
+"see": 2,
+"why": "The model says yes only when it is very sure."
+}
 ]
 },
 "dslr::Evaluating a model::F1 score": {
@@ -1332,6 +2152,38 @@ Object.assign(LESSONS, {
 "hints": [
 "There is a shorter formula: <code>2 × TP / (number of guesses + number of real)</code>. It gives the same result.",
 "<code>set(real)</code> gives each label once."
+],
+"quiz": [
+{
+"q": "The precision is 0.01 and the recall is 1. What is F1?",
+"right": "about 0.02",
+"wrong": [
+"about 0.5",
+"1"
+],
+"see": 1,
+"why": "F1 stays near the smaller number."
+},
+{
+"q": "How do you compute the macro F1?",
+"right": "F1 for each house, then the average",
+"wrong": [
+"F1 of the biggest house",
+"the sum of all the F1"
+],
+"see": 2,
+"why": "Each house has the same importance, even a small one."
+},
+{
+"q": "Missing a case is terrible. Which number do you look at first?",
+"right": "recall",
+"wrong": [
+"precision",
+"accuracy"
+],
+"see": 3,
+"why": "If a false alarm is terrible, look at the precision."
+}
 ]
 },
 "dslr::Evaluating a model::Overfitting and underfitting": {
@@ -1376,6 +2228,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>c = np.polyfit(x, y, degree)</code> trains, and <code>np.polyval(c, x_val)</code> predicts.",
 "Remember the smallest error and its degree in the loop."
+],
+"quiz": [
+{
+"q": "The error is small on the train part and big on the validation part. What is it?",
+"right": "overfitting",
+"wrong": [
+"underfitting",
+"a good model"
+],
+"see": 1,
+"why": "The model learned the noise by heart."
+},
+{
+"q": "The error is big on both parts. What is it?",
+"right": "underfitting",
+"wrong": [
+"overfitting",
+"a leak"
+],
+"see": 1,
+"why": "The model is too simple, or it did not train enough."
+},
+{
+"q": "What helps against overfitting?",
+"right": "more data, or fewer features",
+"wrong": [
+"a stronger model",
+"a longer training"
+],
+"see": 2,
+"why": "The two others help against underfitting."
+}
 ]
 },
 "dslr::Evaluating a model::Regularization (L1, L2)": {
@@ -1432,6 +2316,38 @@ Object.assign(LESSONS, {
 "hints": [
 "First the normal gradient, in a variable <code>g</code>.",
 "Then <code>g[1:] += lam / len(y) * theta[1:]</code>."
+],
+"quiz": [
+{
+"q": "What does regularization add to the cost?",
+"right": "a price for big thetas",
+"wrong": [
+"a price for each student",
+"more features"
+],
+"see": 0,
+"why": "Small thetas give a calmer model."
+},
+{
+"q": "Which one can put useless thetas to exactly 0?",
+"right": "L1",
+"wrong": [
+"L2",
+"both, always"
+],
+"see": 1,
+"why": "So L1 also selects the features."
+},
+{
+"q": "Where do you choose lambda?",
+"right": "on the validation part",
+"wrong": [
+"on the test part",
+"on the train part"
+],
+"see": 3,
+"why": "Try 0, 0.01, 0.1, 1 and 10, and take the best."
+}
 ]
 },
 "dslr::Evaluating a model::Cross-validation": {
@@ -1476,6 +2392,38 @@ Object.assign(LESSONS, {
 "hints": [
 "The loop of the course is almost the full answer.",
 "Collect the scores in a list, then <code>np.mean(scores), np.std(scores)</code>."
+],
+"quiz": [
+{
+"q": "With 5 folds, how many times is one student in the test?",
+"right": "1",
+"wrong": [
+"5",
+"4"
+],
+"see": 0,
+"why": "Each fold is the test once, and in the training the other times."
+},
+{
+"q": "Which model is more solid?",
+"right": "0.90 ± 0.01",
+"wrong": [
+"0.90 ± 0.12",
+"they are the same"
+],
+"see": 1,
+"why": "A big std means that the result depends on luck."
+},
+{
+"q": "Where do you compute the mean and the std for the scaling?",
+"right": "inside each turn, on its train part",
+"wrong": [
+"one time, on all the data",
+"on the test fold"
+],
+"see": 2,
+"why": "Otherwise it is a leak."
+}
 ]
 },
 "dslr::Evaluating a model::scikit-learn basics": {
@@ -1526,6 +2474,38 @@ Object.assign(LESSONS, {
 "hints": [
 "<code>make_pipeline(step1, step2, step3)</code> with three new objects.",
 "<code>fit</code> on the train part, then <code>score</code> on the test part."
+],
+"quiz": [
+{
+"q": "What does <code>fit</code> do?",
+"right": "it learns from the data",
+"wrong": [
+"it gives answers",
+"it draws the result"
+],
+"see": 0,
+"why": "<code>predict</code> gives the answers."
+},
+{
+"q": "What is the big advantage of a pipeline?",
+"right": "each step learns on the train part only",
+"wrong": [
+"it finds the best features alone",
+"it removes the need for a test"
+],
+"see": 1,
+"why": "So it protects you from leaks."
+},
+{
+"q": "Your code has 60%, and scikit-learn has 98% with the same features. What do you conclude?",
+"right": "there is a bug in your code",
+"wrong": [
+"your features are bad",
+"scikit-learn cheats"
+],
+"see": 2,
+"why": "If both have 60%, the problem is in the features."
+}
 ]
 },
 "dslr::build::Rebuild the describe function by hand": {
@@ -1571,6 +2551,38 @@ Object.assign(LESSONS, {
 "One small function that returns the list of floats of a column, or <code>None</code> if the column is not numeric.",
 "When the values are sorted, the min is the first one and the max is the last one.",
 "Use your <code>percentile</code> from the statistics lessons."
+],
+"quiz": [
+{
+"q": "When is a column numeric?",
+"right": "when every value that exists can become a number",
+"wrong": [
+"when the first value is a number",
+"when it has no holes"
+],
+"see": 1,
+"why": "Holes do not count, but one real text is enough to refuse it."
+},
+{
+"q": "Your std is a little different from Pandas. Why?",
+"right": "Pandas divides by n − 1",
+"wrong": [
+"Pandas does not sort the values",
+"Pandas counts the holes"
+],
+"see": 2,
+"why": "Know which one you use, and why."
+},
+{
+"q": "What is a good way to build this program?",
+"right": "one small function per statistic",
+"wrong": [
+"one big function for everything",
+"call <code>describe()</code> and change its text"
+],
+"see": 3,
+"why": "You can test each piece alone."
+}
 ]
 },
 "dslr::build::Draw the histogram, scatter plot and pair plot": {
@@ -1616,6 +2628,38 @@ Object.assign(LESSONS, {
 "<code>edges = np.linspace(df[course].min(), df[course].max(), 21)</code> makes the limits of 20 bins.",
 "<code>plt.hist(..., bins=edges)</code> uses them.",
 "<code>df.groupby(&quot;House&quot;)</code> gives the name and the rows of each house."
+],
+"quiz": [
+{
+"q": "Which chart answers \"which two features are similar?\"",
+"right": "the scatter plot",
+"wrong": [
+"the histogram",
+"the confusion matrix"
+],
+"see": 0,
+"why": "Similar features make a line."
+},
+{
+"q": "Several histograms look almost the same. How do you decide?",
+"right": "confirm with a number",
+"wrong": [
+"take the first one",
+"use more colors"
+],
+"see": 2,
+"why": "First your eyes, and then a measure."
+},
+{
+"q": "What do you do with the chart at the evaluation?",
+"right": "say one clear sentence about what it shows",
+"wrong": [
+"show only the code",
+"read all the numbers"
+],
+"see": 3,
+"why": "The point is to see something, and to explain it."
+}
 ]
 },
 "dslr::build::Choose your features and explain why": {
@@ -1655,6 +2699,38 @@ Object.assign(LESSONS, {
 "<code>g = df.groupby(&quot;House&quot;)[course]</code>, then <code>g.mean().std() / g.std().mean()</code>.",
 "Keep a list of the courses that you accepted, and compare each new course with this list.",
 "<code>df[a].corr(df[b])</code> ignores the holes."
+],
+"quiz": [
+{
+"q": "You remove one course, and the validation result does not change. What do you conclude?",
+"right": "you do not need this course",
+"wrong": [
+"the model is broken",
+"you must remove all the courses"
+],
+"see": 0,
+"why": "A small list is easier to explain."
+},
+{
+"q": "What is a good reason to refuse a course?",
+"right": "its histogram is the same for the four houses",
+"wrong": [
+"I do not like its name",
+"I tried it and it felt bad"
+],
+"see": 1,
+"why": "Write each reason in your notes, with its chart."
+},
+{
+"q": "Is there only one right list of features?",
+"right": "no, several lists can reach 98%",
+"wrong": [
+"yes, the one of the subject",
+"yes, the longest one"
+],
+"see": 2,
+"why": "Choose one that you can explain."
+}
 ]
 },
 "dslr::build::Train one classifier per house": {
@@ -1700,6 +2776,38 @@ Object.assign(LESSONS, {
 "<code>X = df[features].to_numpy(dtype=float)</code> makes a new array, so <code>df</code> is safe.",
 "Then: fill, mean, std, standardize, column of ones, one training per house.",
 "2000 steps with a rate of 0.5 are enough here."
+],
+"quiz": [
+{
+"q": "What do you do after the standardization, before the gradient descent?",
+"right": "add the column of ones",
+"wrong": [
+"save the model",
+"fill the holes"
+],
+"see": 0,
+"why": "The 1 is for theta0."
+},
+{
+"q": "Why do you use <code>.tolist()</code> before saving?",
+"right": "JSON does not understand NumPy arrays",
+"wrong": [
+"it makes the file secret",
+"it sorts the thetas"
+],
+"see": 1,
+"why": "A Python list becomes a JSON list."
+},
+{
+"q": "The log loss stays at 0.693. What does it mean?",
+"right": "the model does not learn",
+"wrong": [
+"the training is finished",
+"the model is perfect"
+],
+"see": 2,
+"why": "This is the cost when it says 0.5 for everybody. Look at the sign, the rate and the scaling."
+}
 ]
 },
 "dslr::build::Predict houses and save them to a CSV": {
@@ -1745,6 +2853,38 @@ Object.assign(LESSONS, {
 "<code>X = df[model[&quot;features&quot;]].to_numpy(dtype=float)</code> takes the columns in the order of the model.",
 "The filling, the scaling and the column of ones are the same as in the training.",
 "<code>enumerate(houses)</code> gives the index from 0."
+],
+"quiz": [
+{
+"q": "Which mean do you use to standardize the new students?",
+"right": "the saved one from the training",
+"wrong": [
+"a new one from the new file",
+"0"
+],
+"see": 0,
+"why": "With another mean, the thetas lose their meaning."
+},
+{
+"q": "How many lines does the result file have for 400 students?",
+"right": "401",
+"wrong": [
+"400",
+"fewer, if some grades are missing"
+],
+"see": 2,
+"why": "One header, and exactly one line per student."
+},
+{
+"q": "The model file does not exist. What does the program do?",
+"right": "it says \"train first\" and stops",
+"wrong": [
+"it gives a random house",
+"it shows a long Python error"
+],
+"see": 2,
+"why": "A clear message is always better."
+}
 ]
 },
 "dslr::build::Reach 98% accuracy": {
@@ -1790,6 +2930,38 @@ Object.assign(LESSONS, {
 "The best features are the ones that you kept in the \"Choose your features\" page.",
 "The order: fill, standardize with the numbers of <code>train</code>, column of ones, four trainings, <code>argmax</code>.",
 "If you are just under 95%, use Astronomy to fill the holes of Runes."
+],
+"quiz": [
+{
+"q": "What do you test first when the accuracy is low?",
+"right": "if there is a bug, by comparing with scikit-learn",
+"wrong": [
+"another learning rate",
+"another color for the charts"
+],
+"see": 1,
+"why": "If scikit-learn is much better with the same features, your code has a problem."
+},
+{
+"q": "There is no bug. What is almost always the reason?",
+"right": "the features",
+"wrong": [
+"the seed",
+"the name of the columns"
+],
+"see": 1,
+"why": "Add a course that separates the houses that you mix."
+},
+{
+"q": "How do you measure honestly?",
+"right": "on students that the training has not seen",
+"wrong": [
+"on the training data",
+"on the 10 best students"
+],
+"see": 2,
+"why": "99% on the training data proves nothing."
+}
 ]
 }
 });

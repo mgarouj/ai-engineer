@@ -100,6 +100,25 @@ assert list(advice({"can_check": True, "private_data": False})) == [], "Nothing 
 - Round up without a library: `(len(text) + 3) // 4`.
 - `left = window - answer - tokens(task)`, and after each file that you take: `left -= size`.
 - `case.get("new_version")` gives `None` if the key is absent, and `None` counts as False.
+### quiz
+? When does AI help the most?
++ checking is much faster than doing
+- doing is faster than checking
+- you cannot check the result
+@ Which one for which task?
+> Always ask: how do I check, and what if it is wrong?
+? You use a very new library. What do you give to the AI tool?
++ the documentation, in the message
+- nothing, it knows everything
+- only the name
+@ The concept, and what you do with it
+> Its training stopped at a date.
+? Who answers for the code of a commit?
++ you
+- the tool
+- nobody
+@ What stays your work
+> Your name is on the commit.
 
 ## Give a good task to a coding agent
 ### overview
@@ -189,6 +208,25 @@ assert list(problems("Goal: g\nFiles: f\nLimits: l\nDone when: faster than 200 m
 - For each line, look for a name: `next((n for n in NAMES if line.startswith(n + ":")), None)`.
 - `line.split(":", 1)[1].strip()` keeps the other `:` of the line.
 - Whole words: `re.findall(r"[a-z]+", text.lower())`, and then `word in list`.
+### quiz
+? Which end condition is strong?
++ `python bench.py` prints less than 200 ms
+- make it faster
+- it should be good
+@ "Done when" is the strongest line
+> The agent can check it, and try again.
+? The page is slow. What do you write?
++ the problem, and "first find the reason"
+- "add a cache"
+- "make it modern"
+@ Describe the problem, and not only your idea
+> Your idea can be wrong. Describe the problem too.
+? The agent must never push. What is the strongest way?
++ block it with the permissions
+- write it in the message
+- write it in capital letters
+@ Say what it may not do
+> A sentence is a wish. A permission is a wall.
 
 ## Keep the context clean
 ### overview
@@ -279,6 +317,25 @@ assert handover([]) == "Goal: nothing\nDone: nothing\nFailed: nothing\nNext: not
 - In `read_tokens`, keep a sum of everything before: `history += size`, then `total += history`.
 - In `sessions`: close the conversation only if it already has a message.
 - `dict.fromkeys(texts)` removes the doubles and keeps the order.
+### quiz
+? The tool gave two wrong answers. What do you do?
++ start a new conversation with a better message
+- write "no" again
+- add 40 files
+@ Five habits
+> The errors in the context pull the next answer in their direction.
+? Which line of a handover do people forget?
++ what failed
+- the goal
+- what is next
+@ A handover that works
+> Without it, the next conversation makes the same error.
+? Where do you put a rule that must always be there?
++ in the instruction file of the project
+- in the first message
+- in the summary
+@ Summaries lose things
+> An automatic summary can lose a small rule.
 
 ## Project instructions and skills
 ### overview
@@ -384,6 +441,25 @@ assert list(instructions_for("main.py", ["src/AGENTS.md"])) == [], "A file in a 
 2. Start your coding agent, and ask: "Which commands do you use to test this project?" The answer shows if it read the file.
 3. The form of these files is described on [agents.md](https://agents.md/) and [agentskills.io](https://agentskills.io/). The names of the folders are different from tool to tool, so check yours.
 4. Each time you correct the agent for the second time with the same sentence, add this sentence to the file. Each month, remove what is not needed any more.
+### quiz
+? What goes in the file `AGENTS.md`?
++ commands and rules that the code does not show
+- the full code
+- a long history of the project
+@ The instruction file
+> It is in the context of every task, so each line costs.
+? What does the agent see of a skill at the start?
++ the name and the description
+- the full text
+- nothing
+@ Skills: read only when needed
+> So write in the description when to use it.
+? "Never push to main" must never fail. What do you do?
++ protect the branch
+- write it two times
+- put it in a skill
+@ Rules that must never fail
+> The model can forget a text.
 
 ## Plan first, then small steps
 ### overview
@@ -471,6 +547,25 @@ for n in (2, 3, 100, 1000):
 - `ready = [s for s in left if all(n in done for n in s["needs"])]`. `max(ready, key=...)` returns the first one if two are equal.
 - If `ready` is empty and `left` is not: `ValueError`.
 - For the search: `good, bad = 0, n - 1`. While `bad - good > 1`, test the middle. Commits 0 and n-1 are known, so do not test them.
+### quiz
+? Why do you correct the plan before the code?
++ one sentence here saves 500 lines later
+- the plan is shorter to read aloud
+- the agent cannot change code
+@ The four phases
+> If the direction is wrong, all the lines are wrong.
+? Which step do you do first?
++ the most dangerous one
+- the easiest one
+- the last one
+@ Good questions about a plan
+> If it does not work, you know it early.
+? What do you do after each good step?
++ a commit
+- a new plan
+- a new branch
+@ A commit is a save point
+> It is a save point. If the next step is bad, throw it away.
 
 ## Give work to subagents
 ### overview
@@ -570,6 +665,25 @@ for a in (("", "A"), ("G", " ")):
 2. First try: "Use a subagent to find every place where this project reads an environment variable. Read only. Report file and line."
 3. Second try: after a change, "Use a fresh subagent to review the diff. Do not tell it what I think of it."
 4. Compare the use of tokens with and without the subagent, if your tool shows it. Many small subagents are often the most expensive way.
+### quiz
+? Which work is good for a subagent?
++ find all the places where emails are sent
+- change one word
+- a task that needs the full conversation
+@ Good work for a subagent
+> It reads 50 files, and you get 5 lines.
+? Two subagents must write at the same time. What do they need?
++ their own files, or their own copy
+- the same file
+- the same name
+@ Reading is easy to share, writing is not
+> Else they write over each other.
+? Why do you give the reason of the task?
++ the helper also reports strange cases
+- the text looks longer
+- the model needs a story
+@ The message to a subagent
+> It knows nothing about your conversation.
 
 ## Check what the AI wrote
 ### overview
@@ -665,6 +779,25 @@ assert list(r) == [3, 9], f"The except of line 7 prints the error, so it is fine
 - `ast.walk(tree)` goes through everything, also inside functions. `ImportFrom` has `level` 0 if it is not relative.
 - Functions: `{n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")}`. Count the `ast.Assert` with `ast.walk(function)`.
 - An except is an `ast.ExceptHandler`: look if `body` has exactly one element, an `ast.Pass`. Its line is `lineno`.
+### quiz
+? What do you do first with the new code?
++ run the real program
+- commit it
+- read only the comments
+@ The order of the check
+> Then read the diff, starting with the tests.
+? The AI names a library that you do not know. What do you do before installing?
++ look if it exists, and who makes it
+- install it at once
+- change its name
+@ Libraries that do not exist
+> Attackers publish bad libraries under names that models invent.
+? What may you never paste into a tool?
++ passwords, keys and data of customers
+- the text of an error
+- a question
+@ Private data
+> What you paste leaves your computer.
 
 ## Learn with AI and keep your skills
 ### overview
@@ -753,3 +886,22 @@ assert "strong" in plan_reviews(K, 30) and list(plan_reviews({}, 5)) == [], "A s
 - Write the cases of `help_level` from the strongest to the weakest: first the exam, then alone.
 - `days = [1, 3, 7, 14, 30][min(streak, 4)]`, and the review is due on `day + days`.
 - Sort by a tuple: `sorted(names, key=lambda n: (due[n], n))`.
+### quiz
+? You are blocked in an exercise. What do you do first?
++ try alone for 15 to 20 minutes
+- ask for the solution
+- stop learning
+@ The ladder of help
+> Then a question about the idea, and then a hint.
+? What do you read first at 42 about AI?
++ the rules of your subject and your campus
+- the price of the tools
+- the code of a friend
+@ At 42
+> They always win, and you must explain each line.
+? How do you remember for a long time?
++ repeat after 1, 3, 7, 14 and 30 days
+- read it 10 times today
+- never repeat
+@ Remember with spaces
+> Repeat with spaces.

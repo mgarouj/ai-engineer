@@ -97,6 +97,25 @@ assert solve("T", Script({"tool": "num"}, c("finish")), T, lambda: (True, ""))["
 - `try: reply = model(messages)` `except Exception: …` must not be around the tools.
 - `args = reply.get("args") or {}`.
 - A small function `add(text)` for the tool messages keeps the loop short.
+### quiz
+? Why does the loop receive the model from outside?
++ a test can give a script in its place
+- the model is too big
+- Python needs it
+@ Give the parts from outside
+> So you can test without a real model.
+? What is the advantage of a tool `finish`?
++ your code can refuse it
+- the model writes less
+- it is the last tool in the list
+@ "finish" is a tool too
+> "The tests do not pass yet. Continue."
+? How do you improve the system message?
++ with your traces
+- with many new rules
+- with capital letters
+@ The system message
+> Look at what really went wrong.
 
 ## Give it tools to read, write and run code
 ### overview
@@ -199,6 +218,25 @@ assert w.search("L", 2) == "b/m.py:3: y = L1\nn.txt:1: L1\n[9 more]" and w.searc
 - `text.splitlines()` does not count the last new line as a line.
 - One function `_path(name)` checks the place, and one `_open(name)` returns the text or `None`.
 - For the search: `for f in sorted(root.rglob("*"))`, then `f.relative_to(root).as_posix()`. Sort by this text.
+### quiz
+? How often must the old text be in the file for an edit?
++ exactly one time
+- two times
+- it does not matter
+@ Edit by exact text
+> Else the wrong place can change.
+? When do you check the syntax of a changed file?
++ directly after the edit
+- at the end of the task
+- never, the tests do it
+@ Check at once
+> Then the model repairs it in the next step.
+? Where does the agent work?
++ in a copy of the project
+- in the original
+- in the prompt
+@ Undo
+> If something goes wrong, you throw the copy away.
 
 ## Run all code inside a sandbox
 ### overview
@@ -320,6 +358,25 @@ assert ok and not mk and not L, "If main is not in files, raise a ValueError bef
 - `uuid.uuid4().hex[:8]`.
 - `"\n".join(t for t in (r.stdout.strip(), r.stderr.strip()) if t)`.
 - The inner `try: run(["docker", "kill", name], …)` `except Exception: pass` is one of the few places where "ignore" is right.
+### quiz
+? Docker is not started, and the end code is 125. What do you do?
++ stop, and tell the person
+- give the error to the model
+- run the code without Docker
+@ Two kinds of errors
+> The model cannot repair this.
+? How do you test this part without Docker?
++ give a false `run` function
+- you cannot test it
+- install a second Docker
+@ Test it without Docker
+> So you test all the cases in milliseconds.
+? Why does each container have a unique name?
++ you can stop exactly this one
+- it looks nicer
+- Docker is faster
+@ Always clean up
+> Use `--rm`, and `docker kill` in every bad case.
 
 ## Solve short Python problems (MBPP)
 ### overview
@@ -452,6 +509,25 @@ print(tasks[0]["test_list"])
 You should see 257 tasks. The version `sanitized` was checked by people. In the version `full`, the text is in the field `text` and not in `prompt`.
 3. Start with 10 tasks. Always use the **same** 10, or you cannot compare two versions of your agent.
 4. Every program that the model writes runs in Docker, never directly on your computer.
+### quiz
+? What helps the model the most after an error?
++ "expected 5, got 1"
+- "wrong"
+- "try harder"
+@ What to say after an error
+> Give the program, the first test that fails, and the real value.
+? Why do you keep hidden tests?
++ a bad program can pass the public ones
+- they are faster
+- the subject has no tests
+@ Honest numbers
+> The model sees the public tests, so it can even cheat.
+? One program never ends, and everything waits. What is missing?
++ a time limit
+- a better prompt
+- a second model
+@ Typical errors at the start
+> One endless loop must not block the others.
 
 ## Try real GitHub issues (SWE-bench)
 ### overview
@@ -568,6 +644,25 @@ swebench eval verified --gold -i sympy__sympy-20590 \
 If the official solution does not pass, the problem is your installation, and not your agent.
 3. Then give your own patch for this one task. Use a **new** `--run-id` each time: the old results are kept, and with the same name you would read them again.
 4. A high score is not a proof: these projects are public, and a model can have seen the solutions in its training.
+### quiz
+? What do you do before you change the code?
++ write a small program that shows the error
+- change the tests
+- write the report
+@ A good way to work
+> If you cannot show it, you cannot know that you repaired it.
+? Where do you find the file and the line quickly?
++ in the traceback of the issue
+- in the README
+- in the name of the project
+@ Find the names in the issue
+> A traceback is gold.
+? What do you check before you send the patch?
++ it is not empty, and the tests are not changed
+- it is long
+- it has many comments
+@ Check before you send it
+> An empty patch is a very frequent error.
 
 ## Report success rate, steps and cost
 ### overview
@@ -669,3 +764,22 @@ assert report([D[0], D[2], D[6], D[0] | {"steps": 4}], "Y").strip() == "# Y\n\n-
 - A `Counter` of the reasons, then `dict(sorted(count.items(), key=lambda p: (-p[1], p[0])))`.
 - `{r["task"]: r["solved"] for r in old}` makes the comparison easy.
 - `report` can use `summary`. Build a list of lines, and join them at the end.
+### quiz
+? Which failure is the most dangerous?
++ the agent said "finished", and it was wrong
+- the agent stopped at the limit
+- the agent asked a question
+@ The summary
+> It was sure and wrong.
+? How do you find what to repair first?
++ give each failure a name, then count
+- change the model
+- look at the best results
+@ Read the failures by hand
+> Repair the most frequent reason.
+? What do you write next to the success rate?
++ the model, the limits and the tasks
+- only the date
+- your name
+@ Always write the conditions
+> Without the conditions, nobody can repeat your number.

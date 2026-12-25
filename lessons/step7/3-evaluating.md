@@ -98,6 +98,25 @@ assert [tuple(x) for x in s] == [("a", 2, "test"), ("a", 1, "read")], f"You have
 - `@contextmanager` on `step`: before `yield info` the start, after it the end. Use `try / except / finally`, with `raise` in the `except`.
 - `hide` calls itself for the values of dicts and the elements of lists.
 - `json.loads` raises a `ValueError` for a broken line: `continue`.
+### quiz
+? What is the advantage of JSONL?
++ if the program crashes, the lines before are safe
+- it is smaller than all the other formats
+- it hides the secrets
+@ One line for each step
+> There is one JSON object per line.
+? What connects all the steps of one task?
++ the same `run` id
+- the same time
+- the same tool
+@ What to save
+> Then you can follow one task from start to end.
+? When do you remove the secrets from a trace?
++ before you write it
+- after one month
+- never
+@ Secrets
+> A trace contains everything: keys, emails and files.
 
 ## Retries and error handling
 ### overview
@@ -207,6 +226,25 @@ assert o("k2", 1) == 5 and len(n) == 3, "Another key is another action."
 - `for n in range(tries)`: in the `except Temporary as e`, first `if n == tries - 1: raise`.
 - `e.after if e.after is not None else …`, because 0 is a good value.
 - In `once`: `if key not in saved: saved[key] = function(*args)`.
+### quiz
+? For which error do you try again?
++ 503, the server is busy
+- 401, the key is wrong
+- 404, not found
+@ Try again or not?
+> With a wrong key, the same request gives the same error.
+? How long do you wait between two tries?
++ longer each time, with some luck
+- always 1 second
+- not at all
+@ Wait longer each time
+> If all the clients come back together, the server falls again.
+? You send "pay 5 euros", and the answer is lost. What protects you from paying two times?
++ an idempotency key
+- a longer wait
+- a second server
+@ Two times the same action?
+> The server sees the same number, and does not do it again.
 
 ## Success rate
 ### overview
@@ -299,6 +337,25 @@ assert n == .99 and needed(.8, 1) == .8 and needed(.5, 2) == .71 and needed(.25,
 - Group first: `groups = {}`, then `groups.setdefault(row["task"], []).append(row["ok"])`.
 - `max(0, …)` and `min(1, …)` protect the interval from small errors of floats.
 - `p ** (1 / k)` is the exact value. To round up: `math.ceil(x * 100 - 1e-9) / 100`.
+### quiz
+? Your agent goes from 60% to 70% on 10 tasks. What do you know?
++ almost nothing, it can be luck
+- it is better
+- it is perfect
+@ How sure is the number?
+> With 10 tasks, the uncertainty is very big.
+? What does a user need?
++ the agent works every time
+- it works at least one time in 8
+- it works on Monday
+@ Once, or always?
+> This is pass^k. With 80%, 8 times one after the other is only 17%.
+? What decides that a task is solved?
++ the final state, checked by program
+- the last sentence of the agent
+- the number of steps
+@ Who decides "success"?
+> For example: the tests pass, or the file exists.
 
 ## Benchmarks: MBPP and SWE-bench
 ### overview
@@ -395,6 +452,25 @@ assert s == True and seen_before("def f(b): return b + 1", "def f(a): return a +
 - `re.findall(r"```(\w*)[^\n]*\n(.*?)(?:```|\Z)", answer, re.S)` gives the pairs (language, content).
 - For each test: `names = {}`, `exec(code_text, names)`, `exec(test, names)`. Catch `BaseException` because of `sys.exit`.
 - `ast.dump(ast.parse(text))` does not contain comments and lines.
+### quiz
+? What does PASS_TO_PASS check?
++ nothing else is broken
+- the bug is repaired
+- the agent is fast
+@ SWE-bench
+> FAIL_TO_PASS checks that the bug is repaired.
+? Why must you be careful with a public benchmark?
++ the model perhaps saw the answers
+- it is always too easy
+- it has no judge
+@ Read the numbers with care
+> The tasks can be in the training data.
+? What must the agent never see?
++ the hidden tests
+- the text of the issue
+- the code of the project
+@ Do not cheat by accident
+> And the future commits must not be there either.
 
 ## Token and cost budget
 ### overview
@@ -489,6 +565,25 @@ assert best_value({"C": (1, 0)}) is None and best_value({}) is None, "If nobody 
 - For i ≥ 1: cached = `start + (i − 1) × step`, new = `step`.
 - `used + biggest <= limit - reserve + 1e-12`.
 - `min(good, key=lambda n: agents[n][0] / agents[n][1], default=None)`.
+### quiz
+? A task has 10 times more steps. How much more does it cost?
++ much more than 10 times
+- exactly 10 times
+- less than 10 times
+@ The square again
+> The full history is read again at each step.
+? A costs 0.02 and solves 40%. B costs 0.04 and solves 90%. Which one is cheaper per solved task?
++ B
+- A
+- they are the same
+@ Cost per **solved** task
+> 0.05 for A, and about 0.044 for B.
+? Why do you keep 10% of the budget?
++ for a last message with what it found
+- for the next day
+- for the tests
+@ Reserve something for the end
+> Else you have nothing at the end.
 
 ## Regression tests for prompts
 ### overview
@@ -592,3 +687,22 @@ assert list(compare({"a": 5}, {"a": 1}, 5, ["a"])[1]) == ["a: must be 5/5, is 1/
 - `case.get("must", [])` for the lists, and `"max_words" in case` for the number.
 - `for name in sorted(set(old) | set(new))` visits all the cases in order.
 - An `if / elif` chain gives one note for each case.
+### quiz
+? What do you check in the answer?
++ some properties, like the right number
+- the exact text
+- the length only
+@ A case
+> The words change each time.
+? A user finds an error. What do you do first?
++ write a case that fails
+- change the prompt
+- change the model
+@ Each bug becomes a case
+> Then repair, and the case stays in the list for ever.
+? A case goes from 5/5 to 2/5. What does it mean?
++ a real problem
+- normal luck
+- progress
+@ A test that is sometimes red
+> 5/5 to 4/5 is perhaps only luck.

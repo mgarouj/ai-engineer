@@ -70,6 +70,25 @@ assert line_from((1, 2), (1, 5)) is None, "The same x twice must give None."
 ### hints
 - Take the values out first: `x1, y1 = p1`.
 - Test for `x1 == x2` before you divide.
+### quiz
+? `price = 10000 - 0.04 * km`. What does -0.04 mean?
++ each km removes 0.04 from the price
+- a car with 0 km costs 0.04
+- the price goes down by 4% per km
+@ Read the slope as a sentence
+> It is the slope: how much y changes when x grows by 1.
+? The slope is 0. How does the line look?
++ flat
+- vertical
+- it goes down
+@ Read the slope as a sentence
+> x changes nothing, so y stays the same.
+? A line passes through (0, 5) and (2, 9). What is its slope?
++ 2
+- 4
+- 5
+@ Find the line from two points
+> y changed by 4 and x changed by 2: 4 / 2 = 2.
 
 ## Mean, variance, standard deviation
 ### overview
@@ -157,6 +176,25 @@ assert std([7, 7, 7]) == 0, "When all values are equal, the std is 0."
 ### hints
 - `variance` can call your `mean`. Call it once, before the loop.
 - `std` can call your `variance`. The square root is `** 0.5`.
+### quiz
+? Two lists have the same mean. What do you know?
++ only that they have the same center
+- that they have the same std
+- that they have the same values
+@ The same mean, very different data
+> The std says how far the values are from the mean.
+? Why do we square the distances to the mean?
++ else they always add up to 0
+- to make the result smaller
+- to get the same unit as the data
+@ Why square?
+> The positive and the negative distances cancel each other.
+? `np.std(x)` and `df.std()` give slightly different numbers. Why?
++ NumPy divides by n, and Pandas by n − 1
+- Pandas ignores the first row
+- one of them has a bug
+@ Divide by n or by n − 1?
+> This is normal. n − 1 is for a small sample of something bigger.
 
 ## Vectors and dot product
 ### overview
@@ -244,6 +282,25 @@ assert f == [2, 3], "Do not change the features list of the caller. Build a new 
 ### hints
 - An accumulator that starts at 0, and `zip(a, b)`.
 - `[1] + features` builds a new list with the 1 in front.
+### quiz
+? What is `[1, 2] · [3, 4]`?
++ 11
+- [3, 8]
+- 10
+@ Compute it
+> 1 × 3 + 2 × 4 = 11. A dot product is one number.
+? Why do we put a 1 in front of the mileage?
++ so that theta0 is multiplied by 1
+- to count the cars
+- to make the mileage smaller
+@ Why it matters: a prediction is a dot product
+> Then the full prediction is one dot product.
+? The dot product of two vectors is 0. What does it mean?
++ they are perpendicular
+- they are the same
+- they go in opposite directions
+@ Length and direction
+> Positive: same direction. Negative: opposite directions.
 
 ## Matrix multiplication
 ### overview
@@ -351,6 +408,31 @@ assert np.allclose(predict_all(np.array([[1, 1]]), np.array([1, 2, 3])), [6]), "
 - `np.ones(X.shape[0])` makes one 1 per house.
 - `np.column_stack([ones, X])` puts the column in front.
 - Check the shapes: (3, 3) @ (3,) gives (3,).
+### quiz
+? What is the shape of (5, 3) @ (3, 2)?
++ (5, 2)
+- (3, 3)
+- it is not possible
+@ The rule for shapes
+> The two numbers in the middle are equal and disappear. The outside numbers stay.
+? What is the difference between `A * B` and `A @ B`?
++ `*` works position by position, `@` takes rows with columns
+- there is none
+- `@` is only for vectors
+@ @ is not *
+> The two results are different, even for the same matrices.
+? `A` has the shape (2, 3). What is the shape of `A.T`?
++ (3, 2)
+- (2, 3)
+- (6,)
+@ Transpose
+> `.T` turns the rows into columns.
+? What is one row of `X` in `X @ theta`?
++ one car, with a 1 in front
+- one feature of all the cars
+- one theta
+@ Predict all cars at once
+> So one multiplication gives the price of every car.
 
 ## Derivative
 ### overview
@@ -442,6 +524,31 @@ assert df(2) == 14 and df(-1) == -4, "df is not right yet. Do each part of f alo
 ### hints
 - A function can be an argument: inside `slope`, just write `f(x + h)`.
 - 3x² gives 3 · 2x. 2x gives 2. 7 gives 0.
+### quiz
+? What does the derivative tell you at one point of a curve?
++ the slope of the curve at this point
+- the height of the curve
+- the lowest point of the curve
+@ From a line to a curve
+> On a curve, the slope is different at each point.
+? What is the derivative of `4x²`?
++ `8x`
+- `4x`
+- `8x²`
+@ The rules
+> The number in front stays, and x² gives 2x.
+? What is the derivative of `(3x + 1)²`?
++ `6 · (3x + 1)`
+- `2 · (3x + 1)`
+- `3 · (3x + 1)`
+@ The chain rule
+> Outside: 2 · (3x + 1). Times inside: 3.
+? The derivative is positive. Where do you go to make the function smaller?
++ to the left
+- to the right
+- nowhere, you are at the bottom
+@ What the sign tells you
+> To go down, always move in the opposite direction of the derivative.
 
 ## Partial derivative
 ### overview
@@ -521,6 +628,25 @@ for t0, t1, x, y in [(1, 2, 3, 5), (0, 0, 2, 4), (-1, .5, 4, 3)]:
 - Compute `error = t0 + t1 * x - y` first, in both functions.
 - The outside of the square gives `2 * error`.
 - For t1, multiply by what is in front of t1 in the formula.
+### quiz
+? You compute the partial derivative for a. What do you do with b?
++ treat it as a constant
+- put it at 0
+- change it by the same amount
+@ Freeze the others
+> Freeze all the others, and look at one parameter only.
+? `f(a, b) = a² + 3ab`. What is the partial derivative for b?
++ `3a`
+- `2a + 3b`
+- `3b`
+@ Freeze the others
+> a² has no b, so it gives 0. 3ab gives 3a.
+? The slope for theta0 is 2 · error. What is it for theta1?
++ 2 · error · x
+- 2 · error too
+- 2 · x
+@ The one you need for your project
+> The inside changes by x when theta1 changes.
 
 ## Gradient
 ### overview
@@ -611,3 +737,22 @@ assert abs(g[0]) < 1e-9 and abs(g[1]) < 1e-9, "With t0 = 0 and t1 = 2 the line i
 ### hints
 - `error = t0 + t1 * x - y` works on the whole arrays.
 - `.mean()` gives the average.
+### quiz
+? What is the gradient?
++ the list of all the partial derivatives
+- the biggest partial derivative
+- the size of the step
+@ A list of slopes
+> One slope for each parameter.
+? Where does the gradient point?
++ in the direction where the function goes up the fastest
+- to the bottom of the function
+- to zero
+@ Imagine a mountain in the fog
+> So we take a step in the opposite direction.
+? What is the gradient for theta1 over all the cars?
++ the average of error × x
+- the average of the errors
+- the biggest error
+@ The gradient of your model
+> For theta0 it is the average of the errors alone.

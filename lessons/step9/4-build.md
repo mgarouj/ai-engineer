@@ -76,6 +76,25 @@ assert "not mentioned: C++" not in check_cv(G + "\nC++ and Go", ["C++"]), "C++ i
 - Email: `re.search(r"\S+@\S+\.\w+", text)`.
 - For whole words with signs like `C++`: `re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", text, re.I)`.
 - Lines: `[l for l in text.split("\n") if "@" not in l and re.search(r"\d", l)]`.
+### quiz
+? Which words do you cut?
++ motivated, dynamic, passionate
+- the names of the tools
+- your numbers
+@ In one afternoon
+> Everybody writes them, and they prove nothing.
+? Why do you use one column and normal letters?
++ a program sometimes reads the CV first
+- it is cheaper to print
+- it looks longer
+@ A simple form
+> Tables and pictures can confuse it.
+? What do you never write in a CV?
++ your passport number
+- your email
+- your city
+@ What not to write
+> And your full address is not needed.
 
 ## Prepare two projects to show
 ### overview
@@ -149,6 +168,25 @@ assert "add a result" in ready({"files": {"README.md": W + "version 3 of 2027"},
 - Result: `re.search(r"\d\s?%|\b0\.\d+", readme)`.
 - Key: `re.search(r"\b(?:sk|key)-[A-Za-z0-9]{16,}", text)`.
 - `(d.get("why") or "").strip()` is empty for an absent and for an empty reason.
+### quiz
+? Which two projects do you choose?
++ one near the job, and one that shows the base
+- the two newest ones
+- the two with the most code
+@ Which two?
+> For example a RAG, and the network from zero.
+? Where do you search for keys?
++ in the full history of git
+- only in the last version
+- only in the README
+@ Make the repository ready
+> A key that was public one time must be replaced.
+? Internet does not work on the day. What saves you?
++ a video of the demo
+- a new project
+- an excuse
+@ A demo that cannot fail
+> Prepare 60 seconds, and three tested questions.
 
 ## Practice the questions on every topic
 ### overview
@@ -218,6 +256,25 @@ assert list(schedule(["x", "y"], 8))[7] == "x" and list(schedule(["x"], 0)) == [
 - All topics: `set(known) | set(weight)`.
 - The rounding of `1 - 0.9` is not exact. Use `round(..., 9)` in the sort key.
 - `cycle` from `itertools` gives the topics again and again: `next(it)`.
+### quiz
+? What do you do before you open the good answer?
++ speak your own answer
+- read all the points
+- go to the next question
+@ How to use the page
+> Reading alone trains only reading.
+? Which questions come first on the page?
++ new ones, and then the weak ones
+- the easy ones
+- always the same ones
+@ Weak first
+> So you work where it helps the most.
+? What do you learn by heart?
++ the points, not the sentences
+- each sentence
+- nothing
+@ The answers are not a law
+> If you know a better reason, use yours.
 
 ## Do a mock interview with a person
 ### overview
@@ -298,6 +355,25 @@ assert tuple(fair([])) == (0, 0) and tuple(fair([("other", 5)])) == (0, 0), "Wit
 - Collect the marks: `marks.setdefault(name, []).append(mark)`.
 - `min(marks, key=lambda n: (mean, change, n))`.
 - Keep a `run` for the turn: add if it is you, else set it back to 0. After each step: `longest = max(longest, run)`.
+### quiz
+? Must the person know AI?
++ no, the page tells them what to listen for
+- yes, always
+- yes, they must work in AI
+@ Who?
+> A friend is enough.
+? You made a mistake in the middle. What do you do?
++ continue
+- start again
+- stop the interview
+@ 45 minutes
+> In the real one, you cannot start again.
+? What does good feedback have?
++ one thing to keep, and one thing to change
+- only "it was good"
+- a list of 50 mistakes
+@ Good feedback
+> And one moment that they did not understand.
 
 ## Apply and learn from each answer
 ### overview
@@ -375,3 +451,22 @@ assert decide({"c": {"x": 1}}, {"x": 1}) is None and decide({}, {"x": 1}) is Non
 - Collect all answers of each question in order: `answers.setdefault(q, []).append(good)`.
 - Learned: `len(a) >= 2 and a[-1] and a[-2]`. Weak: `a.count(False)`.
 - `top = max(weights.values())`, and an offer is out if `any(marks[k] == 1 for k, w in weights.items() if w == top)`.
+### quiz
+? When do you write down the questions of the interview?
++ in the hour after it
+- after one month
+- never
+@ In the hour after the interview
+> Then learn the ones where you stopped.
+? The answer is no. What do you ask?
++ "What should I learn to be a better fit?"
+- "Why are you wrong?"
+- nothing, never
+@ If the answer is no
+> Ask one time, politely.
+? What counts a lot in the first job?
++ the people from whom you learn
+- the size of the office
+- the name of the title
+@ If the answer is yes
+> And read the contract calmly.

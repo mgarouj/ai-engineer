@@ -106,6 +106,25 @@ got.clear(); a = rag("zzz", T, 1, lambda p: got.append(p) or "x"); assert tuple(
 - `set(re.findall(r"\w+", text.lower()))` gives the words of a text.
 - To sort by score (big first) and then by name: `sorted(names, key=lambda n: (-score[n], n))`.
 - Make a list of lines for the prompt, then `"\n".join(lines)`.
+### quiz
+? What does the model do in RAG?
++ it reads the right page, and answers from it
+- it learns all your files by heart
+- it searches on the web alone
+@ An open-book exam
+> It is like an exam with an open book.
+? Why not put all the documents in the prompt?
++ it is expensive, and it may not fit
+- the model cannot read documents
+- the answer would be too short
+@ Why not put everything in the prompt?
+> And with too much text, the model can miss the good line.
+? Your facts change every week. What do you choose?
++ RAG
+- fine-tuning
+- a higher temperature
+@ RAG or fine-tuning?
+> Fine-tuning is better for a style or a format.
 
 ## Chunking
 ### overview
@@ -207,6 +226,25 @@ for f in Path("shop").rglob("*.*"):
 - The loop: `while start < len(text)`. If `len(text) - start <= size`, add the last chunk and stop.
 - `text.rfind(mark, start, start + size)` finds the last place where the mark is **completely** inside. The end of the chunk is `place + len(mark)`.
 - Try the three marks in order, with a `break` at the first one that is found.
+### quiz
+? What is wrong with chunks that are too big?
++ the search is not precise
+- they lose their context
+- they cannot be saved
+@ Too big or too small?
+> One chunk speaks about many things. Too small chunks lose their context.
+? Where is a good place to cut?
++ at a title or an empty line
+- after exactly 400 letters
+- in the middle of a sentence
+@ Better: cut at natural places
+> Go to the limit, then go back to the last good place.
+? What do you save with each chunk?
++ the file, the start and the end
+- only the text
+- the question
+@ Keep the place
+> You need them to show the source, and to measure the search.
 
 ## Chunk overlap
 ### overview
@@ -311,6 +349,25 @@ assert smallest_overlap(1000, 100, 100, 250) is None, "An answer longer than a w
 - In `windows`, first test the errors, then the length 0, then the loop.
 - In `join`, sort first. A list of tuples is sorted by file, then by start.
 - For `smallest_overlap`, simply try 0, 1, 2, … up to `size - 1`, and stop at the first one that works.
+### quiz
+? What does the overlap repair?
++ an answer that is cut at a border
+- a document with mistakes
+- a slow search
+@ See the problem
+> The sentence near the border is complete in one of the two chunks.
+? The size is 400 and the overlap is 50. How far does each step go?
++ 350
+- 400
+- 450
+@ How much?
+> Each step advances by size − overlap.
+? The overlap is as big as the size. What happens?
++ the loop never ends
+- there is no overlap
+- the chunks are perfect
+@ How much?
+> Each step advances by 0.
 
 ## Chunking code vs chunking text
 ### overview
@@ -413,6 +470,25 @@ assert "verify_signature" in [n for n, _, _ in split_file("p.py", Path("shop/src
 - The first line of a function with decorators is the smallest `lineno` of the node and of its `decorator_list`.
 - Make a list of borders: the start of each function and the end of each function. The rest between them has the name `""`, or is joined with the chunk before if `.strip()` is empty.
 - For the text, go line by line with a place `i`, and change a variable `inside` at each line that starts with ` ``` `.
+### quiz
+? Which module of Python gives you the functions of a file?
++ `ast`
+- `json`
+- `re`
+@ Python can read Python
+> You get each function and each class, with its first and last line.
+? "It works for 1 hour" is a bad chunk alone. What do you add?
++ the title above it
+- the next document
+- the number of words
+@ Text: keep the title with its paragraph
+> The title gives the subject, for example "Password".
+? A Python file has an error, and `ast.parse` stops. What do you do?
++ cut this file by lines
+- stop the program
+- delete the file
+@ Other cases
+> Always have a second solution.
 
 ## Inverted index
 ### overview
@@ -533,6 +609,25 @@ j = Index(); assert list(j.find("new")) == [], "Two indexes must not share their
 - Save two dicts in `__init__`: word → {name: count}, and name → set of its words. The second makes `remove` easy.
 - `add` can start with `self.remove(name)`.
 - `find`: take the set of names for each word, then `set.intersection(*sets)`.
+### quiz
+? What does an inverted index save?
++ for each word, the texts that contain it
+- for each text, its title
+- the words in the opposite order
+@ Build it one time
+> Like the index at the end of a book.
+? Which texts go through the function that prepares the words?
++ the documents and the questions
+- only the documents
+- only the questions
+@ Which words? The most important choice
+> Else the words do not match.
+? What is stemming?
++ `refunded` becomes `refund`
+- `Password` becomes `password`
+- `the` is removed
+@ Which words? The most important choice
+> It cuts the ends of the words.
 
 ## TF-IDF
 ### overview
@@ -651,6 +746,25 @@ assert list(keywords("A", T, 10)) == ["red", "car"], "Each word one time only, t
 - `Counter(w for words in texts.values() for w in set(words))` counts in how many texts each word is.
 - Calculate `idf(texts)` one time in `rank`, and not for each word.
 - `sorted(set(words), key=lambda w: (-score(w), w))[:k]`.
+### quiz
+? A word is in all the texts. What is its IDF?
++ 0
+- 1
+- very big
+@ The two parts
+> log(N / n) = log(1) = 0. This word says nothing.
+? Which word gets a high score?
++ often in this text, and rare in the others
+- often in all the texts
+- never in this text
+@ The two parts
+> TF is about this text, and IDF is about all the texts.
+? How do you get the score of a text for a question?
++ add the TF-IDF of the words of the question
+- count all the words of the text
+- take its rarest word
+@ From words to a search
+> You can also compare two vectors with the cosine.
 
 ## BM25
 ### overview
@@ -775,3 +889,22 @@ assert d < 6, f"100 questions on 3000 texts took {d:.1f} s. Count the words in _
 - In `__init__`: a `Counter` per text, the lengths, the mean, and in how many texts each word is.
 - Faster: an index word → list of `(place, count)`. Then you visit only the texts that contain the word.
 - The mean of an empty list is a division by zero: use `or 1`.
+### quiz
+? A word is there 20 times and not 1 time. How much better is the text in BM25?
++ a little, there is a limit
+- 20 times
+- not at all
+@ Repair 1: enough is enough
+> Each new time counts less.
+? What does the setting b do?
++ it says how much the length of the text counts
+- it chooses the number of results
+- it removes the small words
+@ Repair 2: long texts
+> A long text contains many words by chance.
+? For which question is BM25 weak?
++ one with other words for the same idea
+- one with the exact name of a function
+- one with the code of an error
+@ Strong and weak sides
+> It compares words, and not the meaning.

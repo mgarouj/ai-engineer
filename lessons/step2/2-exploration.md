@@ -92,6 +92,25 @@ assert most_similar == "History", f"most_similar is {most_similar!r}. Compute th
 - All the grades together: `np.concatenate(list(groups.values()))`.
 - Build the groups with `{h: g[course].dropna().to_numpy() for h, g in df.groupby("House")}`.
 - `min(courses, key=...)` gives the course with the smallest result of a function.
+### quiz
+? What is the height of one bar?
++ the number of values in this range
+- the biggest value
+- the mean of the range
+@ Your first one
+> Each bar is one bin.
+? In History, the four houses are on top of each other. Is this course useful?
++ no, it cannot help to guess the house
+- yes, it is the best one
+- yes, because it has no holes
+@ Draw each house
+> The distribution is homogeneous. Look for houses in different places.
+? What happens with too many bins?
++ you see mostly noise
+- the shape is hidden in two big bars
+- the values change
+@ Choose the number of bins
+> Start with 15 or 20, and try others.
 
 ## Scatter plot
 ### overview
@@ -173,6 +192,25 @@ assert tuple(most_similar(t, ["c", "b", "a"])) == ("c", "a"), "Keep the order of
 ### hints
 - `df[a].corr(df[b])` gives the correlation and ignores the missing values.
 - Use the two loops of the solved exercise, and remember the best pair so far.
+### quiz
+? Two courses make a clean line. What do you do?
++ keep only one of them
+- keep both, they are excellent
+- remove both
+@ Three things to look for
+> They say the same thing.
+? Which picture is the best for a classifier?
++ separate groups
+- one cloud
+- one line
+@ Three things to look for
+> If the groups are apart, the house is easy to guess.
+? Why do you give a color to each house?
++ to see if the houses are in different places
+- to make the points bigger
+- to remove the holes
+@ Add the houses
+> With Potions and Runes, the four houses are almost separated.
 
 ## Pair plot
 ### overview
@@ -265,6 +303,25 @@ assert np.allclose(p[:, 0], [10, 20, 40]) and np.allclose(p[:, 1], [1, 2, 3]), "
 - Two loops with `enumerate`, one for the rows and one for the columns.
 - `axes[i, j]` is the chart in row i, column j.
 - Use `if i == j` to choose between `hist` and `scatter`.
+### quiz
+? What is on the diagonal?
++ the histogram of each course
+- the names of the houses
+- a line of 1
+@ How to read it
+> A course with itself has no scatter plot to show.
+? Why do you need only half of the image?
++ the charts above the diagonal are the same as below, turned around
+- the other half shows the test data
+- the other half is empty
+@ How to read it
+> x and y are only exchanged.
+? All the colors are mixed in the row and the column of one course. What do you conclude?
++ this course does not help
+- this course is the best one
+- the file is broken
+@ What you should see here
+> A good course shows clean groups.
 
 ## Missing values
 ### overview
@@ -361,6 +418,25 @@ assert np.allclose(fill(np.array([[np.nan, np.nan]]), [7, 8]), [[7, 8]]), "fill 
 ### hints
 - `np.nanmedian(X, axis=0)` gives one median per column.
 - `np.where(np.isnan(X), values, X)` takes the value where there is a hole. Broadcasting does the rest.
+### quiz
+? One value of an array is `NaN`. What is `x.mean()`?
++ `NaN`
+- the mean of the other values
+- 0
+@ Why they are dangerous
+> One hole is enough to break the calculation. `np.nanmean` ignores the holes.
+? Why can you not remove the rows with holes in the prediction?
++ every student needs an answer
+- `dropna` does not work there
+- the file would be too small to open
+@ Three ways to fix them
+> In the training, removing a few rows is often fine.
+? With which number do you fill a hole in the test data?
++ the median of the training data
+- the median of the test data
+- always 0
+@ Fill with the numbers of the training
+> Save this number with the model.
 
 ## Encoding categories
 ### overview
@@ -445,6 +521,25 @@ assert list(decode(one_hot(["c", "a"], ["a", "b", "c"]), ["a", "b", "c"])) == ["
 ### hints
 - The solution above, inside `np.array(...)`, is almost `one_hot`.
 - `np.argmax(table, axis=1)` gives the position of the biggest number in each row.
+### quiz
+? What is wrong with Gryffindor = 0, Hufflepuff = 1, Ravenclaw = 2?
++ it says that one house is bigger than another
+- a model cannot read 0
+- there are too many numbers
+@ The trap
+> The numbers must not say something false.
+? In a one-hot table, how many 1 are in each row?
++ one
+- four
+- it depends on the house
+@ One-hot encoding
+> One column per category, and only one of them is 1.
+? The sizes are small, medium and big. Which encoding is good?
++ 0, 1, 2
+- only one-hot
+- random numbers
+@ Which one to use
+> Here the order is real, so the numbers say something true.
 
 ## Standardization
 ### overview
@@ -525,6 +620,25 @@ assert np.allclose(A, [[1, 100, 7], [3, 300, 7]]), "Do not change the table that
 - `X.mean(axis=0)` and `X.std(axis=0)`.
 - `np.where(std == 0, 1, std)` replaces the zeros.
 - Save the numbers in `self.mean` and `self.std`.
+### quiz
+? Why do we use `axis=0` for the mean?
++ to get one mean per column
+- to get one mean per student
+- to get one mean for the whole table
+@ One line for the whole table
+> Each course needs its own mean and std.
+? Which mean do you use for the test data?
++ the mean of the training data
+- the mean of the test data
+- the mean of both together
+@ Learn on the training data, use everywhere
+> Compute it one time on the training data, save it, and use it everywhere.
+? A column always has the same value. What is the problem?
++ its std is 0, and you divide by 0
+- its mean is 0
+- nothing, it is a good feature
+@ What about a column that never changes?
+> It brings no information. Remove it, or replace the std by 1.
 
 ## Feature selection
 ### overview
@@ -599,3 +713,22 @@ assert len(s) == 5, "Do not change the dict that you receive."
 - First build a new dict with the good scores only.
 - For each pair, test that both names are still in this dict. Then remove the weaker one with `del`.
 - `sorted(kept, key=kept.get, reverse=True)` sorts the names by score.
+### quiz
+? Which column do you remove?
++ one with the same histogram for every house
+- one with houses in different places
+- one with a few holes
+@ Three reasons to remove a column
+> It does not separate the groups.
+? What does a good feature look like?
++ the houses are far apart, and each house is close together
+- all the students have the same grade
+- the values are very big
+@ Measure how well a column separates
+> Compare the distance between the houses with the distance inside a house.
+? Potions gives two groups, and Runes gives two groups. What do they give together?
++ four groups can be separated
+- still two groups
+- nothing more, so remove one
+@ One column alone is not always enough
+> Look at pairs too, not only at one column.

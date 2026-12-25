@@ -110,6 +110,25 @@ assert (y == keep).all(), "You changed labels."
 - `np.bincount(labels)` counts each class number.
 - For one class: `places = np.flatnonzero(labels == c)`, then `rng.choice(places, biggest - len(places))`.
 - `(guesses[labels == c] == c).mean()` is the recall of the class c.
+### quiz
+? The accuracy is 86%, but all the leaves with rust are missed. What do you look at?
++ the recall of each class
+- the training time
+- the size of the images
+@ Why does the network do this?
+> A mean over all the photos hides the small classes.
+? What do class weights change?
++ an error on a small class costs more
+- the small class gets more photos
+- the big class is removed
+@ Class weights in PyTorch
+> A class with an average size has a weight of 1.
+? Which part do you balance?
++ only the training part
+- only the validation part
+- both parts
+@ Only in the training
+> The validation must look like the real world.
 
 ## Data augmentation
 ### overview
@@ -258,6 +277,25 @@ assert (im == keep).all(), "You changed the image that you received."
 - `image[:, ::-1].copy()`.
 - `cv2.getRotationMatrix2D((width / 2, height / 2), angle, 1)`, then `cv2.warpAffine(image, matrix, (width, height), borderMode=cv2.BORDER_REPLICATE)`.
 - `if rng.random() < 0.5: image = flip(image)`, then `rng.uniform(-25, 25)`.
+### quiz
+? Which transformation is dangerous for rust, which has orange spots?
++ changing the color a lot
+- a mirror
+- a small rotation
+@ Does the label stay right?
+> Always ask: does the label stay right?
+? What is the advantage of augmentation on the fly?
++ a new random version at each epoch
+- the validation is easier
+- the images are saved on the disk
+@ On the fly, or in files?
+> The network almost never sees exactly the same photo.
+? When do you augment?
++ after the split, only the training images
+- before the split
+- after the split, all the images
+@ The two rules
+> Two versions of one leaf in the two parts is a leak.
 
 ## Experiment tracking
 ### overview
@@ -371,6 +409,25 @@ os.remove("zz.jsonl")
 - `datetime.now().isoformat(timespec="seconds")` gives a text like 2027-03-20T18:05:12.
 - `os.path.exists(path)`, or catch the `FileNotFoundError`.
 - `max(good, key=lambda run: run["results"][name])`, after you kept only the runs that have this name.
+### quiz
+? Why do you save all the settings of a run?
++ to do the same run again
+- to make it faster
+- to hide the bad runs
+@ What to save
+> Settings, results, time and weights: by program, and not by hand.
+? You change the rate and the augmentation, and the score goes up. What do you know?
++ not which change helped
+- the rate was the reason
+- both changes are good
+@ Change one thing at a time
+> Change one thing at a time.
+? Two runs have 91% and 92%. What do you do before you say "better"?
++ try several seeds
+- keep the second one
+- round the numbers
+@ Change one thing at a time
+> With a small validation part, the score moves by luck.
 
 ## Transfer learning
 ### overview
@@ -504,6 +561,25 @@ assert accuracy(m, X, y) > .7, "The accuracy on the training photos should be mo
 - `for p in model.parameters(): p.requires_grad = False`, and only then `model.fc = nn.Linear(...)`.
 - Give only the last layer to the optimizer: `torch.optim.Adam(model.fc.parameters(), lr=rate)`.
 - Call `model.eval()` before the loop. The gradients still work in this mode.
+### quiz
+? What do you do first?
++ freeze the old weights
+- replace the first layer
+- train everything with a big rate
+@ Three steps
+> Then replace the last layer, and train only this one.
+? Why does a network trained on other photos help for leaves?
++ borders, colors and circles are useful everywhere
+- it already knows the diseases
+- it has fewer layers
+@ In real life
+> You do not need to learn them again.
+? How do you prepare your photos?
++ exactly like in the first training
+- as you like
+- without any normalization
+@ Prepare the photos in the same way
+> Else the network receives numbers that it does not know.
 
 ## Fine-tuning a pretrained model
 ### overview
@@ -640,6 +716,25 @@ assert r[-1] < r[0] * .65, f"The loss should go down clearly. It goes from {r[0]
 - `layers = list(model.features)`, then the last n are `layers[len(layers) - n:]`. This also works with n = 0.
 - `model.requires_grad_(False)` freezes everything at once. It works for one layer too.
 - `model.eval()` before the loop is enough here, because this network has no dropout.
+### quiz
+? Why do you train only the new layer first?
++ its big first gradients would destroy the old layers
+- the old layers have no weights
+- the new layer is slower
+@ The order matters
+> Its weights are random at the start.
+? Which learning rate do the old layers get?
++ a smaller one than the new layer
+- a bigger one
+- the same one
+@ Two learning rates
+> Often 10 times smaller: adjust, and do not start again.
+? You have few photos, and your task is similar to the old one. What do you train?
++ only the last layer
+- everything from zero
+- only the first layer
+@ Which layers?
+> With many photos, you can fine-tune everything.
 
 ## Grad-CAM: see what the model looks at
 ### overview
@@ -798,3 +893,22 @@ assert np.allclose(r, c, atol=1e-3), "The values are not right for a real networ
 - `maps = features(photo.unsqueeze(0))`, then `maps.retain_grad()`, then `head(maps)[0, label].backward()`.
 - `weights = maps.grad.mean(dim=(2, 3), keepdim=True)` keeps the shape (1, C, 1, 1), so it multiplies the maps directly.
 - `heat / (heat.max() + 1e-8)` never divides by 0. For the size: `cv2.resize(heat, (photo.shape[2], photo.shape[1]))`.
+### quiz
+? The heatmap is hot on the background, and not on the leaf. What do you conclude?
++ the model learned the wrong thing
+- the model is excellent
+- the photo is too small
+@ A famous problem
+> Like the network that looked at the snow and not at the wolf.
+? Which layer does Grad-CAM use?
++ the last convolution
+- the first convolution
+- the softmax
+@ The idea
+> It still knows where things are, and already what they are.
+? Which photos do you look at first?
++ the wrong answers
+- the most beautiful ones
+- the training photos
+@ How to use it
+> They teach you the most.

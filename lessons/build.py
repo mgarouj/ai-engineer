@@ -7,7 +7,9 @@ File:    first line "# project :: group", then lessons.
 Lesson:  "## Concept name" exactly as on the roadmap, then parts:
          ### overview, ### course, ### solved, ### plan, ### solution,
          ### practice (with ```starter and ```tests), ### hints (a list),
-         ### real (only when the page uses an imitation)
+         ### real (only when the page uses an imitation), ### quiz
+Quiz:    "? question", then "+ right answer" (one), "- wrong answer" (two or more),
+         "@ a #### title of the course" to read again after a wrong answer, "> why" for the right one
 
 guide.md is the page "Before you start". Each "## " in it is one part.
 interview.md has the questions of the page "Practice the interview". The format is at its top.
@@ -17,7 +19,7 @@ from itertools import groupby
 from pathlib import Path
 
 HERE = Path(__file__).parent
-PARTS = ["overview", "course", "solved", "plan", "solution", "practice", "hints", "real"]
+PARTS = ["overview", "course", "solved", "plan", "solution", "practice", "hints", "real", "quiz"]
 
 def inline(t):
     codes = []
@@ -64,6 +66,19 @@ def blocks(text, lesson):
             else: out.append({"c": bit.rstrip("\n")})
     return out
 
+def quiz(text, lesson, where):
+    titles = re.findall(r"<h3>(.*?)</h3>", "".join(b.get("h", "") for b in lesson["course"]))
+    out = []
+    for bit in re.split(r"^\? ", text, flags=re.M)[1:]:
+        ask, *lines = bit.strip().split("\n")
+        get = lambda sign: [inline(l[2:].strip()) for l in lines if l.startswith(sign + " ")]
+        right, wrong, see, why = get("+"), get("-"), get("@"), get(">")
+        if not (len(right) == len(see) == len(why) == 1 and len(wrong) >= 2): sys.exit(f"{where}: a part of the quiz is absent in: {ask}")
+        if see[0] not in titles: sys.exit(f"{where}: the course has no title: {see[0]}")
+        if len({*right, *wrong}) != 1 + len(wrong): sys.exit(f"{where}: the same answer twice in: {ask}")
+        out.append({"q": inline(ask), "right": right[0], "wrong": wrong, "see": titles.index(see[0]), "why": why[0]})
+    return out
+
 def build(step):
     lessons = {}
     for f in sorted((HERE / step).glob("*.md")):
@@ -74,7 +89,8 @@ def build(step):
             lesson, bits = {}, re.split(r"^### (\w+)\n", body, flags=re.M)
             for part, content in zip(bits[1::2], bits[2::2]):
                 if part not in PARTS: sys.exit(f"{f.name}, {name}: unknown part {part}")
-                lesson[part] = [inline(l[2:]) for l in content.strip().split("\n")] if part == "hints" else blocks(content, lesson)
+                if part == "quiz": lesson[part] = quiz(content, lesson, f"{f.name}, {name}")
+                else: lesson[part] = [inline(l[2:]) for l in content.strip().split("\n")] if part == "hints" else blocks(content, lesson)
             if "practice" in lesson and not ("starter" in lesson and "tests" in lesson): sys.exit(f"{f.name}, {name}: practice needs starter and tests")
             lessons[f"{project}::{group}::{name.strip()}"] = lesson
     (HERE / f"{step}.js").write_text(f"// Made by build.py from {step}/*.md. Edit those files, not this one.\nObject.assign(LESSONS, " + json.dumps(lessons, ensure_ascii=False, indent=0) + ");\n")
