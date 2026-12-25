@@ -1,7 +1,6 @@
 /* Diagrams for step 2. The formats are explained at the top of diagram.js. */
 (() => {
 const on = (v) => [v, "on"], two = (v) => [v, "two"], dim = (v) => [v, "dim"], op = (v) => [v, "op"];
-const hi = (xs, ...is) => xs.map((v, i) => is.includes(i) ? on(v) : v);
 const fmt = (n, d = 2) => (+n.toFixed(d)).toString();
 const sig = (z) => 1 / (1 + Math.exp(-z));
 const bell = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s));
@@ -13,15 +12,6 @@ const HOURS = [[1, 0], [2, 0], [2.6, 0], [3.4, 0], [4.4, 1], [4, 0], [5, 1], [6,
 
 Object.assign(DIAGRAMS, {
 /* ---------- Statistics ---------- */
-"Count, min, max": { speed: 1500, frames: () => {
-  const v = [46, "—", 43, 77, 24, 63]; let n = 0, lo = null, hiV = null;
-  const f = [{ rows: [{ label: "grades", cells: v.map((x) => x === "—" ? dim(x) : x) }, { label: "count, min, max", cells: [0, "none", "none"] }], text: "One hole in the list. We have not seen any value yet." }];
-  v.forEach((x, i) => {
-    if (x === "—") return f.push({ rows: [{ label: "grades", cells: hi(v, i) }, { label: "count, min, max", cells: [n, lo, hiV] }], text: "A missing value. Skip it: nothing changes, and it does not count." });
-    n++; const a = lo === null || x < lo, b = hiV === null || x > hiV; if (a) lo = x; if (b) hiV = x;
-    f.push({ rows: [{ label: "grades", cells: hi(v, i) }, { label: "count, min, max", cells: [on(n), a ? on(lo) : lo, b ? on(hiV) : hiV] }], text: n === 1 ? `${x} is the first value, so it is the min and the max.` : a ? `${x} is smaller than the min. It becomes the new min.` : b ? `${x} is bigger than the max. It becomes the new max.` : `${x} is between them. Only the count changes.` });
-  });
-  return f; } },
 "Percentiles and quartiles": { frames: [
   { rows: [{ label: "values", cells: [7, 1, 3, 9, 5] }], text: "Five values in any order." },
   { rows: [{ label: "sorted", cells: [1, 3, 5, 7, 9] }, { label: "position", cells: [op("0"), op("1"), op("2"), op("3"), op("4")] }], text: "Always sort first. The positions go from 0 to n − 1 = 4." },
@@ -68,13 +58,6 @@ Object.assign(DIAGRAMS, {
     { rows: g((i, j) => i === 1 && j === 0 ? on(t(i, j)) : dim(t(i, j))), text: "Row Runes, column Potions: Potions on x and Runes on y." },
     { rows: g((i, j) => (i === 1 && j === 0) || (i === 0 && j === 1) ? on(t(i, j)) : dim(t(i, j))), text: "The chart on the other side of the diagonal is the same pair, turned around." },
     { rows: g((i, j) => i > j ? on(t(i, j)) : dim(t(i, j))), text: "So only 3 scatter plots are really different." }]; } },
-"Missing values": { frames: [
-  { rows: [{ label: "train", cells: [10, on("hole"), 14, 12] }, { label: "test", cells: [on("hole"), 18] }], text: "Two holes: one in the training data and one in the test data." },
-  { rows: [{ label: "train", cells: [10, on("hole"), 14, 12] }, { label: "mean", cells: [on("nan")] }], text: "Without care, one hole destroys the calculation: the mean becomes nan." },
-  { rows: [{ label: "train", cells: [two(10), dim("hole"), two(14), two(12)] }, { label: "median", cells: [on(12)] }], text: "Compute the median with the real values of the training data only." },
-  { rows: [{ label: "train", cells: [10, on(12), 14, 12] }, { label: "median", cells: [12] }], text: "Put it in the hole of the training data." },
-  { rows: [{ label: "test", cells: [on(12), 18] }, { label: "median", cells: [12] }], text: "Use the same saved number for the test data. Do not compute a new one." },
-] },
 "Encoding categories": { frames: () => {
   const h = ["Ravenclaw ", "Gryffindor", "Slytherin "], col = ["G", "H", "R", "S"], hit = [2, 0, 3];
   const g = (n) => [{ label: "", cells: [op("house     "), ...col.map((c) => op(` ${c} `))] }, ...h.map((x, i) => ({ label: `student ${i}`, cells: [i === n ? two(x) : x, ...col.map((c, j) => i > n ? dim("·") : j === hit[i] ? on(1) : 0)] }))];
@@ -86,14 +69,6 @@ Object.assign(DIAGRAMS, {
   { fn: (x) => bell(x, 0, 2), fn2: (x) => bell(x, 0, 0.6), segs: [[0, 0, 0, 1.05]], text: "Subtract the mean of each course: both are now around 0." },
   { fn: (x) => bell(x, 0, 1), fn2: (x) => bell(x, 0, 1), segs: [[0, 0, 0, 1.05]], tags: [[0.2, 1.08, "mean 0, std 1"]], text: "Divide by the std of each course: both have the same scale. The shape did not change." },
 ] },
-"Feature selection": { frames: () => {
-  const c = ["Potions  ", "Runes    ", "Flying   ", "History  ", "Astronomy"], s = ["2.54", "2.91", "1.15", "0.10", "2.88"];
-  const r = (f, g) => [{ label: "course", cells: c.map(f) }, { label: "separates", cells: s.map(g || f) }];
-  return [{ rows: r((v) => v), text: "Five courses, and a number that says how well each one separates the houses." },
-    { rows: r((v, i) => i === 3 ? on(v) : v), text: "History is almost 0: the four houses have the same grades. Remove it." },
-    { rows: r((v, i) => i === 3 ? dim(v) : i === 1 || i === 4 ? on(v) : v), text: "Runes and Astronomy have a correlation of −1. They say the same thing." },
-    { rows: r((v, i) => i > 2 ? dim(v) : v), text: "Keep the better one, Runes." },
-    { rows: r((v, i) => i > 2 ? dim(v) : two(v)), text: "Three courses are left. Each one brings something new." }]; } },
 /* ---------- Classification ---------- */
 "Regression vs classification": { plot: { x: [0, 10], y: [-0.5, 1.5], xl: "Hours of study", yl: "Passed (1) or not (0)" }, frames: [
   { pts: HOURS, text: "Each student has 1 (passed) or 0 (did not pass). There is nothing between." },
@@ -136,8 +111,6 @@ Object.assign(DIAGRAMS, {
     { rows: [{ label: "train", cells: o.slice(0, 6).map(on) }, { label: "validation", cells: o.slice(6, 8).map(dim) }, { label: "test", cells: o.slice(8).map(dim) }], text: "60% to learn the thetas." },
     { rows: [{ label: "train", cells: o.slice(0, 6) }, { label: "validation", cells: o.slice(6, 8).map(on) }, { label: "test", cells: o.slice(8).map(dim) }], text: "20% to choose: which features, which learning rate. You can look many times." },
     { rows: [{ label: "train", cells: o.slice(0, 6) }, { label: "validation", cells: o.slice(6, 8) }, { label: "test", cells: o.slice(8).map(on) }], text: "20% for the final grade. Look only once, at the end." }]; } },
-"Data leakage": { flow: [["Split", "first of all"], ["Learn mean, std", "train part only"], ["Prepare both", "same numbers"], ["Train", "train part"], ["Measure", "test part"]], frames: [
-  [0, "Cut the data before you do anything else."], [1, "Compute the mean and the std on the train part. If you use the test part here, it is a leak."], [2, "Use these numbers on both parts."], [3, "The model learns only from the train part."], [4, "Now the test part is really new, and the result is honest."]] },
 "Accuracy": { plot: { x: [0, 100], y: [0, 1], xl: "Sick people, of 100", yl: "Accuracy" }, sliders: [{ k: "n", label: "Sick people", min: 1, max: 50, step: 1, val: 5 }],
   draw: ({ n }) => ({ bars: [[0, n, 1, ""], [n, 100, 1, "on"]], hot: [[n, 1 - n / 100]], text: `A lazy model says "healthy" to everybody. It is right for ${100 - n} people of 100, so its accuracy is ${fmt(1 - n / 100)}. And it finds 0 of the ${n} sick people.` }) },
 "Confusion matrix": { speed: 1600, frames: () => {
@@ -165,23 +138,11 @@ Object.assign(DIAGRAMS, {
   for (let t = 0; t < 5; t++) f.push({ rows: [{ label: `turn ${t + 1}`, cells: [0, 1, 2, 3, 4].map((i) => i === t ? on("test ") : "train") }, { label: "scores", cells: s.map((v, i) => i <= t ? two(v) : dim(" ?  ")) }], text: `Turn ${t + 1}: train on 4 parts, and test on part ${t + 1}.` });
   f.push({ rows: [{ label: "scores", cells: s.map(two) }, { label: "mean", cells: [on("0.97")] }], text: "The mean of the 5 scores is more solid than one single test. Every student was tested once." });
   return f; } },
-"scikit-learn basics": { flow: [["Raw data", "with holes"], ["SimpleImputer", "fills the holes"], ["StandardScaler", "same scale"], ["LogisticRegression", "learns"], ["predict", "gives a house"]], frames: [
-  [0, "You give the raw table to the pipeline."], [1, "fit: it learns the medians on the train part and fills the holes."], [2, "fit: it learns the mean and the std, and then scales."], [3, "fit: it learns the thetas."], [4, "predict: new data goes through the same steps, with the numbers that were learned."]] },
 /* ---------- Project ---------- */
-"Rebuild the describe function by hand": { flow: [["Read the CSV", "all texts"], ["Find columns", "numeric only"], ["Remove holes", "empty texts"], ["Sort", "once per column"], ["Compute", "8 numbers"], ["Print", "straight columns"]], frames: [
-  [0, "Read every row. For now, each value is a text."], [1, "Keep a column only if all its real values are numbers."], [2, "Ignore the empty texts. The count is what is left."], [3, "A sorted list gives you the min, the max and the percentiles."], [4, "Use your own functions for each number."], [5, "Print the table, and compare it with describe() of Pandas."]] },
 "Draw the histogram, scatter plot and pair plot": { plot: { x: [0, 100], y: [0, 1.15], xl: "Grade", yl: "How common" }, speed: 2600, frames: [
   { fn: (x) => bell(x, 50, 12), fn2: (x) => bell(x, 52, 12), text: "Two houses in one course. They have the same place and the same shape: this course is homogeneous." },
   { fn: (x) => bell(x, 40, 12), fn2: (x) => bell(x, 60, 12), text: "Here they are a little different, but they share a big part." },
   { fn: (x) => bell(x, 28, 8), fn2: (x) => bell(x, 72, 8), text: "Here they are far from each other. This course separates the two houses." },
 ] },
-"Choose your features and explain why": { flow: [["A course", "one at a time"], ["Same for all?", "look at the histogram"], ["A copy?", "look at the correlation"], ["Keep it", "write the reason"], ["Test without it", "still needed?"]], frames: [
-  [0, "Take the courses one by one."], [1, "If the four houses have the same distribution, remove it."], [2, "If it is similar to a course that you already keep, remove it."], [3, "Keep it, and write why in your notes."], [4, "Later, train without it. If nothing changes, you do not need it."]] },
-"Train one classifier per house": { flow: [["Features", "one table"], ["Gryffindor?", "thetas 1"], ["Hufflepuff?", "thetas 2"], ["Ravenclaw?", "thetas 3"], ["Slytherin?", "thetas 4"], ["Save", "one file"]], frames: [
-  [0, "Fill, standardize, and add the column of ones. Do it only once."], [1, "y is 1 for Gryffindor, 0 for the others. Train."], [2, "The same table, with a new y. Train again."], [3, "Third model."], [4, "Fourth model."], [5, "Save the four lists of thetas, with the features, the mean, the std and the values for the holes."]] },
-"Predict houses and save them to a CSV": { flow: [["Load the model", "one file"], ["Load students", "no houses"], ["Prepare", "saved numbers"], ["4 probabilities", "per student"], ["Highest", "one house"], ["houses.csv", "one line each"]], frames: [
-  [0, "Everything that the training learned is in this file."], [1, "Read the new students. Some have holes."], [2, "Fill and standardize with the saved numbers, not with new ones."], [3, "Ask the four models."], [4, "Take the house with the highest probability."], [5, "Write one line for every student, in the same order."]] },
-"Reach 98% accuracy": { flow: [["Measure", "cross-validation"], ["Find mistakes", "which students?"], ["Which houses?", "confusion matrix"], ["Change one thing", "a feature first"], ["Measure again", "better?"]], frames: [
-  [0, "Measure on students that the training has not seen."], [1, "Print the students that are wrong."], [2, "See which two houses the model mixes."], [3, "Add a course that separates these two. Change only one thing at a time."], [4, "Better? Keep it. Not better? Go back, and try another idea."]] },
 });
 })();

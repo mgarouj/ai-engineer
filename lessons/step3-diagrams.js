@@ -1,11 +1,9 @@
 /* Diagrams for step 3. The formats are explained at the top of diagram.js. */
 (() => {
 const on = (v) => [v, "on"], two = (v) => [v, "two"], dim = (v) => [v, "dim"], op = (v) => [v, "op"];
-const hi = (xs, ...is) => xs.map((v, i) => is.includes(i) ? on(v) : v);
 const fmt = (n, d = 2) => (+n.toFixed(d)).toString();
 const sig = (z) => 1 / (1 + Math.exp(-z));
 const bell = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s));
-const until = (n, f) => (x) => x <= n ? f(x) : NaN;
 /* the same "random" numbers at each visit */
 const noise = (n, seed) => { let s = seed; const u = () => (s = (s * 16807) % 2147483647) / 2147483647; return Array.from({ length: n }, () => (u() + u() + u() + u() - 2) * 1.7); };
 const trainLoss = (x) => 0.66 * Math.exp(-x / 11) + 0.03, valLoss = (x) => 0.6 * Math.exp(-x / 10) + 0.12 + 0.00022 * Math.max(0, x - 20) ** 2;
@@ -96,15 +94,6 @@ Object.assign(DIAGRAMS, {
 "Momentum": { plot: { x: [-6, 11], y: [-1.6, 1.6], xl: "Flat direction", yl: "Steep direction" }, sliders: [{ k: "b", label: "Beta", min: 0, max: 0.95, step: 0.05, val: 0 }, { k: "n", label: "Number of steps", min: 1, max: 60, step: 1, val: 25 }],
   draw: ({ b, n }) => { let w = [10, 1], v = [0, 0]; const p = [w]; for (let i = 0; i < n; i++) { v = [b * v[0] + w[0], b * v[1] + 50 * w[1]]; w = [w[0] - 0.03 * v[0], w[1] - 0.03 * v[1]]; p.push(w); }
     const d = Math.hypot(...w); return { segs: p.slice(1).map((q, i) => [...p[i], ...q]), pts: p.slice(0, -1), rings: [[0, 0]], hot: [w], text: `The ring is the minimum. After ${n} steps the distance is ${fmt(d)}. ${b === 0 ? "Without momentum, the flat direction is slow." : b < 0.85 ? "The speed grows in the flat direction." : "A lot of speed: the ball can go past the minimum and come back."}` }; } },
-"RMSprop": { speed: 2600, frames: () => {
-  const h = { label: "", cells: ["gradient", "gradient²", "sqrt(s)", "step"].map(op) };
-  return [
-    { rows: [h, { label: "weight A", cells: [on("1000"), "", "", ""] }, { label: "weight B", cells: [on("0.001"), "", "", ""] }], text: "Two weights with very different gradients." },
-    { rows: [h, { label: "weight A", cells: ["1000", "", "", on("10")] }, { label: "weight B", cells: ["0.001", "", "", on("0.00001")] }], text: "Normal gradient descent, rate 0.01: A jumps by 10 and B does not move. No rate is good for both." },
-    { rows: [h, { label: "weight A", cells: ["1000", on("1000000"), "", ""] }, { label: "weight B", cells: ["0.001", on("0.000001"), "", ""] }], text: "RMSprop: keep a moving average s of the squares." },
-    { rows: [h, { label: "weight A", cells: ["1000", "1000000", on("1000"), ""] }, { label: "weight B", cells: ["0.001", "0.000001", on("0.001"), ""] }], text: "The square root gives the usual size of each gradient." },
-    { rows: [h, { label: "weight A", cells: ["1000", "1000000", "1000", on("0.01")] }, { label: "weight B", cells: ["0.001", "0.000001", "0.001", on("0.01")] }], text: "Divide the gradient by its usual size. Now the two weights move by the same amount: 0.01." },
-  ]; } },
 "Adam": { plot: { x: [1, 40], y: [0, 1.2], xl: "Step", yl: "Average of a gradient that is always 1" }, sliders: [{ k: "t", label: "Step", min: 1, max: 40, step: 1, val: 1 }],
   draw: ({ t }) => { const m = 1 - 0.9 ** t; return { fn: () => 1, fn2: (x) => 1 - 0.9 ** x, hot: [[t, 1]], pts: [[t, m]], segs: [[t, m, t, 1]], text: `The real average is 1. Without the correction (dashed), m is only ${fmt(m)}. Adam divides by 1 − 0.9^${t} = ${fmt(m)} and gets 1. ${t > 25 ? "Now the correction does almost nothing." : "At the start, the correction is important."}` }; } },
 "Learning curves": { plot: { x: [0, 50], y: [0, 1], xl: "Epoch", yl: "Loss (dashed: validation)" }, speed: 3000, frames: [
@@ -132,23 +121,8 @@ Object.assign(DIAGRAMS, {
   { rows: [{ label: "features", cells: [two("float32")] }, { label: "class numbers", cells: [two("int64")] }, { label: "NumPy gives", cells: [on("float64")] }], text: "Be careful with the types. Turn float64 into float32 with .float()." },
   { rows: [{ label: "NumPy array", cells: ["values"] }, { label: "tensor", cells: ["values", on("device"), on("grad")] }], text: "What a tensor has more: it can be on a GPU, and it can have a gradient." },
 ] },
-"Autograd": { flow: [["w = 3", "requires_grad"], ["w × 2", "6"], ["− 10", "−4"], ["square", "loss = 16"]], frames: [
-  [0, "You ask for the slope of w with requires_grad=True."], [1, "Forward: PyTorch computes 6, and remembers that it was a multiplication."], [2, "It computes −4, and remembers the subtraction."], [3, "The loss is 16. Now you call loss.backward()."], [3, "Backward: the slope of the square is 2 × (−4) = −8."], [2, "The subtraction copies it: −8."], [1, "The multiplication by 2: −8 × 2 = −16."], [0, "w.grad is −16. The next backward() adds to it, so reset it before the next step."]] },
-"nn.Module": { flow: [["x", "(32, 4)"], ["Linear", "4 → 16"], ["ReLU", "no weights"], ["Dropout", "training only"], ["Linear", "16 → 2"], ["scores", "(32, 2)"]], frames: [
-  [0, "A batch of 32 examples with 4 features goes into model(x)."], [1, "The first layer: 4 × 16 weights + 16 biases = 80 parameters. The shape becomes (32, 16)."], [2, "ReLU has nothing to learn. The shape stays the same."], [3, "Dropout works only after model.train(). After model.eval() it does nothing."], [4, "The last layer: 16 × 2 + 2 = 34 parameters."], [5, "Raw scores, with no softmax. CrossEntropyLoss does it for you."]] },
-"Dataset and DataLoader": { speed: 2200, frames: () => {
-  const d = ["e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"], o = [4, 9, 0, 7, 2, 5, 1, 8, 3, 6], sh = o.map((i) => d[i]);
-  const row = (a, b) => ({ label: "shuffled", cells: sh.map((v, i) => i >= a && i < b ? on(v) : i < a ? dim(v) : v) });
-  return [{ rows: [{ label: "Dataset", cells: d }], text: "The Dataset has 10 examples. data[3] gives e3, with its label." },
-    { rows: [{ label: "Dataset", cells: d.map(dim) }, { label: "shuffled", cells: sh.map(two) }], text: "At the start of an epoch, the DataLoader makes a random order." },
-    { rows: [row(0, 4), { label: "batch 1", cells: sh.slice(0, 4).map(two) }], text: "It asks for 4 examples and puts them in one tensor with the shape (4, features)." },
-    { rows: [row(4, 8), { label: "batch 2", cells: sh.slice(4, 8).map(two) }], text: "The next 4." },
-    { rows: [row(8, 10), { label: "batch 3", cells: sh.slice(8).map(two) }], text: "Only 2 are left: a small batch. With drop_last=True, it is not used." },
-    { rows: [{ label: "epoch 2", cells: [7, 2, 5, 0, 8, 6, 9, 3, 1, 4].map((i) => two(d[i])) }], text: "At the next epoch, there is a new order." }]; } },
 "Training loop": { speed: 1700, flow: [["zero_grad", "forget"], ["model(X)", "forward"], ["loss", "how wrong?"], ["backward", "gradients"], ["step", "update"]], frames: [
   [0, "Batch 1. Put the old gradients back to zero."], [1, "The model gives the scores of the batch."], [2, "The loss compares the scores with the right classes."], [3, "Autograd computes the gradient of every weight."], [4, "The optimizer changes the weights a little. The loss goes down."], [0, "Batch 2. The same five lines."], [1, "Forward."], [2, "Loss."], [3, "Backward."], [4, "Step. After all the batches, one epoch is finished: measure the validation with eval() and no_grad()."]] },
-"Saving and loading a model": { flow: [["Trained model", "good weights"], ["state_dict", "names and values"], ["checkpoint.pth", "+ sizes, mean, std"], ["Build again", "the same sizes"], ["load_state_dict", "put the weights in"], ["eval()", "ready"]], frames: [
-  [0, "The training is finished. The weights are only in the memory."], [1, "state_dict() gives a dictionary: one tensor for each name."], [2, "Save it with the sizes, the mean and the std, in one file."], [3, "In another program: read the sizes and build an empty model."], [4, "Copy the weights from the file into it."], [5, "Turn the dropout off with eval(). Now you can predict."]] },
 "Training on a GPU": { speed: 2500, frames: [
   { rows: [{ label: "CPU", cells: ["model", "batch 1", "batch 2"] }, { label: "GPU", cells: [dim("empty")] }], text: "At the start, everything is in the memory of the computer." },
   { rows: [{ label: "CPU", cells: [dim("model"), "batch 1", "batch 2"] }, { label: "GPU", cells: [on("model")] }], text: "model.to(device): the weights go to the GPU. You do this one time." },
@@ -157,12 +131,6 @@ Object.assign(DIAGRAMS, {
   { rows: [{ label: "CPU", cells: [dim("batch 1"), on("batch 2"), two("loss.item()")] }, { label: "GPU", cells: ["model"] }], text: "Bring back only a number with .item(). Then move the next batch." },
 ] },
 /* ---------- Project ---------- */
-"Split the dataset into training and validation": { speed: 2300, frames: () => {
-  const a = ["M", "B", "B", "M", "B", "B", "M", "B", "B", "M", "B", "B", "M", "B", "B"];
-  return [{ rows: [{ label: "all", cells: a }], text: "15 tumors: 5 malignant (M) and 10 benign (B)." },
-    { rows: [{ label: "malignant", cells: Array(5).fill(two("M")) }, { label: "benign", cells: Array(10).fill("B") }], text: "Make one group per class, and shuffle each group." },
-    { rows: [{ label: "malignant", cells: [on("M"), ...Array(4).fill("M")] }, { label: "benign", cells: [on("B"), on("B"), ...Array(8).fill("B")] }], text: "Take 20% of each group for the validation: 1 M and 2 B." },
-    { rows: [{ label: "training", cells: ["B", "M", "B", "B", "M", "B", "B", "M", "B", "B", "M", "B"] }, { label: "validation", cells: [on("B"), on("M"), on("B")] }], text: "Shuffle again. The two parts have the same proportion: one third of M." }]; } },
 "Write feedforward and backpropagation": { net: { sizes: [4, 5, 5, 2], names: ["A[0] = X", "A[1]", "A[2]", "P"] }, speed: 2300, frames: [
   { at: 0, text: "forward(X): start with A = [X]." },
   { edge: 0, text: "Z = A[0] @ W[0] + b[0], then ReLU." }, { edge: 1, text: "The loop continues with W[1]." }, { edge: 2, text: "The last layer: softmax in place of ReLU." },
@@ -178,13 +146,6 @@ Object.assign(DIAGRAMS, {
     { ...f, fn: line, text: `A model with one straight boundary makes ${miss(line)} mistakes of ${P.length}. No line can do well here.` },
     { ...f, fn: mid, text: `With hidden layers, the boundary can bend. During the training: ${miss(mid)} mistakes.` },
     { ...f, fn: (x) => 1.33 - x * x, text: "Later, it has the right shape. (This is an ideal picture. The file also has some noise, so do not expect 100% every time.)" }] }; })(),
-"Plot loss and accuracy curves": { plot: { x: [0, 50], y: [0, 0.8], xl: "Epoch", yl: "Loss (dashed: validation)" }, speed: 1500, frames: [
-  ...[6, 14, 20].map((n) => ({ fn: until(n, trainLoss), fn2: until(n, valLoss), text: `Epoch ${n}: add one point to each line after every epoch. The two lines go down.` })),
-  { fn: until(35, trainLoss), fn2: until(35, valLoss), text: "Epoch 35: the validation goes up again. The network starts to learn the examples by heart." },
-  { fn: trainLoss, fn2: valLoss, segs: [[28, 0, 28, 0.8]], hot: [[28, valLoss(28)]], text: "At the end: mark the best epoch. These are the weights that you should keep." },
-] },
-"Save the network and predict from it": { flow: [["train", "program 2"], ["network.json", "W, b, mean, std"], ["load", "program 3"], ["Standardize", "saved numbers"], ["forward", "probabilities"], ["Evaluate", "binary cross-entropy"]], frames: [
-  [0, "The training program finishes."], [1, "It writes the weights, the biases, the mean and the std in a file."], [2, "The prediction program starts later. It knows only this file."], [3, "It prepares the new data with the mean and the std of the file."], [4, "It uses the same forward as in the training."], [5, "It compares with the real diagnosis and prints the result."]] },
 "Rebuild the same network in PyTorch to compare": { speed: 2500, frames: [
   { rows: [{ label: "your W", cells: [on(1), 2, 3] }, { label: "(2 × 3)", cells: [on(4), 5, 6] }], text: "Your W: one row per input and one column per neuron. The first neuron is the first column." },
   { rows: [{ label: "weight", cells: [on(1), on(4)] }, { label: "(3 × 2)", cells: [2, 5] }, { label: "", cells: [3, 6] }], text: "PyTorch: one row per neuron. The same numbers, turned around: W.T." },

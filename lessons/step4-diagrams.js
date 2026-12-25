@@ -4,7 +4,6 @@ const on = (v) => [v, "on"], two = (v) => [v, "two"], dim = (v) => [v, "dim"], o
 const fmt = (n, d = 2) => (+n.toFixed(d)).toString();
 const make = (h, w, f) => Array.from({ length: h }, (_, r) => Array.from({ length: w }, (_, c) => f(r, c)));
 const map = (m, f) => m.map((row, r) => row.map((v, c) => f(v, r, c)));
-const blank = (m) => map(m, () => "");
 /* the result of a small filter; places after `n` stay empty */
 const conv = (a, k, s = 1) => make(Math.floor((a.length - k.length) / s) + 1, Math.floor((a[0].length - k[0].length) / s) + 1, (r, c) => k.reduce((t, row, i) => t + row.reduce((u, w, j) => u + w * a[r * s + i][c * s + j], 0), 0));
 const first = (m, n) => map(m, (v, r, c) => r * m[0].length + c < n ? v : "");
@@ -34,8 +33,6 @@ Object.assign(DIAGRAMS, {
   { rows: [{ label: "leaf pixel", cells: [74, on(132), 50] }, { label: "spot pixel", cells: [on(178), 96, 44] }], text: "In a green pixel, the second number is the biggest. In a brown one, it is the red." },
   { rows: [{ label: "in the light", cells: [74, 132, 50] }, { label: "in the shadow", cells: [dim(37), dim(66), dim(25)] }, { label: "hue", cells: [on("same"), on("same")] }], text: "In the shadow, all 3 numbers change. In HSV, the hue stays the same, so it is easier to find a color." },
 ] },
-"OpenCV basics": { flow: [["Read the file", "imread gives BGR"], ["Check", "None if the file is missing"], ["Convert", "BGR to RGB"], ["Work", "cut, draw, transform"], ["Show or save", "imwrite wants BGR"]], frames: [
-  [0, "cv2.imread reads the photo as a NumPy array. The order of the channels is blue, green, red."], [1, "A wrong path gives no error, only None. Test it at once."], [2, "cvtColor puts the channels in the usual order. Now Matplotlib shows the right colors."], [3, "To cut, write image[y, x]: first the row. But to draw, OpenCV wants (x, y)."], [4, "Convert back to BGR before imwrite."]] },
 "Resize and normalize": { speed: 2700, frames: [
   { grids: [{ t: "4 × 6", v: photo(make(4, 6, (r, c) => LEAF[r + 3][c + 2])), rgb: 1 }], text: "This photo is wider than it is high. The network wants squares of one size." },
   { grids: [{ t: "6 × 6", v: make(6, 6, (r, c) => r === 0 || r === 5 ? "rgb(0,0,0)" : rgb(COLOR[LEAF[r + 2][c + 2]])), rgb: 1 }], text: "Add a border above and below. The leaf keeps its shape." },
@@ -117,12 +114,6 @@ Object.assign(DIAGRAMS, {
 ] },
 
 /* ---------- Working with real data ---------- */
-"Class imbalance": { speed: 2700, frames: [
-  { rows: [{ label: "healthy", cells: [on(60)] }, { label: "Black rot", cells: [36] }, { label: "scab", cells: [28] }, { label: "rust", cells: [dim(16)] }], text: "140 photos. Rust is only 11% of them." },
-  { rows: [{ label: "class", cells: ["healthy", "rot", "scab", "rust"].map(op) }, { label: "recall", cells: ["1.00", "0.94", "0.93", on("0.00")] }], text: "A bad model never says rust. Its accuracy is still 86%, but the recall of rust is 0." },
-  { rows: [{ label: "healthy", cells: [60] }, { label: "Black rot", cells: [36, op("+"), two(24)] }, { label: "scab", cells: [28, op("+"), two(32)] }, { label: "rust", cells: [16, op("+"), two(44)] }], text: "Solution 1: add copies or new versions, until each class has 60." },
-  { rows: [{ label: "class", cells: ["healthy", "rot", "scab", "rust"].map(op) }, { label: "weight", cells: [60, 36, 28, 16].map((n) => on(fmt(140 / (4 * n)))) }], text: "Solution 2: weights in the loss. An error on rust costs almost 4 times more than an error on healthy." },
-] },
 "Data augmentation": { speed: 2300, frames: [
   { grids: [pic("rust", LEAF)], text: "One photo with its label: rust." },
   { grids: [pic("rust", LEAF), "→", pic("rust", mirror(LEAF))], text: "Mirror. For the network, this is a new photo. The label stays." },
@@ -131,24 +122,8 @@ Object.assign(DIAGRAMS, {
   { grids: [pic("rust", LEAF), "→", pic("rust", zoomed(LEAF))], text: "Zoom. Be careful: if the spots go out of the photo, the label is wrong." },
   { grids: [pic("rust", LEAF), "→", pic("still rust?", LEAF, (c) => [c[1], c[0], c[2]])], text: "Bad idea: exchange the colors. The color of the spots is the sign of the disease." },
 ] },
-"Experiment tracking": { speed: 2500, frames: (() => {
-  const head = { label: "run", cells: ["rate", "augment", "accuracy"].map(op) };
-  const run = (n, a, b, c, best) => ({ label: `${n}`, cells: [a, b, best ? on(c) : c] });
-  return [
-    { rows: [head, run(1, "0.01", "no", "0.82")], text: "Run 1. Save the settings and the result in one line." },
-    { rows: [head, run(1, "0.01", "no", "0.82"), run(2, two("0.003"), "no", "0.86")], text: "Run 2 changes only the rate. The score goes up, so we know why." },
-    { rows: [head, run(1, "0.01", "no", "0.82"), run(2, "0.003", "no", "0.86"), run(3, "0.003", two("yes"), "0.93")], text: "Run 3 changes only the augmentation." },
-    { rows: [head, run(1, "0.01", "no", "0.82"), run(2, "0.003", "no", "0.86"), run(3, "0.003", "yes", "0.93", 1)], text: "After 50 runs, the file tells you which one was the best, and how to do it again." },
-  ];
-})() },
 "Transfer learning": { flow: [["First layers", "borders, colors"], ["Middle layers", "circles, lines"], ["Last maps", "shapes"], ["Old last layer", "6 kinds of drawings"], ["New last layer", "4 kinds of leaves"]], frames: [
   [0, "This network was already trained on another task. Its first layers find borders and colors."], [1, "The next ones find circles and lines."], [2, "All of this is useful for the leaves too. So we freeze it: no more changes."], [3, "Only the last layer knows the old classes. We throw it away."], [4, "A new last layer: 132 weights, at random. We train only these, with few photos."]] },
-"Fine-tuning a pretrained model": { speed: 2800, frames: [
-  { rows: [{ label: "block 1", cells: [dim("frozen")] }, { label: "block 2", cells: [dim("frozen")] }, { label: "block 3", cells: [dim("frozen")] }, { label: "new layer", cells: [on("rate 0.02")] }], text: "Phase 1: only the new layer learns. Its weights are random, so its first gradients are big." },
-  { rows: [{ label: "block 1", cells: [dim("frozen")] }, { label: "block 2", cells: [dim("frozen")] }, { label: "block 3", cells: [two("rate 0.0003")] }, { label: "new layer", cells: [on("rate 0.003")] }], text: "Phase 2: unfreeze the last block. It gets a very small rate." },
-  { rows: [{ label: "block 1", cells: [two("rate 0.0003")] }, { label: "block 2", cells: [two("rate 0.0003")] }, { label: "block 3", cells: [two("rate 0.0003")] }, { label: "new layer", cells: [on("rate 0.003")] }], text: "With more photos, unfreeze everything. The old knowledge changes only a little." },
-  { rows: [{ label: "block 1", cells: ["rate 0.1"] }, { label: "block 2", cells: ["rate 0.1"] }, { label: "block 3", cells: ["rate 0.1"] }, { label: "result", cells: [on("knowledge lost")] }], text: "With a big rate, the old weights are destroyed. Then the pretrained network was useless." },
-] },
 "Grad-CAM: see what the model looks at": { speed: 2800, frames: (() => {
   const a = [[4, 0], [0, 0]], b = [[0, 0], [0, 3]];
   const heat = map(LEAF, (v, r, c) => Math.max(0, 1 - Math.hypot(r - 4.5, c - 3.5) / 3.6)), tint = map(LEAF, (v, r, c) => `color-mix(in srgb,var(--a) ${Math.round(75 * heat[r][c])}%,${rgb(COLOR[v])})`);
@@ -162,14 +137,6 @@ Object.assign(DIAGRAMS, {
 })() },
 
 /* ---------- Build ---------- */
-"Show how many images each class has": { flow: [["Folder", "leaves/"], ["Sub-folders", "one per class"], ["Files", "png and jpg only"], ["Count", "one number per class"], ["Chart", "biggest first"]], frames: [
-  [0, "The program receives the path of the dataset."], [1, "Each folder inside is a class. Its name is the label."], [2, "Keep only the images. Ignore text files."], [3, "60, 36, 28 and 16. Now you see the problem: the classes are not balanced."], [4, "Draw the bars from the biggest class to the smallest one."]] },
-"Balance the dataset with augmentation": { speed: 2700, frames: [
-  { rows: [{ label: "healthy", cells: [60] }, { label: "Black rot", cells: [36] }, { label: "scab", cells: [28] }, { label: "rust", cells: [16] }], text: "The original photos." },
-  { rows: [{ label: "", cells: [op("training"), op("validation")] }, { label: "healthy", cells: [48, two(12)] }, { label: "Black rot", cells: [29, two(7)] }, { label: "scab", cells: [22, two(6)] }, { label: "rust", cells: [13, two(3)] }], text: "First, put 20% of each class away, for the validation. Do not touch them any more." },
-  { rows: [{ label: "", cells: [op("training"), op(""), op("new")] }, { label: "healthy", cells: [48, op("+"), 0] }, { label: "Black rot", cells: [29, op("+"), on(19)] }, { label: "scab", cells: [22, op("+"), on(26)] }, { label: "rust", cells: [13, op("+"), on(35)] }], text: "Then make new versions of the training photos, until each class has 48." },
-  { rows: [{ label: "training", cells: ["001.png"] }, { label: "validation", cells: [on("001_flip.png")] }], text: "In the other order, the same leaf can be in the two parts. The network already knows it, and your score is false." },
-] },
 "Extract features from the leaves": { speed: 2700, frames: [
   { grids: [pic("photo", LEAF)], text: "The question: can we describe this leaf with some numbers?" },
   { grids: [pic("photo", LEAF), "→", grayPic("mask", LEAF, (v) => v ? 245 : 15)], text: "First the mask. Everything else is calculated inside it." },
@@ -177,21 +144,5 @@ Object.assign(DIAGRAMS, {
   { grids: [pic("photo", LEAF), "→", grayPic("brown", LEAF, (v) => v === 2 ? 245 : v ? 90 : 15)], text: `Brown pixels: ${LEAF.flat().filter((v) => v === 2).length} of ${LEAF.flat().filter((v) => v).length} leaf pixels, so ${Math.round(100 * LEAF.flat().filter((v) => v === 2).length / LEAF.flat().filter((v) => v).length)}%.` },
   { rows: [{ label: "healthy", cells: ["brown 0%", "dark 0%"] }, { label: "rust", cells: [on("brown 6%"), "dark 0%"] }, { label: "scab", cells: ["brown 1%", on("dark 7%")] }], text: "One feature is not enough. Rust is brown, but the spots of scab are dark green." },
 ] },
-"Train the classifier": { plot: { x: [0, 30], y: [0.3, 1.02], xl: "Epoch", yl: "Accuracy" }, speed: 3000, frames: (() => {
-  const tr = (x) => 1 - 0.6 * Math.exp(-x / 5), va = (x) => 0.92 - 0.5 * Math.exp(-x / 5) + 0.035 * Math.sin(x * 1.1) - 0.00028 * Math.max(0, x - 15) ** 2;
-  let best = 0; for (let x = 1; x <= 30; x++) if (va(x) > va(best)) best = x;
-  const upto = (n, f) => (x) => x <= n ? f(x) : NaN;
-  return [
-    { fn: upto(4, va), hot: [[4, va(4)]], text: "The line is the validation accuracy. It is better than before, so copy the weights." },
-    { fn: upto(best, va), hot: [[best, va(best)]], text: `Epoch ${best}: the best score until now. Copy the weights again.` },
-    { fn: va, hot: [[best, va(best)]], pts: [[30, va(30)]], text: "The training continues, but the score does not get better." },
-    { fn: va, fn2: tr, hot: [[best, va(best)]], text: "The dashed line is the training accuracy. It still goes up: this is overfitting." },
-    { fn: va, fn2: tr, hot: [[best, va(best)]], text: `At the end, load the weights of epoch ${best}, and save them with the names of the classes and the size.` },
-  ];
-})() },
-"Predict the disease of one leaf": { flow: [["Read", "BGR to RGB"], ["Prepare", "same size, ÷ 255"], ["Shape", "1 × 3 × 32 × 32"], ["Network", "eval mode"], ["Softmax", "probabilities"], ["Answer", "rust, 94%"]], frames: [
-  [0, "Read the photo and put the channels in the right order."], [1, "Do exactly the same preparation as in the training."], [2, "The network wants a batch, so make a batch of one photo."], [3, "Load the weights from the file, and switch to evaluation mode."], [4, "Change the 4 scores into 4 probabilities."], [5, "Take the biggest one, and read its name in the file of the model."]] },
-"Pass 90% accuracy on validation images": { flow: [["Train", "one run"], ["Compare", "training and validation"], ["Find the problem", "underfit or overfit?"], ["Change one thing", "and write it down"], ["Over 90%?", "if not, go back"], ["Final test", "new photos, one time"]], frames: [
-  [0, "Start with a simple network and a short training."], [1, "Training 99% and validation 80%? Or both at 70%?"], [2, "A big gap means overfitting. Two low scores mean that the network did not learn enough."], [3, "More augmentation, more epochs or a smaller rate. Only one change per run."], [4, "Repeat until the validation accuracy is good, with several seeds."], [5, "At the end, test on photos that you never used. This is your honest score."]] },
 });
 })();

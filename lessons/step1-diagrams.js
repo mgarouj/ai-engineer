@@ -10,12 +10,6 @@ const errors = (a, b) => CARS.map(([x, y]) => [x, y, x, a + b * x]);
 
 Object.assign(DIAGRAMS, {
 /* ---------- Python ---------- */
-"Variables and types": { frames: [
-  { rows: [{ label: "memory", cells: [dim(" "), dim(" "), dim(" ")] }], text: "Memory is empty. No variable exists yet." },
-  { rows: [{ label: "price →", cells: [on("8000"), op("int")] }], text: "price = 8000. Python puts 8000 in memory and the name price points to it." },
-  { rows: [{ label: "price →", cells: ["8000", op("int")] }, { label: "name →", cells: [on('"Clio"'), op("str")] }], text: 'name = "Clio". A second value, with another type.' },
-  { rows: [{ label: "", cells: [dim("8000"), op("int")] }, { label: "price →", cells: [on("6800.0"), op("float")] }, { label: "name →", cells: ['"Clio"', op("str")] }], text: "price = 6800.0. The name now points to a new value, with a new type. The old value is forgotten." },
-] },
 "Lists, tuples, dicts, sets": { frames: [
   { rows: [{ label: "position", cells: [op("  0  "), op("  1  "), op("  2  ")] }, { label: "list", cells: ["9100", "8450", "7700"] }], text: "A list keeps the order. Each value has a position that starts at 0." },
   { rows: [{ label: "list", cells: ["9100", on("8450"), "7700"] }], text: "prices[1] goes directly to position 1." },
@@ -23,52 +17,6 @@ Object.assign(DIAGRAMS, {
   { rows: [{ label: "tuple", cells: [two("60000"), two("7700")] }], text: "A tuple looks the same, but it is closed: you cannot change it." },
   { rows: [{ label: "dict", cells: ['"km"', op("→"), "60000"] }, { label: "", cells: [on('"price"'), op("→"), on("7700")] }], text: 'A dict goes from a key to a value: car["price"] gives 7700.' },
   { rows: [{ label: "you add", cells: ["red", "blue", dim("red")] }, { label: "set", cells: ["red", "blue"] }], text: "A set refuses duplicates. The second red changes nothing." },
-] },
-"Loops and comprehensions": { speed: 1500, frames: () => {
-  const xs = [9000, 7000, 8000]; let total = 0;
-  const f = [{ rows: [{ label: "prices", cells: xs }, { label: "total", cells: ["0"] }], text: "Before the loop: total = 0." }];
-  xs.forEach((x, i) => { total += x; f.push({ rows: [{ label: "prices", cells: hi(xs, i) }, { label: "total", cells: [on(total)] }], text: `Turn ${i + 1}: price is ${x}, so total becomes ${total}.` }); });
-  f.push({ rows: [{ label: "prices", cells: xs }, { label: "total", cells: [total] }, { label: "average", cells: [on(total / 3)] }], text: "After the loop, one time only: 24000 / 3 = 8000." });
-  return f; } },
-"Functions and arguments": { flow: [["predict(60000)", "the call"], ["mileage = 60000", "the argument"], ["10000 − 0.04 × 60000", "the body"], ["return 7600", "the result"], ["price = 7600", "back to the caller"]], frames: [
-  [0, "Your program meets a call. It stops here and jumps into the function."],
-  [1, "The value 60000 goes into the variable mileage. This variable lives only inside the function."],
-  [2, "The body of the function runs."],
-  [3, "return ends the function and sends the result back."],
-  [4, "Your program continues where it stopped, with the result."]] },
-"Type hints": { flow: [["You write", "average(\"hello\")"], ["Editor or mypy", "reads the hints"], ["Warning", "expected list[float]"], ["Python runs", "ignores the hints"]], frames: [
-  [0, "You call the function with a text by mistake."],
-  [1, "Your editor compares the call with the hint: values: list[float]."],
-  [2, "It warns you now, before you run anything. This is the use of type hints."],
-  [3, "Python itself does not check them. Without the editor, you would find the mistake much later."]] },
-"Modules and imports": { flow: [["train.py", "you run this"], ["import model", "find the file"], ["model.py", "runs once"], ["predict", "is ready to use"]], frames: [
-  [0, "You start train.py. Its __name__ is \"__main__\"."],
-  [1, "The line \"from model import predict\" asks for another file."],
-  [2, "Python runs model.py from top to bottom, only once. Its __name__ is \"model\", so its main() does not start."],
-  [3, "The function predict now exists inside train.py."]] },
-"venv and pip": { frames: [
-  { rows: [{ label: "your Mac", cells: ["Python", dim("no numpy")] }], text: "At the beginning, there is only the Python of your computer." },
-  { rows: [{ label: "your Mac", cells: ["Python"] }, { label: "project A", cells: [on(".venv")] }], text: "python3 -m venv .venv makes a private folder for project A." },
-  { rows: [{ label: "your Mac", cells: ["Python"] }, { label: "project A", cells: [".venv", on("numpy 1.26")] }], text: "With the venv active, pip install puts numpy only in this folder." },
-  { rows: [{ label: "your Mac", cells: ["Python"] }, { label: "project A", cells: [".venv", "numpy 1.26"] }, { label: "project B", cells: [".venv", on("numpy 2.1")] }], text: "Project B has its own venv, with another version. They never disturb each other." },
-] },
-"Reading files and CSV": { frames: [
-  { rows: [{ label: "in the file", cells: ["60000,7700\\n"] }], text: "One line of the file is one text, with an invisible new line at the end." },
-  { rows: [{ label: "strip()", cells: [on("60000,7700")] }], text: "strip() removes the new line." },
-  { rows: [{ label: 'split(",")', cells: [on('"60000"'), on('"7700"')] }], text: "split cuts at the comma. You have two values, but they are still texts." },
-  { rows: [{ label: "float()", cells: [on("60000.0"), on("7700.0")] }], text: "float() turns each one into a number. Now you can do maths." },
-  { rows: [{ label: "kms", cells: ["20000.0", on("60000.0")] }, { label: "prices", cells: ["9100.0", on("7700.0")] }], text: "Add each number to its list, then continue with the next line." },
-] },
-"Exceptions": { flow: [["try", "float(\"abc\")"], ["ValueError", "it fails here"], ["except ValueError", "show a message"], ["continue", "the program lives"]], frames: [
-  [0, "Python tries the line inside the try block."],
-  [1, "\"abc\" is not a number. An exception starts, and the rest of the try block is skipped."],
-  [2, "Python looks for an except with the same type, and runs it."],
-  [3, "The program continues after the block. Without the except, it would stop with an error."]] },
-"Classes and objects": { frames: [
-  { rows: [{ label: "class Car", cells: ["km", "price", two("is_cheap()")] }], text: "The class is the plan. No car exists yet." },
-  { rows: [{ label: "class Car", cells: ["km", "price", two("is_cheap()")] }, { label: "a", cells: [on("60000"), on("7700")] }], text: "a = Car(60000, 7700). __init__ fills the new object." },
-  { rows: [{ label: "class Car", cells: ["km", "price", two("is_cheap()")] }, { label: "a", cells: ["60000", "7700"] }, { label: "b", cells: [on("150000"), on("4300")] }], text: "b is another object. It has its own values." },
-  { rows: [{ label: "class Car", cells: ["km", "price", on("is_cheap()")] }, { label: "a", cells: ["60000", "7700"] }, { label: "b = self", cells: ["150000", on("4300")] }], text: "b.is_cheap() uses the shared method, and self is b. So it reads 4300 and answers True." },
 ] },
 /* ---------- Data tools ---------- */
 "Jupyter notebooks": { frames: [
@@ -84,12 +32,6 @@ Object.assign(DIAGRAMS, {
     { rows: g((i, j) => i === 0 && j === 1), text: "cars[0, 1] is row 0, column 1: one number." },
     { rows: g((i, j) => j === 1), text: "cars[:, 1] is every row, column 1: all the prices." },
     { rows: g((i, j) => i < 2 && j < 2), text: "cars[:2, :2] is the first two rows and the first two columns." }]; } },
-"Vectorized operations": { speed: 1100, frames: () => {
-  const x = [2, 6, 15], y = x.map((v) => 10 - v / 2), f = [];
-  x.forEach((v, i) => f.push({ rows: [{ label: "loop", cells: hi(x, i) }, { label: "result", cells: y.map((r, j) => j < i ? r : j === i ? on(r) : dim("·")) }], text: `With a loop, Python works on one value at a time: step ${i + 1}.` }));
-  f.push({ rows: [{ label: "NumPy", cells: x }, { label: "result", cells: y.map(() => dim("·")) }], text: "With NumPy, you write 10 - x / 2 for the whole array." });
-  f.push({ rows: [{ label: "NumPy", cells: x.map(on) }, { label: "result", cells: y.map(on) }], text: "One instruction, all the results. The loop still exists, but in fast C code." });
-  return f; } },
 "Broadcasting": { frames: [
   { rows: [{ label: "table (3, 2)", cells: [1, 10] }, { label: "", cells: [2, 20] }, { label: "", cells: [3, 30] }, { label: "means (2,)", cells: [on(2), on(20)] }], text: "table - means. The shapes are different: (3, 2) and (2,)." },
   { rows: [{ label: "table", cells: [1, 10, op("−"), on(2), on(20)] }, { label: "", cells: [2, 20, op("−"), dim(2), dim(20)] }, { label: "", cells: [3, 30, op("−"), dim(2), dim(20)] }], text: "Aligned on the right, 2 and 2 match. NumPy repeats the row 3 times." },
@@ -105,12 +47,6 @@ Object.assign(DIAGRAMS, {
     { rows: g((i, j) => j === 0 && (T[i][0] > 100000 ? on(T[i][0]) : dim(T[i][0]))), text: 'df["km"] > 100000 gives True or False for each row.' },
     { rows: g((i, j) => T[i][0] > 100000 ? two(T[i][j]) : dim(T[i][j])), text: 'df[df["km"] > 100000] keeps only the True rows.' },
     { rows: [...g((i, j) => T[i][0] > 100000 && j === 1 ? on(T[i][j]) : dim(T[i][j])), { label: "mean", cells: [on(5000)] }], text: 'Then ["price"].mean() takes the price column of these rows: (5700 + 4300) / 2 = 5000.' }]; } },
-"Matplotlib: scatter and line plots": { plot: CARPLOT, frames: [
-  { text: "An empty chart. The mileage goes on x and the price goes on y." },
-  { hot: [CARS[0]], tags: [[26, 9.9, "20 thousand km, price 9.1"]], text: "One car is one point." },
-  { pts: CARS, text: "plt.scatter draws all the cars. You can already see that the price goes down." },
-  { pts: CARS, fn: (x) => 10 - 0.037 * x, text: "plt.plot adds the line of the model on the same chart." },
-] },
 /* ---------- Maths ---------- */
 "Linear function: slope and intercept": { plot: { x: [0, 10], y: [-10, 20], xl: "x", yl: "y" },
   sliders: [{ k: "a", label: "a (intercept)", min: -10, max: 20, step: 1, val: 3 }, { k: "b", label: "b (slope)", min: -3, max: 3, step: 0.5, val: 1 }],
@@ -133,13 +69,6 @@ Object.assign(DIAGRAMS, {
   return f; } },
 "Derivative": { plot: { x: [-1, 7], y: [0, 18], xl: "x", yl: "f(x)" }, sliders: [{ k: "x", label: "Move x", min: -0.5, max: 6.5, step: 0.5, val: 1 }],
   draw: ({ x }) => { const f = (v) => v * v - 6 * v + 10, d = 2 * x - 6; return { fn: f, fn2: (v) => f(x) + d * (v - x), hot: [[x, f(x)]], text: `At x = ${x}, the slope is ${d}. ${d < 0 ? "Negative: the curve goes down, so move right to go lower." : d > 0 ? "Positive: the curve goes up, so move left to go lower." : "Zero: flat. This is the bottom."}` }; } },
-"Partial derivative": { frames: [
-  { rows: [{ label: "f(a, b)", cells: ["a²", op("+"), "3ab"] }], text: "f(a, b) = a² + 3ab. Two variables, so two partial derivatives." },
-  { rows: [{ label: "change a", cells: [on("a²"), op("+"), on("3ab")] }, { label: "freeze b", cells: [two("b is a constant")] }], text: "For a: imagine that b is a fixed number, like 5." },
-  { rows: [{ label: "∂f/∂a", cells: [on("2a"), op("+"), on("3b")] }], text: "a² gives 2a, and 3ab gives 3b." },
-  { rows: [{ label: "freeze a", cells: [two("a is a constant")] }, { label: "change b", cells: [dim("a²"), op("+"), on("3ab")] }], text: "For b: a² has no b inside, so it does not change." },
-  { rows: [{ label: "∂f/∂b", cells: [dim("0"), op("+"), on("3a")] }], text: "a² gives 0, and 3ab gives 3a." },
-] },
 "Gradient": { plot: { x: [-4, 4], y: [-4, 4], xl: "a", yl: "b" }, speed: 900, frames: () => {
   const f = []; let p = [3.4, 2.4]; const path = [p];
   for (let i = 0; i < 10; i++) {
@@ -161,8 +90,6 @@ Object.assign(DIAGRAMS, {
   return [{ rows: g((j, v) => v), text: "Each row is one example, each column is one kind of information." },
     { rows: g((j, v) => j < 2 ? on(v) : dim(v)), text: "X, the features: what you know before the guess. Shape (3, 2)." },
     { rows: g((j, v) => j === 2 ? on(v) : dim(v)), text: "y, the target: what you want to guess. Shape (3,)." }]; } },
-"Hypothesis function": { flow: [["mileage", "60000"], ["× theta1", "× −0.037"], ["+ theta0", "+ 9900"], ["estimate", "7680"]], frames: [
-  [0, "The mileage goes into the model."], [1, "Multiply it by theta1: 60000 × −0.037 = −2220."], [2, "Add theta0: 9900 − 2220 = 7680."], [3, "This is the estimated price. The formula never changes, only the two thetas do."]] },
 "Parameters (theta0, theta1)": { plot: CARPLOT, sliders: [{ k: "a", label: "theta0", min: 0, max: 12, step: 0.2, val: 4 }, { k: "b", label: "theta1", min: -0.06, max: 0.02, step: 0.002, val: 0 }],
   draw: ({ a, b }) => { const c = mse(a, b); return { pts: CARS, fn: (x) => a + b * x, text: `Try to pass through the points. Your cost is ${fmt(c, 3)}. ${c < 0.05 ? "Excellent, you did the job of the training by hand." : c < 1 ? "Close. Try small changes." : "Still far from the points."}` }; } },
 "Cost function: mean squared error": { plot: CARPLOT, sliders: [{ k: "b", label: "theta1", min: -0.08, max: 0.02, step: 0.004, val: -0.012 }],
@@ -199,22 +126,5 @@ Object.assign(DIAGRAMS, {
   draw: ({ b }) => { const mx = CARS.reduce((s, c) => s + c[0], 0) / 10, my = CARS.reduce((s, c) => s + c[1], 0) / 10, a = my - b * mx;
     const r = 1 - mse(a, b) / (CARS.reduce((s, c) => s + (c[1] - my) ** 2, 0) / 10);
     return { pts: CARS, fn: (x) => a + b * x, fn2: () => my, segs: errors(a, b), text: `The dashed flat line always answers the average. R² of your line: ${fmt(r)}. ${r > 0.95 ? "Very good." : r > 0.02 ? "Better than the average." : r > -0.02 ? "The same as the average." : "Worse than the average."}` }; } },
-/* ---------- Project ---------- */
-"Read and plot the dataset": { flow: [["Open the file", "does it exist?"], ["Read a row", "two texts"], ["Is it valid?", "numbers, 0 or more"], ["Keep it", "add to the lists"], ["Look at it", "scatter chart"]], frames: [
-  [0, "Open data.csv. If it is missing, show a clear message."], [1, "Take the rows one by one."], [2, "Turn both values into numbers. A bad row is ignored, and you go to the next one."], [3, "A good row goes into the two lists."], [4, "Draw the points before any training. Your eyes find problems that numbers hide."]] },
-"Bonus: draw the regression line over the data": { plot: CARPLOT, frames: [
-  { pts: CARS, text: "First, the cars: plt.scatter." },
-  { pts: CARS, hot: [[20, 9.17], [180, 2.88]], text: "Compute the price for the smallest and the biggest mileage. Two points are enough for a line." },
-  { pts: CARS, hot: [[20, 9.17], [180, 2.88]], segs: [[20, 9.17, 180, 2.88]], text: "Connect them with plt.plot. The line covers all the cars." },
-  { pts: CARS, segs: errors(9.957, -0.0393), fn: (x) => 9.957 - 0.0393 * x, text: "The small vertical lines are the errors. After a good training, they are short." },
-] },
-"Bonus: calculate the precision of your model": { flow: [["data and thetas", "from the two files"], ["guess", "one per car"], ["errors", "guess − real"], ["MAE, RMSE, R²", "three numbers"]], frames: [
-  [0, "Load the cars and the thetas."], [1, "Estimate the price of every car."], [2, "Compare each estimate with the real price."], [3, "Summarize all the errors in three numbers that you can explain."]] },
-"Write the training program with gradient descent": { flow: [["load_data", "km and prices"], ["scale", "small numbers"], ["gradient descent", "1000 epochs"], ["convert back", "normal km"], ["save", "theta0, theta1"]], frames: [
-  [0, "Read the file and refuse bad rows."], [1, "Scale the mileage with its mean and std."], [2, "Guess, compute the errors, move both thetas. Repeat."], [3, "Turn the thetas into thetas for normal km."], [4, "Write them in a file for the prediction program."]] },
-"Save theta0 and theta1 to a file": { flow: [["train.py", "learns"], ["thetas.json", "two numbers"], ["predict.py", "guesses"]], frames: [
-  [0, "The training program finishes. Its memory will disappear."], [1, "It writes the two numbers in a file first."], [2, "The prediction program starts later, even another day, and reads the file."]] },
-"Write the program that asks for a mileage and gives a price": { flow: [["Ask", "input()"], ["Is it a number?", "float()"], ["Is it 0 or more?", "a test"], ["Compute", "theta0 + theta1 × km"], ["Print", "the price"]], frames: [
-  [0, "Ask for the mileage."], [1, "If float() fails, show a message and ask again."], [2, "If it is negative, ask again too."], [3, "Now the value is safe. Use the thetas from the file."], [4, "Print the price. Show 0 if it is negative."]] },
 });
 })();

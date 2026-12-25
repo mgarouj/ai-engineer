@@ -36,7 +36,7 @@ Choose your start date on the roadmap, and it calculates the deadlines.
 
 ## In each lesson
 
-- an overview and a diagram that you play step by step
+- an overview, and a diagram that you play step by step when a picture helps
 - the course, with programs that you can change and run
 - a solved exercise, with the way of thinking
 - an exercise for you, with hints and an automatic check

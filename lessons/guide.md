@@ -1,10 +1,10 @@
 # Before you start
 
 ## How to use the course
-Each lesson takes the same road. Follow it in this order:
+Each lesson takes the same road. Some lessons do not have all the parts. Follow it in this order:
 
 1. **Overview:** what it is, and why you need it.
-2. **Diagram:** press **Next**, and look at what changes.
+2. **Diagram:** only in the lessons where a picture explains more than words. Press **Next** or move the sliders, and look at what changes.
 3. **Course:** read, and press **Run** on each program. Then change a number, and guess the result before you run it again.
 4. **Solved exercise:** try it alone for 10 minutes. Then read the way of thinking, and only then the solution.
 5. **Your turn:** write the code, and press **Check**. When it is right, the lesson is ticked for you.

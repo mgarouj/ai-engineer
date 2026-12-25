@@ -130,6 +130,7 @@ again = json.loads(text)
 print(again == index, len(text), "characters")
 print(json.loads(json.dumps({1: "a"})), "<- be careful: the keys of JSON are always texts")
 ```
+Cut the names in the code into words too: `loadUserData` becomes load, user, data. Use the same function for the questions, or the words will not match.
 #### JSON, pickle, SQLite?
 - **JSON:** easy to read, safe, a bit big.
 - **pickle:** easy, but loading a pickle file **executes** what is in it. Never load one from somebody else.
@@ -349,7 +350,7 @@ def answer(question):
 for q in ("How many characters must a password have?", "Which port does the server use?", "Who won the football match?"):
     print(q, "->", *answer(q))
 ```
-Remember: `Reader` copies a sentence. With a real model, you get real sentences, and also real errors.
+Remember: `Reader` copies a sentence. With a real model, you get real sentences, and also real errors. Use temperature 0, so you can repeat a result and compare it.
 #### What can go wrong?
 | Problem | What the code does |
 |---|---|
