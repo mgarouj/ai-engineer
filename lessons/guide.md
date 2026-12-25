@@ -11,6 +11,10 @@ Each lesson takes the same road. Follow it in this order:
 6. **On your computer:** some lessons have this last part. It shows how to do the same thing with the real tools.
 
 If an exercise does not work after 20 minutes, open one hint. If it still does not work, go back to the course. Do not go to the next lesson without the exercise: each one uses the one before.
+#### Two parts that you can read early
+- **Using AI in your work** (step 7) shows how to work with a coding agent and with subagents. If you already use AI tools, read [Learn with AI and keep your skills](lesson.html#7/learn-with-ai-and-keep-your-skills) in the first week.
+- **Practice the interview** is [a page with 120 questions](interview.html). After each step, answer the questions of its topic. So the last step will be easy.
+
 #### Your progress
 Your ticks and your code are saved **in this browser only**. If you clean the browser or change your computer, they are lost. Press **Export** on the roadmap from time to time.
 #### You need the internet
@@ -67,7 +71,7 @@ pip freeze > requirements.txt
 These numbers are only an idea, except for SWE-bench. Look at the size of each model before you download it.
 
 ## The 42 projects
-Seven of the eight steps are projects of 42. The course prepares you for them. It does not replace the subject.
+Steps 1 to 7 are projects of 42. The course prepares you for them. It does not replace the subject.
 
 - **The subject always wins.** If a lesson and the subject say different things, follow the subject. It can change after this course was written.
 - **Read the subject two times before you code.** Write down the allowed libraries, the names of the files, and what the evaluation asks.

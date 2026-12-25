@@ -10,6 +10,7 @@ Lesson:  "## Concept name" exactly as on the roadmap, then parts:
          ### real (only when the page uses an imitation)
 
 guide.md is the page "Before you start". Each "## " in it is one part.
+interview.md has the questions of the page "Practice the interview". The format is at its top.
 """
 import html, json, re, sys
 from itertools import groupby
@@ -26,6 +27,7 @@ def inline(t):
     t = html.escape(re.sub(r"`([^`]+)`", keep, t), quote=False)     # code first: ** inside code is not bold
     t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', t)
+    t = re.sub(r"\[([^\]]+)\]\(([a-z]+\.html(?:#[^)\s]*)?)\)", r'<a href="\2">\1</a>', t)
     return re.sub(r"\0(\d+)\0", lambda m: codes[int(m[1])], t)
 
 def kind_of(line):
@@ -84,6 +86,22 @@ for d in sorted(p.name for p in HERE.glob("step*") if p.is_dir()):
 parts = [bit.split("\n", 1) for bit in re.split(r"^## ", (HERE / "guide.md").read_text(), flags=re.M)[1:]]
 guide = [{"name": name.strip(), "blocks": blocks(body, {})} for name, body in parts]
 (HERE / "guide.js").write_text("// Made by build.py from guide.md. Edit that file, not this one.\nconst GUIDE = " + json.dumps(guide, ensure_ascii=False, indent=0) + ";\n")
+
+def questions(text):
+    topics = []
+    for bit in re.split(r"^## ", text, flags=re.M)[1:]:
+        name, *found = re.split(r"^### ", bit, flags=re.M)
+        asked = []
+        for q in found:
+            head, *lines = q.strip().split("\n")
+            get = lambda sign: [l[2:].strip() for l in lines if l.startswith(sign + " ")]
+            if not (get("@") and get("-") and len(get(">")) == len(get("?")) == 1): sys.exit(f"interview.md: a part is absent in: {head}")
+            asked.append({"q": inline(head), "lessons": get("@")[0].split(" | "), "points": [inline(p) for p in get("-")], "answer": inline(get(">")[0]), "more": inline(get("?")[0])})
+        topics.append({"name": name.strip(), "questions": asked})
+    return topics
+topics = questions((HERE / "interview.md").read_text())
+(HERE / "interview.js").write_text("// Made by build.py from interview.md. Edit that file, not this one.\nconst INTERVIEW = " + json.dumps(topics, ensure_ascii=False, indent=0) + ";\n")
+print("interview", sum(len(t["questions"]) for t in topics), "questions")
 
 # The Python files that the page needs (helpers, and the small imitations of big libraries) become one script,
 # because a page opened as a file cannot read .py files.

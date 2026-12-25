@@ -52,6 +52,48 @@ Object.assign(DIAGRAMS, {
 ] },
 "Multi-agent patterns": { flow: [["Boss", "cuts the task"], ["Worker A", "reads the front"], ["Worker B", "reads the back"], ["Short reports", "not everything"], ["Boss", "puts it together"]], frames: [
   [0, "One agent makes independent parts."], [1, "A has its own empty context, and only its part."], [2, "B works at the same time. It does not see A."], [3, "Each one gives back a short report. The boss does not need the 50 files."], [4, "It costs many more tokens. Use it only when the parts are really independent."]] },
+"Subagents": { speed: 2700, frames: [
+  { rows: [row("main agent", "task", "plan"), row("subagent", dim("not started"))], text: "The main agent has a question: where in 50 files is the price calculated?" },
+  { rows: [row("main agent", "task", "plan", on("ask_subagent")), row("subagent", on("brief"))], text: "It calls a tool. The subagent starts with empty messages: it sees only the brief." },
+  { rows: [row("main agent", "task", "plan", "ask_subagent"), row("subagent", "brief", two("file 1"), two("file 2"), two("..."), two("file 50"))], text: "The subagent reads everything. Its context becomes full, and not the one of the main agent." },
+  { rows: [row("main agent", "task", "plan", "ask_subagent", on("price.py, line 40")), row("subagent", dim("thrown away"))], text: "One line comes back. The 50 files are gone, and the main agent continues with a clean context." },
+] },
+/* ---------- Using AI in your work ---------- */
+"From AI concepts to daily use": { speed: 2700, frames: [
+  { rows: [row("you see", two("functions that do not exist")), row("reason", "training stopped before"), row("so", on("paste the documentation"))], text: "Each strange thing has a reason that you know already." },
+  { rows: [row("you see", two("forgets the first rule")), row("reason", "the context is too full"), row("so", on("new conversation"))], text: "The context window explains the second one." },
+  { rows: [row("you see", two("says finished, but it is not")), row("reason", "the loop has no check"), row("so", on("give it a test"))], text: "An agent can only correct what it can see." },
+] },
+"Give a good task to a coding agent": { speed: 2700, frames: [
+  { rows: [row("task", two("Fix the login"))], text: "Twenty things can be meant. The agent chooses one." },
+  { rows: [row("Goal", on("wait 10 minutes after 5 wrong passwords")), row("Files", dim("?")), row("Limits", dim("?")), row("Done when", dim("?"))], text: "First the goal: what should be different for the user?" },
+  { rows: [row("Goal", "wait 10 minutes after 5 wrong passwords"), row("Files", on("src/auth/")), row("Limits", on("no new library")), row("Done when", dim("?"))], text: "Where is it, and what may not change?" },
+  { rows: [row("Goal", "wait 10 minutes after 5 wrong passwords"), row("Files", "src/auth/"), row("Limits", "no new library"), row("Done when", on("test_login.py passes"))], text: "The strongest line: now the agent can check itself, and try again." },
+] },
+"Keep the context clean": { plot: { x: [0, 60], y: [0, 1500], xl: "messages", yl: "thousand tokens read" }, sliders: [{ k: "n", label: "new chat after", min: 10, max: 60, step: 10, val: 60 }], draw: ({ n }) => { const t = (m) => { const k = Math.floor(m / n), r = m % n, one = (x, first) => 0.8 * x * (x + 1) / 2 + (first ? 0 : 0.5 * x); let s = 0; for (let i = 0; i < k; i++) s += one(n, i === 0); return s + one(r, k === 0); }; return {
+  fn2: (x) => 0.8 * x * (x + 1) / 2, fn: t, hot: [[60, t(60)]],
+  text: `60 messages with 800 tokens each. One long chat reads 1,464,000 tokens (dashed). A new chat after ${n} messages, with a handover of 500 tokens: ${Math.round(t(60)).toLocaleString("en-US")},000 tokens.` }; } },
+"Project instructions and skills": { speed: 2700, frames: [
+  { rows: [row("always", on("AGENTS.md"), on("names of the skills")), row("on the disk", "new-migration", "release", "pdf")], text: "At the start, the agent reads the instructions, and only one line of each skill." },
+  { rows: [row("you", "Add a column to the table users"), row("fits", on("new-migration: use when a column is added"))], text: "Your task comes. One description fits." },
+  { rows: [row("always", "AGENTS.md", "names of the skills", on("new-migration: all steps")), row("on the disk", dim("release"), dim("pdf"))], text: "Now it reads this one skill completely. The others stay outside and cost nothing." },
+] },
+"Plan first, then small steps": { flow: [["Look", "change nothing"], ["Plan", "you correct it"], ["Build", "one step"], ["Check", "test, then commit"], ["Finish", "read the whole diff"]], frames: [
+  [0, "How does it work today? Which files are concerned?"], [1, "One wrong sentence here is cheap. Later it is 500 lines."], [2, "Only the first step, the most dangerous one."], [3, "The test is green: commit. This is your save point."], [2, "The second step."], [3, "The test is red, and the repair fails too? Go back to the save point."], [4, "At the end: read everything, and try the real program."]] },
+"Give work to subagents": { speed: 2700, frames: [
+  { rows: [row("work", "search A", "search B", "form", "API of the form")], text: "Four pieces of work. Which ones can run at the same time?" },
+  { rows: [row("subagent 1", on("search A")), row("subagent 2", on("search B")), row("you", "form", "API of the form")], text: "Searching only reads, so two subagents cannot disturb each other." },
+  { rows: [row("subagent 1", two("form")), row("subagent 2", two("API of the form")), row("both write", two("types.ts"))], text: "Not good: both change the same file, and each one chooses other names." },
+  { rows: [row("you", "form + API of the form"), row("subagent 3", on("review the diff"))], text: "What belongs together stays in one context. A fresh one looks at it at the end." },
+] },
+"Check what the AI wrote": { flow: [["Run it", "the real program"], ["Tests", "were they made weaker?"], ["Libraries", "do they exist?"], ["What if", "empty, zero, very big"], ["Explain", "each line"], ["Commit", "your name is on it"]], frames: [
+  [0, "Does it do what you asked for?"], [1, "In the diff, look at the tests first."], [2, "A probable name is not a real library."], [3, "Three strange inputs find most errors."], [4, "You cannot explain a line? Then ask, or remove it."], [5, "Now you answer for this code, and not the tool."]] },
+"Learn with AI and keep your skills": { speed: 2600, frames: [
+  { rows: [row("5", dim("solution")), row("4", dim("look at my code")), row("3", dim("hint")), row("2", dim("question about the idea")), row("1", on("alone, 20 minutes"))], text: "Start at the bottom: alone, with paper." },
+  { rows: [row("5", dim("solution")), row("4", dim("look at my code")), row("3", dim("hint")), row("2", on("question about the idea")), row("1", "alone")], text: "\"What does this number mean?\" You still think yourself." },
+  { rows: [row("5", dim("solution")), row("4", dim("look at my code")), row("3", on("hint")), row("2", "question about the idea"), row("1", "alone")], text: "\"Do not give me code. Ask me one question that helps.\"" },
+  { rows: [row("5", two("solution")), row("4", "look at my code"), row("3", "hint"), row("2", "question about the idea"), row("1", "alone")], text: "The solution is the last step. After it: close it, and write it again from zero." },
+] },
 /* ---------- Safety ---------- */
 "Prompt injection": { speed: 2700, frames: [
   { rows: [row("you", "Read my emails and make a list.")], text: "A normal task." },

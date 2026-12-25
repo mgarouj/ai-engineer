@@ -1,4 +1,4 @@
-/* The look of the 8 projects: one gradient, one accent color and one drawing each.
+/* The look of the 9 steps: one gradient, one accent color and one drawing each.
    Everything is set as CSS variables: --g (gradient), --gi (text on it), --a (accent for links, code and diagrams). */
 const DARK_INK = "#1c0b12", CARD = { dark: "#1a1622", light: "#f4f1f7" };
 const MIX = [ // [gradient colors, text on it, hue of the accent]
@@ -10,6 +10,7 @@ const MIX = [ // [gradient colors, text on it, hue of the accent]
   [["#17b3bd", "#4fe6ae"], DARK_INK, 168],
   [["#1b1464", "#a92acb"], "#fff", 286],
   [["#ff6b5e", "#ffcb3d", "#3ed6c0"], DARK_INK, 44],
+  [["#ff8ed0", "#ffd98a"], DARK_INK, 314],
 ];
 const LOOKS = { mix: null, red: [342, 378], pink: [296, 336], green: [128, 176], blue: [194, 244] }; // first and last hue
 
@@ -29,7 +30,7 @@ function readable(h, s, on, goal, dark) {
 function poster(i, look, mode) {
   let [colors, ink, hue] = MIX[i];
   if (LOOKS[look]) {
-    const [a, b] = LOOKS[look], h = a + (b - a) * ((i * 3) % 8) / 7;
+    const [a, b] = LOOKS[look], h = a + (b - a) * (i === 8 ? 3.5 : (i * 3) % 8) / 7;
     hue = (a + b) / 2; ink = "#fff";
     colors = [hsl(h % 360, .9, .2), readable((h + 14) % 360, .85, "#ffffff", 4.7, false)];
   }
@@ -64,5 +65,7 @@ const ART = (() => {
     [62, 46, 30].map((r, i) => `<circle cx="100" cy="80" r="${r}" ${ring(1 - i * .2, `stroke-width="7" stroke-linecap="round" stroke-dasharray="${r * 4.4} 90" transform="rotate(${i * 110} 100 80)"`)}/>`).join("") + '<circle cx="100" cy="80" r="11" fill="#fff"/>',
     // a rocket
     '<path d="M80 90L58 122L84 112M120 90L142 122L116 112Z" fill="#fff" fill-opacity=".75"/><path d="M92 114C88 134 98 146 100 154C102 146 112 134 108 114Z" fill="#ff5a4d"/><path d="M100 10C130 42 128 88 118 114H82C72 88 70 42 100 10Z" fill="#fff"/><circle cx="100" cy="62" r="11" fill="#1c0b12"/>',
+    // two people who talk
+    '<path d="M34 22H112Q124 22 124 34V70Q124 82 112 82H66L44 102V82H34Q22 82 22 70V34Q22 22 34 22Z" fill="#fff"/><path d="M92 92H166Q178 92 178 104V128Q178 140 166 140H160V156L142 140H92Q80 140 80 128V104Q80 92 92 92Z" fill="#1c0b12" fill-opacity=".82"/><path d="M42 44H104M42 60H84" stroke="#1c0b12" stroke-width="6" stroke-linecap="round"/><path d="M100 116L112 126L134 106" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
   ].map((body) => `<svg class="art" viewBox="0 0 200 160" aria-hidden="true">${body}</svg>`);
 })();

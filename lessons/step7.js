@@ -505,6 +505,62 @@ Object.assign(LESSONS, {
 "In <code>handoff</code>: <code>while name in agents and len(names) &lt; limit</code>."
 ]
 },
+"Agent Smith::Agents::Subagents": {
+"overview": [
+{
+"h": "<p>A <strong>subagent</strong> is an agent that another agent starts as a <strong>tool</strong>. The main agent writes a task, the subagent works with its own empty context, and only a short report comes back.</p><p>In the last lesson this was \"boss and workers\". Here you build it.</p>"
+}
+],
+"course": [
+{
+"h": "<h3>A subagent is a tool with a loop inside</h3><p>For the main agent, <code>ask_subagent</code> looks like <code>read_file</code>: arguments go in, a text comes out. It does not know that there is a second loop.</p>"
+},
+{
+"c": "from fake_llm import Script\n\ndef loop(task, model, tools, max_steps=6):\n    messages = [{\"role\": \"user\", \"content\": task}]\n    for step in range(max_steps):\n        reply = model(messages)\n        messages.append({\"role\": \"assistant\", \"content\": str(reply)})\n        if \"answer\" in reply:\n            return reply[\"answer\"], messages\n        result = tools[reply[\"tool\"]](**reply[\"args\"])\n        messages.append({\"role\": \"tool\", \"content\": str(result)})\n    return \"stopped: too many steps\", messages\n\nfiles = {f\"page{i}.txt\": \"word \" * 900 for i in range(3)}\nsmall_model = Script(\n    *[{\"tool\": \"read\", \"args\": {\"name\": n}} for n in files],\n    {\"answer\": \"The price is only in page2.txt.\"},\n)\n\ndef ask_subagent(brief):\n    report, inside = loop(brief, small_model, {\"read\": lambda name: files[name]})\n    print(\"inside the subagent:\", sum(len(m[\"content\"].split()) for m in inside), \"words\")\n    return report\n\nmain_model = Script(\n    {\"tool\": \"ask_subagent\", \"args\": {\"brief\": \"Find the page with the price. Read only. Answer with the name of the file.\"}},\n    {\"answer\": \"Look at page2.txt.\"},\n)\nanswer, messages = loop(\"Where is the price?\", main_model, {\"ask_subagent\": ask_subagent})\nprint(\"inside the main agent:\", sum(len(m[\"content\"].split()) for m in messages), \"words\")\nprint(answer)"
+},
+{
+"h": "<p>The subagent read 2,700 words. The main agent received one sentence.</p><h3>Four rules</h3><ol><li><strong>Empty messages.</strong> The subagent does not see your conversation. Everything that it must know is in the task.</li><li><strong>Fewer tools.</strong> A subagent that searches gets <code>read</code> and <code>search</code>, but not <code>write</code>. Then it cannot destroy anything.</li><li><strong>A limit.</strong> Steps, time and tokens, like each agent.</li><li><strong>No subagent of a subagent.</strong> Do not give it the tool <code>ask_subagent</code>, or the number of agents can grow without end.</li></ol><h3>At the same time</h3><p>Independent subagents do not need to wait for each other. Most of the time they wait for the model, so <code>asyncio</code> is enough:</p>"
+},
+{
+"c": "import asyncio, time\n\nasync def worker(name, seconds):\n    await asyncio.sleep(seconds)      # here a real worker waits for the model\n    return f\"{name}: finished\"\n\nasync def main():\n    start = time.time()\n    reports = await asyncio.gather(worker(\"tests\", 0.3), worker(\"docs\", 0.2), worker(\"security\", 0.3))\n    print(reports, f\"{time.time() - start:.1f} seconds\")\n\nasyncio.run(main())"
+},
+{
+"h": "<p>The reports come in the order of the call, and not in the order of the end.</p><h3>If one fails</h3><p>One subagent that stops must not destroy the others. Give the main agent a normal text: <code>Error: the worker &quot;docs&quot; stopped after 5 steps</code>. It can try again, or work without this part.</p>"
+}
+],
+"solved": [
+{
+"h": "<p>The main agent must check 6 files. Each file has 5,000 tokens. Compare: it reads them itself, or 6 subagents read one file each and return 200 tokens. The main agent then makes 10 more calls. How many tokens of files does it read in these 10 calls?</p>"
+}
+],
+"plan": [
+{
+"h": "<ol><li><strong>Alone:</strong> the 6 files stay in the history: 30,000 tokens. Each later call reads them again.</li><li><strong>10 calls:</strong> 10 × 30,000 = 300,000 tokens.</li><li><strong>With subagents:</strong> 6 × 200 = 1,200 tokens stay. 10 × 1,200 = 12,000.</li><li><strong>The subagents cost too:</strong> 6 × 5,000 = 30,000, and their own instructions.</li><li><strong>So</strong> it is good here, because the work continues after the reading. If the reading is the last step, there is almost no gain.</li></ol>"
+}
+],
+"solution": [
+{
+"c": "files, size, report, calls = 6, 5_000, 200, 10\nalone = calls * files * size\nshared = calls * files * report + files * size\nprint(f\"alone: {alone:,}   with subagents: {shared:,}\")"
+}
+],
+"starter": "import asyncio\nfrom fake_llm import Script\n\ndef pick_tools(tools, allowed):\n    pass\n\ndef run_subagent(brief, model, tools, max_steps=5, max_words=50):\n    pass\n\nasync def run_all(briefs, run, limit=3):\n    pass\n\n\nmodel = Script({\"tool\": \"read\", \"args\": {\"name\": \"a.py\"}}, {\"answer\": \"a.py is empty.\"})\nprint(run_subagent(\"Look at a.py\", model, {\"read\": lambda name: \"\"}))\n",
+"tests": "import asyncio\nfrom fake_llm import Script\nT = {\"read\": lambda name: f\"text of {name}\", \"write\": lambda name: \"ok\", \"ask_subagent\": lambda brief: \"no\"}\nr = pick_tools(T, [\"read\", \"ask_subagent\"]); assert r is not None, \"pick_tools returns nothing yet.\"\nassert list(r) == [\"read\"] and len(T) == 3, f\"Only read should be there, and tools must not change. You have {list(r)}.\"\ntry: pick_tools(T, [\"read\", \"raed\"]); bad = True\nexcept ValueError: bad = False\nassert not bad, \"An unknown name should raise a ValueError. Without it, nobody sees the typing error.\"\nm = Script({\"tool\": \"read\", \"args\": {\"name\": \"a\"}}, {\"tool\": \"zip\", \"args\": {}}, {\"tool\": \"read\", \"args\": {}}, {\"answer\": \"one two three four\"})\nr = run_subagent(\"B\", m, {\"read\": T[\"read\"]}, 5, 3); assert r is not None, \"run_subagent returns nothing yet.\"\nassert m.seen[0] == [{\"role\": \"user\", \"content\": \"B\"}], f\"The first call should receive only the brief. It received {m.seen[0]}.\"\nC = [x[\"content\"] for x in m.seen[-1] if x[\"role\"] == \"tool\"]; assert C and C[0] == \"text of a\" and len(C) == 3 and all(x.startswith(\"Error: \") for x in C[1:]), f\"The results are wrong. An unknown tool and an exception are errors for the model, not crashes. You have {C}.\"\nassert r == {\"ok\": True, \"report\": \"one two three [cut]\", \"steps\": 4}, f\"The report has 4 words and the limit is 3. You have {r}.\"\nassert run_subagent(\"B\", Script({\"answer\": \"a b c\"}), {}, 5, 3) == {\"ok\": True, \"report\": \"a b c\", \"steps\": 1}, \"A report with exactly max_words words is not cut.\"\nr = run_subagent(\"B\", Script(*[{\"tool\": \"read\", \"args\": {\"name\": \"a\"}}] * 9), T, 2); assert r == {\"ok\": False, \"report\": \"stopped after 2 steps\", \"steps\": 2}, f\"No answer after 2 steps. You have {r}.\"\nnow, top = 0, 0\nasync def go(b):\n    global now, top\n    now += 1; top = max(top, now)\n    try:\n        await asyncio.sleep(0.05 if b == \"a\" else 0.01)\n        if b == \"bad\": raise RuntimeError(\"no model\")\n        return b.upper()\n    finally: now -= 1\nr = asyncio.run(run_all([\"a\", \"bad\", \"c\", \"d\", \"e\"], go, 2)); assert r is not None, \"run_all returns nothing yet.\"\nassert list(r) == [\"A\", \"Error: no model\", \"C\", \"D\", \"E\"], f\"Keep the order of the briefs, and one error must not stop the others. You have {r}.\"\nassert top == 2, f\"With limit=2, exactly 2 should run at the same time. You had {top}.\"\n",
+"practice": [
+{
+"h": "<ol><li><code>pick_tools(tools, allowed)</code>: return a new dict with only the allowed tools. A name that is not in <code>tools</code> raises a <code>ValueError</code>. <code>ask_subagent</code> is never given, also if it is allowed.</li><li><code>run_subagent(brief, model, tools, max_steps=5, max_words=50)</code>: the messages start with only <code>{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: brief}</code>. A reply is <code>{&quot;tool&quot;: …, &quot;args&quot;: {…}}</code> or <code>{&quot;answer&quot;: text}</code>. Add each reply (role <code>assistant</code>) and each result (role <code>tool</code>, as text). An unknown tool or an exception gives a text that starts with <code>Error: </code>. Return a dict <code>ok</code>, <code>report</code>, <code>steps</code> (number of calls of the model). A report with more than <code>max_words</code> words is cut after <code>max_words</code> words, and gets <code> [cut]</code> at the end. Without an answer: <code>ok</code> is False and the report is <code>stopped after N steps</code>.</li><li><code>async run_all(briefs, run, limit=3)</code>: <code>run(brief)</code> is async. At most <code>limit</code> run at the same time. Return the list of the results in the order of the briefs. An exception gives <code>Error: </code> + its text, and the others continue.</li></ol>"
+}
+],
+"hints": [
+"In <code>run_subagent</code>, put only the call of the tool in the <code>try</code>. <code>tools[name]</code> for an unknown name raises a <code>KeyError</code>, so it can be in the same <code>try</code>.",
+"Cut: <code>words = text.split()</code>, then <code>&quot; &quot;.join(words[:max_words]) + &quot; [cut]&quot;</code>.",
+"For the limit: <code>gate = asyncio.Semaphore(limit)</code>, and a small function <code>async def one(b)</code> with <code>async with gate:</code> and the <code>try</code>. Then <code>await asyncio.gather(*map(one, briefs))</code>."
+],
+"real": [
+{
+"h": "<p><strong>In this page:</strong> the models are scripts, so a subagent always finds the right answer.</p><ol><li>Take your agent from the lesson \"Agent loop\" with a real model.</li><li>Give it one more tool, <code>ask_subagent(brief)</code>. Inside, call the same function again with new messages and only the reading tools.</li><li>Ask a question about a project with 30 files, one time with the tool and one time without it. Write down the tokens, the time, and if the answer is right.</li></ol><p>You often see that the main agent writes a task that is too short. The repair is in the <strong>description of the tool</strong>: \"The subagent sees nothing of this conversation. Give the goal, the files, and the form of the answer.\"</p>"
+}
+]
+},
 "Agent Smith::Safety::Prompt injection": {
 "overview": [
 {
@@ -1421,6 +1477,415 @@ Object.assign(LESSONS, {
 "A <code>Counter</code> of the reasons, then <code>dict(sorted(count.items(), key=lambda p: (-p[1], p[0])))</code>.",
 "<code>{r[&quot;task&quot;]: r[&quot;solved&quot;] for r in old}</code> makes the comparison easy.",
 "<code>report</code> can use <code>summary</code>. Build a list of lines, and join them at the end."
+]
+},
+"Agent Smith::Using AI in your work::From AI concepts to daily use": {
+"overview": [
+{
+"h": "<p>You now know how models and agents work inside. So you can also <strong>use</strong> AI tools better than somebody who only writes wishes in a chat.</p><p>Each strange thing that an AI tool does has a reason that you already learned. This lesson connects the two.</p>"
+}
+],
+"course": [
+{
+"h": "<h3>The concept, and what you do with it</h3><div class=\"scroll\"><table><tr><th>You learned</th><th>So in your work</th></tr><tr><td>Tokens</td><td>Long texts cost time and money. Give the part, not the whole book.</td></tr><tr><td>Context window</td><td>The tool forgets nothing by accident: it is either in the context, or it is not.</td></tr><tr><td>Pretraining</td><td>It knows public things until a date. New versions and your own project are unknown: paste them.</td></tr><tr><td>Hallucination</td><td>It writes what is probable. Ask for the source, and check it.</td></tr><tr><td>Temperature</td><td>Ask two times and you get two answers. One good answer is not a proof.</td></tr><tr><td>Few-shot examples</td><td>Show one example of the form that you want. It is better than ten adjectives.</td></tr><tr><td>JSON Schema</td><td>If a program reads the answer, ask for a fixed form.</td></tr><tr><td>RAG</td><td>Give the documents first, then ask. \"Answer only from this text.\"</td></tr><tr><td>Agent loop</td><td>Give it a command that says right or wrong. Then it can correct itself.</td></tr><tr><td>Prompt injection</td><td>A web page or a file can contain orders. Do not give all permissions.</td></tr><tr><td>Evaluation set</td><td>Keep 10 real tasks. Try each new model on them.</td></tr></table></div><h3>Three kinds of tools</h3><ul><li><strong>Chat:</strong> you copy, and you paste. Good for questions and ideas.</li><li><strong>Completion in the editor:</strong> it finishes your line. Good for code that you already have in your head.</li><li><strong>Coding agent:</strong> it reads files, changes them and runs commands. Good for tasks with a check, like a test.</li></ul><h3>Which one for which task?</h3><p>Ask two questions. <strong>How do I check the result?</strong> And <strong>what happens if it is wrong?</strong></p>"
+},
+{
+"c": "tasks = [  # name, minutes to do it alone, minutes to check, chance that it is right\n    (\"regex for dates\", 20, 3, 0.8),\n    (\"rename in 40 files\", 60, 5, 0.9),\n    (\"choose the database\", 90, 80, 0.5),\n]\nfor name, alone, check, right in tasks:\n    with_ai = 2 + check + (1 - right) * alone\n    print(f\"{name:22} alone {alone:3} min   with AI {with_ai:5.1f} min\")"
+},
+{
+"h": "<p>The numbers are invented, but the rule is real: AI helps when <strong>checking is much faster than doing</strong>.</p><h3>What stays your work</h3><p>Choosing the problem, deciding between two ways, and saying \"this is good, I answer for it\". Your name is on the commit, and not the name of the tool.</p>"
+}
+],
+"solved": [
+{
+"h": "<p>A friend says: \"The AI is stupid. I asked how to use version 5 of a library, and it gave me functions that do not exist.\" Which concept explains it, and what should they do?</p>"
+}
+],
+"plan": [
+{
+"h": "<ol><li><strong>What happened:</strong> version 5 is perhaps newer than the training of the model.</li><li><strong>Concept:</strong> pretraining stops at a date, and a language model writes what is probable. So it mixes version 4 with invented names. This is hallucination.</li><li><strong>Repair:</strong> paste the page of the documentation of version 5, and say \"use only these functions\". This is RAG by hand.</li><li><strong>Check:</strong> run the code. A function that does not exist gives an error at once.</li></ol>"
+}
+],
+"solution": [
+{
+"c": "question = \"How do I open a file with version 5?\"\npage = \"Version 5: open_file(path) is removed. Use load(path, mode='text').\"\nprompt = f\"\"\"Answer only from the text. If it is not there, say so.\n\n<text>\n{page}\n</text>\n\nQuestion: {question}\"\"\"\nprint(prompt)"
+}
+],
+"starter": "def tokens(text):\n    pass\n\ndef choose_files(files, task, window, answer=1000):\n    pass\n\ndef advice(case):\n    pass\n\n\nprint(tokens(\"Hello, how are you?\"))\nprint(choose_files([(\"a.py\", \"x\" * 4000), (\"b.py\", \"x\" * 9000), (\"c.py\", \"x\" * 400)], \"Fix it\", 2200))\nprint(advice({\"new_version\": True, \"can_check\": True}))\n",
+"tests": "assert tokens(\"abcde\") is not None, \"tokens returns nothing yet.\"\nassert [tokens(\"x\" * n) for n in (0, 1, 4, 5, 400)] == [0, 1, 1, 2, 100], f\"Round up: 5 characters are 2 tokens. You have {[tokens('x' * n) for n in (0, 1, 4, 5, 400)]}.\"\nF = [(\"a\", \"x\" * 400), (\"b\", \"x\" * 4000), (\"c\", \"x\" * 200), (\"d\", \"x\" * 4)]\nr = choose_files(F, \"x\" * 40, 1160); assert r is not None, \"choose_files returns nothing yet.\"\nassert list(r) == [\"a\", \"c\"], f\"Task 10 + answer 1000 + a 100 = 1110. b is too big, c (50) fits exactly, d not any more. You have {r}.\"\nassert list(choose_files(F, \"x\" * 40, 1160, 0)) == [\"a\", \"b\", \"c\"], \"With answer=0 there is space for b too.\"\nassert list(choose_files(F, \"x\" * 40, 500)) == [], \"If not even the answer fits, take no file.\"\nr = advice({\"exact_numbers\": True, \"new_version\": True, \"private_data\": True}); assert r is not None, \"advice returns nothing yet.\"\nassert list(r) == [\"paste the documentation\", \"remove the private data\", \"let it write code and run it\", \"do it yourself or find a check\"], f\"Keep the order of the text, and an absent can_check counts as False. You have {r}.\"\nassert list(advice({\"can_check\": True, \"private_data\": False})) == [], \"Nothing is a problem here, so the list is empty.\"\n",
+"practice": [
+{
+"h": "<ol><li><code>tokens(text)</code>: a quick estimate: the number of characters divided by 4, rounded <strong>up</strong>.</li><li><code>choose_files(files, task, window, answer=1000)</code>: <code>files</code> is a list of <code>(name, text)</code>, the most important first. The task, the files and <code>answer</code> tokens for the reply must fit in <code>window</code>. Go through the list, and take each file that still fits (a file that is too big is skipped, and the next can fit). Return the list of the names.</li><li><code>advice(case)</code>: <code>case</code> is a dict of True or False. Return the list of advice, in this order:</li></ol><p>   - <code>new_version</code> → <code>paste the documentation</code>    - <code>private_data</code> → <code>remove the private data</code>    - <code>exact_numbers</code> → <code>let it write code and run it</code>    - <code>can_check</code> is False or absent → <code>do it yourself or find a check</code></p>"
+}
+],
+"hints": [
+"Round up without a library: <code>(len(text) + 3) // 4</code>.",
+"<code>left = window - answer - tokens(task)</code>, and after each file that you take: <code>left -= size</code>.",
+"<code>case.get(&quot;new_version&quot;)</code> gives <code>None</code> if the key is absent, and <code>None</code> counts as False."
+]
+},
+"Agent Smith::Using AI in your work::Give a good task to a coding agent": {
+"overview": [
+{
+"h": "<p>A coding agent does not know what is in your head. \"Fix the login\" can mean twenty things, and it will choose one.</p><p>A good task has four parts: the <strong>goal</strong>, the <strong>place</strong>, the <strong>limits</strong>, and <strong>how to check</strong> that it is finished.</p>"
+}
+],
+"course": [
+{
+"h": "<h3>The four parts</h3>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>Goal:       A user who types the wrong password 5 times must wait 10 minutes.\nFiles:      The login is in src/auth/. Look at rate_limit.py, it already counts requests.\nLimits:     No new library. Do not change the table &quot;users&quot;.\nDone when:  tests/test_login.py passes, with a new test for the 6th try.</pre></div></div>"
+},
+{
+"h": "<p>This is prompt engineering, and nothing magic: you write what a good colleague would ask you anyway.</p><h3>\"Done when\" is the strongest line</h3><p>An agent is a loop. With a check it can see its own error and try again. Without a check it stops when the text <strong>sounds</strong> finished.</p><div class=\"scroll\"><table><tr><th>Weak</th><th>Strong</th></tr><tr><td>make it faster</td><td><code>python bench.py</code> prints less than 200 ms</td></tr><tr><td>it should look good</td><td>the page is not wider than the phone (375 px)</td></tr><tr><td>fix the bug</td><td>this input gives 4, and it should give 5</td></tr></table></div><h3>Describe the problem, and not only your idea</h3><p>\"Add a cache to <code>get_user</code>\" is an order. Perhaps the real problem is a missing index in the database. Better: \"The page <code>/users</code> needs 4 seconds. I think it is <code>get_user</code>. First find the reason, and show me the numbers.\"</p><h3>Show an example</h3><p>One example says more than a long description:</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>Write the error messages like this one:\n  &quot;The file cars.csv has no column &#x27;km&#x27;. Columns: id, mileage, price.&quot;</pre></div></div>"
+},
+{
+"h": "<h3>Say what it may not do</h3><p>Deleting data, sending messages, a push, new costs: say it before, and also block it with the <strong>permissions</strong> of the tool. A sentence is a wish. A permission is a wall.</p>"
+}
+],
+"solved": [
+{
+"h": "<p>Make this task better: \"Write tests for my project.\"</p>"
+}
+],
+"plan": [
+{
+"h": "<ol><li><strong>Goal:</strong> which behavior is important? For example the price calculation, because an error there costs money.</li><li><strong>Place:</strong> <code>src/price.py</code>, and the style of the existing <code>tests/test_cart.py</code>.</li><li><strong>Limits:</strong> do not change <code>src/</code>. If a test finds an error, report it, and do not \"repair\" the test.</li><li><strong>Done when:</strong> <code>pytest tests/test_price.py</code> runs, with the cases 0, negative, and a discount of 100%.</li></ol>"
+}
+],
+"solution": [
+{
+"c": "task = {\n    \"Goal\": \"Tests for the price calculation: normal, 0, negative, discount of 100%.\",\n    \"Files\": \"src/price.py. Take the style of tests/test_cart.py.\",\n    \"Limits\": \"Do not change src/. If a test finds an error, tell me.\",\n    \"Done when\": \"pytest tests/test_price.py runs, and each case has its own test.\",\n}\nprint(\"\\n\".join(f\"{name + ':':11} {text}\" for name, text in task.items()))"
+}
+],
+"starter": "NAMES = [\"Goal\", \"Files\", \"Limits\", \"Done when\"]\n\ndef parts(text):\n    pass\n\ndef problems(text):\n    pass\n\n\ntask = \"\"\"Goal: The page /users is slow.\nDone when: it is faster\"\"\"\nprint(parts(task))\nprint(problems(task))\n",
+"tests": "T = \"Hello!\\nGoal:  Wait after 5 tries.\\n  Only for 10 minutes.\\nFiles: src/auth: login.py\\nLimits:\\nDone when: `pytest` is nice\"\nr = parts(T); assert r is not None, \"parts returns nothing yet.\"\nassert r.get(\"Goal\") == \"Wait after 5 tries. Only for 10 minutes.\", f\"The second line belongs to Goal, with one space between. You have {r.get('Goal')!r}.\"\nassert r.get(\"Files\") == \"src/auth: login.py\", f\"Cut only at the first ':'. You have {r.get('Files')!r}.\"\nassert set(r) == {\"Goal\", \"Files\", \"Limits\", \"Done when\"} and r[\"Limits\"] == \"\", f\"'Hello!' is before the first part. Limits is there, but empty. You have {r}.\"\nassert parts(\"goal: x\") == {}, \"Capitals must be exact.\"\nr = problems(T); assert r is not None, \"problems returns nothing yet.\"\nassert list(r) == [\"missing: Limits\"], f\"Limits is empty. 'nice' is not a problem, because there is a command between ` signs. You have {r}.\"\nr = problems(\"Done when: Cleaner, FASTER and better.\"); assert list(r) == [\"missing: Goal\", \"missing: Files\", \"missing: Limits\", \"vague: better\", \"vague: faster\"], f\"'Cleaner' is not the word 'clean'. You have {r}.\"\nassert list(problems(\"Goal: g\\nFiles: f\\nLimits: l\\nDone when: faster than 200 ms\")) == [], \"With a number, faster is fine.\"\n",
+"practice": [
+{
+"h": "<p>A task is a text. Each part is on its own line and starts with its name: <code>Goal:</code>, <code>Files:</code>, <code>Limits:</code>, <code>Done when:</code>.</p><ol><li><code>parts(text)</code>: return a dict with the parts that are there: name → text without spaces at the ends. A line that starts with no name belongs to the part before it (put one space between). Lines before the first part are ignored. Capitals must be exact.</li><li><code>problems(text)</code>: return a list, in this order:</li></ol><p>   - <code>missing: NAME</code> for each of the four parts that is absent or empty (in the order above)    - <code>vague: WORD</code> for each of the words <code>better</code>, <code>faster</code>, <code>nice</code>, <code>clean</code> in the part <code>Done when</code>, if this part contains <strong>no digit</strong> and no `<code> </code> `` sign. Whole words, capitals do not matter, in this order.</p>"
+}
+],
+"hints": [
+"For each line, look for a name: <code>next((n for n in NAMES if line.startswith(n + &quot;:&quot;)), None)</code>.",
+"<code>line.split(&quot;:&quot;, 1)[1].strip()</code> keeps the other <code>:</code> of the line.",
+"Whole words: <code>re.findall(r&quot;[a-z]+&quot;, text.lower())</code>, and then <code>word in list</code>."
+]
+},
+"Agent Smith::Using AI in your work::Keep the context clean": {
+"overview": [
+{
+"h": "<p>A chat of three hours is not a better colleague. The history is full of old files, wrong ideas and failed tries, and the model reads <strong>all of it</strong> at each new message.</p><p>You built context management for an agent. Now use the same idea for yourself.</p>"
+}
+],
+"course": [
+{
+"h": "<h3>What you see when the context is bad</h3><ul><li>The tool repeats an idea that you already refused.</li><li>It forgets a rule from the beginning.</li><li>It mixes two tasks.</li><li>It becomes slower and more expensive.</li></ul><h3>Five habits</h3><ol><li><strong>One task, one conversation.</strong> The new task starts empty.</li><li><strong>Correct two times, then start again.</strong> After two wrong tries, the errors are in the context and pull the next answer in their direction. Take what you learned, and write a better first message.</li><li><strong>Give the place, not the whole project.</strong> \"Look at <code>src/cart.py</code>, function <code>total</code>\" is better than 40 files.</li><li><strong>Long outputs outside.</strong> Give the 20 lines of the error, and not the 3,000 lines of the log.</li><li><strong>Write a handover.</strong> Before you stop, let the tool write the state in a file: goal, what is done, what failed, what is next.</li></ol><h3>Why \"start again\" is cheap</h3>"
+},
+{
+"c": "def read(messages, size=800):\n    return sum(size * n for n in range(1, messages + 1))\n\none = read(60)\nthree = 3 * (read(20) + 500 * 20)     # each new chat reads a handover of 500 tokens again and again\nprint(f\"one chat with 60 messages:    {one:,} tokens\")\nprint(f\"three chats with 20 messages: {three:,} tokens\")"
+},
+{
+"h": "<p>The number of tokens grows with the square of the length. Many tools have a cache that makes old text cheaper, but the model must still pay attention to all of it.</p><h3>A handover that works</h3>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>Goal: refunds in the shop (see docs/refund.md)\nDone: table &quot;refunds&quot;, POST /refunds, 6 tests\nFailed: sending the email inside the request (timeout). Do not try again.\nNext: put the email in the queue (jobs/email.py)\nCheck: pytest tests/test_refund.py</pre></div></div>"
+},
+{
+"h": "<p>The line <strong>Failed</strong> is the one that people forget. Without it, the next conversation makes the same error.</p><h3>Summaries lose things</h3><p>Some tools summarize automatically when the window is full. It is useful, but a small rule from the beginning can disappear. Put rules that must always be there in the instruction file of the project (next lesson).</p>"
+}
+],
+"solved": [
+{
+"h": "<p>You asked an agent to repair a test. It changed the wrong function, you corrected it, it changed it back and broke another test. What do you do now?</p>"
+}
+],
+"plan": [
+{
+"h": "<ol><li><strong>Do not write a third correction.</strong> The context contains two wrong ideas now.</li><li><strong>Go back</strong> to the last good commit.</li><li><strong>What did I learn?</strong> The error is in <code>round_price</code>, and <code>total</code> must not change.</li><li><strong>New conversation,</strong> with this in the first message.</li></ol>"
+}
+],
+"solution": [
+{
+"c": "learned = {\"place\": \"round_price in src/price.py\", \"must not change\": \"total\", \"failed\": \"rounding inside total\"}\nprint(\"Goal: tests/test_price.py passes.\")\nprint(f\"Files: {learned['place']}\")\nprint(f\"Limits: do not change {learned['must not change']}. Already tried and wrong: {learned['failed']}.\")"
+}
+],
+"starter": "def read_tokens(sizes):\n    pass\n\ndef sessions(sizes, limit, handover):\n    pass\n\ndef handover(notes):\n    pass\n\n\nprint(read_tokens([100, 100, 100]))\nprint(sessions([400, 300, 500, 200], 1000, 100))\nprint(handover([(\"goal\", \"refunds\"), (\"done\", \"table\"), (\"next\", \"email\")]))\n",
+"tests": "assert read_tokens([5]) is not None, \"read_tokens returns nothing yet.\"\nassert read_tokens([10, 20, 30]) == 100 and read_tokens([]) == 0, f\"10 + 30 + 60 = 100. You have {read_tokens([10, 20, 30])}.\"\nr = sessions([400, 600, 500, 300, 200], 1000, 100); assert r is not None, \"sessions returns nothing yet.\"\nassert [list(x) for x in r] == [[400, 600], [500, 300], [200]], f\"400 + 600 is exactly 1000, so it fits. Then 100 + 500 + 300 = 900, and 200 more is too much. You have {r}.\"\nassert [list(x) for x in sessions([2000, 50, 3000], 1000, 100)] == [[2000], [50], [3000]], f\"A message that is too big is alone. No empty conversation. You have {sessions([2000, 50, 3000], 1000, 100)}.\"\nassert list(sessions([], 1000, 100)) == [], \"Without messages there is no conversation.\"\nr = handover([(\"goal\", \"a\"), (\"done\", \"x\"), (\"goal\", \"b\"), (\"done\", \"y\"), (\"done\", \"x\"), (\"next\", \"z\")]); assert r is not None, \"handover returns nothing yet.\"\nassert r == \"Goal: b\\nDone: x; y\\nFailed: nothing\\nNext: z\", f\"You have:\\n{r}\"\nassert handover([]) == \"Goal: nothing\\nDone: nothing\\nFailed: nothing\\nNext: nothing\", \"Without notes, each line says nothing.\"\n",
+"practice": [
+{
+"h": "<ol><li><code>read_tokens(sizes)</code>: <code>sizes</code> is the list of the tokens of each message. For each message, the model reads this message and all the ones before. Return the total.</li><li><code>sessions(sizes, limit, handover)</code>: go through the messages. A conversation is closed <strong>before</strong> a message that would make its tokens bigger than <code>limit</code>. Each new conversation (not the first) starts with <code>handover</code> tokens, and they count for the limit. A message that is alone too big still goes into its own conversation. Return a list of lists: the messages of each conversation (without the handover).</li><li><code>handover(notes)</code>: <code>notes</code> is a list of <code>(kind, text)</code>, with the kinds <code>goal</code>, <code>done</code>, <code>failed</code>, <code>next</code>. Return a text with one line per kind, in this order: <code>Goal: a; b</code>. Only the <strong>last</strong> goal counts. The same text two times in one kind is written one time. If a kind has nothing, its line is <code>Failed: nothing</code>.</li></ol>"
+}
+],
+"hints": [
+"In <code>read_tokens</code>, keep a sum of everything before: <code>history += size</code>, then <code>total += history</code>.",
+"In <code>sessions</code>: close the conversation only if it already has a message.",
+"<code>dict.fromkeys(texts)</code> removes the doubles and keeps the order."
+]
+},
+"Agent Smith::Using AI in your work::Project instructions and skills": {
+"overview": [
+{
+"h": "<p>If you explain the same thing in each new conversation, write it in a file one time. The coding agent reads it at the start.</p><p>There are three places: <strong>instructions</strong> (always read), <strong>skills</strong> (read when needed) and <strong>tools</strong> (things that it can do).</p>"
+}
+],
+"course": [
+{
+"h": "<h3>The instruction file</h3><p>Many coding agents read a file <code>AGENTS.md</code> in the folder of the project. Some tools use another name, so look in the documentation of yours. It is a README for the agent:</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre># Shop\n- Install: `uv sync`. Tests: `uv run pytest -q`. Run them after each change.\n- Prices are integers in cents. Never use float.\n- `src/generated/` is made by a script. Do not edit it.\n- Commit messages: one line in English, with a verb first.</pre></div></div>"
+},
+{
+"h": "<p><strong>What goes in:</strong> commands, rules that the code does not show, traps. <strong>What stays out:</strong> things that the agent sees itself in the code, and long explanations. This file is in the context of <strong>every</strong> task, so each line costs always.</p><p>A second file in a subfolder is for this folder only. Usually the file nearest to the changed code counts more.</p><h3>Skills: read only when needed</h3><p>A <strong>skill</strong> is a folder with a file <code>SKILL.md</code>: the way to do one kind of task. The agent sees only the name and the description. If the task fits, it reads the rest.</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>---\nname: new-migration\ndescription: How to change the database. Use when a table or a column is added, removed or renamed.\n---\n1. Write the migration in `db/migrations/`, with the next number.\n2. Run it on a copy: `make db-copy &amp;&amp; make migrate`.\n3. Write the way back too, and test it.</pre></div></div>"
+},
+{
+"h": "<p>The description decides everything. \"Helps with databases\" is too vague. Write <strong>when</strong> to use it.</p><h3>Compare the cost</h3>"
+},
+{
+"c": "rules, skill_bodies, descriptions = 600, [2500, 1800, 3000, 2200], 4 * 60\nprint(\"everything in one file:\", rules + sum(skill_bodies), \"tokens in every task\")\nprint(\"with skills:           \", rules + descriptions, \"tokens, and + 2500 if one is needed\")"
+},
+{
+"h": "<p>It is the same idea as RAG: do not give everything. Find the part that fits.</p><h3>Tools with MCP</h3><p>You know MCP from this step. In daily work it connects your agent to the database, the issues or the browser. Each server adds the descriptions of its tools to the context, and new dangers (prompt injection). Connect what you use, and give reading rights first.</p><h3>Rules that must never fail</h3><p>\"Never push to main\" in a text is a wish: the model can forget it. A protected branch, a permission or a test in the CI cannot be forgotten.</p>"
+}
+],
+"solved": [
+{
+"h": "<p>Your <code>AGENTS.md</code> has 900 lines, and the agent still uses <code>float</code> for prices. What do you change?</p>"
+}
+],
+"plan": [
+{
+"h": "<ol><li><strong>Why:</strong> the important rule is one of 900 lines. The attention goes everywhere.</li><li><strong>Cut:</strong> remove what the code already shows. Move the long recipes (release, migration) into skills.</li><li><strong>Keep:</strong> about one page. The rule about prices is at the top.</li><li><strong>Make it hard:</strong> a test or a type <code>Cents</code> finds each <code>float</code>. Then the agent sees the error in its loop, and corrects itself.</li></ol>"
+}
+],
+"solution": [
+{
+"c": "lines = {\"commands\": 12, \"real rules\": 15, \"copy of the README\": 300, \"recipes\": 420, \"obvious things\": 153}\nkeep = [\"commands\", \"real rules\"]\nprint(\"before:\", sum(lines.values()), \"lines\")\nprint(\"after: \", sum(lines[k] for k in keep), \"lines, and the recipes are skills\")"
+}
+],
+"starter": "def read_skill(text):\n    pass\n\ndef menu(skills):\n    pass\n\ndef instructions_for(path, files):\n    pass\n\n\ntext = \"\"\"---\nname: new-migration\ndescription: How to change the database.\n---\n1. Write the migration.\"\"\"\nprint(read_skill(text))\nprint(instructions_for(\"src/api/users.py\", [\"AGENTS.md\", \"src/web/AGENTS.md\", \"src/AGENTS.md\"]))\n",
+"tests": "G = \"---\\nname: pdf-2\\ndescription: Read a PDF. Use when: a file ends with .pdf\\n---\\n\\nStep 1\\n---\\nStep 2\\n\"\nr = read_skill(G); assert r is not None, \"read_skill returns nothing yet.\"\nassert r == {\"name\": \"pdf-2\", \"description\": \"Read a PDF. Use when: a file ends with .pdf\", \"body\": \"Step 1\\n---\\nStep 2\"}, f\"The description can contain ':', and the body can contain '---'. You have {r}.\"\ndef bad(t):\n    try: read_skill(t); return False\n    except ValueError: return True\nB = {\"no --- at the start\": \"name: a\\n---\\nx\", \"no second ---\": \"---\\nname: a\\ndescription: b\\nx\", \"no description\": \"---\\nname: a\\n---\\nx\", \"empty name\": \"---\\nname:\\ndescription: b\\n---\\nx\", \"capital in the name\": \"---\\nname: Pdf\\ndescription: b\\n---\\nx\", \"space in the name\": \"---\\nname: a b\\ndescription: b\\n---\\nx\", \"name too long\": \"---\\nname: \" + \"a\" * 65 + \"\\ndescription: b\\n---\\nx\"}\nfor why, t in B.items(): assert bad(t), f\"This should raise a ValueError: {why}.\"\nassert read_skill(\"---\\nname: \" + \"a\" * 64 + \"\\ndescription: b\\n---\\n\")[\"body\"] == \"\", \"64 characters are allowed, and the body can be empty.\"\nr = menu([{\"name\": \"b\", \"description\": \"B.\", \"body\": \"secret\"}, {\"name\": \"a\", \"description\": \"A.\", \"body\": \"\"}]); assert r == \"- a: A.\\n- b: B.\", f\"You have {r!r}.\"\nr = instructions_for(\"src/api/users.py\", [\"src/api/AGENTS.md\", \"docs/AGENTS.md\", \"AGENTS.md\", \"src/ap/AGENTS.md\", \"src/AGENTS.md\", \"src/api/v2/AGENTS.md\"]); assert r is not None, \"instructions_for returns nothing yet.\"\nassert list(r) == [\"AGENTS.md\", \"src/AGENTS.md\", \"src/api/AGENTS.md\"], f\"From the root to the nearest. src/ap is another folder than src/api. You have {r}.\"\nassert list(instructions_for(\"main.py\", [\"src/AGENTS.md\"])) == [], \"A file in a subfolder does not count for a file above it.\"\n",
+"practice": [
+{
+"h": "<ol><li><code>read_skill(text)</code>: the text starts with a line <code>---</code>, then lines <code>key: value</code>, then a line <code>---</code>, then the body. Return a dict <code>name</code>, <code>description</code>, <code>body</code> (without empty space at the ends). Raise a <code>ValueError</code> if: the first line is not <code>---</code>, the second <code>---</code> is absent, <code>name</code> or <code>description</code> is absent or empty, or the name has something else than <code>a-z</code>, <code>0-9</code> and <code>-</code>, or more than 64 characters.</li><li><code>menu(skills)</code>: from a list of these dicts, return the text that the agent always sees: one line <code>- name: description</code> per skill, sorted by name.</li><li><code>instructions_for(path, files)</code>: <code>files</code> is a list of paths like <code>AGENTS.md</code> or <code>src/api/AGENTS.md</code>. Return the ones that count for <code>path</code>: those in the folder of the file or in a folder above it, from the root to the nearest.</li></ol>"
+}
+],
+"hints": [
+"<code>lines = text.split(&quot;\\n&quot;)</code>, then <code>end = lines.index(&quot;---&quot;, 1)</code>: <code>index</code> raises a <code>ValueError</code> by itself if it finds nothing.",
+"<code>re.fullmatch(r&quot;[a-z0-9-]{1,64}&quot;, name)</code> checks the whole name.",
+"With <code>PurePosixPath</code> from <code>pathlib</code>: <code>PurePosixPath(f).parent in PurePosixPath(path).parents</code>. Sort by the number of parts."
+],
+"real": [
+{
+"h": "<p><strong>In this page:</strong> you only read the files. A real coding agent uses them.</p><ol><li>Take one of your projects and write an <code>AGENTS.md</code> with at most 20 lines: commands, two real rules, one trap.</li><li>Start your coding agent, and ask: \"Which commands do you use to test this project?\" The answer shows if it read the file.</li><li>The form of these files is described on <a href=\"https://agents.md/\" target=\"_blank\" rel=\"noopener\">agents.md</a> and <a href=\"https://agentskills.io/\" target=\"_blank\" rel=\"noopener\">agentskills.io</a>. The names of the folders are different from tool to tool, so check yours.</li><li>Each time you correct the agent for the second time with the same sentence, add this sentence to the file. Each month, remove what is not needed any more.</li></ol>"
+}
+]
+},
+"Agent Smith::Using AI in your work::Plan first, then small steps": {
+"overview": [
+{
+"h": "<p>A coding agent can write 1,000 lines in some minutes. If the direction was wrong, you now have 1,000 lines to read and to throw away.</p><p>So work in four phases: <strong>look, plan, build, check</strong>. And save after each small step.</p>"
+}
+],
+"course": [
+{
+"h": "<h3>The four phases</h3><ol><li><strong>Look:</strong> \"Read how the login works. Do not change anything.\" You see if it understood your project.</li><li><strong>Plan:</strong> \"Write a plan with the files that you will change, and a check for each step.\" Now correct the plan: one sentence here saves 500 lines later.</li><li><strong>Build:</strong> one step, then the check, then a commit.</li><li><strong>Check:</strong> read the diff, run everything, try the real program.</li></ol><p>For a small thing (one line, one name) go directly to phase 3. A plan is for work where you do not know all the files.</p><h3>Good questions about a plan</h3><ul><li>Which step is the most dangerous? Do it <strong>first</strong>, and not at the end.</li><li>What will not be done?</li><li>Is there something in the project that already does this?</li><li>How do we go back?</li></ul><h3>A commit is a save point</h3><p>After each good step: commit. If the next step is bad, throw it away without fear. And small commits find errors fast: with 100 commits, a search in the middle needs only 7 tests.</p>"
+},
+{
+"c": "import math\nfor commits in (8, 100, 1000):\n    print(f\"{commits:5} commits: at most {math.ceil(math.log2(commits))} tests to find the bad one\")"
+},
+{
+"h": "<p><code>git bisect</code> does this search for you.</p><h3>Work on a branch</h3><p>Never let an agent work with changes that are not saved. First <code>git status</code>: it must be clean. A branch or a <strong>worktree</strong> (a second folder of the same repository) keeps its work away from yours.</p>"
+}
+],
+"solved": [
+{
+"h": "<p>You want to change the login of your app from passwords to links by email. How do you give this to an agent?</p>"
+}
+],
+"plan": [
+{
+"h": "<ol><li><strong>Look:</strong> where are passwords used? Result: 9 files, and one is the mobile app.</li><li><strong>Plan:</strong> (a) table for the links, (b) send the email, (c) page for the link, (d) remove the password. Each one has a test.</li><li><strong>Your correction:</strong> (d) comes one month later, because the old mobile app still needs the password. The agent could not know it.</li><li><strong>Dangerous first:</strong> (b), because sending emails depends on another company.</li><li><strong>Build</strong> b, a, c, with one commit for each.</li></ol>"
+}
+],
+"solution": [
+{
+"c": "plan = [\n    (\"send an email with a link\", \"test with a false mail server\", \"high\"),\n    (\"table for the links\", \"migration forward and back\", \"low\"),\n    (\"page for the link\", \"an old link is refused\", \"medium\"),\n]\nfor i, (step, check, danger) in enumerate(plan, 1):\n    print(f\"{i}. {step:28} check: {check:32} danger: {danger}\")"
+}
+],
+"starter": "def order(steps):\n    pass\n\ndef review(steps):\n    pass\n\ndef first_bad(n, works):\n    pass\n\n\nprint(first_bad(100, lambda i: i < 62))\n",
+"tests": "import math\nS = lambda n, d, *needs: {\"name\": n, \"danger\": d, \"needs\": list(needs)}\nP = [S(\"a\", 1), S(\"b\", 2, \"a\"), S(\"c\", 3, \"b\"), S(\"d\", 2), S(\"e\", 2)]\nr = order(P); assert r is not None, \"order returns nothing yet.\"\nassert list(r) == [\"d\", \"e\", \"a\", \"b\", \"c\"], f\"At the start, a, d and e are ready. d and e have more danger than a. You have {r}.\"\ndef bad(p):\n    try: order(p); return False\n    except ValueError: return True\nassert bad([S(\"a\", 1, \"b\"), S(\"b\", 1, \"a\")]) and bad([S(\"a\", 1, \"x\")]), \"A circle and an unknown need should raise a ValueError.\"\nassert P[1][\"needs\"] == [\"a\"] and len(P) == 5, \"Do not change the steps that you received.\"\nr = review([{\"name\": \"a\", \"check\": \"\", \"files\": [\"f\"] * 6}, {\"name\": \"b\", \"check\": \"pytest\", \"files\": [\"f\"] * 5}, {\"name\": \"c\", \"check\": \"  \", \"files\": []}]); assert r is not None, \"review returns nothing yet.\"\nassert list(r) == [\"a: no check\", \"a: too big\", \"c: no check\"], f\"5 files are still fine, and a check with only spaces is empty. You have {r}.\"\nfor n in (2, 3, 100, 1000):\n    for f in {1, n // 2 or 1, n - 1}:\n        c = []; r = first_bad(n, lambda i: c.append(i) or i < f); assert r == f, f\"With {n} commits, the first bad one is {f}. You have {r}.\"\n        assert len(c) <= math.ceil(math.log2(n)), f\"With {n} commits, {math.ceil(math.log2(n))} calls are enough. You made {len(c)}.\"\n",
+"practice": [
+{
+"h": "<ol><li><code>order(steps)</code>: each step is a dict <code>name</code>, <code>danger</code> (1 to 3), <code>needs</code> (list of names). Return the names in the order of the work: always take, from the steps that are ready (all needs are done), the one with the biggest danger. If equal, the first in the list. A circle or an unknown need raises a <code>ValueError</code>.</li><li><code>review(steps)</code>: each step also has <code>check</code> (text) and <code>files</code> (list). Return a list of texts, in the order of the steps: <code>NAME: no check</code> if the check is empty, and <code>NAME: too big</code> if there are more than 5 files (first <code>no check</code>, then <code>too big</code>).</li><li><code>first_bad(n, works)</code>: commits have the numbers 0 to n-1. <code>works(i)</code> says if commit <code>i</code> is good. Commit 0 is good, the last is bad, and after the first bad one all are bad. Return the number of the first bad commit, with at most <code>ceil(log2(n))</code> calls of <code>works</code>.</li></ol>"
+}
+],
+"hints": [
+"<code>ready = [s for s in left if all(n in done for n in s[&quot;needs&quot;])]</code>. <code>max(ready, key=...)</code> returns the first one if two are equal.",
+"If <code>ready</code> is empty and <code>left</code> is not: <code>ValueError</code>.",
+"For the search: <code>good, bad = 0, n - 1</code>. While <code>bad - good &gt; 1</code>, test the middle. Commits 0 and n-1 are known, so do not test them."
+]
+},
+"Agent Smith::Using AI in your work::Give work to subagents": {
+"overview": [
+{
+"h": "<p>Many coding agents can start <strong>subagents</strong>: helpers with their own context, which give back only a report. You built one in the lesson \"Subagents\".</p><p>This lesson is about the decision: <strong>when</strong> do you use them, and <strong>what</strong> do you write to them?</p>"
+}
+],
+"course": [
+{
+"h": "<h3>Good work for a subagent</h3><ul><li><strong>Search:</strong> \"Where in this project do we send emails?\" It reads 50 files, and you get 5 lines.</li><li><strong>A second look:</strong> a fresh context reviews your diff. It does not know your excuses.</li><li><strong>Independent parts:</strong> three libraries to compare, five pages to check.</li><li><strong>Much output:</strong> run the long tests, and report only the failures.</li></ul><h3>Bad work for a subagent</h3><ul><li>A small task. Explaining it takes longer than doing it.</li><li>A task that needs everything you discussed in the last hour.</li><li>Two parts that change the <strong>same files</strong>. They write over each other.</li><li>Steps that wait for each other. Then nothing runs at the same time.</li></ul><h3>Reading is easy to share, writing is not</h3><p>Two subagents that read cannot disturb each other. For writing, each one needs its own files, or its own copy of the project (a git worktree). Then you must merge the results.</p>"
+},
+{
+"c": "tasks = {\"search A\": set(), \"search B\": set(), \"new page\": {\"page.py\", \"routes.py\"}, \"new form\": {\"form.py\", \"routes.py\"}}\nnames = list(tasks)\nfor i, a in enumerate(names):\n    for b in names[i + 1:]:\n        same = tasks[a] & tasks[b]\n        if same:\n            print(f\"not at the same time: {a} and {b}, both write {same}\")"
+},
+{
+"h": "<h3>The message to a subagent</h3><p>It knows nothing about your conversation. Write it like a letter to a person who starts today:</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>Goal:    Find every place where we send an email. I want to move them all into one queue.\nKnow:    Python project, code in src/. We use the library &quot;mailer&quot;, but old code uses smtplib.\nLimits:  Read only. Do not look at tests/.\nAnswer:  A list: file:line, and which library. At most 20 lines. Say what you did not check.</pre></div></div>"
+},
+{
+"h": "<p>The line \"I want to move them all\" gives the <strong>reason</strong>. With it, the helper also reports the strange cases that you did not think of.</p><h3>The report is not a proof</h3><p>A subagent can be wrong, like each model. Look at one or two of its results yourself. If it says \"all tests pass\", ask for the command and the output.</p>"
+}
+],
+"solved": [
+{
+"h": "<p>You must (a) find out why the build is slow, (b) add a field to the form, (c) add the same field to the API, (d) compare two chart libraries. Which work goes to subagents?</p>"
+}
+],
+"plan": [
+{
+"h": "<ol><li><strong>(a) and (d)</strong> read much, return little, and are independent: two subagents, at the same time.</li><li><strong>(b) and (c)</strong> belong together: the field must have the same name and the same rules. One context makes both.</li><li><strong>So:</strong> start (a) and (d), and work on (b) and (c) yourself while they run.</li><li><strong>At the end:</strong> a fresh subagent reviews the diff of (b) and (c).</li></ol>"
+}
+],
+"solution": [
+{
+"c": "work = [(\"slow build\", True, True), (\"field in form\", False, False), (\"field in API\", False, False), (\"chart libraries\", True, True)]\nfor name, reads_only, independent in work:\n    print(f\"{name:16}\", \"subagent\" if reads_only and independent else \"main agent\")"
+}
+],
+"starter": "def who(task):\n    pass\n\ndef waves(tasks):\n    pass\n\ndef brief(goal, answer, know=(), limits=()):\n    pass\n\n\nprint(who({\"minutes\": 20, \"reads_only\": True}))\nprint(brief(\"Find the emails\", \"file:line, at most 20 lines\", limits=[\"read only\"]))\n",
+"tests": "assert who({\"minutes\": 5, \"reads_only\": True}) is not None, \"who returns nothing yet.\"\nC = [({\"minutes\": 5, \"reads_only\": True}, \"subagent\"), ({\"minutes\": 4, \"reads_only\": True}, \"main\"), ({\"minutes\": 60, \"own_files\": True}, \"subagent\"), ({\"minutes\": 60, \"own_files\": True, \"needs_history\": True}, \"main\"), ({\"minutes\": 60}, \"main\")]\nfor t, w in C: assert who(t) == w, f\"who({t}) should be {w!r}. You have {who(t)!r}.\"\nT = lambda n, r=\"\", w=\"\": {\"name\": n, \"reads\": set(r.split()), \"writes\": set(w.split())}\nr = waves([T(\"a\", \"x y\"), T(\"b\", \"x\"), T(\"c\", \"\", \"z\")]); assert r is not None, \"waves returns nothing yet.\"\nassert [list(w) for w in r] == [[\"a\", \"b\", \"c\"]], f\"Two tasks that only read x are not in conflict. You have {r}.\"\nr = waves([T(\"a\", \"\", \"x\"), T(\"b\", \"x\", \"y\"), T(\"c\", \"q\"), T(\"d\", \"\", \"x\"), T(\"e\", \"y\")]); assert [list(w) for w in r] == [[\"a\", \"c\"], [\"b\"], [\"d\", \"e\"]], f\"b reads what a writes. d writes what b reads. e reads what b writes. You have {r}.\"\nassert list(waves([])) == [], \"Without tasks there is no wave.\"\nr = brief(\"G\", \"A\", [\"k1\", \"k2\"], [\"l\"]); assert r == \"Goal: G\\nKnow: k1; k2\\nLimits: l\\nAnswer: A\", f\"You have {r!r}.\"\nassert brief(\"G\", \"A\") == \"Goal: G\\nAnswer: A\", \"Empty parts have no line.\"\nfor a in ((\"\", \"A\"), (\"G\", \" \")):\n    try: brief(*a); ok = False\n    except ValueError: ok = True\n    assert ok, \"An empty goal or an empty answer should raise a ValueError.\"\n",
+"practice": [
+{
+"h": "<ol><li><code>who(task)</code>: <code>task</code> is a dict. Return <code>&quot;main&quot;</code> or <code>&quot;subagent&quot;</code>. It is <code>&quot;main&quot;</code> if <code>minutes</code> is under 5, or <code>needs_history</code> is True. Else it is <code>&quot;subagent&quot;</code> if <code>reads_only</code> or <code>own_files</code> is True, and <code>&quot;main&quot;</code> if not.</li><li><code>waves(tasks)</code>: <code>tasks</code> is a list of dicts <code>name</code>, <code>reads</code> (set of files), <code>writes</code> (set of files). Two tasks are in <strong>conflict</strong> if one writes a file that the other reads or writes. Each task goes into the first wave that is <strong>after</strong> every earlier task of the list with which it is in conflict. Return the list of the waves (lists of names).</li><li><code>brief(goal, answer, know=(), limits=())</code>: return the text with the lines <code>Goal: …</code>, <code>Know: …</code>, <code>Limits: …</code>, <code>Answer: …</code>. Several entries are joined with <code>; </code>. The lines Know and Limits are absent if they are empty. An empty goal or answer raises a <code>ValueError</code>.</li></ol>"
+}
+],
+"hints": [
+"Conflict of a and b: <code>a[&quot;writes&quot;] &amp; (b[&quot;reads&quot;] | b[&quot;writes&quot;]) or b[&quot;writes&quot;] &amp; a[&quot;reads&quot;]</code>.",
+"Keep the number of the wave of each task: <code>max((wave[t] + 1 for each earlier t in conflict), default=0)</code>.",
+"<code>if not goal.strip(): raise ValueError(...)</code>."
+],
+"real": [
+{
+"h": "<p><strong>In this page:</strong> you only planned the work. Now do it with your coding agent.</p><ol><li>Look in its documentation for \"subagents\" or \"parallel agents\". The name and the way to start them are different in each tool. Often you can simply write: \"Use a subagent for this search.\"</li><li>First try: \"Use a subagent to find every place where this project reads an environment variable. Read only. Report file and line.\"</li><li>Second try: after a change, \"Use a fresh subagent to review the diff. Do not tell it what I think of it.\"</li><li>Compare the use of tokens with and without the subagent, if your tool shows it. Many small subagents are often the most expensive way.</li></ol>"
+}
+]
+},
+"Agent Smith::Using AI in your work::Check what the AI wrote": {
+"overview": [
+{
+"h": "<p>Code from an AI looks good. The names are clear, the comments are polite, and it can still be wrong. The danger is exactly this: it <strong>looks</strong> finished.</p><p>The one who commits it is responsible. So you need a fast and honest way to check.</p>"
+}
+],
+"course": [
+{
+"h": "<h3>The order of the check</h3><ol><li><strong>Run it.</strong> The real program, and not only the tests.</li><li><strong>Read the diff.</strong> Start with the tests: what do they really check?</li><li><strong>Ask \"what if\":</strong> empty, zero, two times, very big, no network.</li><li><strong>Explain it.</strong> If you cannot say why a line is there, do not commit it.</li></ol><h3>Typical errors</h3><div class=\"scroll\"><table><tr><th>What you see</th><th>Why it happens</th></tr><tr><td>A function or a library that does not exist</td><td>hallucination: the name is probable</td></tr><tr><td>The test was changed, not the code</td><td>the goal was \"make the tests pass\"</td></tr><tr><td><code>except Exception: pass</code></td><td>the error is hidden, and the output looks good</td></tr><tr><td>A second function that does the same as an old one</td><td>it did not see the old one</td></tr><tr><td>Changes in files that you did not name</td><td>the task had no limits</td></tr><tr><td>Old way to use a library</td><td>the training stopped before the new version</td></tr></table></div><h3>Libraries that do not exist</h3><p>Before you install a library that an AI names, look at it: does it exist, who makes it, how old is it, how many people use it? Attackers publish bad libraries under names that models often invent.</p>"
+},
+{
+"c": "import ast\n\ntext = \"import numpy as np\\nfrom fast_json_magic import loads\\nimport os.path\"\nnames = set()\nfor node in ast.walk(ast.parse(text)):\n    if isinstance(node, ast.Import):\n        names |= {a.name.split(\".\")[0] for a in node.names}\n    elif isinstance(node, ast.ImportFrom) and node.level == 0:\n        names.add(node.module.split(\".\")[0])\nprint(\"look at each one:\", sorted(names))"
+},
+{
+"h": "<h3>Private data</h3><p>What you paste into a tool leaves your computer, except if the model runs locally. Never paste passwords, keys or data of customers. At work, ask which tools are allowed. In a file <code>.env</code>, the agent does not need the values, only the names.</p><h3>More risk, more control</h3><p>A script for one day: run it and look at the result. Payment, login, deleting, data of people: read each line, write the tests yourself, and let a person review it.</p>"
+}
+],
+"solved": [
+{
+"h": "<p>An agent says: \"All tests pass now.\" The diff shows this. Do you accept it?</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>- assert total([10, 20], discount=0.1) == 27\n+ assert total([10, 20], discount=0.1) is not None</pre></div></div>"
+}
+],
+"plan": [
+{
+"h": "<ol><li><strong>What changed?</strong> The test, and not the code.</li><li><strong>What does the new test check?</strong> That there is a result. 999 would pass too.</li><li><strong>So</strong> the error is still there, and now nobody sees it.</li><li><strong>Do:</strong> put the old test back, and write: \"Do not change the tests. The expected value 27 is right: 30 minus 10%.\"</li></ol>"
+}
+],
+"solution": [
+{
+"c": "def total(prices, discount):\n    return sum(prices) + sum(prices) * discount      # the error: plus in place of minus\n\nprint(\"weak test:\", total([10, 20], 0.1) is not None)\nprint(\"real test:\", total([10, 20], 0.1) == 27)"
+}
+],
+"starter": "import ast\n\ndef new_libraries(code, known):\n    pass\n\ndef test_changes(before, after):\n    pass\n\ndef hidden_errors(code):\n    pass\n\n\nprint(new_libraries(\"import os, magicjson\\nfrom torch.nn import Linear\", {\"os\", \"torch\"}))\n",
+"tests": "C = \"import os.path, zeta as z\\nfrom alpha.beta import c\\nfrom . import mine\\nfrom .x import y\\ndef f():\\n    import inner\\n# import comment\\ns = 'import text'\"\nr = new_libraries(C, {\"os\"}); assert r is not None, \"new_libraries returns nothing yet.\"\nassert list(r) == [\"alpha\", \"inner\", \"zeta\"], f\"Look inside functions too, but not in comments, texts and relative imports. You have {r}.\"\nB = \"def test_a():\\n    assert 1\\n    assert 2\\ndef test_b():\\n    for i in x:\\n        assert i\\ndef test_c():\\n    assert 1\\ndef helper():\\n    assert 1\\ndef test_d():\\n    assert 1\"\nA = \"def test_a():\\n    assert 1\\ndef test_c():\\n    assert 1\\n    assert 3\\ndef test_d():\\n    print('assert')\\ndef test_new():\\n    pass\"\nr = test_changes(B, A); assert r is not None, \"test_changes returns nothing yet.\"\nassert {k: list(v) for k, v in r.items()} == {\"removed\": [\"test_b\"], \"weaker\": [\"test_a\", \"test_d\"]}, f\"helper is not a test, and test_c became stronger. You have {r}.\"\nE = \"try:\\n    f()\\nexcept ValueError:\\n    pass\\ntry:\\n    g()\\nexcept Exception as e:\\n    print(e)\\nexcept:\\n    pass\"\nr = hidden_errors(E); assert r is not None, \"hidden_errors returns nothing yet.\"\nassert list(r) == [3, 9], f\"The except of line 7 prints the error, so it is fine. You have {r}.\"\n",
+"practice": [
+{
+"h": "<ol><li><code>new_libraries(code, known)</code>: return the sorted list of the libraries (first part of the name, like <code>os</code> for <code>os.path</code>) that the code imports and that are not in the set <code>known</code>. Relative imports (<code>from . import x</code>) do not count.</li><li><code>test_changes(before, after)</code>: two versions of a test file. Return a dict <code>removed</code>: sorted names of the functions <code>test_…</code> that are absent in <code>after</code>, and <code>weaker</code>: sorted names of those that are in both, but have <strong>fewer</strong> <code>assert</code> than before.</li><li><code>hidden_errors(code)</code>: the sorted line numbers of each <code>except</code> whose body is <strong>only</strong> <code>pass</code>.</li></ol>"
+}
+],
+"hints": [
+"<code>ast.walk(tree)</code> goes through everything, also inside functions. <code>ImportFrom</code> has <code>level</code> 0 if it is not relative.",
+"Functions: <code>{n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith(&quot;test_&quot;)}</code>. Count the <code>ast.Assert</code> with <code>ast.walk(function)</code>.",
+"An except is an <code>ast.ExceptHandler</code>: look if <code>body</code> has exactly one element, an <code>ast.Pass</code>. Its line is <code>lineno</code>."
+]
+},
+"Agent Smith::Using AI in your work::Learn with AI and keep your skills": {
+"overview": [
+{
+"h": "<p>An AI can be the best teacher that you ever had: it has time at 3 in the morning. Or it does the exercise for you, and you learn nothing.</p><p>The difference is one question: <strong>who does the thinking?</strong></p>"
+}
+],
+"course": [
+{
+"h": "<h3>What a study found</h3><p>In January 2026, researchers of an AI company published a <a href=\"https://arxiv.org/abs/2601.20245\" target=\"_blank\" rel=\"noopener\">small study</a>: developers learned a new Python library, with or without AI. The group with AI got about 17% less in the test after it. Their questions about finding errors were the weakest, and they were not clearly faster.</p><p>Not everybody in the AI group was weak: people who asked for <strong>explanations</strong> learned well. People who asked only for the code did not. It is one small study, so do not take the number as a law.</p><h3>The ladder of help</h3><p>Go up one step only when the step before was not enough:</p><ol><li><strong>Alone:</strong> 15 to 20 minutes, with paper.</li><li><strong>Question about the idea:</strong> \"What does the gradient mean here?\"</li><li><strong>Hint:</strong> \"Do not give me code. Ask me one question that helps.\"</li><li><strong>Look at my code:</strong> \"Say in which line the error is, but not how to repair it.\"</li><li><strong>Solution with explanation.</strong> Then close it, and write it again from zero.</li></ol><h3>Sentences that make a teacher</h3>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>I learn backpropagation. Do not write code for me.\nAsk me one question at a time, from easy to difficult.\nIf my answer is wrong, give a small example that shows it, and let me try again.\nAt the end, tell me which two things I should repeat.</pre></div></div>"
+},
+{
+"h": "<p>Another good one: \"I explain it to you now. Say only where I am wrong or not exact.\"</p><h3>At 42</h3><p>Your subject and your campus have rules about AI. Read this chapter <strong>first</strong>: it always wins. The evaluation is by people: you must explain each line. And in an exam there is no AI at all. So write your projects in a way that you could do again alone.</p><h3>At work it is different, but not completely</h3><p>There you use AI for speed, and this is right. But keep one skill sharp: finding an error alone. You need it exactly when the AI does not find it either.</p><h3>Remember with spaces</h3><p>What you repeat after 1, 3, 7, 14 and 30 days stays:</p>"
+},
+{
+"c": "from datetime import date, timedelta\n\nstart = date(2027, 1, 4)\nfor days in (1, 3, 7, 14, 30):\n    print(\"repeat on\", (start + timedelta(days=days)).strftime(\"%d %B\"))"
+},
+{
+"h": "<p>The page <a href=\"interview.html\">Practice the interview</a> works in this way: weak questions come back first.</p>"
+}
+],
+"solved": [
+{
+"h": "<p>You are stuck in your multilayer perceptron: the loss does not go down. You have an AI chat open. What do you write?</p>"
+}
+],
+"plan": [
+{
+"h": "<ol><li><strong>Not:</strong> \"Here is my code, repair it.\" You get a working file, and no idea why.</li><li><strong>First alone:</strong> test one small thing. Does the gradient agree with the numeric one? You know this check from step 3.</li><li><strong>Then a question about the idea:</strong> \"My loss stays at 0.69 with two classes. What does this number say?\"</li><li><strong>The answer:</strong> 0.69 = ln 2: the network always says 50%. Now you search the reason yourself: perhaps all weights start with 0.</li></ol>"
+}
+],
+"solution": [
+{
+"c": "import math\nprint(\"loss if the network always says 50%:\", round(-math.log(0.5), 2))\nprint(\"loss if it always says 33% (three classes):\", round(-math.log(1 / 3), 2))"
+}
+],
+"starter": "def help_level(minutes, tries, exam=False):\n    pass\n\ndef teacher_prompt(subject, code=False):\n    pass\n\ndef plan_reviews(cards, today):\n    pass\n\n\nprint(help_level(20, 1))\nprint(plan_reviews({\"softmax\": (10, 0), \"adam\": (3, 2), \"dropout\": (10, 1)}, 11))\n",
+"tests": "assert help_level(20, 1) is not None, \"help_level returns nothing yet.\"\nC = [((99, 9, True), \"none\"), ((14, 9), \"alone\"), ((60, 0), \"alone\"), ((15, 1), \"hint\"), ((15, 2), \"hint\"), ((15, 3), \"look at my code\"), ((15, 4), \"look at my code\"), ((15, 5), \"solution\")]\nfor a, w in C: assert help_level(*a) == w, f\"help_level{a} should be {w!r}. You have {help_level(*a)!r}.\"\nr = teacher_prompt(\"attention\"); assert r == \"I learn attention.\\nDo not write code for me.\\nAsk me one question at a time.\", f\"You have {r!r}.\"\nassert teacher_prompt(\"a\", True).split(\"\\n\")[1] == \"Small examples of code are fine.\", \"With code=True the second line is different.\"\nK = {\"new\": (10, 0), \"b\": (4, 2), \"a\": (4, 2), \"old\": (0, 3), \"strong\": (0, 9), \"later\": (10, 1)}\nr = plan_reviews(K, 14); assert r is not None, \"plan_reviews returns nothing yet.\"\nassert list(r) == [\"a\", \"b\", \"new\", \"later\", \"old\"], f\"a and b were due on day 11, new too, later on day 13, old on day 14, strong on day 30. You have {r}.\"\nassert \"strong\" in plan_reviews(K, 30) and list(plan_reviews({}, 5)) == [], \"A streak of 9 waits 30 days, like a streak of 4.\"\n",
+"practice": [
+{
+"h": "<ol><li><code>help_level(minutes, tries, exam=False)</code>: <code>minutes</code> = time alone, <code>tries</code> = number of your own different tries. Return: <code>&quot;none&quot;</code> in an exam. <code>&quot;alone&quot;</code> if minutes are under 15 or there is no try. <code>&quot;hint&quot;</code> with 1 or 2 tries. <code>&quot;look at my code&quot;</code> with 3 or 4. <code>&quot;solution&quot;</code> from 5.</li><li><code>teacher_prompt(subject, code=False)</code>: return a text of three lines: <code>I learn SUBJECT.</code>, then <code>Do not write code for me.</code> (or <code>Small examples of code are fine.</code> if <code>code</code> is True), then <code>Ask me one question at a time.</code></li><li><code>plan_reviews(cards, today)</code>: <code>cards</code> is a dict name → <code>(day, streak)</code>: the day of the last review (a number) and how many times it was right in a row. The next review is after 1, 3, 7, 14 or 30 days for the streaks 0, 1, 2, 3 and 4 or more. Return the names that are due today or before, the most late first. If equal, by name.</li></ol>"
+}
+],
+"hints": [
+"Write the cases of <code>help_level</code> from the strongest to the weakest: first the exam, then alone.",
+"<code>days = [1, 3, 7, 14, 30][min(streak, 4)]</code>, and the review is due on <code>day + days</code>.",
+"Sort by a tuple: <code>sorted(names, key=lambda n: (due[n], n))</code>."
 ]
 }
 });

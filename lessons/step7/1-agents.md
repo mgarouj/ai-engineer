@@ -1035,3 +1035,147 @@ r = handoff(G, "d", "hi"); assert (r[0], list(r[1])) == (None, ["d"]), f"'zzz' d
 - In `review_loop`: `for _ in range(rounds)`: write, review, return if the remark is `None`. After the loop, return `(draft, False)`.
 - `dict.fromkeys(parts)` removes the doubles and keeps the order.
 - In `handoff`: `while name in agents and len(names) < limit`.
+
+## Subagents
+### overview
+A **subagent** is an agent that another agent starts as a **tool**. The main agent writes a task, the subagent works with its own empty context, and only a short report comes back.
+
+In the last lesson this was "boss and workers". Here you build it.
+### course
+#### A subagent is a tool with a loop inside
+For the main agent, `ask_subagent` looks like `read_file`: arguments go in, a text comes out. It does not know that there is a second loop.
+```python
+from fake_llm import Script
+
+def loop(task, model, tools, max_steps=6):
+    messages = [{"role": "user", "content": task}]
+    for step in range(max_steps):
+        reply = model(messages)
+        messages.append({"role": "assistant", "content": str(reply)})
+        if "answer" in reply:
+            return reply["answer"], messages
+        result = tools[reply["tool"]](**reply["args"])
+        messages.append({"role": "tool", "content": str(result)})
+    return "stopped: too many steps", messages
+
+files = {f"page{i}.txt": "word " * 900 for i in range(3)}
+small_model = Script(
+    *[{"tool": "read", "args": {"name": n}} for n in files],
+    {"answer": "The price is only in page2.txt."},
+)
+
+def ask_subagent(brief):
+    report, inside = loop(brief, small_model, {"read": lambda name: files[name]})
+    print("inside the subagent:", sum(len(m["content"].split()) for m in inside), "words")
+    return report
+
+main_model = Script(
+    {"tool": "ask_subagent", "args": {"brief": "Find the page with the price. Read only. Answer with the name of the file."}},
+    {"answer": "Look at page2.txt."},
+)
+answer, messages = loop("Where is the price?", main_model, {"ask_subagent": ask_subagent})
+print("inside the main agent:", sum(len(m["content"].split()) for m in messages), "words")
+print(answer)
+```
+The subagent read 2,700 words. The main agent received one sentence.
+#### Four rules
+1. **Empty messages.** The subagent does not see your conversation. Everything that it must know is in the task.
+2. **Fewer tools.** A subagent that searches gets `read` and `search`, but not `write`. Then it cannot destroy anything.
+3. **A limit.** Steps, time and tokens, like each agent.
+4. **No subagent of a subagent.** Do not give it the tool `ask_subagent`, or the number of agents can grow without end.
+#### At the same time
+Independent subagents do not need to wait for each other. Most of the time they wait for the model, so `asyncio` is enough:
+```python
+import asyncio, time
+
+async def worker(name, seconds):
+    await asyncio.sleep(seconds)      # here a real worker waits for the model
+    return f"{name}: finished"
+
+async def main():
+    start = time.time()
+    reports = await asyncio.gather(worker("tests", 0.3), worker("docs", 0.2), worker("security", 0.3))
+    print(reports, f"{time.time() - start:.1f} seconds")
+
+asyncio.run(main())
+```
+The reports come in the order of the call, and not in the order of the end.
+#### If one fails
+One subagent that stops must not destroy the others. Give the main agent a normal text: `Error: the worker "docs" stopped after 5 steps`. It can try again, or work without this part.
+### solved
+The main agent must check 6 files. Each file has 5,000 tokens. Compare: it reads them itself, or 6 subagents read one file each and return 200 tokens. The main agent then makes 10 more calls. How many tokens of files does it read in these 10 calls?
+### plan
+1. **Alone:** the 6 files stay in the history: 30,000 tokens. Each later call reads them again.
+2. **10 calls:** 10 × 30,000 = 300,000 tokens.
+3. **With subagents:** 6 × 200 = 1,200 tokens stay. 10 × 1,200 = 12,000.
+4. **The subagents cost too:** 6 × 5,000 = 30,000, and their own instructions.
+5. **So** it is good here, because the work continues after the reading. If the reading is the last step, there is almost no gain.
+### solution
+```python
+files, size, report, calls = 6, 5_000, 200, 10
+alone = calls * files * size
+shared = calls * files * report + files * size
+print(f"alone: {alone:,}   with subagents: {shared:,}")
+```
+### practice
+1. `pick_tools(tools, allowed)`: return a new dict with only the allowed tools. A name that is not in `tools` raises a `ValueError`. `ask_subagent` is never given, also if it is allowed.
+2. `run_subagent(brief, model, tools, max_steps=5, max_words=50)`: the messages start with only `{"role": "user", "content": brief}`. A reply is `{"tool": …, "args": {…}}` or `{"answer": text}`. Add each reply (role `assistant`) and each result (role `tool`, as text). An unknown tool or an exception gives a text that starts with `Error: `. Return a dict `ok`, `report`, `steps` (number of calls of the model). A report with more than `max_words` words is cut after `max_words` words, and gets ` [cut]` at the end. Without an answer: `ok` is False and the report is `stopped after N steps`.
+3. `async run_all(briefs, run, limit=3)`: `run(brief)` is async. At most `limit` run at the same time. Return the list of the results in the order of the briefs. An exception gives `Error: ` + its text, and the others continue.
+```starter
+import asyncio
+from fake_llm import Script
+
+def pick_tools(tools, allowed):
+    pass
+
+def run_subagent(brief, model, tools, max_steps=5, max_words=50):
+    pass
+
+async def run_all(briefs, run, limit=3):
+    pass
+
+
+model = Script({"tool": "read", "args": {"name": "a.py"}}, {"answer": "a.py is empty."})
+print(run_subagent("Look at a.py", model, {"read": lambda name: ""}))
+```
+```tests
+import asyncio
+from fake_llm import Script
+T = {"read": lambda name: f"text of {name}", "write": lambda name: "ok", "ask_subagent": lambda brief: "no"}
+r = pick_tools(T, ["read", "ask_subagent"]); assert r is not None, "pick_tools returns nothing yet."
+assert list(r) == ["read"] and len(T) == 3, f"Only read should be there, and tools must not change. You have {list(r)}."
+try: pick_tools(T, ["read", "raed"]); bad = True
+except ValueError: bad = False
+assert not bad, "An unknown name should raise a ValueError. Without it, nobody sees the typing error."
+m = Script({"tool": "read", "args": {"name": "a"}}, {"tool": "zip", "args": {}}, {"tool": "read", "args": {}}, {"answer": "one two three four"})
+r = run_subagent("B", m, {"read": T["read"]}, 5, 3); assert r is not None, "run_subagent returns nothing yet."
+assert m.seen[0] == [{"role": "user", "content": "B"}], f"The first call should receive only the brief. It received {m.seen[0]}."
+C = [x["content"] for x in m.seen[-1] if x["role"] == "tool"]; assert C and C[0] == "text of a" and len(C) == 3 and all(x.startswith("Error: ") for x in C[1:]), f"The results are wrong. An unknown tool and an exception are errors for the model, not crashes. You have {C}."
+assert r == {"ok": True, "report": "one two three [cut]", "steps": 4}, f"The report has 4 words and the limit is 3. You have {r}."
+assert run_subagent("B", Script({"answer": "a b c"}), {}, 5, 3) == {"ok": True, "report": "a b c", "steps": 1}, "A report with exactly max_words words is not cut."
+r = run_subagent("B", Script(*[{"tool": "read", "args": {"name": "a"}}] * 9), T, 2); assert r == {"ok": False, "report": "stopped after 2 steps", "steps": 2}, f"No answer after 2 steps. You have {r}."
+now, top = 0, 0
+async def go(b):
+    global now, top
+    now += 1; top = max(top, now)
+    try:
+        await asyncio.sleep(0.05 if b == "a" else 0.01)
+        if b == "bad": raise RuntimeError("no model")
+        return b.upper()
+    finally: now -= 1
+r = asyncio.run(run_all(["a", "bad", "c", "d", "e"], go, 2)); assert r is not None, "run_all returns nothing yet."
+assert list(r) == ["A", "Error: no model", "C", "D", "E"], f"Keep the order of the briefs, and one error must not stop the others. You have {r}."
+assert top == 2, f"With limit=2, exactly 2 should run at the same time. You had {top}."
+```
+### hints
+- In `run_subagent`, put only the call of the tool in the `try`. `tools[name]` for an unknown name raises a `KeyError`, so it can be in the same `try`.
+- Cut: `words = text.split()`, then `" ".join(words[:max_words]) + " [cut]"`.
+- For the limit: `gate = asyncio.Semaphore(limit)`, and a small function `async def one(b)` with `async with gate:` and the `try`. Then `await asyncio.gather(*map(one, briefs))`.
+### real
+**In this page:** the models are scripts, so a subagent always finds the right answer.
+
+1. Take your agent from the lesson "Agent loop" with a real model.
+2. Give it one more tool, `ask_subagent(brief)`. Inside, call the same function again with new messages and only the reading tools.
+3. Ask a question about a project with 30 files, one time with the tool and one time without it. Write down the tokens, the time, and if the answer is right.
+
+You often see that the main agent writes a task that is too short. The repair is in the **description of the tool**: "The subagent sees nothing of this conversation. Give the goal, the files, and the form of the answer."

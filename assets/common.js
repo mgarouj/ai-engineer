@@ -1,7 +1,7 @@
 // Shared by index.html and lesson.html
 /* ---------- The roadmap. Edit this list to change the content. ----------
    n = project, w = weeks (these set the deadlines), g = goal, b = what you build,
-   l = concepts by group, p = project tasks.
+   l = concepts by group, p = project tasks, t = title above the tasks (without it: "Build the project").
    Progress is saved by name: if you rename a concept, its tick is lost. */
 const ROAD = [
 {n:'ft_linear_regression',w:'Weeks 1–4',g:'Predict a car price from its mileage. Your first model that learns.',
@@ -44,15 +44,22 @@ l:{'Search':['Why RAG exists','Chunking','Chunk overlap','Chunking code vs chunk
 p:['Split the code and docs into chunks','Build and save the search index','Return the best sources for a question','Generate an answer from those sources','Measure recall@5 on code and docs','Compare BM25 with hybrid search']},
 {n:'Agent Smith',w:'Weeks 22–24',g:'Build an agent that solves programming problems alone.',
 b:'The agent thinks, writes code, runs it in a safe sandbox, reads the errors and tries again. You test it on public coding benchmarks.',
-l:{'Agents':['Agent vs workflow','Agent loop','ReAct: reason, then act','Tool design','Stop conditions','Model Context Protocol (MCP)','Context management','Memory','Planning','Multi-agent patterns'],
+l:{'Agents':['Agent vs workflow','Agent loop','ReAct: reason, then act','Tool design','Stop conditions','Model Context Protocol (MCP)','Context management','Memory','Planning','Multi-agent patterns','Subagents'],
 'Safety':['Prompt injection','Permissions for tools','Human approval','Sandboxing','Docker isolation','Time and memory limits'],
-'Evaluating agents':['Tracing each step','Retries and error handling','Success rate','Benchmarks: MBPP and SWE-bench','Token and cost budget','Regression tests for prompts']},
+'Evaluating agents':['Tracing each step','Retries and error handling','Success rate','Benchmarks: MBPP and SWE-bench','Token and cost budget','Regression tests for prompts'],
+'Using AI in your work':['From AI concepts to daily use','Give a good task to a coding agent','Keep the context clean','Project instructions and skills','Plan first, then small steps','Give work to subagents','Check what the AI wrote','Learn with AI and keep your skills']},
 p:['Write the agent loop','Give it tools to read, write and run code','Run all code inside a sandbox','Solve short Python problems (MBPP)','Try real GitHub issues (SWE-bench)','Report success rate, steps and cost']},
 {n:'Your own AI product',w:'Weeks 25–26',g:'Put one AI app online that real people can use.',
 b:'This step is not on the 42 map. It is here because AI engineers are hired to ship products. If you already know web tools like NestJS, React or Docker, use them.',
 l:{'Serving AI':['Choosing a model: quality, speed, cost','FastAPI','Streaming responses','Background jobs and queues','Caching answers','Rate limiting','Model serving (vLLM)'],
 'Running it':['Secrets management','Privacy and user data','Responsible AI','Guardrails','Docker for AI apps','CI/CD','Logging and tracing','Monitoring quality']},
-p:['Choose one problem and one type of user','Build it with RAG or an agent','Write an evaluation set before you launch','Deploy it with a public link','Write a clear README and record a short demo']}
+p:['Choose one problem and one type of user','Build it with RAG or an agent','Write an evaluation set before you launch','Deploy it with a public link','Write a clear README and record a short demo']},
+{n:'Get the job',t:'Now do it',w:'Weeks 27–28',g:'Show what you can do, and pass the interviews.',
+b:'You turn your projects into a CV, stories and answers. Practice with the 120 questions of the page "Practice the interview", then with a person, and then apply.',
+l:{'Get the interview':['The AI engineer job','CV and GitHub','Find and apply'],
+'Talk in the interview':['The steps of the interviews','Explain a concept clearly','Tell the story of a project','Questions about you'],
+'Technical rounds':['Live coding: text and data','Live coding: models from zero','AI system design','Find the problem in an AI system','Take-home task']},
+p:['Write your CV for this job','Prepare two projects to show','Practice the questions on every topic','Do a mock interview with a person','Apply and learn from each answer']}
 ];
 
 const KEY = "ai-engineer-roadmap-v1";
@@ -121,3 +128,14 @@ document.addEventListener("click", (e) => {
 const LESSONS = {};
 const slug = (name) => name.toLowerCase().replace(/²/g, "2").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const lessonURL = (step, item) => `lesson.html#${step + 1}/${slug(item.name)}`;
+
+/* ---------- Points of the page "Practice the interview": question -> [part that you said (0 to 1), number of times, last time] ---------- */
+const POINTS = "ai-interview-v1";
+const cleanPoints = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite) && v[0] >= 0 && v[0] <= 1));
+function readPoints() {
+  try { return cleanPoints(JSON.parse(localStorage.getItem(POINTS))); } catch { return {}; }
+}
+function savePoints(points) {
+  try { localStorage.setItem(POINTS, JSON.stringify(cleanPoints(points))); }
+  catch { say("This browser could not save your points."); }
+}

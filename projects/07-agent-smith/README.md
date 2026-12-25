@@ -18,24 +18,36 @@ Build an agent that solves programming problems alone.
 8. Memory
 9. Planning
 10. Multi-agent patterns
+11. Subagents
 
 ### Safety
 
-11. Prompt injection
-12. Permissions for tools
-13. Human approval
-14. Sandboxing
-15. Docker isolation
-16. Time and memory limits
+12. Prompt injection
+13. Permissions for tools
+14. Human approval
+15. Sandboxing
+16. Docker isolation
+17. Time and memory limits
 
 ### Evaluating agents
 
-17. Tracing each step
-18. Retries and error handling
-19. Success rate
-20. Benchmarks: MBPP and SWE-bench
-21. Token and cost budget
-22. Regression tests for prompts
+18. Tracing each step
+19. Retries and error handling
+20. Success rate
+21. Benchmarks: MBPP and SWE-bench
+22. Token and cost budget
+23. Regression tests for prompts
+
+### Using AI in your work
+
+24. From AI concepts to daily use
+25. Give a good task to a coding agent
+26. Keep the context clean
+27. Project instructions and skills
+28. Plan first, then small steps
+29. Give work to subagents
+30. Check what the AI wrote
+31. Learn with AI and keep your skills
 
 ## Then build it
 
