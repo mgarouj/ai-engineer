@@ -186,13 +186,14 @@ function mountCode(box, { code, tests, storeKey, onPass }) {
   let text = code;
   if (storeKey) try { text = localStorage.getItem(storeKey) ?? code; } catch {}
   box.className = "code";
-  box.innerHTML = `<div class="edit"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code"></textarea></div>
+  box.innerHTML = `<div class="edit"><div class="nums" aria-hidden="true"></div><div class="typed"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code"></textarea></div></div>
     <div class="run"><label class="stdin" hidden>What you type into the program, one answer per line<textarea rows="2"></textarea></label>
     <button class="btn ${tests ? "" : "main"}" data-c="run">Run</button>${tests ? '<button class="btn main" data-c="check">Check my answer</button>' : ""}<button class="btn" data-c="stop" hidden>Stop</button><button class="btn" data-c="undo">Reset code</button><span class="state" role="status"></span></div><div class="out" hidden></div>`;
-  const area = box.querySelector(".edit textarea"), pre = box.querySelector("pre"), state = box.querySelector(".state"), out = box.querySelector(".out");
+  const area = box.querySelector(".edit textarea"), pre = box.querySelector("pre"), nums = box.querySelector(".nums"), state = box.querySelector(".state"), out = box.querySelector(".out");
   const stdin = box.querySelector(".stdin"), btn = (n) => box.querySelector(`[data-c=${n}]`);
   const paint = () => {
     pre.innerHTML = paintCode(area.value);
+    nums.textContent = area.value.split("\n").map((_, i) => i + 1).join("\n");
     stdin.hidden = !/\binput\(/.test(area.value);
     btn("undo").hidden = area.value === code;
   };

@@ -37,8 +37,12 @@ th{background:color-mix(in srgb,var(--a) 17%,transparent)}
 
 /* Code box */
 .code{border-radius:18px;margin:8px 0 22px;overflow:hidden;background:var(--card);color:var(--ink)}
-.edit{position:relative;overflow-x:auto}
-.edit pre,.edit textarea{margin:0;padding:18px 20px;border:0;font:15px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4;white-space:pre;min-width:100%}
+.edit{display:flex;overflow-x:auto}
+.edit .typed{position:relative;flex:1 0 auto}
+.edit pre,.edit textarea,.nums{margin:0;padding:18px 20px;border:0;font:15px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4;white-space:pre}
+.edit pre,.edit textarea{min-width:100%;padding-left:2px}
+/* Line numbers: they stay on the left when a long line scrolls */
+.edit .nums{position:sticky;left:0;z-index:1;flex:none;padding-right:12px;min-width:calc(2ch + 32px);text-align:right;background:var(--card);color:var(--soft);user-select:none;-webkit-user-select:none}
 .edit pre{width:max-content;min-height:3.2em}
 .edit textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;overflow:hidden;background:none;color:transparent;caret-color:var(--ink);outline-offset:-3px}
 .edit textarea::selection{background:color-mix(in srgb,var(--a) 40%,transparent)}
@@ -126,7 +130,9 @@ details[open]>summary::before{content:"−"}
   .overview>p:first-of-type{font-size:19px}
   .dia{padding:16px 14px;border-radius:20px}
   .task,.solved{padding:22px 14px 8px;margin-inline:-6px;border-radius:20px}
-  .edit pre,.edit textarea{padding:14px;font-size:14px}
+  .edit pre,.edit textarea,.edit .nums{padding-block:14px;font-size:14px}
+  .edit pre,.edit textarea{padding-right:12px}
+  .edit .nums{padding-inline:12px 10px;min-width:calc(2ch + 22px)}
   .out{padding:12px 14px}
   .end .main{margin-left:0}
 }
