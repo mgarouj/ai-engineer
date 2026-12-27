@@ -38,6 +38,9 @@ a{color:var(--a)}
 /* The Arabic card, next to the word you clicked */
 .arabic{position:absolute;z-index:20;width:max-content;max-width:min(360px,calc(100% - 16px));padding:16px 20px;border-radius:20px;background:var(--g);color:var(--gi);box-shadow:0 0 0 4px var(--bg)}
 .arabic .en{font:700 16px/1.3 Unbounded,Onest,system-ui,sans-serif}
+.arabic .top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.arabic .listen{flex:none;width:44px;padding:0;justify-content:center}
+.arabic .who{font-size:14px}
 .arabic p[lang=ar]{font-family:Cairo,"Geeza Pro","Segoe UI",Tahoma,sans-serif;text-align:right}
 .arabic .ar{font-size:27px;font-weight:700;line-height:1.45;margin-top:4px}
 .arabic .ar small{display:block;font-size:16px;font-weight:500;line-height:1.6}

@@ -47,12 +47,58 @@ const sentenceAt = (text, at) => {
   return [from, m ? m.index + m[0].length : text.length];
 };
 
+/* ---------- The voice ---------- */
+// The recordings are on Wikimedia Commons (lessons/voice.js says which words have one). "variables" can use the one of "variable".
+function recording(word) {
+  const w = word.toLowerCase().replace("’", "'");
+  for (const said of [w, /[^su]s$/.test(w) && w.slice(0, -1), /(?:[sx]|ch|sh)es$/.test(w) && w.slice(0, -2), /ies$/.test(w) && w.slice(0, -3) + "y"]) {
+    if (!said || (said !== w && said.length < 3)) continue;
+    for (const [name, words] of Object.entries(VOICE)) if (Object.hasOwn(words, said)) {
+      const folder = words[said].slice(0, 2), file = encodeURIComponent(name.replace("*", words[said].slice(2) || said).replaceAll(" ", "_"));
+      return { said, exact: said === w, url: `https://upload.wikimedia.org/wikipedia/commons/transcoded/${folder[0]}/${folder}/${file}/${file}.mp3` };
+    }
+  }
+  return null;
+}
+
+let stopVoice = () => {};
+// Says the words one after the other. A word without a recording, or a page without internet, gets the voice of the computer.
+// tell: gets a text for the reader when the voice is not a recording of this word.
+async function sayWords(text, tell) {
+  stopVoice();
+  let stopped = false, stopNow = () => {};
+  stopVoice = () => { stopped = true; stopNow(); };
+  const words = text.match(/[a-z]+(?:['’][a-z]+)*/gi) || [], found = words.map(recording);
+  const human = (url) => new Promise((done) => {
+    const sound = new Audio(url), end = (ok) => { clearTimeout(slow); done(ok); }, slow = setTimeout(() => { sound.pause(); end(false); }, 5000);
+    stopNow = () => { sound.pause(); end(true); };
+    sound.onplaying = () => clearTimeout(slow);
+    sound.onended = () => end(true);
+    sound.onerror = () => end(false);
+    sound.play().catch(() => end(false));
+  });
+  const computer = (what) => new Promise((done) => {
+    if (!globalThis.speechSynthesis) return done();
+    tell("Computer voice");
+    const u = new SpeechSynthesisUtterance(what), voices = speechSynthesis.getVoices().filter((v) => /^en\b/i.test(v.lang));
+    u.lang = "en-US"; u.rate = 0.9;
+    u.voice = voices.find((v) => /natural|premium|enhanced|google us/i.test(v.name)) || voices.find((v) => v.default) || voices.find((v) => /^en.US/i.test(v.lang)) || null;
+    u.onend = u.onerror = () => done();
+    stopNow = () => { speechSynthesis.cancel(); done(); };
+    speechSynthesis.speak(u);
+  });
+  if (!found.every(Boolean)) return computer(text); // one voice for the whole term
+  const other = found.filter((f) => !f.exact).map((f) => `“${f.said}”`);
+  tell(other.length ? "The recording says " + other.join(" and ") : "");
+  for (let i = 0; i < words.length && !stopped; i++) if (!await human(found[i].url) && !stopped) return computer(words.slice(i).join(" "));
+}
+
 /* ---------- The page ---------- */
 // Inside a function, so its names do not clash with the ones of the pages.
 (() => {
   if (typeof document !== "object" || !document.createTreeWalker) return;
   let card = null;
-  const closeCard = () => { card?.remove(); card = null; globalThis.CSS?.highlights?.delete("arabic"); };
+  const closeCard = () => { stopVoice(); card?.remove(); card = null; globalThis.CSS?.highlights?.delete("arabic"); };
 
   // The word under the mouse: { text, shown, at, rect, range }. text has the inline code hidden, shown is what you read.
   function wordAt(x, y) {
@@ -100,8 +146,11 @@ const sentenceAt = (text, at) => {
     card = document.createElement("div");
     card.className = "arabic";
     card.setAttribute("role", "status");
-    card.innerHTML = `<b class="en"></b><p class="ar" lang="ar" dir="rtl"></p><p class="alone" lang="ar" dir="rtl"></p><div class="more"></div>`;
+    card.innerHTML = `<div class="top"><b class="en"></b><button class="btn listen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><p class="who" hidden></p><p class="ar" lang="ar" dir="rtl"></p><p class="alone" lang="ar" dir="rtl"></p><div class="more"></div>`;
     card.querySelector(".en").textContent = main.text;
+    const listen = card.querySelector(".listen"), who = card.querySelector(".who");
+    listen.setAttribute("aria-label", "Listen to " + main.text);
+    listen.onclick = () => sayWords(main.text, (note) => { who.textContent = note; who.hidden = !note; });
     const [short, extra] = (main.meaning || "لا توجد ترجمة لهذه الكلمة بعد").split(/ (?=\()(.*)/s), big = card.querySelector(".ar");
     big.textContent = short || extra;
     if (short && extra) { const s = document.createElement("small"); s.textContent = extra.replace(/^\((.*)\)$/s, "$1"); big.append(s); }
@@ -109,6 +158,7 @@ const sentenceAt = (text, at) => {
     if (t.term && t.meaning) { const e = document.createElement("bdi"); e.textContent = t.word; alone.append(e, ": " + t.meaning); } else alone.remove();
     if (/\s/.test(sentence)) sentenceButton(card.querySelector(".more"), sentence); else card.querySelector(".more").remove();
     document.body.append(card);
+    listen.click(); // before measuring: it can add a line to the card
     const w = card.offsetWidth, h = card.offsetHeight, page = document.documentElement.clientWidth, r = found.rect;
     card.style.left = Math.max(8, Math.min(page - w - 8, (r.left + r.right - w) / 2)) + scrollX + "px";
     card.style.top = (r.bottom + h + 14 > innerHeight && r.top > h + 14 ? r.top - h - 8 : r.bottom + 8) + scrollY + "px";

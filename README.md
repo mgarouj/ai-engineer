@@ -43,7 +43,7 @@ Choose your start date on the roadmap, and it calculates the deadlines.
 - when the page uses an imitation: how to do it with the real tool on your computer
 - a quiz: a wrong answer gives you a link to the part of the course that you should read again
 
-Click any word to see its meaning in Arabic, for this sentence.
+Click any word to see its meaning in Arabic, for this sentence, and to hear how to say it. Most words are recordings of real people; the card tells you when it is the voice of your computer. The recordings need the internet.
 
 ## Practice the interview
 
@@ -70,3 +70,7 @@ python3 lessons/build.py
 ```
 
 The Arabic meanings are in `lessons/arabic.txt`.
+
+## Voices
+
+The recordings come from [Wikimedia Commons](https://commons.wikimedia.org). `lessons/voice.js` says which words have one, and `lessons/voices.md` has the name of each speaker and the licence.
