@@ -1117,6 +1117,85 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\ncars = np.array([[60000, 7700],\n                 [20000, 9100],\n                 [150000, 4300]])\n\nlow_km = cars[:, 0] < 100000\nprint(low_km)\nprint(cars[low_km, 1])"
 }
 ],
+"steps": [
+{
+"name": "Read the shape",
+"starter": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# write your code here\n",
+"tests": "import numpy as np\nassert (n_students, n_columns) == (5, 3), f\"n_students should be 5 and n_columns should be 3, but they are {n_students} and {n_columns}.\"\n",
+"answer": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\nn_students, n_columns = students.shape\nprint(n_students, n_columns)\n",
+"text": [
+{
+"h": "<p><code>students.shape</code> gives two numbers: first the rows, then the columns. Put them in <code>n_students</code> and <code>n_columns</code>.</p><p>You can give two names at once. For example, <code>a, b = (7, 8)</code> puts 7 in <code>a</code> and 8 in <code>b</code>.</p>"
+}
+]
+},
+{
+"name": "Take one row, then one number",
+"starter": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# write your code here\n",
+"tests": "import numpy as np\nassert np.array_equal(second, [8, 11, 6]), f\"second should be [8 11 6], but it is {second}.\"\nassert np.array_equal(english, 9), f\"english should be 9, but it is {english}.\"\n",
+"answer": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\nsecond = students[1]\nenglish = students[2, 1]\nprint(second)\nprint(english)\n",
+"text": [
+{
+"h": "<p>Write <code>students[row, column]</code>. Counting starts at 0, so the second student is row 1.</p><ul><li><code>second</code>: the whole row of the second student</li><li><code>english</code>: the English grade of the third student</li></ul>"
+}
+]
+},
+{
+"name": "Take one column",
+"starter": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# write your code here\n",
+"tests": "import numpy as np\nassert np.array_equal(maths, [12, 8, 17, 6, 14]), f\"maths should be [12 8 17 6 14], but it is {maths}.\"\nassert np.array_equal(absences, [0, 6, 2, 8, 1]), f\"absences should be [0 6 2 8 1], but it is {absences}.\"\n",
+"answer": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\nmaths = students[:, 0]\nabsences = students[:, 2]\nprint(maths)\nprint(absences)\n",
+"text": [
+{
+"h": "<p>The sign <code>:</code> means \"all the rows\". Put the maths grades of all the students in <code>maths</code>, and the absences in <code>absences</code>.</p>"
+}
+]
+},
+{
+"name": "Ask a question about each row",
+"starter": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# write your code here\n",
+"tests": "import numpy as np\nassert np.shape(passed) == (5,), f\"passed needs one answer for each student, so the shape (5,), but it has {np.shape(passed)}.\"\nassert np.array_equal(passed, [True, False, True, False, True]), f\"passed should be [True False True False True], but it is {passed}.\"\n",
+"answer": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\npassed = students[:, 0] >= 10\nprint(passed)\n",
+"text": [
+{
+"h": "<p>A condition on a column gives one True or False for each row. Create <code>passed</code>: is the maths grade 10 or more?</p>"
+}
+]
+},
+{
+"name": "Keep some rows, and read another column",
+"starter": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\npassed = students[:, 0] >= 10\n\n# write your code here\n",
+"tests": "import numpy as np\nassert np.shape(english_passed) != (3, 3), \"You kept the right rows, but with all the columns. Choose the English column too.\"\nassert np.array_equal(english_passed, [15, 9, 10]), f\"english_passed should be [15 9 10], but it is {english_passed}.\"\n",
+"answer": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\npassed = students[:, 0] >= 10\n\nenglish_passed = students[passed, 1]\nprint(english_passed)\n",
+"text": [
+{
+"h": "<p>This is the most difficult idea. The question uses one column, and the values come from another one. Write <code>table[question, column]</code>: the question chooses the rows.</p><p>Create <code>english_passed</code>: the English grades of the students who have 10 or more in maths.</p>"
+}
+]
+},
+{
+"name": "Turn a simple row into a table",
+"starter": "import numpy as np\n\npoints = np.array([5, 8, 2])\n\n# write your code here\n",
+"tests": "import numpy as np\nassert np.shape(column) == (3, 1), f\"column should have the shape (3, 1), but it has {np.shape(column)}.\"\nassert np.array_equal(column, [[5], [8], [2]]), f\"column must keep the same numbers, but it is {column}.\"\n",
+"answer": "import numpy as np\n\npoints = np.array([5, 8, 2])\n\ncolumn = points.reshape(-1, 1)\nprint(column)\nprint(column.shape)\n",
+"text": [
+{
+"h": "<p><code>points</code> has the shape (3,). Make <code>column</code> from it, with the shape (3, 1): 3 rows and 1 column. Use <code>reshape</code>, and let <code>-1</code> find the number of rows.</p>"
+}
+]
+},
+{
+"name": "Put everything together",
+"starter": "import numpy as np\n\n# columns: size, rooms, price\nhouses = np.array([[50, 2, 600],\n                   [120, 5, 1500],\n                   [80, 3, 900],\n                   [95, 4, 1100],\n                   [40, 1, 450],\n                   [150, 6, 2100]])\n\n# write your code here\n",
+"tests": "import numpy as np\nassert (n_houses, n_columns) == (6, 3), f\"n_houses should be 6 and n_columns should be 3, but they are {n_houses} and {n_columns}.\"\nassert np.array_equal(rooms, [2, 5, 3, 4, 1, 6]), f\"rooms should be [2 5 3 4 1 6], but it is {rooms}.\"\nassert np.array_equal(big_prices, [1500, 1100, 2100]), f\"big_prices should be [1500 1100 2100], but it is {big_prices}.\"\nassert np.shape(size_column) == (6, 1), f\"size_column should have the shape (6, 1), but it has {np.shape(size_column)}.\"\nassert np.array_equal(size_column[:, 0], [50, 120, 80, 95, 40, 150]), \"size_column must contain the sizes.\"\n",
+"answer": "import numpy as np\n\n# columns: size, rooms, price\nhouses = np.array([[50, 2, 600],\n                   [120, 5, 1500],\n                   [80, 3, 900],\n                   [95, 4, 1100],\n                   [40, 1, 450],\n                   [150, 6, 2100]])\n\nn_houses, n_columns = houses.shape\nrooms = houses[:, 1]\nbig_prices = houses[houses[:, 0] > 90, 2]\nsize_column = houses[:, 0].reshape(-1, 1)\n\nprint(n_houses, n_columns)\nprint(rooms)\nprint(big_prices)\nprint(size_column)\n",
+"text": [
+{
+"h": "<p>Now a new table, with the price in thousands of dirhams. Create:</p><ul><li><code>n_houses</code> and <code>n_columns</code>, taken from the shape</li><li><code>rooms</code>: the whole column of rooms</li><li><code>big_prices</code>: the prices of the houses with a size above 90</li><li><code>size_column</code>: the sizes as a table with one column</li></ul>"
+}
+]
+}
+],
 "starter": "import numpy as np\n\ncars = np.array([[60000, 7700, 4],\n                 [20000, 9100, 1],\n                 [150000, 4300, 9],\n                 [110000, 5700, 7]])\n\n# write your code here\n",
 "tests": "import numpy as np\nassert (n_cars, n_columns) == (4, 3), \"n_cars should be 4 and n_columns should be 3.\"\nassert np.array_equal(ages, [4, 1, 9, 7]), f\"ages should be [4 1 9 7], but it is {ages}.\"\nassert np.array_equal(old_prices, [4300, 5700]), f\"old_prices should be [4300 5700], but it is {old_prices}.\"\nassert np.shape(km_column) == (4, 1), f\"km_column should have the shape (4, 1), but it has {np.shape(km_column)}.\"\nassert km_column[2, 0] == 150000, \"km_column must contain the km.\"\n",
 "practice": [

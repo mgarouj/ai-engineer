@@ -196,6 +196,253 @@ low_km = cars[:, 0] < 100000
 print(low_km)
 print(cars[low_km, 1])
 ```
+### steps
+#### Read the shape
+`students.shape` gives two numbers: first the rows, then the columns. Put them in `n_students` and `n_columns`.
+
+You can give two names at once. For example, `a, b = (7, 8)` puts 7 in `a` and 8 in `b`.
+```starter
+import numpy as np
+
+# columns: maths, english, absences
+students = np.array([[12, 15, 0],
+                     [8, 11, 6],
+                     [17, 9, 2],
+                     [6, 13, 8],
+                     [14, 10, 1]])
+
+# write your code here
+```
+```tests
+import numpy as np
+assert (n_students, n_columns) == (5, 3), f"n_students should be 5 and n_columns should be 3, but they are {n_students} and {n_columns}."
+```
+```answer
+import numpy as np
+
+# columns: maths, english, absences
+students = np.array([[12, 15, 0],
+                     [8, 11, 6],
+                     [17, 9, 2],
+                     [6, 13, 8],
+                     [14, 10, 1]])
+
+n_students, n_columns = students.shape
+print(n_students, n_columns)
+```
+#### Take one row, then one number
+Write `students[row, column]`. Counting starts at 0, so the second student is row 1.
+
+- `second`: the whole row of the second student
+- `english`: the English grade of the third student
+```starter
+import numpy as np
+
+# columns: maths, english, absences
+students = np.array([[12, 15, 0],
+                     [8, 11, 6],
+                     [17, 9, 2],
+                     [6, 13, 8],
+                     [14, 10, 1]])
+
+# write your code here
+```
+```tests
+import numpy as np
+assert np.array_equal(second, [8, 11, 6]), f"second should be [8 11 6], but it is {second}."
+assert np.array_equal(english, 9), f"english should be 9, but it is {english}."
+```
+```answer
+import numpy as np
+
+# columns: maths, english, absences
+students = np.array([[12, 15, 0],
+                     [8, 11, 6],
+                     [17, 9, 2],
+                     [6, 13, 8],
+                     [14, 10, 1]])
+
+second = students[1]
+english = students[2, 1]
+print(second)
+print(english)
+```
+#### Take one column
+The sign `:` means "all the rows". Put the maths grades of all the students in `maths`, and the absences in `absences`.
+```starter
+import numpy as np
+
+# columns: maths, english, absences
+students = np.array([[12, 15, 0],
+                     [8, 11, 6],
+                     [17, 9, 2],
+                     [6, 13, 8],
+                     [14, 10, 1]])
+
+# write your code here
+```
+```tests
+import numpy as np
+assert np.array_equal(maths, [12, 8, 17, 6, 14]), f"maths should be [12 8 17 6 14], but it is {maths}."
+assert np.array_equal(absences, [0, 6, 2, 8, 1]), f"absences should be [0 6 2 8 1], but it is {absences}."
+```
+```answer
+import numpy as np
+
+# columns: maths, english, absences
+students = np.array([[12, 15, 0],
+                     [8, 11, 6],
+                     [17, 9, 2],
+                     [6, 13, 8],
+                     [14, 10, 1]])
+
+maths = students[:, 0]
+absences = students[:, 2]
+print(maths)
+print(absences)
+```
+#### Ask a question about each row
+A condition on a column gives one True or False for each row. Create `passed`: is the maths grade 10 or more?
+```starter
+import numpy as np
+
+# columns: maths, english, absences
+students = np.array([[12, 15, 0],
+                     [8, 11, 6],
+                     [17, 9, 2],
+                     [6, 13, 8],
+                     [14, 10, 1]])
+
+# write your code here
+```
+```tests
+import numpy as np
+assert np.shape(passed) == (5,), f"passed needs one answer for each student, so the shape (5,), but it has {np.shape(passed)}."
+assert np.array_equal(passed, [True, False, True, False, True]), f"passed should be [True False True False True], but it is {passed}."
+```
+```answer
+import numpy as np
+
+# columns: maths, english, absences
+students = np.array([[12, 15, 0],
+                     [8, 11, 6],
+                     [17, 9, 2],
+                     [6, 13, 8],
+                     [14, 10, 1]])
+
+passed = students[:, 0] >= 10
+print(passed)
+```
+#### Keep some rows, and read another column
+This is the most difficult idea. The question uses one column, and the values come from another one. Write `table[question, column]`: the question chooses the rows.
+
+Create `english_passed`: the English grades of the students who have 10 or more in maths.
+```starter
+import numpy as np
+
+# columns: maths, english, absences
+students = np.array([[12, 15, 0],
+                     [8, 11, 6],
+                     [17, 9, 2],
+                     [6, 13, 8],
+                     [14, 10, 1]])
+
+passed = students[:, 0] >= 10
+
+# write your code here
+```
+```tests
+import numpy as np
+assert np.shape(english_passed) != (3, 3), "You kept the right rows, but with all the columns. Choose the English column too."
+assert np.array_equal(english_passed, [15, 9, 10]), f"english_passed should be [15 9 10], but it is {english_passed}."
+```
+```answer
+import numpy as np
+
+# columns: maths, english, absences
+students = np.array([[12, 15, 0],
+                     [8, 11, 6],
+                     [17, 9, 2],
+                     [6, 13, 8],
+                     [14, 10, 1]])
+
+passed = students[:, 0] >= 10
+
+english_passed = students[passed, 1]
+print(english_passed)
+```
+#### Turn a simple row into a table
+`points` has the shape (3,). Make `column` from it, with the shape (3, 1): 3 rows and 1 column. Use `reshape`, and let `-1` find the number of rows.
+```starter
+import numpy as np
+
+points = np.array([5, 8, 2])
+
+# write your code here
+```
+```tests
+import numpy as np
+assert np.shape(column) == (3, 1), f"column should have the shape (3, 1), but it has {np.shape(column)}."
+assert np.array_equal(column, [[5], [8], [2]]), f"column must keep the same numbers, but it is {column}."
+```
+```answer
+import numpy as np
+
+points = np.array([5, 8, 2])
+
+column = points.reshape(-1, 1)
+print(column)
+print(column.shape)
+```
+#### Put everything together
+Now a new table, with the price in thousands of dirhams. Create:
+
+- `n_houses` and `n_columns`, taken from the shape
+- `rooms`: the whole column of rooms
+- `big_prices`: the prices of the houses with a size above 90
+- `size_column`: the sizes as a table with one column
+```starter
+import numpy as np
+
+# columns: size, rooms, price
+houses = np.array([[50, 2, 600],
+                   [120, 5, 1500],
+                   [80, 3, 900],
+                   [95, 4, 1100],
+                   [40, 1, 450],
+                   [150, 6, 2100]])
+
+# write your code here
+```
+```tests
+import numpy as np
+assert (n_houses, n_columns) == (6, 3), f"n_houses should be 6 and n_columns should be 3, but they are {n_houses} and {n_columns}."
+assert np.array_equal(rooms, [2, 5, 3, 4, 1, 6]), f"rooms should be [2 5 3 4 1 6], but it is {rooms}."
+assert np.array_equal(big_prices, [1500, 1100, 2100]), f"big_prices should be [1500 1100 2100], but it is {big_prices}."
+assert np.shape(size_column) == (6, 1), f"size_column should have the shape (6, 1), but it has {np.shape(size_column)}."
+assert np.array_equal(size_column[:, 0], [50, 120, 80, 95, 40, 150]), "size_column must contain the sizes."
+```
+```answer
+import numpy as np
+
+# columns: size, rooms, price
+houses = np.array([[50, 2, 600],
+                   [120, 5, 1500],
+                   [80, 3, 900],
+                   [95, 4, 1100],
+                   [40, 1, 450],
+                   [150, 6, 2100]])
+
+n_houses, n_columns = houses.shape
+rooms = houses[:, 1]
+big_prices = houses[houses[:, 0] > 90, 2]
+size_column = houses[:, 0].reshape(-1, 1)
+
+print(n_houses, n_columns)
+print(rooms)
+print(big_prices)
+print(size_column)
+```
 ### practice
 You have a table with 4 cars. The columns are km, price and age. Create:
 

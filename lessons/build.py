@@ -6,8 +6,10 @@ Edit a .md file, then run:  python3 lessons/build.py
 File:    first line "# project :: group", then lessons.
 Lesson:  "## Concept name" exactly as on the roadmap, then parts:
          ### overview, ### course, ### solved, ### plan, ### solution,
-         ### practice (with ```starter and ```tests), ### hints (a list),
+         ### steps (only before a hard practice), ### practice (with ```starter and ```tests), ### hints (a list),
          ### real (only when the page uses an imitation), ### quiz
+Steps:   small exercises. Each one is "#### title", text, then ```starter, ```tests and ```answer.
+         Never put the answer of the practice in them: use other data.
 Quiz:    "? question", then "+ right answer" (one), "- wrong answer" (two or more),
          "@ a #### title of the course" to read again after a wrong answer, "> why" for the right one
 Picture: a ```picture block. First line "file in assets/pictures | what the picture shows".
@@ -22,7 +24,7 @@ from itertools import groupby
 from pathlib import Path
 
 HERE = Path(__file__).parent
-PARTS = ["overview", "course", "solved", "plan", "solution", "practice", "hints", "real", "quiz"]
+PARTS = ["overview", "course", "solved", "plan", "solution", "steps", "practice", "hints", "real", "quiz"]
 
 def inline(t):
     codes = []
@@ -81,10 +83,20 @@ def blocks(text, lesson):
         if kind == 0 and bit.strip(): out.append({"h": prose(bit)})
         elif kind == 1: lang = bit
         elif kind == 2:
-            if lang in ("starter", "tests"): lesson[lang] = bit.rstrip("\n") + "\n"
+            if lang in ("starter", "tests", "answer"): lesson[lang] = bit.rstrip("\n") + "\n"
             elif lang == "picture": out.append({"h": picture(bit)})
             elif lang == "text": out.append({"h": f'<div class="code"><div class="out" style="border:0"><pre>{html.escape(bit.rstrip())}</pre></div></div>'})
             else: out.append({"c": bit.rstrip("\n")})
+    return out
+
+def steps(text, where):
+    out = []
+    for bit in re.split(r"^#### ", text, flags=re.M)[1:]:
+        title, body = bit.split("\n", 1)
+        step = {"name": inline(title.strip())}
+        step["text"] = blocks(body, step)
+        if not {"starter", "tests", "answer"} <= step.keys(): sys.exit(f"{where}: the step {title} needs starter, tests and answer")
+        out.append(step)
     return out
 
 def quiz(text, lesson, where):
@@ -111,6 +123,7 @@ def build(step):
             for part, content in zip(bits[1::2], bits[2::2]):
                 if part not in PARTS: sys.exit(f"{f.name}, {name}: unknown part {part}")
                 if part == "quiz": lesson[part] = quiz(content, lesson, f"{f.name}, {name}")
+                elif part == "steps": lesson[part] = steps(content, f"{f.name}, {name}")
                 else: lesson[part] = [inline(l[2:]) for l in content.strip().split("\n")] if part == "hints" else blocks(content, lesson)
             if "practice" in lesson and not ("starter" in lesson and "tests" in lesson): sys.exit(f"{f.name}, {name}: practice needs starter and tests")
             lessons[f"{project}::{group}::{name.strip()}"] = lesson
