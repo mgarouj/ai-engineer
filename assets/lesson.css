@@ -35,6 +35,20 @@ th{background:color-mix(in srgb,var(--a) 17%,transparent)}
 .scroll{overflow-x:auto}
 .solved{margin-top:44px;padding:28px 30px 14px;border-radius:26px;background:color-mix(in srgb,var(--a) 11%,var(--bg))}
 
+/* A screenshot with numbered marks. The same numbers are in the list under it. */
+.picture{--mark:#c4005f;margin:8px 0 26px}
+.picture>div{position:relative;max-width:780px}
+.picture img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.mark{position:absolute;outline:3px solid var(--mark);border-radius:4px}
+.picture b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mark);color:#fff;font:700 15px/1 Onest,system-ui,sans-serif}
+.mark b{position:absolute}
+.mark.above b{bottom:100%;left:50%;translate:-50% -5px}
+.mark.below b{top:100%;left:50%;translate:-50% 5px}
+.mark.left b{right:100%;top:50%;translate:-6px -50%}
+.mark.right b{left:100%;top:50%;translate:6px -50%}
+.picture ol{list-style:none;padding:0;margin:14px 0 0}
+.picture li{display:grid;grid-template-columns:26px 1fr;gap:12px}
+
 /* Code box */
 .code{border-radius:18px;margin:8px 0 22px;overflow:hidden;background:var(--card);color:var(--ink)}
 .edit{display:flex;overflow-x:auto}
@@ -144,6 +158,8 @@ details[open]>summary::before{content:"−"}
   .part h3{scroll-margin-top:66px}
 }
 @media (max-width:560px){
+  .mark{outline-width:2px}
+  .mark b{width:17px;height:17px;font-size:11px}
   .bar .styles{margin-left:0}
   #panel{grid-template-columns:minmax(0,1fr) 84px;gap:12px;min-height:0;padding:18px;border-radius:20px}
   #panel .art{height:76px}

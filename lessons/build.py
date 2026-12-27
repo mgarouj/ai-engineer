@@ -10,11 +10,14 @@ Lesson:  "## Concept name" exactly as on the roadmap, then parts:
          ### real (only when the page uses an imitation), ### quiz
 Quiz:    "? question", then "+ right answer" (one), "- wrong answer" (two or more),
          "@ a #### title of the course" to read again after a wrong answer, "> why" for the right one
+Picture: a ```picture block. First line "file in assets/pictures | what the picture shows".
+         Then one line for each mark: "x y width height side | text". The numbers are pixels of the file.
+         side (above, below, left or right) is where the number of the mark goes.
 
 guide.md is the page "Before you start". Each "## " in it is one part.
 interview.md has the questions of the page "Practice the interview". The format is at its top.
 """
-import html, json, re, sys
+import html, json, re, struct, sys
 from itertools import groupby
 from pathlib import Path
 
@@ -54,6 +57,23 @@ def prose(text):
         elif kind == "p": out.append(f"<p>{inline(' '.join(lines))}</p>")
     return "".join(out)
 
+def picture(text):
+    """A screenshot with numbered marks, and the text of each mark under it."""
+    head, *lines = text.strip().split("\n")
+    name, alt = head.split(" | ")
+    file = HERE.parent / "assets/pictures" / name
+    if not file.exists(): sys.exit(f"no picture: {file}")
+    w, h = struct.unpack(">II", file.read_bytes()[16:24])     # a PNG file has its size here
+    marks, items = "", ""
+    for n, line in enumerate(lines, 1):
+        place, says = line.split(" | ", 1)
+        x, y, wide, high, side = place.split()
+        if side not in ("above", "below", "left", "right"): sys.exit(f"{name}: unknown side {side}")
+        pos = ";".join(f"{k}:{round(100 * int(v) / size, 2)}%" for k, v, size in (("left", x, w), ("top", y, h), ("width", wide, w), ("height", high, h)))
+        marks += f'<span class="mark {side}" style="{pos}"><b>{n}</b></span>'
+        items += f"<li><b>{n}</b><span>{inline(says)}</span></li>"
+    return f'<figure class="picture"><div><img src="assets/pictures/{name}" width="{w}" height="{h}" alt="{html.escape(alt)}"><span aria-hidden="true">{marks}</span></div><ol>{items}</ol></figure>'
+
 def blocks(text, lesson):
     out = []
     for i, bit in enumerate(re.split(r"^```(\w+)\n(.*?)^```\s*$", text, flags=re.S | re.M)):
@@ -62,6 +82,7 @@ def blocks(text, lesson):
         elif kind == 1: lang = bit
         elif kind == 2:
             if lang in ("starter", "tests"): lesson[lang] = bit.rstrip("\n") + "\n"
+            elif lang == "picture": out.append({"h": picture(bit)})
             elif lang == "text": out.append({"h": f'<div class="code"><div class="out" style="border:0"><pre>{html.escape(bit.rstrip())}</pre></div></div>'})
             else: out.append({"c": bit.rstrip("\n")})
     return out

@@ -6,13 +6,43 @@ A **notebook** is a page where you write code in small **cells** and see each re
 
 It is the best tool to explore data. For the final project you still write normal `.py` files.
 ### course
+#### Why learn it?
+With a `.py` file, each small change runs the full program again. If the data needs 2 minutes to load, you wait 2 minutes each time.
+
+A notebook keeps the data in memory. You load it one time, then you run only the cell that you change. Tables and charts appear right below the code. Many AI tutorials, Kaggle and Google Colab also use notebooks.
 #### Install and start
-In your project folder, with your venv active:
+Go to your project folder and activate your venv. Then install Jupyter (one time) and start it:
 ```text
+cd my-project
+source .venv/bin/activate
 pip install notebook
 jupyter notebook
 ```
-Your browser opens. Choose New, then Python 3. VS Code can also open `.ipynb` files directly.
+Your browser opens and shows the files of this folder. Keep the terminal open: Jupyter runs there. To stop it, press `Ctrl + C` in the terminal.
+
+VS Code can also open `.ipynb` files directly.
+#### Create a notebook
+```picture
+jupyter-new.png | The first page of Jupyter, with the New menu open
+1176 250 134 76 above | Click **New**.
+1192 332 330 46 left | Choose **Python 3 (ipykernel)**. The new notebook opens in another tab.
+```
+#### Write and run a cell
+```picture
+jupyter-parts.png | A new notebook with one empty cell
+174 294 1356 58 below | This is a cell. Click inside it and write your code.
+298 148 46 48 below | Run the cell. `Shift + Enter` does the same.
+64 148 46 48 below | Add a cell below this one.
+534 148 188 48 below | The type of the cell: **Code** for Python, **Markdown** for text.
+254 14 142 58 right | The name of the notebook. Click it to change it: `Untitled` tells you nothing next month.
+```
+After you run two cells, the page looks like this:
+```picture
+jupyter-run.png | Two cells after the run, with the result under the second cell
+96 298 72 50 left | `[1]` means: this cell was the first one to run. Empty brackets mean that the cell did not run yet.
+96 376 72 50 left | `[2]` means: this one was the second. A star, `[*]`, means that the cell is still running.
+184 478 300 50 right | The result. A notebook shows the value of the last line, even without `print`.
+```
 #### The keys to know
 | Key | What it does |
 |---|---|
@@ -21,14 +51,26 @@ Your browser opens. Choose New, then Python 3. VS Code can also open `.ipynb` fi
 | `Esc` then `M` | make it a text cell |
 | `Esc` then `D D` | delete the cell |
 #### Cells share one memory
-A variable created in one cell exists in all the others. The code box below behaves like one cell. In a notebook, the last line is shown even without `print`.
+A variable created in one cell exists in all the others. The program that keeps this memory is called the **kernel**. The code box below behaves like one cell.
 ```python
 prices = [9100, 7700]
 prices.append(6900)
 print(prices)
 ```
 #### The big trap: the order
-The memory follows the order in which you **run** cells, not their order on the page. If you run the `append` cell twice, the price is added twice. When something looks strange, use **Restart and Run All**. If the notebook works after that, it is correct.
+The memory follows the order in which you **run** cells, not their order on the page. If you run the `append` cell twice, the price is added twice:
+```picture
+jupyter-trap.png | The same notebook after the second cell ran twice
+96 376 72 50 left | The number is now 3: this cell ran again.
+184 478 390 50 right | The price 6900 is there two times, but the code on the page adds it only one time.
+```
+When something looks strange, use **Restart and Run All**. It empties the memory, then it runs all the cells from top to bottom:
+```picture
+jupyter-restart.png | The question that Jupyter asks before it restarts
+462 146 62 52 below | Click the two arrows.
+1074 864 170 88 above | Click **Restart**. You lose the variables, not your code.
+```
+If the notebook works after that, you can trust the result.
 #### Notebook or .py file?
 - **Notebook:** look at data, draw charts, try an idea.
 - **.py file:** the final program, code you want to import, and what you give to 42.

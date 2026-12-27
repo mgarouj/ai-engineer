@@ -964,19 +964,49 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Install and start</h3><p>In your project folder, with your venv active:</p>"
+"h": "<h3>Why learn it?</h3><p>With a <code>.py</code> file, each small change runs the full program again. If the data needs 2 minutes to load, you wait 2 minutes each time.</p><p>A notebook keeps the data in memory. You load it one time, then you run only the cell that you change. Tables and charts appear right below the code. Many AI tutorials, Kaggle and Google Colab also use notebooks.</p><h3>Install and start</h3><p>Go to your project folder and activate your venv. Then install Jupyter (one time) and start it:</p>"
 },
 {
-"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>pip install notebook\njupyter notebook</pre></div></div>"
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>cd my-project\nsource .venv/bin/activate\npip install notebook\njupyter notebook</pre></div></div>"
 },
 {
-"h": "<p>Your browser opens. Choose New, then Python 3. VS Code can also open <code>.ipynb</code> files directly.</p><h3>The keys to know</h3><div class=\"scroll\"><table><tr><th>Key</th><th>What it does</th></tr><tr><td><code>Shift + Enter</code></td><td>run this cell and go to the next</td></tr><tr><td><code>Esc</code> then <code>A</code> or <code>B</code></td><td>add a cell above or below</td></tr><tr><td><code>Esc</code> then <code>M</code></td><td>make it a text cell</td></tr><tr><td><code>Esc</code> then <code>D D</code></td><td>delete the cell</td></tr></table></div><h3>Cells share one memory</h3><p>A variable created in one cell exists in all the others. The code box below behaves like one cell. In a notebook, the last line is shown even without <code>print</code>.</p>"
+"h": "<p>Your browser opens and shows the files of this folder. Keep the terminal open: Jupyter runs there. To stop it, press <code>Ctrl + C</code> in the terminal.</p><p>VS Code can also open <code>.ipynb</code> files directly.</p><h3>Create a notebook</h3>"
+},
+{
+"h": "<figure class=\"picture\"><div><img src=\"assets/pictures/jupyter-new.png\" width=\"1560\" height=\"620\" alt=\"The first page of Jupyter, with the New menu open\"><span aria-hidden=\"true\"><span class=\"mark above\" style=\"left:75.38%;top:40.32%;width:8.59%;height:12.26%\"><b>1</b></span><span class=\"mark left\" style=\"left:76.41%;top:53.55%;width:21.15%;height:7.42%\"><b>2</b></span></span></div><ol><li><b>1</b><span>Click <strong>New</strong>.</span></li><li><b>2</b><span>Choose <strong>Python 3 (ipykernel)</strong>. The new notebook opens in another tab.</span></li></ol></figure>"
+},
+{
+"h": "<h3>Write and run a cell</h3>"
+},
+{
+"h": "<figure class=\"picture\"><div><img src=\"assets/pictures/jupyter-parts.png\" width=\"1560\" height=\"410\" alt=\"A new notebook with one empty cell\"><span aria-hidden=\"true\"><span class=\"mark below\" style=\"left:11.15%;top:71.71%;width:86.92%;height:14.15%\"><b>1</b></span><span class=\"mark below\" style=\"left:19.1%;top:36.1%;width:2.95%;height:11.71%\"><b>2</b></span><span class=\"mark below\" style=\"left:4.1%;top:36.1%;width:2.95%;height:11.71%\"><b>3</b></span><span class=\"mark below\" style=\"left:34.23%;top:36.1%;width:12.05%;height:11.71%\"><b>4</b></span><span class=\"mark right\" style=\"left:16.28%;top:3.41%;width:9.1%;height:14.15%\"><b>5</b></span></span></div><ol><li><b>1</b><span>This is a cell. Click inside it and write your code.</span></li><li><b>2</b><span>Run the cell. <code>Shift + Enter</code> does the same.</span></li><li><b>3</b><span>Add a cell below this one.</span></li><li><b>4</b><span>The type of the cell: <strong>Code</strong> for Python, <strong>Markdown</strong> for text.</span></li><li><b>5</b><span>The name of the notebook. Click it to change it: <code>Untitled</code> tells you nothing next month.</span></li></ol></figure>"
+},
+{
+"h": "<p>After you run two cells, the page looks like this:</p>"
+},
+{
+"h": "<figure class=\"picture\"><div><img src=\"assets/pictures/jupyter-run.png\" width=\"1560\" height=\"538\" alt=\"Two cells after the run, with the result under the second cell\"><span aria-hidden=\"true\"><span class=\"mark left\" style=\"left:6.15%;top:55.39%;width:4.62%;height:9.29%\"><b>1</b></span><span class=\"mark left\" style=\"left:6.15%;top:69.89%;width:4.62%;height:9.29%\"><b>2</b></span><span class=\"mark right\" style=\"left:11.79%;top:88.85%;width:19.23%;height:9.29%\"><b>3</b></span></span></div><ol><li><b>1</b><span><code>[1]</code> means: this cell was the first one to run. Empty brackets mean that the cell did not run yet.</span></li><li><b>2</b><span><code>[2]</code> means: this one was the second. A star, <code>[*]</code>, means that the cell is still running.</span></li><li><b>3</b><span>The result. A notebook shows the value of the last line, even without <code>print</code>.</span></li></ol></figure>"
+},
+{
+"h": "<h3>The keys to know</h3><div class=\"scroll\"><table><tr><th>Key</th><th>What it does</th></tr><tr><td><code>Shift + Enter</code></td><td>run this cell and go to the next</td></tr><tr><td><code>Esc</code> then <code>A</code> or <code>B</code></td><td>add a cell above or below</td></tr><tr><td><code>Esc</code> then <code>M</code></td><td>make it a text cell</td></tr><tr><td><code>Esc</code> then <code>D D</code></td><td>delete the cell</td></tr></table></div><h3>Cells share one memory</h3><p>A variable created in one cell exists in all the others. The program that keeps this memory is called the <strong>kernel</strong>. The code box below behaves like one cell.</p>"
 },
 {
 "c": "prices = [9100, 7700]\nprices.append(6900)\nprint(prices)"
 },
 {
-"h": "<h3>The big trap: the order</h3><p>The memory follows the order in which you <strong>run</strong> cells, not their order on the page. If you run the <code>append</code> cell twice, the price is added twice. When something looks strange, use <strong>Restart and Run All</strong>. If the notebook works after that, it is correct.</p><h3>Notebook or .py file?</h3><ul><li><strong>Notebook:</strong> look at data, draw charts, try an idea.</li><li><strong>.py file:</strong> the final program, code you want to import, and what you give to 42.</li></ul>"
+"h": "<h3>The big trap: the order</h3><p>The memory follows the order in which you <strong>run</strong> cells, not their order on the page. If you run the <code>append</code> cell twice, the price is added twice:</p>"
+},
+{
+"h": "<figure class=\"picture\"><div><img src=\"assets/pictures/jupyter-trap.png\" width=\"1560\" height=\"538\" alt=\"The same notebook after the second cell ran twice\"><span aria-hidden=\"true\"><span class=\"mark left\" style=\"left:6.15%;top:69.89%;width:4.62%;height:9.29%\"><b>1</b></span><span class=\"mark right\" style=\"left:11.79%;top:88.85%;width:25.0%;height:9.29%\"><b>2</b></span></span></div><ol><li><b>1</b><span>The number is now 3: this cell ran again.</span></li><li><b>2</b><span>The price 6900 is there two times, but the code on the page adds it only one time.</span></li></ol></figure>"
+},
+{
+"h": "<p>When something looks strange, use <strong>Restart and Run All</strong>. It empties the memory, then it runs all the cells from top to bottom:</p>"
+},
+{
+"h": "<figure class=\"picture\"><div><img src=\"assets/pictures/jupyter-restart.png\" width=\"1560\" height=\"1000\" alt=\"The question that Jupyter asks before it restarts\"><span aria-hidden=\"true\"><span class=\"mark below\" style=\"left:29.62%;top:14.6%;width:3.97%;height:5.2%\"><b>1</b></span><span class=\"mark above\" style=\"left:68.85%;top:86.4%;width:10.9%;height:8.8%\"><b>2</b></span></span></div><ol><li><b>1</b><span>Click the two arrows.</span></li><li><b>2</b><span>Click <strong>Restart</strong>. You lose the variables, not your code.</span></li></ol></figure>"
+},
+{
+"h": "<p>If the notebook works after that, you can trust the result.</p><h3>Notebook or .py file?</h3><ul><li><strong>Notebook:</strong> look at data, draw charts, try an idea.</li><li><strong>.py file:</strong> the final program, code you want to import, and what you give to 42.</li></ul>"
 }
 ],
 "solved": [
@@ -1015,7 +1045,7 @@ Object.assign(LESSONS, {
 "the price 6900 one time",
 "an error"
 ],
-"see": 3,
+"see": 6,
 "why": "Each run changes the memory, even if the page looks the same."
 },
 {
@@ -1025,7 +1055,7 @@ Object.assign(LESSONS, {
 "delete the last cell",
 "copy the code into a new cell"
 ],
-"see": 3,
+"see": 6,
 "why": "Then the memory follows the order of the page again."
 },
 {
@@ -1035,7 +1065,7 @@ Object.assign(LESSONS, {
 "in one notebook",
 "in text cells"
 ],
-"see": 4,
+"see": 7,
 "why": "A notebook is good to explore. Code to import and to give to 42 goes in <code>.py</code> files."
 }
 ]
