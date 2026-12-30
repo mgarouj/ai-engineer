@@ -161,15 +161,82 @@ print(cars[:, 1])      # all rows, column 1: every price
 ```
 The sign `:` alone means "everything in this direction".
 #### Reshape
-`reshape` changes the shape and keeps the same numbers. `-1` means "find this size for me".
+`reshape` puts the **same numbers** in a table with other rows and columns. The numbers and their order do not change. NumPy fills the first row, then the second row, then the next ones.
+```text
+a                  0 1 2 3 4 5        shape (6,)
+
+a.reshape(2, 3)    0 1 2              2 rows, 3 columns
+                   3 4 5
+
+a.reshape(3, 2)    0 1                3 rows, 2 columns
+                   2 3
+                   4 5
+
+a.reshape(6, 1)    0                  6 rows, 1 column
+                   1
+                   2
+                   3
+                   4
+                   5
+```
 ```python
 import numpy as np
 
 a = np.arange(6)
+print(a)
 print(a.reshape(2, 3))
-print(a.reshape(-1, 1).shape)    # a column: 6 rows, 1 column
+print(a.reshape(3, 2))
+print(a.reshape(6, 1))
 ```
-`(6,)` and `(6, 1)` are different. The first is a simple row of 6 numbers, the second is a table with one column.
+Rows × columns must give the number of values. Here `2 × 3`, `3 × 2` and `6 × 1` all give 6. With `a.reshape(4, 2)` you get an error, because 4 × 2 is 8.
+#### Why do we need reshape?
+The numbers are often right, but a tool wants them in another shape. Three examples that you will meet:
+
+| You have | The tool wants | You write |
+|---|---|---|
+| the km of 4 cars: `(4,)` | a table, one row for each car: `(4, 1)` | `km.reshape(4, 1)` |
+| a small image: `(2, 3)` | one simple row of pixels: `(6,)` | `image.reshape(6)` |
+| 14 days of sales: `(14,)` | one row for each week: `(2, 7)` | `sales.reshape(2, 7)` |
+
+The first one is the most common. scikit-learn wants a table, even when you have only one feature. The second one is for a neural network that reads an image as one long row.
+
+With the sales, you can now ask a question about each week:
+```python
+import numpy as np
+
+sales = np.array([5, 3, 4, 6, 8, 9, 7,
+                  2, 4, 3, 5, 9, 12, 7])
+weeks = sales.reshape(2, 7)
+print(weeks)
+print(weeks[0])         # the first week
+print(weeks[:, 6])      # the last day of each week
+```
+#### What does -1 mean?
+`-1` means "find this size for me". You give one size, and NumPy calculates the other one.
+```python
+import numpy as np
+
+a = np.arange(12)
+print(a.reshape(3, -1).shape)    # 12 / 3 = 4 columns
+print(a.reshape(-1, 6).shape)    # 12 / 6 = 2 rows
+print(a.reshape(-1, 1).shape)    # 1 column, so 12 rows
+print(a.reshape(-1).shape)       # one simple row
+```
+You can use only one `-1`.
+
+`(12,)` and `(12, 1)` are different. The first is a simple row of 12 numbers, the second is a table with one column.
+#### reshape does not change the old array
+It gives you a new array. If you do not save the result, you lose it.
+```python
+import numpy as np
+
+a = np.arange(6)
+a.reshape(2, 3)          # the result is lost
+print(a.shape)           # still (6,)
+
+a = a.reshape(2, 3)      # the result is saved
+print(a.shape)           # (2, 3)
+```
 #### Choose with a condition
 ```python
 import numpy as np
@@ -443,6 +510,67 @@ print(rooms)
 print(big_prices)
 print(size_column)
 ```
+#### Reshape: from one row to a table
+A shop writes its sales for 3 days, 4 numbers each day, in one long row. Create:
+
+- `days`: a table with one row for each day
+- `second_day`: the 4 numbers of the second day
+
+Before you run it, write the table on paper.
+```starter
+import numpy as np
+
+sales = np.array([3, 5, 2, 8, 4, 4, 6, 9, 1, 7, 5, 10])
+
+# write your code here
+```
+```tests
+import numpy as np
+assert np.shape(days) == (3, 4), f"days should have the shape (3, 4), but it has {np.shape(days)}."
+assert np.array_equal(days, [[3, 5, 2, 8], [4, 4, 6, 9], [1, 7, 5, 10]]), f"days must keep the same numbers in the same order, but it is {days}."
+assert np.array_equal(second_day, [4, 4, 6, 9]), f"second_day should be [4 4 6 9], but it is {second_day}."
+```
+```answer
+import numpy as np
+
+sales = np.array([3, 5, 2, 8, 4, 4, 6, 9, 1, 7, 5, 10])
+
+days = sales.reshape(3, 4)
+second_day = days[1]
+print(days)
+print(second_day)
+```
+#### Reshape: an image as one row
+This small image has 2 rows and 3 columns of pixels. Create:
+
+- `flat`: all the pixels in one simple row, with the shape (6,)
+- `back`: made from `flat`, with the shape of the image again
+```starter
+import numpy as np
+
+image = np.array([[0, 50, 100],
+                  [150, 200, 250]])
+
+# write your code here
+```
+```tests
+import numpy as np
+assert np.shape(flat) == (6,), f"flat should have the shape (6,), but it has {np.shape(flat)}."
+assert np.array_equal(flat, [0, 50, 100, 150, 200, 250]), f"flat must keep the same numbers in the same order, but it is {flat}."
+assert np.shape(back) == (2, 3), f"back should have the shape (2, 3), but it has {np.shape(back)}."
+assert np.array_equal(back, image), f"back should be the same as image, but it is {back}."
+```
+```answer
+import numpy as np
+
+image = np.array([[0, 50, 100],
+                  [150, 200, 250]])
+
+flat = image.reshape(-1)
+back = flat.reshape(2, 3)
+print(flat)
+print(back)
+```
 ### practice
 You have a table with 4 cars. The columns are km, price and age. Create:
 
@@ -483,7 +611,7 @@ assert km_column[2, 0] == 150000, "km_column must contain the km."
 + `(6, 1)`
 - `(1, 6)`
 - `(6,)`
-@ Reshape
+@ What does -1 mean?
 > -1 means "find this size for me". With one column, there must be 6 rows.
 ? `p = np.array([9100, 7700, 6900])`. What is `p[p > 7000]`?
 + the values 9100 and 7700

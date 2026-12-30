@@ -1090,13 +1090,34 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\ncars = np.array([[60000, 7700],\n                 [20000, 9100],\n                 [150000, 4300]])\nprint(cars.shape)      # (3, 2): 3 cars, 2 columns\nprint(cars[0])         # the first car\nprint(cars[0, 1])      # row 0, column 1\nprint(cars[:, 1])      # all rows, column 1: every price"
 },
 {
-"h": "<p>The sign <code>:</code> alone means \"everything in this direction\".</p><h3>Reshape</h3><p><code>reshape</code> changes the shape and keeps the same numbers. <code>-1</code> means \"find this size for me\".</p>"
+"h": "<p>The sign <code>:</code> alone means \"everything in this direction\".</p><h3>Reshape</h3><p><code>reshape</code> puts the <strong>same numbers</strong> in a table with other rows and columns. The numbers and their order do not change. NumPy fills the first row, then the second row, then the next ones.</p>"
 },
 {
-"c": "import numpy as np\n\na = np.arange(6)\nprint(a.reshape(2, 3))\nprint(a.reshape(-1, 1).shape)    # a column: 6 rows, 1 column"
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>a                  0 1 2 3 4 5        shape (6,)\n\na.reshape(2, 3)    0 1 2              2 rows, 3 columns\n                   3 4 5\n\na.reshape(3, 2)    0 1                3 rows, 2 columns\n                   2 3\n                   4 5\n\na.reshape(6, 1)    0                  6 rows, 1 column\n                   1\n                   2\n                   3\n                   4\n                   5</pre></div></div>"
 },
 {
-"h": "<p><code>(6,)</code> and <code>(6, 1)</code> are different. The first is a simple row of 6 numbers, the second is a table with one column.</p><h3>Choose with a condition</h3>"
+"c": "import numpy as np\n\na = np.arange(6)\nprint(a)\nprint(a.reshape(2, 3))\nprint(a.reshape(3, 2))\nprint(a.reshape(6, 1))"
+},
+{
+"h": "<p>Rows × columns must give the number of values. Here <code>2 × 3</code>, <code>3 × 2</code> and <code>6 × 1</code> all give 6. With <code>a.reshape(4, 2)</code> you get an error, because 4 × 2 is 8.</p><h3>Why do we need reshape?</h3><p>The numbers are often right, but a tool wants them in another shape. Three examples that you will meet:</p><div class=\"scroll\"><table><tr><th>You have</th><th>The tool wants</th><th>You write</th></tr><tr><td>the km of 4 cars: <code>(4,)</code></td><td>a table, one row for each car: <code>(4, 1)</code></td><td><code>km.reshape(4, 1)</code></td></tr><tr><td>a small image: <code>(2, 3)</code></td><td>one simple row of pixels: <code>(6,)</code></td><td><code>image.reshape(6)</code></td></tr><tr><td>14 days of sales: <code>(14,)</code></td><td>one row for each week: <code>(2, 7)</code></td><td><code>sales.reshape(2, 7)</code></td></tr></table></div><p>The first one is the most common. scikit-learn wants a table, even when you have only one feature. The second one is for a neural network that reads an image as one long row.</p><p>With the sales, you can now ask a question about each week:</p>"
+},
+{
+"c": "import numpy as np\n\nsales = np.array([5, 3, 4, 6, 8, 9, 7,\n                  2, 4, 3, 5, 9, 12, 7])\nweeks = sales.reshape(2, 7)\nprint(weeks)\nprint(weeks[0])         # the first week\nprint(weeks[:, 6])      # the last day of each week"
+},
+{
+"h": "<h3>What does -1 mean?</h3><p><code>-1</code> means \"find this size for me\". You give one size, and NumPy calculates the other one.</p>"
+},
+{
+"c": "import numpy as np\n\na = np.arange(12)\nprint(a.reshape(3, -1).shape)    # 12 / 3 = 4 columns\nprint(a.reshape(-1, 6).shape)    # 12 / 6 = 2 rows\nprint(a.reshape(-1, 1).shape)    # 1 column, so 12 rows\nprint(a.reshape(-1).shape)       # one simple row"
+},
+{
+"h": "<p>You can use only one <code>-1</code>.</p><p><code>(12,)</code> and <code>(12, 1)</code> are different. The first is a simple row of 12 numbers, the second is a table with one column.</p><h3>reshape does not change the old array</h3><p>It gives you a new array. If you do not save the result, you lose it.</p>"
+},
+{
+"c": "import numpy as np\n\na = np.arange(6)\na.reshape(2, 3)          # the result is lost\nprint(a.shape)           # still (6,)\n\na = a.reshape(2, 3)      # the result is saved\nprint(a.shape)           # (2, 3)"
+},
+{
+"h": "<h3>Choose with a condition</h3>"
 },
 {
 "c": "import numpy as np\np = np.array([9100, 7700, 6900])\nprint(p > 7000)\nprint(p[p > 7000])"
@@ -1194,6 +1215,28 @@ Object.assign(LESSONS, {
 "h": "<p>Now a new table, with the price in thousands of dirhams. Create:</p><ul><li><code>n_houses</code> and <code>n_columns</code>, taken from the shape</li><li><code>rooms</code>: the whole column of rooms</li><li><code>big_prices</code>: the prices of the houses with a size above 90</li><li><code>size_column</code>: the sizes as a table with one column</li></ul>"
 }
 ]
+},
+{
+"name": "Reshape: from one row to a table",
+"starter": "import numpy as np\n\nsales = np.array([3, 5, 2, 8, 4, 4, 6, 9, 1, 7, 5, 10])\n\n# write your code here\n",
+"tests": "import numpy as np\nassert np.shape(days) == (3, 4), f\"days should have the shape (3, 4), but it has {np.shape(days)}.\"\nassert np.array_equal(days, [[3, 5, 2, 8], [4, 4, 6, 9], [1, 7, 5, 10]]), f\"days must keep the same numbers in the same order, but it is {days}.\"\nassert np.array_equal(second_day, [4, 4, 6, 9]), f\"second_day should be [4 4 6 9], but it is {second_day}.\"\n",
+"answer": "import numpy as np\n\nsales = np.array([3, 5, 2, 8, 4, 4, 6, 9, 1, 7, 5, 10])\n\ndays = sales.reshape(3, 4)\nsecond_day = days[1]\nprint(days)\nprint(second_day)\n",
+"text": [
+{
+"h": "<p>A shop writes its sales for 3 days, 4 numbers each day, in one long row. Create:</p><ul><li><code>days</code>: a table with one row for each day</li><li><code>second_day</code>: the 4 numbers of the second day</li></ul><p>Before you run it, write the table on paper.</p>"
+}
+]
+},
+{
+"name": "Reshape: an image as one row",
+"starter": "import numpy as np\n\nimage = np.array([[0, 50, 100],\n                  [150, 200, 250]])\n\n# write your code here\n",
+"tests": "import numpy as np\nassert np.shape(flat) == (6,), f\"flat should have the shape (6,), but it has {np.shape(flat)}.\"\nassert np.array_equal(flat, [0, 50, 100, 150, 200, 250]), f\"flat must keep the same numbers in the same order, but it is {flat}.\"\nassert np.shape(back) == (2, 3), f\"back should have the shape (2, 3), but it has {np.shape(back)}.\"\nassert np.array_equal(back, image), f\"back should be the same as image, but it is {back}.\"\n",
+"answer": "import numpy as np\n\nimage = np.array([[0, 50, 100],\n                  [150, 200, 250]])\n\nflat = image.reshape(-1)\nback = flat.reshape(2, 3)\nprint(flat)\nprint(back)\n",
+"text": [
+{
+"h": "<p>This small image has 2 rows and 3 columns of pixels. Create:</p><ul><li><code>flat</code>: all the pixels in one simple row, with the shape (6,)</li><li><code>back</code>: made from <code>flat</code>, with the shape of the image again</li></ul>"
+}
+]
 }
 ],
 "starter": "import numpy as np\n\ncars = np.array([[60000, 7700, 4],\n                 [20000, 9100, 1],\n                 [150000, 4300, 9],\n                 [110000, 5700, 7]])\n\n# write your code here\n",
@@ -1226,7 +1269,7 @@ Object.assign(LESSONS, {
 "<code>(1, 6)</code>",
 "<code>(6,)</code>"
 ],
-"see": 2,
+"see": 4,
 "why": "-1 means \"find this size for me\". With one column, there must be 6 rows."
 },
 {
@@ -1236,7 +1279,7 @@ Object.assign(LESSONS, {
 "True, True, False",
 "the positions 0 and 1"
 ],
-"see": 3,
+"see": 6,
 "why": "<code>p &gt; 7000</code> gives True or False, and <code>p[...]</code> keeps the True ones."
 }
 ]
