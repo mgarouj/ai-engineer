@@ -17,6 +17,20 @@ If an exercise does not work after 20 minutes, open one hint. If it still does n
 - **Using AI in your work** (step 7) shows how to work with a coding agent and with subagents. If you already use AI tools, read [Learn with AI and keep your skills](lesson.html#7/learn-with-ai-and-keep-your-skills) in the first week.
 - **Practice the interview** is [a page with 120 questions](interview.html). After each step, answer the questions of its topic. So the last step will be easy.
 
+#### Shortcuts in the code box
+They are the same as in VS Code. On Windows and Linux, press **Ctrl** where you see Cmd, and **Alt** where you see Option.
+
+| Press | What it does |
+|---|---|
+| `Cmd /` | make the line a comment, or a normal line again |
+| `Cmd Shift K` | remove the line |
+| `Option ↑` or `↓` | move the line up or down |
+| `Shift Option ↑` or `↓` | copy the line up or down |
+| `Tab` and `Shift Tab` | add or remove 4 spaces at the start of the line |
+| `Cmd Z` | undo |
+| `Cmd Enter` | run the code (only here, not in VS Code) |
+
+Select more than one line, and the shortcut works on all of them. To leave the box with the keyboard, press `Esc`, then `Tab`.
 #### Your progress
 Your ticks and your code are saved **in this browser only**. If you clean the browser or change your computer, they are lost. Press **Export** on the roadmap from time to time.
 #### You need the internet

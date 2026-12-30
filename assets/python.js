@@ -200,11 +200,70 @@ function mountCode(box, { code, tests, storeKey, onPass }) {
   area.value = text; paint();
   area.addEventListener("input", () => { paint(); if (storeKey) try { localStorage.setItem(storeKey, area.value); } catch {} });
   const type = (s) => { if (!document.execCommand("insertText", false, s)) { area.setRangeText(s, area.selectionStart, area.selectionEnd, "end"); area.dispatchEvent(new Event("input")); } };
+  const swap = (from, to, text) => { area.setSelectionRange(from, to); if (text) type(text); else if (from < to) document.execCommand("delete"); }; // Undo still works after it
+  const picked = () => { // the whole lines that the selection touches
+    const v = area.value, s = area.selectionStart, e = area.selectionEnd, from = v.slice(0, s).lastIndexOf("\n") + 1;
+    const end = v.indexOf("\n", e > s && v[e - 1] === "\n" ? e - 1 : e), to = end < 0 ? v.length : end;
+    return { v, s, e, from, to, rows: v.slice(from, to).split("\n") };
+  };
+  function editRows(change) { // change(row) gives [column, how many characters to remove, text to add], or nothing
+    const { s, e, from, to, rows } = picked();
+    let at = from, ds = 0, de = 0;
+    const text = rows.map((row) => {
+      const [col, cut, add] = change(row) || [0, 0, ""], p = at + col;
+      if (s >= p) ds += add.length - Math.min(cut, s - p);
+      if (e >= p) de += add.length - Math.min(cut, e - p);
+      at += row.length + 1;
+      return row.slice(0, col) + add + row.slice(col + cut);
+    }).join("\n");
+    if (text !== rows.join("\n")) swap(from, to, text);
+    area.setSelectionRange(s + ds, e + de);
+  }
+  const indent = () => editRows((row) => row && [0, 0, "    "]);
+  const outdent = () => editRows((row) => [0, row.match(/^ {0,4}/)[0].length, ""]);
+  function comment() {
+    const { rows } = picked(), full = rows.filter((x) => x.trim());
+    if (full.length && full.every((x) => /^\s*#/.test(x))) return editRows((row) => row.trim() && [row.indexOf("#"), row.match(/# ?/)[0].length, ""]);
+    const col = Math.min(...(full.length ? full : rows).map((x) => x.match(/^\s*/)[0].length));
+    editRows((row) => (row.trim() || !full.length) && [col, 0, "# "]);
+  }
+  function removeRows() {
+    const { v, from, to } = picked(), last = to === v.length;
+    swap(last ? Math.max(0, from - 1) : from, last ? to : to + 1, "");
+  }
+  function moveRows(up) {
+    const { v, s, e, from, to, rows } = picked(), block = rows.join("\n");
+    if (up ? !from : to === v.length) return;
+    const a = up ? v.slice(0, from - 1).lastIndexOf("\n") + 1 : from, end = v.indexOf("\n", to + 1), b = up ? to : end < 0 ? v.length : end;
+    const other = up ? v.slice(a, from - 1) : v.slice(to + 1, b), by = (other.length + 1) * (up ? -1 : 1);
+    swap(a, b, up ? block + "\n" + other : other + "\n" + block);
+    area.setSelectionRange(s + by, e + by);
+  }
+  function copyRows(up) {
+    const { s, e, from, to, rows } = picked(), block = rows.join("\n"), by = up ? 0 : block.length + 1;
+    swap(to, to, "\n" + block);
+    area.setSelectionRange(s + by, e + by);
+  }
+  function shortcut(e) { // the same keys as in VS Code
+    const cmd = e.metaKey || e.ctrlKey, up = e.key === "ArrowUp";
+    if (cmd && !e.altKey && e.key === "/") return comment;
+    if (cmd && e.shiftKey && !e.altKey && (e.key.toLowerCase() === "k" || e.code === "KeyK")) return removeRows;
+    if (cmd && !e.shiftKey && e.key === "]") return indent;
+    if (cmd && !e.shiftKey && e.key === "[") return outdent;
+    if (e.altKey && !cmd && (up || e.key === "ArrowDown")) return () => (e.shiftKey ? copyRows : moveRows)(up);
+    if (e.key === "Tab" && !tabMoves && !cmd && !e.altKey) {
+      const { v, s, e: end, rows } = picked();
+      if (e.shiftKey) return rows.some((x) => x.startsWith(" ")) && outdent; // nothing to remove: Shift+Tab leaves the editor
+      if (v.slice(s, end).includes("\n")) return indent;
+    }
+  }
   let tabMoves = false; // after Escape, Tab leaves the editor (keyboard users)
   area.addEventListener("keydown", (e) => {
     const before = area.value.slice(0, area.selectionStart), line = before.slice(before.lastIndexOf("\n") + 1);
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); return btn("run").click(); }
     if (e.key === "Escape") { tabMoves = true; return; }
+    const act = shortcut(e);
+    if (act) { e.preventDefault(); act(); return; }
     if (e.key === "Tab" && !e.shiftKey && !tabMoves) { e.preventDefault(); type("    "); }
     else if (e.key === "Enter") { e.preventDefault(); type("\n" + line.match(/^ */)[0] + (/:\s*(#.*)?$/.test(line) ? "    " : "")); }
     else if (e.key === "Backspace" && area.selectionStart === area.selectionEnd && /^ +$/.test(line) && line.length % 4 === 0) {
