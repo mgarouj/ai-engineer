@@ -18,6 +18,9 @@ a{color:var(--a)}
 .btn.main{background:var(--g);border-color:transparent;color:var(--gi);font-weight:700}
 .btn.main:hover{text-decoration:underline;text-underline-offset:3px}
 .btn:disabled{opacity:.55;cursor:default}
+.main-page{min-height:44px;display:inline-flex;align-items:center;color:var(--ink);font-weight:600;text-underline-offset:4px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.top>.styles{margin-left:auto}
 .soft{color:var(--soft)}
 .note{margin-top:12px;color:var(--soft)}
 #message{color:var(--ink);font-weight:700}

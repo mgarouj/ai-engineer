@@ -139,3 +139,6 @@ function savePoints(points) {
   try { localStorage.setItem(POINTS, JSON.stringify(cleanPoints(points))); }
   catch { say("This browser could not save your points."); }
 }
+
+// The link to the page with all the courses, only when this folder is inside "education".
+if (/\/education[^/]*\/ai-engineer\//.test(location.pathname)) document.querySelector(".main-page").hidden = false;
