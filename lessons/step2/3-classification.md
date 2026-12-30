@@ -113,6 +113,10 @@ The **sigmoid** takes any number and gives a number between 0 and 1. Very negati
 
 It changes the output of a line into a probability.
 ### course
+#### Why do we need it?
+You want to know if a student is in a house: yes or no. A line can give 3.7, or −12. What does "−12" mean as an answer? Nothing. You want a number that you can read as a chance: 0.95 means "almost sure", and 0.5 means "I do not know".
+
+The sigmoid presses every number between 0 and 1, and keeps the order: a bigger z always gives a bigger probability. And its curve is smooth, so gradient descent can use it.
 #### The formula
 ```text
 sigmoid(z) = 1 / (1 + e^(-z))
@@ -145,6 +149,13 @@ plt.show()
 ```
 #### A technical problem
 `np.exp(1000)` is too big for the computer: it becomes `inf`, and NumPy shows a warning. The simplest solution is to keep z between −500 and 500 with `np.clip(z, -500, 500)`. The result does not change, because at 500 the sigmoid is already 1.
+#### When do you use it?
+| Situation | Use |
+|---|---|
+| the answer is yes or no | sigmoid on the output |
+| several "yes" are possible, for example a photo with a cat **and** a dog | one sigmoid for each label |
+| only one class from many | softmax (step 3) |
+| the layers in the middle of a network | ReLU (step 3), because the sigmoid is almost flat for big numbers and the learning becomes slow |
 ### solved
 A model gives z = 1.5 for a student. What is the probability? What z would give the opposite probability?
 ### plan
@@ -222,6 +233,20 @@ assert l is not None and np.allclose(l, [0, 2.19722458]), f"logit([0.5, 0.9]) sh
 
 In spite of its name, it is a **classification** model. It is the main algorithm of `dslr`, and also one neuron of a neural network.
 ### course
+#### Why not linear regression?
+You could write "no" as 0 and "yes" as 1, and draw a line. But the line does not stop at 1: it can answer 1.8 or −0.4. And one student with a very high grade pulls the whole line, so other students get a wrong answer.
+
+Logistic regression repairs both problems. The sigmoid keeps the answer between 0 and 1, and a student who is already very far on the right side almost does not change the model.
+#### By hand, one time
+A student has Potions 0.8 and Runes −0.4. The parameters are −1, 2 and 0.5.
+```text
+z = -1  +  2 × 0.8  +  0.5 × (-0.4)
+  = -1  +  1.6      -  0.2
+  = 0.4
+
+sigmoid(0.4) = 0.6     60% "yes", so the answer is yes
+```
+The Potions grade pushed to "yes" with 1.6. The Runes grade pushed a little to "no". The next program does the same calculation.
 #### From grades to a probability
 ```python
 import numpy as np
@@ -261,6 +286,10 @@ print("probabilities", (1 / (1 + np.exp(-(X @ theta)))).round(2))
 #### Two details
 - y must be 0 or 1. Never text, and never 1 to 4.
 - Standardize the features first, as always with gradient descent.
+#### When do you use it?
+- **As the first model** for each yes/no question: will the client leave? is this mail spam? is this payment a fraud? It is fast, and it shows you if the problem is easy.
+- **When you must explain the answer.** You can show the parameters, and say which feature pushed to "yes".
+- **Not** when the border between the two groups is a complicated curve. Its border is always straight. Then use trees or a neural network.
 ### solved
 Do one step by hand. One student: x = 2, y = 1. Start with both thetas at 0 and a rate of 1.
 ### plan

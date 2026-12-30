@@ -459,7 +459,13 @@ Object.assign(LESSONS, {
 "c": "import torch\nfrom torch import nn\n\nlayer = nn.Conv2d(in_channels=3, out_channels=8, kernel_size=3)\nx = torch.rand(1, 3, 32, 32)\nprint(layer(x).shape)\nprint(\"weights:\", layer.weight.shape, \"bias:\", layer.bias.shape)"
 },
 {
-"h": "<p>The result has 8 channels, one for each filter. It has 30 × 30 pixels and not 32 × 32, because the filter cannot go out of the image. The next lesson explains this.</p>"
+"h": "<p>The result has 8 channels, one for each filter. It has 30 × 30 pixels and not 32 × 32, because the filter cannot go out of the image. The next lesson explains this.</p><h3>See it move</h3><p>A filter works in the same way on a simple row of numbers. This one calculates \"right minus left\", with only 2 weights:</p>"
+},
+{
+"c": "import numpy as np\n\nrow = np.array([0, 0, 5, 5, 0])\nkernel = np.array([-1, 1])\nfor i in range(len(row) - 1):\n    zone = row[i:i + 2]\n    print(\"place\", i, zone, \"->\", (zone * kernel).sum())"
+},
+{
+"h": "<p>The result is 0 where nothing changes, 5 where the light starts, and −5 where it stops. The same two weights worked at every place.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Data</th><th>Convolution?</th><th>Why</th></tr><tr><td>photos, medical images, video</td><td>yes</td><td>near pixels belong together, and the object can be anywhere</td></tr><tr><td>sound</td><td>yes</td><td>the same sound can come at each moment</td></tr><tr><td>a table with age, price, km</td><td>no</td><td>the order of the columns means nothing, so \"near\" has no sense</td></tr><tr><td>text</td><td>rarely today</td><td>attention does it better (step 5)</td></tr></table></div><p>The rule: use it when <strong>neighbours matter</strong>, and when the same pattern can appear in different places.</p>"
 }
 ],
 "solved": [
@@ -1277,7 +1283,7 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>In real life</h3><p>People take a network trained on <strong>ImageNet</strong>: more than one million photos, 1000 classes. With <code>torchvision</code>, on your computer:</p>"
+"h": "<h3>Why do we need it?</h3><p>To train a big network from zero, you need hundreds of thousands of photos and days of GPU. You have maybe 1000 leaves and one computer.</p><p>Think of a person who already speaks French and starts Spanish. This person does not learn again what a verb is. In the same way, a network that knows 1000 kinds of objects already knows borders, colors and circles. It must only learn your new names.</p><h3>In real life</h3><p>People take a network trained on <strong>ImageNet</strong>: more than one million photos, 1000 classes. With <code>torchvision</code>, on your computer:</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>from torchvision import models\n\nweights = models.ResNet18_Weights.DEFAULT\nmodel = models.resnet18(weights=weights)      # downloads about 45 MB, one time\nfor p in model.parameters():\n    p.requires_grad = False                    # freeze everything\nmodel.fc = nn.Linear(model.fc.in_features, 8)  # a new last layer for your 8 classes</pre></div></div>"
@@ -1295,7 +1301,7 @@ Object.assign(LESSONS, {
 "c": "import torch\nfrom torch import nn\nfrom pretrained import small_net\n\nmodel = small_net()\nfor p in model.parameters():\n    p.requires_grad = False\nmodel.fc = nn.Linear(model.fc.in_features, 4)\ntrainable = sum(p.numel() for p in model.parameters() if p.requires_grad)\ntotal = sum(p.numel() for p in model.parameters())\nprint(f\"we train {trainable} of {total} numbers\")"
 },
 {
-"h": "<p>The new layer has <code>requires_grad = True</code> by default. So freeze first, then replace.</p><h3>Prepare the photos in the same way</h3><p>Use the same size, the same order of the channels and the same normalization as in the first training. For ImageNet: RGB, mean <code>[0.485, 0.456, 0.406]</code> and std <code>[0.229, 0.224, 0.225]</code>. If you forget this, the network receives numbers that it does not know.</p><h3>The trap of the batch norm</h3><p>A frozen batch norm still changes its running mean in training mode: these are not parameters. To freeze it completely, keep the frozen part in <code>eval()</code> mode.</p>"
+"h": "<p>The new layer has <code>requires_grad = True</code> by default. So freeze first, then replace.</p><h3>Prepare the photos in the same way</h3><p>Use the same size, the same order of the channels and the same normalization as in the first training. For ImageNet: RGB, mean <code>[0.485, 0.456, 0.406]</code> and std <code>[0.229, 0.224, 0.225]</code>. If you forget this, the network receives numbers that it does not know.</p><h3>The trap of the batch norm</h3><p>A frozen batch norm still changes its running mean in training mode: these are not parameters. To freeze it completely, keep the frozen part in <code>eval()</code> mode.</p><h3>When do you use it?</h3><p>Almost always, when you work with images or text. The question is how much of the network you train:</p><div class=\"scroll\"><table><tr><th>Your data</th><th>What to do</th></tr><tr><td>few images, normal photos</td><td>freeze everything, and train only the last layer</td></tr><tr><td>some thousands of images</td><td>train the last layer first, then the last blocks too (next lesson)</td></tr><tr><td>very different images, for example from a microscope</td><td>train more layers, because the old ones help less</td></tr><tr><td>millions of images and many GPUs</td><td>you can start from zero</td></tr></table></div><p>Look at your subject before you use it. Some projects ask you to build the network yourself.</p>"
 }
 ],
 "solved": [
@@ -1333,7 +1339,7 @@ Object.assign(LESSONS, {
 "replace the first layer",
 "train everything with a big rate"
 ],
-"see": 1,
+"see": 2,
 "why": "Then replace the last layer, and train only this one."
 },
 {
@@ -1343,7 +1349,7 @@ Object.assign(LESSONS, {
 "it already knows the diseases",
 "it has fewer layers"
 ],
-"see": 0,
+"see": 1,
 "why": "You do not need to learn them again."
 },
 {
@@ -1353,7 +1359,7 @@ Object.assign(LESSONS, {
 "as you like",
 "without any normalization"
 ],
-"see": 2,
+"see": 3,
 "why": "Else the network receives numbers that it does not know."
 }
 ]

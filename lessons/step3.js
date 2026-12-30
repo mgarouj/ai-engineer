@@ -765,6 +765,18 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
+"h": "<h3>Why do we need it?</h3><p>To train, you need the slope of the loss for each weight. The simple way is to change one weight a little, run the network again, and look at the loss. With 10,000 weights, you run the network 10,000 times for <strong>one</strong> step of training.</p><p>Backpropagation gives all the slopes in one pass back. It costs about the same as two or three runs of the network. Without it, nobody could train a big network.</p><h3>By hand, with two weights</h3><p>The smallest network: <code>h = w1 × x</code>, then <code>guess = w2 × h</code>. We take x = 2, w1 = 3, w2 = 0.5, and the right answer is 1.</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>forward\n  h     = 3 × 2       = 6\n  guess = 0.5 × 6     = 3\n  loss  = (3 - 1)²    = 4\n\nback, from the end to the start\n  slope for guess = 2 × (3 - 1)          = 4\n  slope for w2    = 4 × h    = 4 × 6     = 24\n  slope for h     = 4 × w2   = 4 × 0.5   = 2\n  slope for w1    = 2 × x    = 2 × 2     = 4</pre></div></div>"
+},
+{
+"h": "<p>Look at the last line. For w1, we used the slope for h, which was already calculated. This is the whole trick: <strong>each layer uses the work of the layer after it</strong>, so nothing is calculated two times.</p><p>Check it with the slow way:</p>"
+},
+{
+"c": "def loss(w1, w2):\n    return (w2 * (w1 * 2) - 1) ** 2\n\nh = 0.00001\nprint(\"w1:\", round((loss(3 + h, 0.5) - loss(3, 0.5)) / h, 2))\nprint(\"w2:\", round((loss(3, 0.5 + h) - loss(3, 0.5)) / h, 2))"
+},
+{
 "h": "<h3>The plan</h3><ol><li><strong>Forward:</strong> compute and keep the output A of each layer.</li><li><strong>Start at the end:</strong> the gradient of the scores is <code>P - Y</code>, divided by n.</li><li><strong>For each layer, from the last to the first:</strong> compute the gradient of W and b, then send the gradient to the layer before.</li><li><strong>Update</strong> all the weights.</li></ol><h3>The three formulas</h3><p>G is the gradient of Z for one layer. A_before is the input of this layer.</p>"
 },
 {
@@ -783,7 +795,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nrng = np.random.default_rng(0)\nA_before, G, W = rng.normal(size=(5, 4)), rng.normal(size=(5, 3)), rng.normal(size=(4, 3))\nprint(\"W \", W.shape, \"gradient\", (A_before.T @ G).shape)\nprint(\"b \", (3,), \"gradient\", G.sum(axis=0).shape)\nprint(\"A \", A_before.shape, \"gradient\", (G @ W.T).shape)"
 },
 {
-"h": "<h3>The most common mistakes</h3><ul><li>You update a W, and then use the <strong>new</strong> W to go back. Compute all the gradients first.</li><li>You forget the slope of the activation.</li><li>You divide by n two times, or not at all.</li></ul>"
+"h": "<h3>The most common mistakes</h3><ul><li>You update a W, and then use the <strong>new</strong> W to go back. Compute all the gradients first.</li><li>You forget the slope of the activation.</li><li>You divide by n two times, or not at all.</li></ul><h3>When do you use it?</h3><ul><li><strong>In your project</strong>, you write it by hand one time, with matrices. After this, you know what happens inside.</li><li><strong>In PyTorch</strong>, it is one line: <code>loss.backward()</code>.</li><li><strong>When a network does not learn</strong>, you think with it. The slope goes back through all the layers and is multiplied each time. If the numbers are small, almost nothing arrives at the first layers.</li></ul>"
 }
 ],
 "solved": [
@@ -821,7 +833,7 @@ Object.assign(LESSONS, {
 "at the first layer",
 "at all the layers at once"
 ],
-"see": 0,
+"see": 2,
 "why": "It starts with <code>P - Y</code>, and goes back to the first layer."
 },
 {
@@ -831,7 +843,7 @@ Object.assign(LESSONS, {
 "<code>G @ W.T</code>",
 "the sum of G"
 ],
-"see": 1,
+"see": 3,
 "why": "The input of the layer times its error."
 },
 {
@@ -841,7 +853,7 @@ Object.assign(LESSONS, {
 "(3, 4)",
 "(1, 3)"
 ],
-"see": 3,
+"see": 5,
 "why": "Always the same shape as W. Use this to check yourself."
 },
 {
@@ -851,7 +863,7 @@ Object.assign(LESSONS, {
 "after each layer, during the way back",
 "before the forward pass"
 ],
-"see": 4,
+"see": 6,
 "why": "Else you go back through the new W, and this is wrong."
 }
 ]
@@ -1871,7 +1883,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The five lines</h3>"
+"h": "<h3>Why these five lines?</h3><p>Each line has a job. The best way to understand it is to see what happens without it:</p><div class=\"scroll\"><table><tr><th>You forget</th><th>What you see</th></tr><tr><td><code>zero_grad()</code></td><td>the old gradients are added to the new ones, and the loss jumps</td></tr><tr><td>the forward pass</td><td>there is no guess, so nothing to measure</td></tr><tr><td>the loss</td><td>the model does not know if it is wrong</td></tr><tr><td><code>backward()</code></td><td>there are no gradients, so nothing moves</td></tr><tr><td><code>step()</code></td><td>the gradients exist, but the weights never change: the loss stays the same</td></tr></table></div><p>The first one surprises everybody. PyTorch <strong>adds</strong> the gradients, it does not replace them:</p>"
+},
+{
+"c": "import torch\n\nw = torch.tensor(3.0, requires_grad=True)\nfor i in range(3):\n    loss = w * 2             # the slope is always 2\n    loss.backward()\n    print(\"gradient:\", w.grad.item())"
+},
+{
+"h": "<p>The right answer is 2 each time. Without <code>zero_grad</code>, you get 2, then 4, then 6.</p><h3>The five lines</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>for X, y in loader:\n    optimizer.zero_grad()          1. forget the old gradients\n    scores = model(X)              2. forward\n    loss = loss_function(scores, y)  3. how wrong?\n    loss.backward()                4. compute the gradients\n    optimizer.step()               5. update the weights</pre></div></div>"
@@ -1883,7 +1901,7 @@ Object.assign(LESSONS, {
 "c": "import torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader, TensorDataset\n\ntorch.manual_seed(0)\nX = torch.randn(400, 2)\ny = (X[:, 0] * X[:, 1] > 0).long()          # the XOR problem, with real numbers\nloader = DataLoader(TensorDataset(X, y), batch_size=32, shuffle=True)\n\nmodel = nn.Sequential(nn.Linear(2, 16), nn.ReLU(), nn.Linear(16, 2))\noptimizer = torch.optim.Adam(model.parameters(), lr=0.01)\nloss_function = nn.CrossEntropyLoss()\n\nfor epoch in range(1, 31):\n    model.train()\n    total = 0\n    for X_batch, y_batch in loader:\n        optimizer.zero_grad()\n        loss = loss_function(model(X_batch), y_batch)\n        loss.backward()\n        optimizer.step()\n        total += loss.item() * len(y_batch)\n    if epoch in (1, 5, 10, 30):\n        print(f\"epoch {epoch:2}: loss {total / len(X):.4f}\")"
 },
 {
-"h": "<h3>train() and eval()</h3><ul><li><code>model.train()</code>: the dropout works. Call it before the training.</li><li><code>model.eval()</code>: the dropout is off. Call it before you measure or predict.</li></ul><p><code>eval()</code> does not turn off the gradients. For this, add <code>with torch.no_grad():</code>. Use both.</p><h3>When it does not learn</h3><ol><li>Try to learn <strong>one</strong> small batch by heart. If the loss does not go near 0, there is a bug.</li><li>Is the first loss near log(number of classes)?</li><li>Is <code>zero_grad</code> there? Is there a softmax in the model that should not be there?</li><li>Try learning rates 10 times bigger and 10 times smaller.</li></ol>"
+"h": "<h3>train() and eval()</h3><ul><li><code>model.train()</code>: the dropout works. Call it before the training.</li><li><code>model.eval()</code>: the dropout is off. Call it before you measure or predict.</li></ul><p><code>eval()</code> does not turn off the gradients. For this, add <code>with torch.no_grad():</code>. Use both.</p><h3>When it does not learn</h3><ol><li>Try to learn <strong>one</strong> small batch by heart. If the loss does not go near 0, there is a bug.</li><li>Is the first loss near log(number of classes)?</li><li>Is <code>zero_grad</code> there? Is there a softmax in the model that should not be there?</li><li>Try learning rates 10 times bigger and 10 times smaller.</li></ol><h3>When do you use it?</h3><p>In every project with PyTorch. For houses, leaves or text, the five lines do not change. Only the data, the model and the loss function change.</p><p>Some libraries hide the loop behind one function. This is comfortable, but when the result is strange, you must know what is inside. So write it by hand first.</p>"
 }
 ],
 "solved": [
@@ -1921,7 +1939,7 @@ Object.assign(LESSONS, {
 "<code>optimizer.zero_grad()</code>",
 "<code>model(X)</code>"
 ],
-"see": 0,
+"see": 1,
 "why": "backward computes the gradients, and step changes the weights."
 },
 {
@@ -1931,7 +1949,7 @@ Object.assign(LESSONS, {
 "it computes the accuracy",
 "it turns the gradients off"
 ],
-"see": 2,
+"see": 3,
 "why": "For the gradients, add <code>torch.no_grad()</code>."
 },
 {
@@ -1941,7 +1959,7 @@ Object.assign(LESSONS, {
 "add 10 layers",
 "train for one day"
 ],
-"see": 3,
+"see": 4,
 "why": "If the loss does not go near 0, there is a bug."
 }
 ]

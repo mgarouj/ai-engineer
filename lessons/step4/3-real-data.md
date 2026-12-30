@@ -435,6 +435,10 @@ os.remove("zz.jsonl")
 
 The first layers find borders, colors and circles. This is useful for almost every image, so you do not need to learn it again. You only train the last layer.
 ### course
+#### Why do we need it?
+To train a big network from zero, you need hundreds of thousands of photos and days of GPU. You have maybe 1000 leaves and one computer.
+
+Think of a person who already speaks French and starts Spanish. This person does not learn again what a verb is. In the same way, a network that knows 1000 kinds of objects already knows borders, colors and circles. It must only learn your new names.
 #### In real life
 People take a network trained on **ImageNet**: more than one million photos, 1000 classes. With `torchvision`, on your computer:
 ```text
@@ -477,6 +481,17 @@ The new layer has `requires_grad = True` by default. So freeze first, then repla
 Use the same size, the same order of the channels and the same normalization as in the first training. For ImageNet: RGB, mean `[0.485, 0.456, 0.406]` and std `[0.229, 0.224, 0.225]`. If you forget this, the network receives numbers that it does not know.
 #### The trap of the batch norm
 A frozen batch norm still changes its running mean in training mode: these are not parameters. To freeze it completely, keep the frozen part in `eval()` mode.
+#### When do you use it?
+Almost always, when you work with images or text. The question is how much of the network you train:
+
+| Your data | What to do |
+|---|---|
+| few images, normal photos | freeze everything, and train only the last layer |
+| some thousands of images | train the last layer first, then the last blocks too (next lesson) |
+| very different images, for example from a microscope | train more layers, because the old ones help less |
+| millions of images and many GPUs | you can start from zero |
+
+Look at your subject before you use it. Some projects ask you to build the network yourself.
 ### solved
 You have only 5 photos per class. Compare: training from zero, and the pretrained network with a new last layer.
 ### plan

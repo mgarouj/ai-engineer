@@ -1168,7 +1168,7 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The formula</h3>"
+"h": "<h3>Why do we need it?</h3><p>You want to know if a student is in a house: yes or no. A line can give 3.7, or −12. What does \"−12\" mean as an answer? Nothing. You want a number that you can read as a chance: 0.95 means \"almost sure\", and 0.5 means \"I do not know\".</p><p>The sigmoid presses every number between 0 and 1, and keeps the order: a bigger z always gives a bigger probability. And its curve is smooth, so gradient descent can use it.</p><h3>The formula</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>sigmoid(z) = 1 / (1 + e^(-z))</pre></div></div>"
@@ -1186,7 +1186,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\nimport matplotlib.pyplot as plt\n\nz = np.linspace(-8, 8, 200)\nplt.plot(z, 1 / (1 + np.exp(-z)))\nplt.axhline(0.5, color=\"gray\", linestyle=\"dashed\")\nplt.xlabel(\"z\")\nplt.ylabel(\"sigmoid(z)\")\nplt.show()"
 },
 {
-"h": "<h3>A technical problem</h3><p><code>np.exp(1000)</code> is too big for the computer: it becomes <code>inf</code>, and NumPy shows a warning. The simplest solution is to keep z between −500 and 500 with <code>np.clip(z, -500, 500)</code>. The result does not change, because at 500 the sigmoid is already 1.</p>"
+"h": "<h3>A technical problem</h3><p><code>np.exp(1000)</code> is too big for the computer: it becomes <code>inf</code>, and NumPy shows a warning. The simplest solution is to keep z between −500 and 500 with <code>np.clip(z, -500, 500)</code>. The result does not change, because at 500 the sigmoid is already 1.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Situation</th><th>Use</th></tr><tr><td>the answer is yes or no</td><td>sigmoid on the output</td></tr><tr><td>several \"yes\" are possible, for example a photo with a cat <strong>and</strong> a dog</td><td>one sigmoid for each label</td></tr><tr><td>only one class from many</td><td>softmax (step 3)</td></tr><tr><td>the layers in the middle of a network</td><td>ReLU (step 3), because the sigmoid is almost flat for big numbers and the learning becomes slow</td></tr></table></div>"
 }
 ],
 "solved": [
@@ -1223,7 +1223,7 @@ Object.assign(LESSONS, {
 "0",
 "1"
 ],
-"see": 1,
+"see": 2,
 "why": "The model does not know: one chance out of two."
 },
 {
@@ -1233,7 +1233,7 @@ Object.assign(LESSONS, {
 "yes, for every positive z",
 "yes, for z = 1"
 ],
-"see": 1,
+"see": 2,
 "why": "In the formula, the model is never 100% sure."
 },
 {
@@ -1243,7 +1243,7 @@ Object.assign(LESSONS, {
 "use another file",
 "change the learning rate to 0"
 ],
-"see": 3,
+"see": 4,
 "why": "The result does not change: at 500, the sigmoid is already 1 for the computer."
 }
 ]
@@ -1256,7 +1256,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>From grades to a probability</h3>"
+"h": "<h3>Why not linear regression?</h3><p>You could write \"no\" as 0 and \"yes\" as 1, and draw a line. But the line does not stop at 1: it can answer 1.8 or −0.4. And one student with a very high grade pulls the whole line, so other students get a wrong answer.</p><p>Logistic regression repairs both problems. The sigmoid keeps the answer between 0 and 1, and a student who is already very far on the right side almost does not change the model.</p><h3>By hand, one time</h3><p>A student has Potions 0.8 and Runes −0.4. The parameters are −1, 2 and 0.5.</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>z = -1  +  2 × 0.8  +  0.5 × (-0.4)\n  = -1  +  1.6      -  0.2\n  = 0.4\n\nsigmoid(0.4) = 0.6     60% &quot;yes&quot;, so the answer is yes</pre></div></div>"
+},
+{
+"h": "<p>The Potions grade pushed to \"yes\" with 1.6. The Runes grade pushed a little to \"no\". The next program does the same calculation.</p><h3>From grades to a probability</h3>"
 },
 {
 "c": "import numpy as np\n\ntheta = np.array([-1.0, 2.0, 0.5])       # start, Potions, Runes\nstudent = np.array([1.0, 0.8, -0.4])     # 1, then the standardized grades\n\nz = theta @ student\np = 1 / (1 + np.exp(-z))\nprint(\"z\", z, \"probability\", round(p, 3))\nprint(\"answer:\", \"yes\" if p >= 0.5 else \"no\")"
@@ -1274,7 +1280,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nx = np.array([-2.0, -1.0, -0.5, 0.5, 1.0, 2.0])\ny = np.array([0, 0, 0, 1, 1, 1])\nX = np.column_stack([np.ones(len(x)), x])\n\ntheta = np.zeros(2)\nfor step in range(1000):\n    p = 1 / (1 + np.exp(-(X @ theta)))\n    theta -= 0.5 * X.T @ (p - y) / len(y)\n\nprint(\"theta\", theta.round(2))\nprint(\"probabilities\", (1 / (1 + np.exp(-(X @ theta)))).round(2))"
 },
 {
-"h": "<h3>Two details</h3><ul><li>y must be 0 or 1. Never text, and never 1 to 4.</li><li>Standardize the features first, as always with gradient descent.</li></ul>"
+"h": "<h3>Two details</h3><ul><li>y must be 0 or 1. Never text, and never 1 to 4.</li><li>Standardize the features first, as always with gradient descent.</li></ul><h3>When do you use it?</h3><ul><li><strong>As the first model</strong> for each yes/no question: will the client leave? is this mail spam? is this payment a fraud? It is fast, and it shows you if the problem is easy.</li><li><strong>When you must explain the answer.</strong> You can show the parameters, and say which feature pushed to \"yes\".</li><li><strong>Not</strong> when the border between the two groups is a complicated curve. Its border is always straight. Then use trees or a neural network.</li></ul>"
 }
 ],
 "solved": [
@@ -1312,7 +1318,7 @@ Object.assign(LESSONS, {
 "a line, then the mean squared error",
 "four lines"
 ],
-"see": 0,
+"see": 2,
 "why": "In spite of its name, it is a classification model."
 },
 {
@@ -1322,7 +1328,7 @@ Object.assign(LESSONS, {
 "this feature means \"yes\"",
 "the training failed"
 ],
-"see": 0,
+"see": 2,
 "why": "Positive pushes to yes, and negative pushes to no."
 },
 {
@@ -1332,7 +1338,7 @@ Object.assign(LESSONS, {
 "everything",
 "the learning rate disappears"
 ],
-"see": 1,
+"see": 3,
 "why": "The form stays <code>X.T @ error / m</code>."
 },
 {
@@ -1342,7 +1348,7 @@ Object.assign(LESSONS, {
 "the names of the houses",
 "1 to 4"
 ],
-"see": 2,
+"see": 4,
 "why": "One model answers only yes or no."
 }
 ]
@@ -2027,7 +2033,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The formulas</h3>"
+"h": "<h3>Why is accuracy not enough?</h3><p>1000 people take a test, and 10 of them are sick. A lazy model says \"not sick\" to everybody:</p>"
+},
+{
+"c": "people, sick = 1000, 10\nright = people - sick              # it is right for all the others\nprint(\"accuracy:\", right / people)\nprint(\"sick people that it found:\", 0, \"of\", sick)"
+},
+{
+"h": "<p>The accuracy is 99%, and the model is useless. It never finds what you look for. Precision and recall look only at the \"yes\", so they show the problem immediately.</p><h3>The formulas</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>precision = TP / (TP + FP)      of all the &quot;yes&quot; that the model said\nrecall    = TP / (TP + FN)      of all the real &quot;yes&quot;</pre></div></div>"
@@ -2042,7 +2054,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nreal = np.array([1, 1, 1, 1, 0, 0, 0, 0])\np = np.array([0.95, 0.8, 0.6, 0.3, 0.7, 0.4, 0.2, 0.1])\nfor limit in (0.25, 0.5, 0.75):\n    yes = p >= limit\n    tp = (yes & (real == 1)).sum()\n    print(f\"limit {limit}: precision {tp / yes.sum():.2f}, recall {tp / 4:.2f}\")"
 },
 {
-"h": "<p>A higher limit gives more precision and less recall.</p><h3>With four houses</h3><p>Compute both for each house. \"Yes\" means \"it is this house\", and \"no\" means one of the three others.</p>"
+"h": "<p>A higher limit gives more precision and less recall.</p><h3>With four houses</h3><p>Compute both for each house. \"Yes\" means \"it is this house\", and \"no\" means one of the three others.</p><h3>Which one do you need?</h3><p>Ask one question: <strong>which mistake costs more?</strong></p><div class=\"scroll\"><table><tr><th>Project</th><th>The worst mistake</th><th>Look at</th></tr><tr><td>find a disease</td><td>to miss a sick person</td><td>recall</td></tr><tr><td>block spam</td><td>to hide an important mail</td><td>precision</td></tr><tr><td>search documents for a RAG</td><td>to miss the page with the answer</td><td>recall first</td></tr><tr><td>an agent that deletes files</td><td>to delete a good file</td><td>precision</td></tr><tr><td>both mistakes are bad</td><td></td><td>F1, the next lesson</td></tr></table></div><p>Never show only one of the two. It is easy to have 100% recall: say \"yes\" to everything. So a good recall means nothing if you do not see the precision next to it.</p>"
 }
 ],
 "solved": [
@@ -2079,7 +2091,7 @@ Object.assign(LESSONS, {
 "how often a \"yes\" is right",
 "how many answers are right"
 ],
-"see": 0,
+"see": 1,
 "why": "The precision looks at the \"yes\" of the model. The recall looks at the real yes."
 },
 {
@@ -2089,7 +2101,7 @@ Object.assign(LESSONS, {
 "0.4",
 "0.6"
 ],
-"see": 0,
+"see": 1,
 "why": "8 / (8 + 2) = 0.8. The recall is 8 / 20 = 0.4."
 },
 {
@@ -2099,7 +2111,7 @@ Object.assign(LESSONS, {
 "less precision, more recall",
 "both go up"
 ],
-"see": 2,
+"see": 3,
 "why": "The model says yes only when it is very sure."
 }
 ]
@@ -2194,13 +2206,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>See the three cases</h3>"
+"h": "<h3>Why is this so important?</h3><p>Think of two students before an exam. The first one learns the answers of the old exams by heart. This student gets 20/20 on the old exams, and 6/20 on the new one. The second one understands the method. This one gets 16/20 on both.</p><p>You want the second student. A model is useful only for data that it has <strong>never seen</strong>: you already know the answers of the training data. So a perfect score on the training data is not good news. It is a reason to check.</p><h3>See the three cases</h3>"
 },
 {
 "c": "import numpy as np\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(3)\nx = np.sort(rng.uniform(-1, 1, 14))\ny = np.sin(3 * x) + rng.normal(0, 0.2, 14)\nline = np.linspace(x.min(), x.max(), 200)\n\nfig, axes = plt.subplots(1, 3, figsize=(12, 3.5))\nfor ax, degree in zip(axes, (1, 3, 12)):\n    ax.scatter(x, y, s=15)\n    ax.plot(line, np.polyval(np.polyfit(x, y, degree), line), color=\"red\")\n    ax.set_ylim(-2, 2)\n    ax.set_title(f\"degree {degree}\")\nplt.show()"
 },
 {
-"h": "<p>Degree 1 is too simple. Degree 3 follows the shape. Degree 12 passes through almost all the points, and does crazy things between them.</p><h3>How to know which one you have</h3><p>Compare the error on the train part and on the validation part.</p><div class=\"scroll\"><table><tr><th>Train</th><th>Validation</th><th>Diagnosis</th></tr><tr><td>bad</td><td>bad</td><td>underfitting</td></tr><tr><td>good</td><td>bad</td><td>overfitting</td></tr><tr><td>good</td><td>good</td><td>keep it</td></tr></table></div><h3>What to do</h3><ul><li><strong>Underfitting:</strong> add better features, use a stronger model, or train longer.</li><li><strong>Overfitting:</strong> get more data, remove features, stop earlier, or use regularization, which is the next lesson.</li></ul>"
+"h": "<p>Degree 1 is too simple. Degree 3 follows the shape. Degree 12 passes through almost all the points, and does crazy things between them.</p><h3>How to know which one you have</h3><p>Compare the error on the train part and on the validation part.</p><div class=\"scroll\"><table><tr><th>Train</th><th>Validation</th><th>Diagnosis</th></tr><tr><td>bad</td><td>bad</td><td>underfitting</td></tr><tr><td>good</td><td>bad</td><td>overfitting</td></tr><tr><td>good</td><td>good</td><td>keep it</td></tr></table></div><h3>What to do</h3><ul><li><strong>Underfitting:</strong> add better features, use a stronger model, or train longer.</li><li><strong>Overfitting:</strong> get more data, remove features, stop earlier, or use regularization, which is the next lesson.</li></ul><h3>Read the numbers</h3><div class=\"scroll\"><table><tr><th>Train</th><th>Validation</th><th>What it means</th><th>What to do first</th></tr><tr><td>60%</td><td>58%</td><td>underfitting: it did not even learn the training data</td><td>a stronger model, better features</td></tr><tr><td>99%</td><td>70%</td><td>overfitting: a big space between the two</td><td>more data, or a simpler model</td></tr><tr><td>88%</td><td>86%</td><td>good: the two are high and near each other</td><td>keep it</td></tr></table></div><h3>When do you check it?</h3><p>After <strong>every</strong> training, in every project. The first thing to look at is the space between the two scores.</p><p>It comes most often when you have few examples and a big model. This is why networks for images need so many photos, and why the next steps give you so many tools against it: early stopping, dropout, data augmentation.</p>"
 }
 ],
 "solved": [
@@ -2237,7 +2249,7 @@ Object.assign(LESSONS, {
 "underfitting",
 "a good model"
 ],
-"see": 1,
+"see": 2,
 "why": "The model learned the noise by heart."
 },
 {
@@ -2247,7 +2259,7 @@ Object.assign(LESSONS, {
 "overfitting",
 "a leak"
 ],
-"see": 1,
+"see": 2,
 "why": "The model is too simple, or it did not train enough."
 },
 {
@@ -2257,7 +2269,7 @@ Object.assign(LESSONS, {
 "a stronger model",
 "a longer training"
 ],
-"see": 2,
+"see": 3,
 "why": "The two others help against underfitting."
 }
 ]

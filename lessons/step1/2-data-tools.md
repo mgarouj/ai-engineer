@@ -624,6 +624,10 @@ assert km_column[2, 0] == 150000, "km_column must contain the km."
 ### overview
 **Vectorized** means: do the operation on the whole array at once, without writing a loop. NumPy runs the loop for you in compiled C code, so it is much faster, and the code is closer to the maths.
 ### course
+#### Why do we need it?
+A model repeats the same small calculation very many times. With 10,000 cars and 1000 rounds of training, you compute 10 million errors. In a Python loop, each number is slow, so you wait minutes. With NumPy, you wait less than one second.
+
+There is a second reason: the code looks like the maths. "The mean of the squared errors" becomes `(error ** 2).mean()`. Less code means fewer bugs.
 #### No loop needed
 ```python
 import numpy as np
@@ -673,6 +677,32 @@ fast = time.perf_counter() - t
 
 print(f"loop {loop:.3f} s, NumPy {fast:.4f} s, {loop / fast:.0f} times faster")
 ```
+#### From a loop to one line
+Take the loop, and ask: "what do I do to **each** value?" Then write it one time, for the whole array.
+```python
+import numpy as np
+
+km = np.array([20000, 60000, 150000])
+
+# with a loop
+result = []
+for x in km:
+    result.append(x / 1000)
+print(result)
+
+# without a loop: the same thing for the whole array
+print(km / 1000)
+```
+#### When do you use it?
+| You want | You write |
+|---|---|
+| to change every value | `km / 1000` |
+| to combine two arrays, position by position | `guess - real` |
+| one number from all the values | `error.mean()` |
+| one number for each column | `table.mean(axis=0)` |
+| to count the values that match a condition | `(km > 100000).sum()` |
+
+Keep a normal loop when each round needs the result of the round before. The rounds of a training are like this: round 2 needs the parameters of round 1. But **inside** the round, there is no loop over the cars.
 ### solved
 Compute the average of the squared errors between guesses and real prices, without a loop.
 ### plan
@@ -752,6 +782,16 @@ assert not any(isinstance(n, (ast.For, ast.While, ast.comprehension)) for n in a
 
 You already used it: `km * 2` stretches the number 2 to the size of `km`.
 ### course
+#### Why do we need it?
+You have a table with 1000 cars and 2 columns, and you want to subtract the mean of each column. The table has the shape (1000, 2), and the means have the shape (2,). Without broadcasting, you must write a loop, or copy the means 1000 times. With it, you write `table - means`.
+```text
+table (3, 2)     means (2,)        what NumPy does
+
+1  10            2  20             1-2  10-20        -1  -10
+2  20      -                  =    2-2  20-20    =    0    0
+3  30                              3-2  30-20         1   10
+```
+The row of means is used again for each row of the table.
 #### The rule
 Write the two shapes one under the other, **aligned on the right**. Each pair must be equal, or one of them must be 1. A missing number counts as 1.
 ```text
@@ -794,6 +834,15 @@ print((guess - real).shape)     # you wanted 3 numbers, you have 9
 print(guess - real)
 ```
 If your error has a strange shape, this is almost always the reason. Print the shapes.
+#### When do you use it?
+You will meet it in almost every project, often without seeing it:
+
+- **Prepare the data:** subtract the mean of each column, and divide by its std.
+- **In a neural network:** `X @ W + b` adds the same row `b` to every example.
+- **With images:** divide each color by its own number. An image (224, 224, 3) works with an array (3,).
+- **With probabilities:** divide each row by its total, so the row adds up to 1.
+
+Before you write the line, ask: "do I want one number per **column**, or one number per **row**?" Per column: the shape (columns,) works directly. Per row: you need the shape (rows, 1).
 ### solved
 Center a table: subtract from each column its own average, so every column then has an average of 0.
 ### plan
@@ -859,6 +908,10 @@ A **DataFrame** is a table with names on its columns, like a spreadsheet in Pyth
 
 NumPy is for maths. Pandas is for real data with names and holes.
 ### course
+#### Why do we need it?
+In NumPy, a column is a number: `cars[:, 1]`. After a week, you do not remember what column 1 is. In pandas you write `df["price"]`, and everybody understands.
+
+Also, a NumPy array wants the same type everywhere. A real file has names, dates, numbers and empty places in the same table. Pandas accepts all of them.
 #### Load and look
 Do this first with every new dataset.
 ```python
@@ -903,6 +956,25 @@ df = pd.read_csv("cars.csv")
 km = df["km"].to_numpy(dtype=float)
 print(type(km), km.shape)
 ```
+#### One answer for each group
+Many questions look like "what is the mean price **for each** city?". This is `groupby`: make groups, take a column, calculate one number per group.
+```python
+import pandas as pd
+
+df = pd.DataFrame({"city": ["Rabat", "Fes", "Rabat", "Fes", "Rabat"],
+                   "price": [900, 500, 1100, 700, 1000]})
+print(df.groupby("city")["price"].mean())
+print(df["city"].value_counts())       # how many rows per city
+```
+#### When do you use pandas, and when NumPy?
+| What you do | Tool |
+|---|---|
+| read a CSV, look at it, find the holes | pandas |
+| filter, sort, make groups | pandas |
+| calculate with matrices, train a model by hand | NumPy |
+| give the data to a model | go from pandas to NumPy with `to_numpy()` |
+
+So the normal road is: file → pandas → clean → NumPy → model.
 ### solved
 In `cars.csv`, what is the average price of the cars with more than 100000 km?
 ### plan

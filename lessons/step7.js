@@ -88,13 +88,19 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The model never does the action</h3><p>The model only writes <strong>text</strong>: the name of a tool and its arguments (you did it in Call Me Maybe). <strong>Your code</strong> executes it. So your code can also refuse it.</p>"
+"h": "<h3>Why do we need a loop?</h3><p>With one call, the model answers from what it has in the prompt. For \"What is the capital of Spain?\", this is enough. But take \"Fix the test that fails\". The model must first see <strong>which</strong> test fails, then read the file, then change it, then run the test again. It cannot know the second action before it sees the result of the first one.</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>round 1   the model asks: run the tests          -&gt; 1 failed: test_total in cart.py\nround 2   the model asks: read cart.py           -&gt; the code\nround 3   the model asks: write the new cart.py  -&gt; done\nround 4   the model asks: run the tests          -&gt; all passed\nround 5   the model gives the final answer</pre></div></div>"
+},
+{
+"h": "<p>Nobody wrote this list before. The model chose each action after it saw the last result. This is the difference between an agent and a normal program.</p><h3>The model never does the action</h3><p>The model only writes <strong>text</strong>: the name of a tool and its arguments (you did it in Call Me Maybe). <strong>Your code</strong> executes it. So your code can also refuse it.</p>"
 },
 {
 "c": "from fake_llm import Script\n\ntools = {\"list_files\": lambda: \"main.py  test.py\", \"read_file\": lambda name: \"print('hi')\"}\n\ndef agent(task, model, max_steps=10):\n    messages = [{\"role\": \"user\", \"content\": task}]\n    for step in range(max_steps):\n        reply = model(messages)\n        messages.append({\"role\": \"assistant\", \"content\": reply})\n        if \"answer\" in reply:\n            return reply[\"answer\"]\n        result = tools[reply[\"tool\"]](**reply[\"args\"])\n        print(f\"step {step + 1}: {reply['tool']}({reply['args']}) -> {result}\")\n        messages.append({\"role\": \"tool\", \"content\": result})\n    return \"stopped: too many steps\"\n\nmodel = Script(\n    {\"tool\": \"list_files\", \"args\": {}},\n    {\"tool\": \"read_file\", \"args\": {\"name\": \"main.py\"}},\n    {\"answer\": \"main.py prints 'hi'.\"},\n)\nprint(agent(\"What does the program do?\", model))\nprint(\"the third call received\", len(model.seen[2]), \"messages\")"
 },
 {
-"h": "<h3>The history is the memory</h3><p>A language model remembers nothing between two calls. Everything that it must know is in <code>messages</code>. So the messages grow with each step, and each call costs more.</p><h3>With a real model</h3><p>Models that know tools receive the list of tools with their schemas, and return the calls in a separate field (<code>tool_calls</code>), with an <strong>id</strong>. The result must have the same id. One reply can contain <strong>several</strong> calls: run them all, and give a result for each one.</p><h3>If a tool fails</h3><p>Do not stop the program. Give the error to the model as a normal result: <code>Error: no file main.txt</code>. Often it reads the error, and corrects its next call.</p>"
+"h": "<h3>The history is the memory</h3><p>A language model remembers nothing between two calls. Everything that it must know is in <code>messages</code>. So the messages grow with each step, and each call costs more.</p><h3>With a real model</h3><p>Models that know tools receive the list of tools with their schemas, and return the calls in a separate field (<code>tool_calls</code>), with an <strong>id</strong>. The result must have the same id. One reply can contain <strong>several</strong> calls: run them all, and give a result for each one.</p><h3>If a tool fails</h3><p>Do not stop the program. Give the error to the model as a normal result: <code>Error: no file main.txt</code>. Often it reads the error, and corrects its next call.</p><h3>When do you use an agent?</h3><div class=\"scroll\"><table><tr><th>The task</th><th>Use</th></tr><tr><td>one question, one answer: translate, summarize</td><td>one call, no loop</td></tr><tr><td>you know the steps, and they are always the same</td><td>a normal program that calls the model (a workflow)</td></tr><tr><td>the number of steps depends on what it finds: repair code, search in many files</td><td>an agent</td></tr></table></div><p>Take the simplest one that works. Each round needs money and time, and each round can go wrong. If one step is right 95% of the time, 10 steps in a row are all right only about 60% of the time (0.95 multiplied 10 times).</p>"
 }
 ],
 "solved": [
@@ -143,7 +149,7 @@ Object.assign(LESSONS, {
 "the model",
 "the server of the model"
 ],
-"see": 0,
+"see": 1,
 "why": "The model only writes text. So your code can also refuse."
 },
 {
@@ -153,7 +159,7 @@ Object.assign(LESSONS, {
 "the tools become slower",
 "the price goes up at night"
 ],
-"see": 1,
+"see": 2,
 "why": "The model remembers nothing between two calls."
 },
 {
@@ -163,7 +169,7 @@ Object.assign(LESSONS, {
 "stop the program",
 "hide the error"
 ],
-"see": 3,
+"see": 4,
 "why": "Often the model reads it, and corrects its next call."
 }
 ]

@@ -695,7 +695,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Three measures</h3>"
+"h": "<h3>Why do we need it?</h3><p>You have the embedding of a question, and the embeddings of 10,000 texts. Which text is about the same thing? You must compare lists of numbers, and get one score for each text.</p><p>Why the direction, and not the length? The direction says <strong>what</strong> the text is about. The length can change for other reasons, for example because the text is long. A short and a long text about shipping must both be near a question about shipping.</p><h3>By hand, one time</h3><p>Take a = [3, 4] and b = [4, 3].</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>dot product     3×4 + 4×3          = 24\nlength of a     √(3×3 + 4×4) = √25 = 5\nlength of b     √(4×4 + 3×3) = √25 = 5\n\ncosine          24 / (5 × 5)       = 0.96</pre></div></div>"
+},
+{
+"h": "<p>0.96 is near 1, so the two arrows have almost the same direction. If b is 10 times longer, [40, 30], the dot product is 240 and the length is 50. The cosine is still 0.96.</p><h3>Three measures</h3>"
 },
 {
 "c": "import numpy as np\n\nq = np.array([1.0, 1.0])\ntexts = {\"short, same subject\": np.array([2.0, 2.0]), \"long, same subject\": np.array([9.0, 9.0]), \"other subject\": np.array([2.0, 0.1])}\nprint(f\"{'':22} dot  cosine  distance\")\nfor name, v in texts.items():\n    cosine = q @ v / (np.linalg.norm(q) * np.linalg.norm(v))\n    print(f\"{name:22} {q @ v:4.1f}  {cosine:5.2f}  {np.linalg.norm(q - v):6.2f}\")"
@@ -707,7 +713,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nrng = np.random.default_rng(0)\ntable = rng.normal(size=(20000, 384)).astype(np.float32)\ntable /= np.linalg.norm(table, axis=1, keepdims=True)\nq = table[77] + 0.02 * rng.normal(size=384)\nq /= np.linalg.norm(q)\n\nscores = table @ q                                       # all the cosines at once\nbest = np.argpartition(-scores, 5)[:5]                   # the 5 best, not sorted\nbest = best[np.argsort(-scores[best])]                   # now sorted\nprint(best, scores[best].round(2))"
 },
 {
-"h": "<p><code>argpartition</code> finds the k best without sorting 20,000 numbers.</p><h3>What is a good score?</h3><p>There is no general limit. With some models, two unrelated texts have 0.7, with others 0.1. Compare the scores <strong>between them</strong>, and choose a limit by looking at your own examples.</p>"
+"h": "<p><code>argpartition</code> finds the k best without sorting 20,000 numbers.</p><h3>What is a good score?</h3><p>There is no general limit. With some models, two unrelated texts have 0.7, with others 0.1. Compare the scores <strong>between them</strong>, and choose a limit by looking at your own examples.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Use it</th><th>Do not use it</th></tr><tr><td>to find the texts that answer a question</td><td>when the size matters: for a price or a distance in km, 10 and 1000 have the same direction</td></tr><tr><td>to find two questions that say the same thing</td><td>to know if a text is <strong>true</strong>: near means \"same subject\", not \"right\"</td></tr><tr><td>to recommend a product that looks like another one</td><td>to compare vectors from two different models: their numbers have no relation</td></tr></table></div><p>The second line on the right is important. \"Shipping is free\" and \"Shipping is not free\" are very near. The cosine does not see the contradiction.</p>"
 }
 ],
 "solved": [
@@ -745,7 +751,7 @@ Object.assign(LESSONS, {
 "their lengths",
 "the number of words"
 ],
-"see": 0,
+"see": 2,
 "why": "1 is the same direction, and 0 is no relation."
 },
 {
@@ -755,7 +761,7 @@ Object.assign(LESSONS, {
 "the sum of the vector",
 "sorting the vector"
 ],
-"see": 1,
+"see": 3,
 "why": "Divide by the length one time, when you save."
 },
 {
@@ -765,7 +771,7 @@ Object.assign(LESSONS, {
 "yes, always",
 "no, never"
 ],
-"see": 2,
+"see": 4,
 "why": "Compare the scores between them, and look at your own examples."
 }
 ]
@@ -773,7 +779,7 @@ Object.assign(LESSONS, {
 "RAG against the machine::Semantic search::Approximate nearest neighbours (HNSW)": {
 "overview": [
 {
-"h": "<p>To compare a question with 10 million vectors one by one is slow. An <strong>approximate</strong> search looks at only some hundreds of them, and finds *almost* always the best ones.</p><p>The most used method is <strong>HNSW</strong>: a graph where each vector is linked to its neighbours. You walk from friend to friend, always nearer.</p>"
+"h": "<p>To compare a question with 10 million vectors one by one is slow. An <strong>approximate</strong> search looks at only some hundreds of them, and finds <em>almost</em> always the best ones.</p><p>The most used method is <strong>HNSW</strong>: a graph where each vector is linked to its neighbours. You walk from friend to friend, always nearer.</p>"
 }
 ],
 "course": [
@@ -1121,7 +1127,7 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Why is it more precise?</h3><ul><li><strong>Embeddings (bi-encoder):</strong> the text becomes a vector *before* the question is known. The vector must be good for all the possible questions.</li><li><strong>Reranker (cross-encoder):</strong> the model reads the question <strong>and</strong> the text together, word by word. It can see that \"after 14:00\" is not \"before 14:00\". But it must run one time for each pair, so it cannot read a million texts.</li></ul>"
+"h": "<h3>Why is it more precise?</h3><ul><li><strong>Embeddings (bi-encoder):</strong> the text becomes a vector <em>before</em> the question is known. The vector must be good for all the possible questions.</li><li><strong>Reranker (cross-encoder):</strong> the model reads the question <strong>and</strong> the text together, word by word. It can see that \"after 14:00\" is not \"before 14:00\". But it must run one time for each pair, so it cannot read a million texts.</li></ul>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>from sentence_transformers import CrossEncoder\n\nmodel = CrossEncoder(&quot;cross-encoder/ms-marco-MiniLM-L6-v2&quot;)\nscores = model.predict([(question, text) for text in candidates])</pre></div></div>"

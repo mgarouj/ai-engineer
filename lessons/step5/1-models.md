@@ -137,6 +137,25 @@ A token number has no meaning: token 200 is not "bigger" than token 100. So the 
 
 The numbers are weights. Training puts tokens that are used in the same way near each other.
 ### course
+#### Why do we need it?
+A network can only multiply and add numbers. So a word must become numbers. The simple idea is one number per word: cat = 1, dog = 2, car = 3. But then the model believes that dog is between cat and car, and that car is 3 times cat. This is false.
+
+With **several** numbers per word, each number can describe one thing. Here is an invented table that you can read. In a real model, nobody chooses the numbers:
+
+| Word | animal | in the house | machine |
+|---|---|---|---|
+| cat | 0.9 | 0.8 | 0.0 |
+| dog | 0.9 | 0.7 | 0.0 |
+| car | 0.0 | 0.1 | 0.9 |
+
+```python
+import numpy as np
+
+cat, dog, car = np.array([0.9, 0.8, 0.0]), np.array([0.9, 0.7, 0.0]), np.array([0.0, 0.1, 0.9])
+print("cat and dog:", (cat @ dog).round(2))
+print("cat and car:", (cat @ car).round(2))
+```
+Now "cat" is near "dog" and far from "car". The computer can **calculate** with the meaning.
 #### A table with one line per token
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -172,6 +191,13 @@ Nobody told the model that these words are related. It saw them in the same plac
 This model is tiny and saw few sentences. So not every neighbour makes sense.
 #### Famous example, and its limit
 In big models, directions can have a meaning: *king − man + woman* arrives near *queen*. It works for some words, not for all.
+#### When do you use it?
+- **Inside each language model:** it is the first layer. Each token becomes a line of numbers.
+- **To search by meaning:** the question "how do I send it back?" finds a page about "returns", without a common word. You build this in step 6.
+- **To recommend:** films, products or songs with near embeddings are for the same people.
+- **To make groups:** put 10,000 messages of clients in groups by subject.
+
+Not only words have embeddings. A sentence, an image, a user or a product can have one too.
 ### solved
 Four words have embeddings with 2 numbers. Which word is the nearest to "cat"?
 ```text
@@ -431,6 +457,27 @@ plt.tight_layout()
 plt.show()
 ```
 The top right is black. A language model must guess the next token, so it is not allowed to look at the future. This is the **causal mask**: before the softmax, the scores of the future become −∞, and their weight becomes 0.
+#### By hand, for one word
+Take the word *bank* in "money bank", with the numbers of the first program: money = [2, 0] and bank = [1, 1].
+```text
+1. scores     bank · money = 1×2 + 1×0 = 2
+              bank · bank  = 1×1 + 1×1 = 2
+
+2. weights    the scores are equal, so 0.5 and 0.5
+
+3. mix        0.5 × [2, 0] + 0.5 × [1, 1] = [1.5, 0.5]
+```
+Before, *bank* was [1, 1]: half finance, half nature. Now it is [1.5, 0.5]: much more finance. The word *money* gave its meaning to *bank*. With *river* in its place, the result goes in the other direction.
+#### What was there before?
+Older networks read a text word by word, and kept everything in one small memory. At the end of a long text, the start was almost lost. And they had to wait for word 1 before they could read word 2.
+
+With attention, word 500 can look **directly** at word 3. And all the words are calculated at the same time, which is perfect for a GPU. This is why the models became so big and so good after 2017.
+#### When do you need this knowledge?
+You will almost never write attention in your work. But it explains many things that you will see:
+
+- **Long prompts are slow and expensive:** each token looks at all the tokens before it.
+- **The order and the words of your prompt matter:** the model can use only what is there to look at.
+- **The model can miss a line** in a very long text: its attention is divided between too many tokens.
 ### solved
 Three tokens give the scores 2, 1 and 0. The third token is in the future. What are the weights with the mask?
 ### plan
@@ -513,6 +560,23 @@ In the last lesson, one vector had three jobs. A real model makes three vectors 
 - **key (K):** what do I offer?
 - **value (V):** what do I give, if somebody looks at me?
 ### course
+#### Why three vectors, and not one?
+With one vector for each word, the score of the pair (it, cat) is the same as the score of (cat, it). A dot product does not have a direction. But in a sentence, *it* needs *cat* very much, and *cat* does not need *it*.
+
+With a query and a key, the two scores can be different:
+```python
+import numpy as np
+
+x = np.array([[1.0, 0.0], [1.0, 2.0]])          # cat, it
+print("one vector:\n", x @ x.T)                 # the same number in the two corners
+
+q = np.array([[0.0, 1.0], [3.0, 0.0]])          # what each word looks for
+k = np.array([[2.0, 0.0], [0.0, 1.0]])          # what each word offers
+print("query and key:\n", q @ k.T)
+```
+In the second table, the line of *it* gives 6 to *cat*. In the other direction, the line of *cat* gives only 1 to *it*. Each word now has its own question.
+
+The **value** is the third job: what is good to **find** a word is not always what is good to **give**.
 #### Think of a library
 You arrive with a question (the query). Each book has a label on its back (the key). You compare your question with the labels. Then you read the pages (the value) of the best books. The label is not the content.
 #### Three tables of weights
@@ -549,6 +613,11 @@ for d in (4, 64, 1024):
 ```
 #### Price
 For n tokens there are n × n scores. A text that is 2 times longer costs 4 times more. This is why long texts are expensive.
+#### When do you need it?
+- **To read the code of a model.** You will see `q_proj`, `k_proj` and `v_proj` in almost every language model. Now you know what they are.
+- **To understand LoRA** (later in this step): it often changes only the tables of Q and V.
+- **To understand the speed of a chat.** The program keeps the K and V of the old tokens, and does not calculate them again. This is the "KV cache". It makes the answers fast, and it needs a lot of GPU memory.
+- **In interviews:** "explain query, key and value" is a very common question. Answer with the example of the library.
 ### solved
 One query and three pairs (key, value), with d = 4. Calculate the result.
 ```text

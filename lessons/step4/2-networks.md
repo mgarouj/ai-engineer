@@ -58,6 +58,27 @@ print(layer(x).shape)
 print("weights:", layer.weight.shape, "bias:", layer.bias.shape)
 ```
 The result has 8 channels, one for each filter. It has 30 × 30 pixels and not 32 × 32, because the filter cannot go out of the image. The next lesson explains this.
+#### See it move
+A filter works in the same way on a simple row of numbers. This one calculates "right minus left", with only 2 weights:
+```python
+import numpy as np
+
+row = np.array([0, 0, 5, 5, 0])
+kernel = np.array([-1, 1])
+for i in range(len(row) - 1):
+    zone = row[i:i + 2]
+    print("place", i, zone, "->", (zone * kernel).sum())
+```
+The result is 0 where nothing changes, 5 where the light starts, and −5 where it stops. The same two weights worked at every place.
+#### When do you use it?
+| Data | Convolution? | Why |
+|---|---|---|
+| photos, medical images, video | yes | near pixels belong together, and the object can be anywhere |
+| sound | yes | the same sound can come at each moment |
+| a table with age, price, km | no | the order of the columns means nothing, so "near" has no sense |
+| text | rarely today | attention does it better (step 5) |
+
+The rule: use it when **neighbours matter**, and when the same pattern can appear in different places.
 ### solved
 Calculate by hand the convolution of this image with this filter. Then check with code.
 ```text

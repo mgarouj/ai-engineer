@@ -127,6 +127,16 @@ Each agent is a loop:
 3. Your code runs the tool, and adds the result to the history.
 4. Go back to 1.
 ### course
+#### Why do we need a loop?
+With one call, the model answers from what it has in the prompt. For "What is the capital of Spain?", this is enough. But take "Fix the test that fails". The model must first see **which** test fails, then read the file, then change it, then run the test again. It cannot know the second action before it sees the result of the first one.
+```text
+round 1   the model asks: run the tests          -> 1 failed: test_total in cart.py
+round 2   the model asks: read cart.py           -> the code
+round 3   the model asks: write the new cart.py  -> done
+round 4   the model asks: run the tests          -> all passed
+round 5   the model gives the final answer
+```
+Nobody wrote this list before. The model chose each action after it saw the last result. This is the difference between an agent and a normal program.
 #### The model never does the action
 The model only writes **text**: the name of a tool and its arguments (you did it in Call Me Maybe). **Your code** executes it. So your code can also refuse it.
 ```python
@@ -160,6 +170,14 @@ A language model remembers nothing between two calls. Everything that it must kn
 Models that know tools receive the list of tools with their schemas, and return the calls in a separate field (`tool_calls`), with an **id**. The result must have the same id. One reply can contain **several** calls: run them all, and give a result for each one.
 #### If a tool fails
 Do not stop the program. Give the error to the model as a normal result: `Error: no file main.txt`. Often it reads the error, and corrects its next call.
+#### When do you use an agent?
+| The task | Use |
+|---|---|
+| one question, one answer: translate, summarize | one call, no loop |
+| you know the steps, and they are always the same | a normal program that calls the model (a workflow) |
+| the number of steps depends on what it finds: repair code, search in many files | an agent |
+
+Take the simplest one that works. Each round needs money and time, and each round can go wrong. If one step is right 95% of the time, 10 steps in a row are all right only about 60% of the time (0.95 multiplied 10 times).
 ### solved
 The task has 500 tokens. Each reply has 100 tokens, and each result 400. How many tokens does the model read in total, in 5 calls?
 ### plan

@@ -91,7 +91,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A table with one line per token</h3>"
+"h": "<h3>Why do we need it?</h3><p>A network can only multiply and add numbers. So a word must become numbers. The simple idea is one number per word: cat = 1, dog = 2, car = 3. But then the model believes that dog is between cat and car, and that car is 3 times cat. This is false.</p><p>With <strong>several</strong> numbers per word, each number can describe one thing. Here is an invented table that you can read. In a real model, nobody chooses the numbers:</p><div class=\"scroll\"><table><tr><th>Word</th><th>animal</th><th>in the house</th><th>machine</th></tr><tr><td>cat</td><td>0.9</td><td>0.8</td><td>0.0</td></tr><tr><td>dog</td><td>0.9</td><td>0.7</td><td>0.0</td></tr><tr><td>car</td><td>0.0</td><td>0.1</td><td>0.9</td></tr></table></div>"
+},
+{
+"c": "import numpy as np\n\ncat, dog, car = np.array([0.9, 0.8, 0.0]), np.array([0.9, 0.7, 0.0]), np.array([0.0, 0.1, 0.9])\nprint(\"cat and dog:\", (cat @ dog).round(2))\nprint(\"cat and car:\", (cat @ car).round(2))"
+},
+{
+"h": "<p>Now \"cat\" is near \"dog\" and far from \"car\". The computer can <strong>calculate</strong> with the meaning.</p><h3>A table with one line per token</h3>"
 },
 {
 "c": "from transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\ntable = model.get_input_embeddings().weight\nprint(table.shape)          # tokens, numbers per token\n\nids = tokenizer.encode(\"Hello world\")\nprint(ids)\nprint(table[ids].shape)     # one line for each token"
@@ -103,7 +109,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\ntable = AutoModelForCausalLM.from_pretrained(\"tiny\").get_input_embeddings().weight.numpy()\ntable = table / np.linalg.norm(table, axis=1, keepdims=True)    # now a dot product is a cosine\n\nfor word in [\"awful\", \"lovely\", \" 7\", \"add_numbers\"]:\n    i = tokenizer.encode(word)[0]\n    near = np.argsort(-(table @ table[i]))[1:6]\n    print(repr(word), \"is near\", tokenizer.convert_ids_to_tokens(near))"
 },
 {
-"h": "<p>Nobody told the model that these words are related. It saw them in the same places of the sentences, so their lines moved to the same zone. Look at \"awful\": some of its neighbours are happy words! They are used in the same places, even if the meaning is the opposite.</p><p>This model is tiny and saw few sentences. So not every neighbour makes sense.</p><h3>Famous example, and its limit</h3><p>In big models, directions can have a meaning: *king − man + woman* arrives near *queen*. It works for some words, not for all.</p>"
+"h": "<p>Nobody told the model that these words are related. It saw them in the same places of the sentences, so their lines moved to the same zone. Look at \"awful\": some of its neighbours are happy words! They are used in the same places, even if the meaning is the opposite.</p><p>This model is tiny and saw few sentences. So not every neighbour makes sense.</p><h3>Famous example, and its limit</h3><p>In big models, directions can have a meaning: <em>king − man + woman</em> arrives near <em>queen</em>. It works for some words, not for all.</p><h3>When do you use it?</h3><ul><li><strong>Inside each language model:</strong> it is the first layer. Each token becomes a line of numbers.</li><li><strong>To search by meaning:</strong> the question \"how do I send it back?\" finds a page about \"returns\", without a common word. You build this in step 6.</li><li><strong>To recommend:</strong> films, products or songs with near embeddings are for the same people.</li><li><strong>To make groups:</strong> put 10,000 messages of clients in groups by subject.</li></ul><p>Not only words have embeddings. A sentence, an image, a user or a product can have one too.</p>"
 }
 ],
 "solved": [
@@ -144,7 +150,7 @@ Object.assign(LESSONS, {
 "it computes the mean of its letters",
 "it asks the tokenizer"
 ],
-"see": 0,
+"see": 1,
 "why": "There is no calculation. The numbers of the table are weights."
 },
 {
@@ -154,7 +160,7 @@ Object.assign(LESSONS, {
 "they have the same number of letters",
 "they are opposites, always"
 ],
-"see": 1,
+"see": 2,
 "why": "Near means \"used in the same places\"."
 },
 {
@@ -164,7 +170,7 @@ Object.assign(LESSONS, {
 "the table is broken",
 "they have the same meaning"
 ],
-"see": 1,
+"see": 2,
 "why": "Even opposite words can be near each other."
 }
 ]
@@ -260,19 +266,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Why?</h3><p>\"The cat did not eat because <strong>it</strong> was sick.\" To understand *it*, look at *cat*. In \"I need the money from the <strong>bank</strong>\", the word *money* tells you that it is not the side of a river.</p><p>An embedding is the same in each sentence. After attention, it depends on the sentence.</p><h3>Three steps</h3><ol><li><strong>Score:</strong> compare the token with each token (dot product).</li><li><strong>Softmax:</strong> change the scores into weights with a sum of 1.</li><li><strong>Mix:</strong> add the vectors, each one multiplied by its weight.</li></ol>"
+"h": "<h3>Why?</h3><p>\"The cat did not eat because <strong>it</strong> was sick.\" To understand <em>it</em>, look at <em>cat</em>. In \"I need the money from the <strong>bank</strong>\", the word <em>money</em> tells you that it is not the side of a river.</p><p>An embedding is the same in each sentence. After attention, it depends on the sentence.</p><h3>Three steps</h3><ol><li><strong>Score:</strong> compare the token with each token (dot product).</li><li><strong>Softmax:</strong> change the scores into weights with a sum of 1.</li><li><strong>Mix:</strong> add the vectors, each one multiplied by its weight.</li></ol>"
 },
 {
 "c": "import numpy as np\n\nwords = [\"money\", \"bank\", \"river\"]\nx = np.array([[2.0, 0.0], [1.0, 1.0], [0.0, 2.0]])      # invented: first number = finance, second = nature\n\ndef softmax(z):\n    e = np.exp(z - z.max(axis=-1, keepdims=True))\n    return e / e.sum(axis=-1, keepdims=True)\n\nsentence = x[:2]                      # \"money bank\"\nscores = sentence @ sentence.T\nweights = softmax(scores)\nprint(weights.round(2))\nprint(\"bank before:\", x[1], \" after:\", (weights @ sentence)[1].round(2))"
 },
 {
-"h": "<p>In \"money bank\", the vector of *bank* moves in the direction of finance.</p><h3>A real map</h3><p>Each line is a token, and shows where it looks:</p>"
+"h": "<p>In \"money bank\", the vector of <em>bank</em> moves in the direction of finance.</p><h3>A real map</h3><p>Each line is a token, and shows where it looks:</p>"
 },
 {
 "c": "import matplotlib.pyplot as plt\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\nids = tokenizer(\"The capital of France is Paris.\", return_tensors=\"pt\").input_ids\nnames = tokenizer.convert_ids_to_tokens(ids[0].tolist())\nmaps = model(ids, output_attentions=True).attentions      # one per layer: (1, heads, tokens, tokens)\n\nfigure, axes = plt.subplots(1, 4, figsize=(14, 3.8))\nfor layer, ax in enumerate(axes):\n    ax.imshow(maps[layer][0].mean(0).numpy(), cmap=\"magma\")\n    ax.set_title(f\"layer {layer + 1}\")\n    ax.set_xticks(range(len(names)), names, rotation=90)\n    ax.set_yticks(range(len(names)), names)\nplt.tight_layout()\nplt.show()"
 },
 {
-"h": "<p>The top right is black. A language model must guess the next token, so it is not allowed to look at the future. This is the <strong>causal mask</strong>: before the softmax, the scores of the future become −∞, and their weight becomes 0.</p>"
+"h": "<p>The top right is black. A language model must guess the next token, so it is not allowed to look at the future. This is the <strong>causal mask</strong>: before the softmax, the scores of the future become −∞, and their weight becomes 0.</p><h3>By hand, for one word</h3><p>Take the word <em>bank</em> in \"money bank\", with the numbers of the first program: money = [2, 0] and bank = [1, 1].</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>1. scores     bank · money = 1×2 + 1×0 = 2\n              bank · bank  = 1×1 + 1×1 = 2\n\n2. weights    the scores are equal, so 0.5 and 0.5\n\n3. mix        0.5 × [2, 0] + 0.5 × [1, 1] = [1.5, 0.5]</pre></div></div>"
+},
+{
+"h": "<p>Before, <em>bank</em> was [1, 1]: half finance, half nature. Now it is [1.5, 0.5]: much more finance. The word <em>money</em> gave its meaning to <em>bank</em>. With <em>river</em> in its place, the result goes in the other direction.</p><h3>What was there before?</h3><p>Older networks read a text word by word, and kept everything in one small memory. At the end of a long text, the start was almost lost. And they had to wait for word 1 before they could read word 2.</p><p>With attention, word 500 can look <strong>directly</strong> at word 3. And all the words are calculated at the same time, which is perfect for a GPU. This is why the models became so big and so good after 2017.</p><h3>When do you need this knowledge?</h3><p>You will almost never write attention in your work. But it explains many things that you will see:</p><ul><li><strong>Long prompts are slow and expensive:</strong> each token looks at all the tokens before it.</li><li><strong>The order and the words of your prompt matter:</strong> the model can use only what is there to look at.</li><li><strong>The model can miss a line</strong> in a very long text: its attention is divided between too many tokens.</li></ul>"
 }
 ],
 "solved": [
@@ -282,7 +294,7 @@ Object.assign(LESSONS, {
 ],
 "plan": [
 {
-"h": "<ol><li><strong>Mask first:</strong> 2, 1, −∞.</li><li><strong>Exponential:</strong> e² = 7.389, e¹ = 2.718, e^(−∞) = 0.</li><li><strong>Divide by the sum,</strong> 10.107: 0.731, 0.269, 0.</li><li><strong>Check:</strong> the sum is 1, and the future has exactly 0. If you put 0 *after* the softmax, the sum would not be 1.</li></ol>"
+"h": "<ol><li><strong>Mask first:</strong> 2, 1, −∞.</li><li><strong>Exponential:</strong> e² = 7.389, e¹ = 2.718, e^(−∞) = 0.</li><li><strong>Divide by the sum,</strong> 10.107: 0.731, 0.269, 0.</li><li><strong>Check:</strong> the sum is 1, and the future has exactly 0. If you put 0 <em>after</em> the softmax, the sum would not be 1.</li></ol>"
 }
 ],
 "solution": [
@@ -343,7 +355,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Think of a library</h3><p>You arrive with a question (the query). Each book has a label on its back (the key). You compare your question with the labels. Then you read the pages (the value) of the best books. The label is not the content.</p><h3>Three tables of weights</h3><p>Three linear layers make Q, K and V from the same x. Training finds their numbers. Then:</p><p><code>attention = softmax(Q Kᵀ / √d) V</code></p>"
+"h": "<h3>Why three vectors, and not one?</h3><p>With one vector for each word, the score of the pair (it, cat) is the same as the score of (cat, it). A dot product does not have a direction. But in a sentence, <em>it</em> needs <em>cat</em> very much, and <em>cat</em> does not need <em>it</em>.</p><p>With a query and a key, the two scores can be different:</p>"
+},
+{
+"c": "import numpy as np\n\nx = np.array([[1.0, 0.0], [1.0, 2.0]])          # cat, it\nprint(\"one vector:\\n\", x @ x.T)                 # the same number in the two corners\n\nq = np.array([[0.0, 1.0], [3.0, 0.0]])          # what each word looks for\nk = np.array([[2.0, 0.0], [0.0, 1.0]])          # what each word offers\nprint(\"query and key:\\n\", q @ k.T)"
+},
+{
+"h": "<p>In the second table, the line of <em>it</em> gives 6 to <em>cat</em>. In the other direction, the line of <em>cat</em> gives only 1 to <em>it</em>. Each word now has its own question.</p><p>The <strong>value</strong> is the third job: what is good to <strong>find</strong> a word is not always what is good to <strong>give</strong>.</p><h3>Think of a library</h3><p>You arrive with a question (the query). Each book has a label on its back (the key). You compare your question with the labels. Then you read the pages (the value) of the best books. The label is not the content.</p><h3>Three tables of weights</h3><p>Three linear layers make Q, K and V from the same x. Training finds their numbers. Then:</p><p><code>attention = softmax(Q Kᵀ / √d) V</code></p>"
 },
 {
 "c": "import torch\nimport torch.nn.functional as F\nfrom torch import nn\n\ntorch.manual_seed(0)\nx = torch.randn(5, 16)                       # 5 tokens, 16 numbers each\nto_q, to_k, to_v = (nn.Linear(16, 8, bias=False) for _ in range(3))\n\nq, k, v = to_q(x), to_k(x), to_v(x)\nscores = q @ k.t() / 8 ** 0.5\nfuture = torch.arange(5).reshape(5, 1) < torch.arange(5).reshape(1, 5)\nscores = scores + future.float() * -1e9        # the future gets a very small score\nweights = F.softmax(scores, dim=1)\nprint(\"Q, K, V:\", q.shape, k.shape, v.shape)\nprint(\"scores:\", scores.shape, \" result:\", (weights @ v).shape)"
@@ -355,7 +373,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nrng = np.random.default_rng(0)\nfor d in (4, 64, 1024):\n    dots = (rng.normal(size=(5000, d)) * rng.normal(size=(5000, d))).sum(1)\n    print(d, \"std of the scores:\", dots.std().round(1), \" after the division:\", (dots / d ** 0.5).std().round(2))"
 },
 {
-"h": "<h3>Price</h3><p>For n tokens there are n × n scores. A text that is 2 times longer costs 4 times more. This is why long texts are expensive.</p>"
+"h": "<h3>Price</h3><p>For n tokens there are n × n scores. A text that is 2 times longer costs 4 times more. This is why long texts are expensive.</p><h3>When do you need it?</h3><ul><li><strong>To read the code of a model.</strong> You will see <code>q_proj</code>, <code>k_proj</code> and <code>v_proj</code> in almost every language model. Now you know what they are.</li><li><strong>To understand LoRA</strong> (later in this step): it often changes only the tables of Q and V.</li><li><strong>To understand the speed of a chat.</strong> The program keeps the K and V of the old tokens, and does not calculate them again. This is the \"KV cache\". It makes the answers fast, and it needs a lot of GPU memory.</li><li><strong>In interviews:</strong> \"explain query, key and value\" is a very common question. Answer with the example of the library.</li></ul>"
 }
 ],
 "solved": [
@@ -396,7 +414,7 @@ Object.assign(LESSONS, {
 "your question",
 "the pages of the book"
 ],
-"see": 0,
+"see": 1,
 "why": "The query is your question, and the value is the content."
 },
 {
@@ -406,7 +424,7 @@ Object.assign(LESSONS, {
 "(8, 8)",
 "(5, 8)"
 ],
-"see": 1,
+"see": 2,
 "why": "One score for each pair of tokens."
 },
 {
@@ -416,7 +434,7 @@ Object.assign(LESSONS, {
 "2 times",
 "the same number"
 ],
-"see": 3,
+"see": 4,
 "why": "For n tokens there are n × n scores."
 }
 ]
@@ -924,7 +942,7 @@ Object.assign(LESSONS, {
 "c": "import torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\nids = tokenizer.encode(\"The capital of Peru is\")\nfor step in range(6):\n    logits = model(torch.tensor([ids])).logits[0, -1]\n    new = int(logits.argmax())\n    ids.append(new)\n    print(repr(tokenizer.decode([new])), \"->\", tokenizer.decode(ids))"
 },
 {
-"h": "<p>This loop is inside every chat model. The text appears word by word on the screen because it is really made like that. In the library, one call does it: <code>model.generate(ids, max_new_tokens=6)</code>.</p><h3>Good and bad sides</h3><ul><li><strong>Good:</strong> always the same result, so it is easy to test. For data, code and function calls, it is the right choice.</li><li><strong>Bad:</strong> in long texts, it often repeats itself.</li><li><strong>Bad:</strong> it takes the best token *now*. It never sees that another choice was better for the full sentence.</li></ul><h3>When greedy misses the best sentence</h3>"
+"h": "<p>This loop is inside every chat model. The text appears word by word on the screen because it is really made like that. In the library, one call does it: <code>model.generate(ids, max_new_tokens=6)</code>.</p><h3>Good and bad sides</h3><ul><li><strong>Good:</strong> always the same result, so it is easy to test. For data, code and function calls, it is the right choice.</li><li><strong>Bad:</strong> in long texts, it often repeats itself.</li><li><strong>Bad:</strong> it takes the best token <em>now</em>. It never sees that another choice was better for the full sentence.</li></ul><h3>When greedy misses the best sentence</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>start  →  &quot;nice&quot; 0.5   →  &quot;dog&quot; 0.4      0.5 × 0.4 = 0.20\nstart  →  &quot;big&quot;  0.4   →  &quot;house&quot; 0.9    0.4 × 0.9 = 0.36</pre></div></div>"
@@ -1855,7 +1873,7 @@ Object.assign(LESSONS, {
 "Call Me Maybe::Using models::Function calling": {
 "overview": [
 {
-"h": "<p>A language model can only write text. With <strong>function calling</strong>, it writes *which* function to call, and with *which* arguments. Your program calls the function and gives the result back.</p><p>The model never runs anything. <strong>Your code</strong> does, so your code decides.</p>"
+"h": "<p>A language model can only write text. With <strong>function calling</strong>, it writes <em>which</em> function to call, and with <em>which</em> arguments. Your program calls the function and gives the result back.</p><p>The model never runs anything. <strong>Your code</strong> does, so your code decides.</p>"
 }
 ],
 "course": [

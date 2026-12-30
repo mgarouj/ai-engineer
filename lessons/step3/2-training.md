@@ -259,6 +259,35 @@ assert L.data == 9 and w.grad == -12 and b.grad == -6, "The gradient is wrong fo
 
 It is the heart of your project. Take your time here.
 ### course
+#### Why do we need it?
+To train, you need the slope of the loss for each weight. The simple way is to change one weight a little, run the network again, and look at the loss. With 10,000 weights, you run the network 10,000 times for **one** step of training.
+
+Backpropagation gives all the slopes in one pass back. It costs about the same as two or three runs of the network. Without it, nobody could train a big network.
+#### By hand, with two weights
+The smallest network: `h = w1 × x`, then `guess = w2 × h`. We take x = 2, w1 = 3, w2 = 0.5, and the right answer is 1.
+```text
+forward
+  h     = 3 × 2       = 6
+  guess = 0.5 × 6     = 3
+  loss  = (3 - 1)²    = 4
+
+back, from the end to the start
+  slope for guess = 2 × (3 - 1)          = 4
+  slope for w2    = 4 × h    = 4 × 6     = 24
+  slope for h     = 4 × w2   = 4 × 0.5   = 2
+  slope for w1    = 2 × x    = 2 × 2     = 4
+```
+Look at the last line. For w1, we used the slope for h, which was already calculated. This is the whole trick: **each layer uses the work of the layer after it**, so nothing is calculated two times.
+
+Check it with the slow way:
+```python
+def loss(w1, w2):
+    return (w2 * (w1 * 2) - 1) ** 2
+
+h = 0.00001
+print("w1:", round((loss(3 + h, 0.5) - loss(3, 0.5)) / h, 2))
+print("w2:", round((loss(3, 0.5 + h) - loss(3, 0.5)) / h, 2))
+```
 #### The plan
 1. **Forward:** compute and keep the output A of each layer.
 2. **Start at the end:** the gradient of the scores is `P - Y`, divided by n.
@@ -293,6 +322,10 @@ print("A ", A_before.shape, "gradient", (G @ W.T).shape)
 - You update a W, and then use the **new** W to go back. Compute all the gradients first.
 - You forget the slope of the activation.
 - You divide by n two times, or not at all.
+#### When do you use it?
+- **In your project**, you write it by hand one time, with matrices. After this, you know what happens inside.
+- **In PyTorch**, it is one line: `loss.backward()`.
+- **When a network does not learn**, you think with it. The slope goes back through all the layers and is multiplied each time. If the numbers are small, almost nothing arrives at the first layers.
 ### solved
 How can you be sure that your gradients are right? Write a **gradient check**: compare them with small steps.
 ### plan

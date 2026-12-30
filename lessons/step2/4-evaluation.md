@@ -409,6 +409,15 @@ Two questions about the "yes" answers of a model:
 
 They tell you much more than accuracy, above all when one category is rare.
 ### course
+#### Why is accuracy not enough?
+1000 people take a test, and 10 of them are sick. A lazy model says "not sick" to everybody:
+```python
+people, sick = 1000, 10
+right = people - sick              # it is right for all the others
+print("accuracy:", right / people)
+print("sick people that it found:", 0, "of", sick)
+```
+The accuracy is 99%, and the model is useless. It never finds what you look for. Precision and recall look only at the "yes", so they show the problem immediately.
 #### The formulas
 ```text
 precision = TP / (TP + FP)      of all the "yes" that the model said
@@ -437,6 +446,18 @@ for limit in (0.25, 0.5, 0.75):
 A higher limit gives more precision and less recall.
 #### With four houses
 Compute both for each house. "Yes" means "it is this house", and "no" means one of the three others.
+#### Which one do you need?
+Ask one question: **which mistake costs more?**
+
+| Project | The worst mistake | Look at |
+|---|---|---|
+| find a disease | to miss a sick person | recall |
+| block spam | to hide an important mail | precision |
+| search documents for a RAG | to miss the page with the answer | recall first |
+| an agent that deletes files | to delete a good file | precision |
+| both mistakes are bad | | F1, the next lesson |
+
+Never show only one of the two. It is easy to have 100% recall: say "yes" to everything. So a good recall means nothing if you do not see the precision next to it.
 ### solved
 A spam filter receives 100 emails. 20 are spam. It puts 15 in the spam folder, and 12 of these are really spam. Find the precision and the recall.
 ### plan
@@ -597,6 +618,10 @@ assert macro_f1(["x", "y"], ["x", "y"]) == 1, "A perfect model has 1."
 
 You want the middle: a model that understands the rule and forgets the noise.
 ### course
+#### Why is this so important?
+Think of two students before an exam. The first one learns the answers of the old exams by heart. This student gets 20/20 on the old exams, and 6/20 on the new one. The second one understands the method. This one gets 16/20 on both.
+
+You want the second student. A model is useful only for data that it has **never seen**: you already know the answers of the training data. So a perfect score on the training data is not good news. It is a reason to check.
 #### See the three cases
 ```python
 import numpy as np
@@ -627,6 +652,16 @@ Compare the error on the train part and on the validation part.
 #### What to do
 - **Underfitting:** add better features, use a stronger model, or train longer.
 - **Overfitting:** get more data, remove features, stop earlier, or use regularization, which is the next lesson.
+#### Read the numbers
+| Train | Validation | What it means | What to do first |
+|---|---|---|---|
+| 60% | 58% | underfitting: it did not even learn the training data | a stronger model, better features |
+| 99% | 70% | overfitting: a big space between the two | more data, or a simpler model |
+| 88% | 86% | good: the two are high and near each other | keep it |
+#### When do you check it?
+After **every** training, in every project. The first thing to look at is the space between the two scores.
+
+It comes most often when you have few examples and a big model. This is why networks for images need so many photos, and why the next steps give you so many tools against it: early stopping, dropout, data augmentation.
 ### solved
 Three models have these accuracies (train, validation). A: 0.62, 0.61. B: 0.99, 0.72. C: 0.93, 0.92. Give a diagnosis for each one.
 ### plan

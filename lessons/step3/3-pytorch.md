@@ -549,6 +549,28 @@ PyTorch has no `fit` function. You write the **training loop** yourself: it is a
 
 Learn them by heart. You will write them in every project.
 ### course
+#### Why these five lines?
+Each line has a job. The best way to understand it is to see what happens without it:
+
+| You forget | What you see |
+|---|---|
+| `zero_grad()` | the old gradients are added to the new ones, and the loss jumps |
+| the forward pass | there is no guess, so nothing to measure |
+| the loss | the model does not know if it is wrong |
+| `backward()` | there are no gradients, so nothing moves |
+| `step()` | the gradients exist, but the weights never change: the loss stays the same |
+
+The first one surprises everybody. PyTorch **adds** the gradients, it does not replace them:
+```python
+import torch
+
+w = torch.tensor(3.0, requires_grad=True)
+for i in range(3):
+    loss = w * 2             # the slope is always 2
+    loss.backward()
+    print("gradient:", w.grad.item())
+```
+The right answer is 2 each time. Without `zero_grad`, you get 2, then 4, then 6.
 #### The five lines
 ```text
 for X, y in loader:
@@ -595,6 +617,10 @@ for epoch in range(1, 31):
 2. Is the first loss near log(number of classes)?
 3. Is `zero_grad` there? Is there a softmax in the model that should not be there?
 4. Try learning rates 10 times bigger and 10 times smaller.
+#### When do you use it?
+In every project with PyTorch. For houses, leaves or text, the five lines do not change. Only the data, the model and the loss function change.
+
+Some libraries hide the loop behind one function. This is comfortable, but when the result is strange, you must know what is inside. So write it by hand first.
 ### solved
 Test number 1 of the list: check that a model can learn 8 examples by heart, even with random labels.
 ### plan

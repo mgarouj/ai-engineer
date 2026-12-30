@@ -202,6 +202,18 @@ A **vector** is a list of numbers seen as one object. One car can be a vector: [
 
 The **dot product** multiplies two vectors position by position, then adds everything. It gives **one number**. It is the most used operation in AI: every neuron does one.
 ### course
+#### Why do we need it?
+Often you have many numbers, and you need **one** decision. But the numbers do not have the same importance. The dot product does exactly this: each number is multiplied by its importance, then everything is added.
+
+Take a flat. You give points to three things, and each thing has an importance (a **weight**):
+```text
+             points   importance
+size            8   ×     3        =  24
+light           6   ×     1        =   6
+noise           5   ×    -2        = -10
+                             total =  20
+```
+A negative importance means: more of this is bad. Another flat gets another total, and you choose the biggest one. A model does the same thing, but it **learns** the importance of each number from examples.
 #### Compute it
 ```text
 [1, 2, 3] · [4, 5, 6]  =  1×4 + 2×5 + 3×6  =  32
@@ -238,6 +250,15 @@ print(np.sqrt(v @ v), np.linalg.norm(v))
 print(np.array([1, 0]) @ np.array([0, 1]))
 print(np.array([1, 0]) @ np.array([-2, 0]))
 ```
+#### When do you use it?
+| Where | What the dot product means |
+|---|---|
+| linear regression | the prediction: features · parameters |
+| a neuron | inputs · weights: how much of its pattern is there? |
+| search in documents | question · text: do they talk about the same thing? |
+| attention, in language models | how much one word must look at another word |
+
+You see two uses. **Weights and inputs** give a decision. **Two things of the same kind** give a similarity: a big result means that they look like each other.
 ### solved
 You buy 3 apples at 2, 1 bread at 5 and 4 eggs at 0.5. Find the total with a dot product.
 ### plan
@@ -308,6 +329,24 @@ A **matrix** is a table of numbers. **Matrix multiplication** does many dot prod
 
 With it, you can predict the price of all the cars in one operation. GPUs exist mostly to do this very fast.
 ### course
+#### Why do we need it?
+One prediction is one dot product. For 1000 cars you need 1000 dot products. A matrix multiplication does them all in one line, and a GPU can do them at the same time.
+
+A neural network is almost only this: one matrix multiplication for each layer. If you understand the shapes here, the code of a network is easy to read.
+#### By hand, one time
+Take a row on the left and a column on the right. Multiply the pairs, then add.
+```text
+[1  2]     [5  6]     [1×5 + 2×7   1×6 + 2×8]     [19  22]
+[3  4]  @  [7  8]  =  [3×5 + 4×7   3×6 + 4×8]  =  [43  50]
+```
+Do it on paper one time, then check with NumPy:
+```python
+import numpy as np
+
+A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
+print(A @ B)
+```
 #### The rule for shapes
 ```text
 (n, k) @ (k, m)  ->  (n, m)
@@ -354,6 +393,19 @@ theta = np.array([10000, -0.04])           # (2,)
 print(X)
 print(X @ theta)                           # (3,)
 ```
+#### When do you use it?
+| You write | It gives | Where |
+|---|---|---|
+| `X @ theta` | one prediction for each example | regression |
+| `X @ W + b` | the output of a layer, for each example | neural networks |
+| `X.T @ error` | the gradient: one number for each parameter | training |
+| `Q @ K.T` | a score for each pair of words | attention |
+#### When the shapes do not match
+You will often see the error `matmul: Input operand 1 has a mismatch`. Do not try things at random. Do this:
+
+1. Print the two shapes.
+2. Say what each number means, for example (examples, features) and (features, neurons).
+3. The two numbers in the middle must be **the same thing**, here the features. If not, you need `.T`, or a column of 1 is absent.
 ### solved
 Compute by hand [[1, 2], [3, 4]] @ [[5, 6], [7, 8]].
 ### plan
@@ -440,6 +492,23 @@ The **derivative** tells how fast a function changes at one point. It is the **s
 
 This is the key idea of machine learning. If you know the slope of the error, you know in which direction to move to make the error smaller.
 ### course
+#### Why do we need it?
+Think of a machine with one button that you can turn. The machine shows one number: the error. You want a small error. Which way do you turn the button?
+
+You could try every position. That is slow. The derivative answers at once: it says if the error goes up or down when you turn a little to the right, and how fast.
+
+In a model, the button is a parameter. Here the good value of `t` is 2:
+```python
+def cost(t):                          # the model is: guess = t * x
+    pairs = [(1, 2), (2, 4), (3, 6)]  # x and the real answer
+    return sum((t * x - y) ** 2 for x, y in pairs) / 3
+
+h = 0.0001
+for t in [1, 2, 3]:
+    slope = (cost(t + h) - cost(t)) / h
+    print("t =", t, " cost", round(cost(t), 2), " slope", round(slope, 2))
+```
+At `t = 1` the slope is negative: turn to the right, and the cost goes down. At `t = 3` it is positive: go back to the left. At `t = 2` it is almost 0: stop.
 #### From a line to a curve
 A line has the same slope everywhere. On a curve, the slope is different at each point. To find it, take two points that are very close and compute the slope between them:
 ```text
@@ -472,6 +541,10 @@ For a function inside another one: the derivative of the outside, **times** the 
 - **Zero:** flat. You may be at the bottom.
 
 In every case, to go down you move in the **opposite** direction of the derivative.
+#### When do you use it?
+- **In your first projects**, you write the derivative by hand: for the regression, for `dslr`, and for your neural network.
+- **Later**, PyTorch calculates it for you. You still need the idea to understand why a training is slow, why it explodes, or why it stops.
+- **To check your code:** calculate the slope with a small `h`, and compare it with your formula. If the two numbers are different, your formula has a bug.
 ### solved
 Find the derivative of `f(x) = x² − 6x + 10`. For which x is f the smallest?
 ### plan
@@ -654,6 +727,22 @@ The **gradient** is the list of all the partial derivatives. It is an arrow that
 
 So the opposite of the gradient is the fastest way **down**. This is all you need to train a model.
 ### course
+#### Why do we need it?
+A model has many parameters, and you must choose a good value for each one. Can you try all the values? Count them, with 100 values per parameter:
+
+| Parameters | Combinations to try |
+|---|---|
+| 1 | 100 |
+| 2 | 10,000 |
+| 5 | 10,000,000,000 |
+| a language model | impossible |
+
+The gradient replaces this search. In one calculation, it says for **every** parameter: go up or go down, and how strongly.
+#### Read a gradient
+You have two parameters, and the gradient is `[-4, 0.5]`. Read each number alone:
+
+- `-4`, the first parameter: the error goes down if this parameter goes **up**. The number is big, so it matters a lot now.
+- `0.5`, the second parameter: the error goes down if this parameter goes **down**. The number is small, so it matters less.
 #### A list of slopes
 For `f(a, b) = a² + b²`, the gradient is `[2a, 2b]`.
 ```python
@@ -685,6 +774,10 @@ for theta0:  average of (error)
 for theta1:  average of (error × x)
 ```
 The 2 from the last lesson is often removed. It only makes the steps bigger, and you choose the size of the steps yourself.
+#### When do you use it?
+Each time a model learns: linear regression, logistic regression, images, language models. The formula changes, but the plan does not: calculate the gradient, make a small step in the opposite direction, do it again.
+
+You also look at it when a training goes wrong. A gradient of almost 0 means that the model does not learn any more. A gigantic gradient means that the steps are too big.
 ### solved
 Find the gradient of `f(a, b) = (a − 1)² + 2b²` at (4, 1). In which direction do you move to go down?
 ### plan

@@ -153,6 +153,20 @@ To find the nearest vectors, you need a measure. The usual one is the **cosine**
 
 1 = the same direction, 0 = no relation, −1 = the opposite.
 ### course
+#### Why do we need it?
+You have the embedding of a question, and the embeddings of 10,000 texts. Which text is about the same thing? You must compare lists of numbers, and get one score for each text.
+
+Why the direction, and not the length? The direction says **what** the text is about. The length can change for other reasons, for example because the text is long. A short and a long text about shipping must both be near a question about shipping.
+#### By hand, one time
+Take a = [3, 4] and b = [4, 3].
+```text
+dot product     3×4 + 4×3          = 24
+length of a     √(3×3 + 4×4) = √25 = 5
+length of b     √(4×4 + 3×3) = √25 = 5
+
+cosine          24 / (5 × 5)       = 0.96
+```
+0.96 is near 1, so the two arrows have almost the same direction. If b is 10 times longer, [40, 30], the dot product is 240 and the length is 50. The cosine is still 0.96.
 #### Three measures
 ```python
 import numpy as np
@@ -189,6 +203,14 @@ print(best, scores[best].round(2))
 `argpartition` finds the k best without sorting 20,000 numbers.
 #### What is a good score?
 There is no general limit. With some models, two unrelated texts have 0.7, with others 0.1. Compare the scores **between them**, and choose a limit by looking at your own examples.
+#### When do you use it?
+| Use it | Do not use it |
+|---|---|
+| to find the texts that answer a question | when the size matters: for a price or a distance in km, 10 and 1000 have the same direction |
+| to find two questions that say the same thing | to know if a text is **true**: near means "same subject", not "right" |
+| to recommend a product that looks like another one | to compare vectors from two different models: their numbers have no relation |
+
+The second line on the right is important. "Shipping is free" and "Shipping is not free" are very near. The cosine does not see the contradiction.
 ### solved
 Two vectors with a length of 1 have a cosine of 0.8. What is the distance between them?
 ### plan

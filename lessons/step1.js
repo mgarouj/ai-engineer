@@ -1292,7 +1292,7 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>No loop needed</h3>"
+"h": "<h3>Why do we need it?</h3><p>A model repeats the same small calculation very many times. With 10,000 cars and 1000 rounds of training, you compute 10 million errors. In a Python loop, each number is slow, so you wait minutes. With NumPy, you wait less than one second.</p><p>There is a second reason: the code looks like the maths. \"The mean of the squared errors\" becomes <code>(error ** 2).mean()</code>. Less code means fewer bugs.</p><h3>No loop needed</h3>"
 },
 {
 "c": "import numpy as np\n\nkm = np.array([20000, 60000, 150000])\nprices = 10000 - 0.04 * km      # done for every car\nprint(prices)"
@@ -1314,6 +1314,15 @@ Object.assign(LESSONS, {
 },
 {
 "c": "import numpy as np, time\n\na = np.arange(1_000_000, dtype=float)\n\nt = time.perf_counter()\ntotal = 0.0\nfor x in a:\n    total += x * x\nloop = time.perf_counter() - t\n\nt = time.perf_counter()\ntotal = (a * a).sum()\nfast = time.perf_counter() - t\n\nprint(f\"loop {loop:.3f} s, NumPy {fast:.4f} s, {loop / fast:.0f} times faster\")"
+},
+{
+"h": "<h3>From a loop to one line</h3><p>Take the loop, and ask: \"what do I do to <strong>each</strong> value?\" Then write it one time, for the whole array.</p>"
+},
+{
+"c": "import numpy as np\n\nkm = np.array([20000, 60000, 150000])\n\n# with a loop\nresult = []\nfor x in km:\n    result.append(x / 1000)\nprint(result)\n\n# without a loop: the same thing for the whole array\nprint(km / 1000)"
+},
+{
+"h": "<h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>You want</th><th>You write</th></tr><tr><td>to change every value</td><td><code>km / 1000</code></td></tr><tr><td>to combine two arrays, position by position</td><td><code>guess - real</code></td></tr><tr><td>one number from all the values</td><td><code>error.mean()</code></td></tr><tr><td>one number for each column</td><td><code>table.mean(axis=0)</code></td></tr><tr><td>to count the values that match a condition</td><td><code>(km &gt; 100000).sum()</code></td></tr></table></div><p>Keep a normal loop when each round needs the result of the round before. The rounds of a training are like this: round 2 needs the parameters of round 1. But <strong>inside</strong> the round, there is no loop over the cars.</p>"
 }
 ],
 "solved": [
@@ -1353,7 +1362,7 @@ Object.assign(LESSONS, {
 "<code>[1, 2, 1, 2]</code>",
 "an error"
 ],
-"see": 0,
+"see": 1,
 "why": "An array multiplies each number. A Python list would repeat itself."
 },
 {
@@ -1363,7 +1372,7 @@ Object.assign(LESSONS, {
 "<code>(3,)</code>",
 "<code>(3, 2)</code>"
 ],
-"see": 2,
+"see": 3,
 "why": "<code>axis=0</code> makes the rows disappear: one sum per column stays."
 },
 {
@@ -1373,7 +1382,7 @@ Object.assign(LESSONS, {
 "NumPy skips some of the values",
 "the numbers become smaller"
 ],
-"see": 3,
+"see": 4,
 "why": "There is still a loop, but not a slow Python one."
 }
 ]
@@ -1386,7 +1395,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The rule</h3><p>Write the two shapes one under the other, <strong>aligned on the right</strong>. Each pair must be equal, or one of them must be 1. A missing number counts as 1.</p>"
+"h": "<h3>Why do we need it?</h3><p>You have a table with 1000 cars and 2 columns, and you want to subtract the mean of each column. The table has the shape (1000, 2), and the means have the shape (2,). Without broadcasting, you must write a loop, or copy the means 1000 times. With it, you write <code>table - means</code>.</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>table (3, 2)     means (2,)        what NumPy does\n\n1  10            2  20             1-2  10-20        -1  -10\n2  20      -                  =    2-2  20-20    =    0    0\n3  30                              3-2  30-20         1   10</pre></div></div>"
+},
+{
+"h": "<p>The row of means is used again for each row of the table.</p><h3>The rule</h3><p>Write the two shapes one under the other, <strong>aligned on the right</strong>. Each pair must be equal, or one of them must be 1. A missing number counts as 1.</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>table   (3, 2)\nrow        (2)   -&gt;  OK, the row is repeated 3 times\n\ntable   (3, 2)\ncolumn  (3, 1)   -&gt;  OK, the column is repeated 2 times\n\ntable   (3, 2)\nother      (3)   -&gt;  ERROR, 2 and 3 do not match</pre></div></div>"
@@ -1410,7 +1425,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nreal = np.array([1, 2, 3])\nguess = np.array([[1], [2], [3]])\nprint((guess - real).shape)     # you wanted 3 numbers, you have 9\nprint(guess - real)"
 },
 {
-"h": "<p>If your error has a strange shape, this is almost always the reason. Print the shapes.</p>"
+"h": "<p>If your error has a strange shape, this is almost always the reason. Print the shapes.</p><h3>When do you use it?</h3><p>You will meet it in almost every project, often without seeing it:</p><ul><li><strong>Prepare the data:</strong> subtract the mean of each column, and divide by its std.</li><li><strong>In a neural network:</strong> <code>X @ W + b</code> adds the same row <code>b</code> to every example.</li><li><strong>With images:</strong> divide each color by its own number. An image (224, 224, 3) works with an array (3,).</li><li><strong>With probabilities:</strong> divide each row by its total, so the row adds up to 1.</li></ul><p>Before you write the line, ask: \"do I want one number per <strong>column</strong>, or one number per <strong>row</strong>?\" Per column: the shape (columns,) works directly. Per row: you need the shape (rows, 1).</p>"
 }
 ],
 "solved": [
@@ -1447,7 +1462,7 @@ Object.assign(LESSONS, {
 "no, they have different sizes",
 "yes, but the result has the shape (2,)"
 ],
-"see": 0,
+"see": 1,
 "why": "Align the shapes on the right: 2 and 2 are equal, and a missing number counts as 1."
 },
 {
@@ -1457,7 +1472,7 @@ Object.assign(LESSONS, {
 "a row with the shape (3,)",
 "a copy of the table"
 ],
-"see": 2,
+"see": 3,
 "why": "With (3, 1), each maximum meets its own row."
 },
 {
@@ -1467,7 +1482,7 @@ Object.assign(LESSONS, {
 "(3,)",
 "NumPy stops with an error"
 ],
-"see": 3,
+"see": 4,
 "why": "This is the dangerous case: the result looks normal, but it is wrong. Print the shapes."
 }
 ]
@@ -1480,7 +1495,7 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Load and look</h3><p>Do this first with every new dataset.</p>"
+"h": "<h3>Why do we need it?</h3><p>In NumPy, a column is a number: <code>cars[:, 1]</code>. After a week, you do not remember what column 1 is. In pandas you write <code>df[&quot;price&quot;]</code>, and everybody understands.</p><p>Also, a NumPy array wants the same type everywhere. A real file has names, dates, numbers and empty places in the same table. Pandas accepts all of them.</p><h3>Load and look</h3><p>Do this first with every new dataset.</p>"
 },
 {
 "c": "import pandas as pd\n\ndf = pd.read_csv(\"cars.csv\")\nprint(df.head(3))        # the first 3 rows\nprint(df.shape)\nprint(df.describe())     # count, mean, min, max..."
@@ -1508,6 +1523,15 @@ Object.assign(LESSONS, {
 },
 {
 "c": "import pandas as pd\ndf = pd.read_csv(\"cars.csv\")\nkm = df[\"km\"].to_numpy(dtype=float)\nprint(type(km), km.shape)"
+},
+{
+"h": "<h3>One answer for each group</h3><p>Many questions look like \"what is the mean price <strong>for each</strong> city?\". This is <code>groupby</code>: make groups, take a column, calculate one number per group.</p>"
+},
+{
+"c": "import pandas as pd\n\ndf = pd.DataFrame({\"city\": [\"Rabat\", \"Fes\", \"Rabat\", \"Fes\", \"Rabat\"],\n                   \"price\": [900, 500, 1100, 700, 1000]})\nprint(df.groupby(\"city\")[\"price\"].mean())\nprint(df[\"city\"].value_counts())       # how many rows per city"
+},
+{
+"h": "<h3>When do you use pandas, and when NumPy?</h3><div class=\"scroll\"><table><tr><th>What you do</th><th>Tool</th></tr><tr><td>read a CSV, look at it, find the holes</td><td>pandas</td></tr><tr><td>filter, sort, make groups</td><td>pandas</td></tr><tr><td>calculate with matrices, train a model by hand</td><td>NumPy</td></tr><tr><td>give the data to a model</td><td>go from pandas to NumPy with <code>to_numpy()</code></td></tr></table></div><p>So the normal road is: file → pandas → clean → NumPy → model.</p>"
 }
 ],
 "solved": [
@@ -1545,7 +1569,7 @@ Object.assign(LESSONS, {
 "train a model on it",
 "convert it to NumPy"
 ],
-"see": 0,
+"see": 1,
 "why": "Always look at a new dataset before anything else."
 },
 {
@@ -1555,7 +1579,7 @@ Object.assign(LESSONS, {
 "the column <code>km</code>",
 "True or False for each row"
 ],
-"see": 1,
+"see": 2,
 "why": "The condition gives True or False, and <code>df[...]</code> keeps the True rows."
 },
 {
@@ -1565,7 +1589,7 @@ Object.assign(LESSONS, {
 "the number zero",
 "a text"
 ],
-"see": 3,
+"see": 4,
 "why": "Drop the row or fill the hole before you train."
 }
 ]
@@ -1834,7 +1858,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Compute it</h3>"
+"h": "<h3>Why do we need it?</h3><p>Often you have many numbers, and you need <strong>one</strong> decision. But the numbers do not have the same importance. The dot product does exactly this: each number is multiplied by its importance, then everything is added.</p><p>Take a flat. You give points to three things, and each thing has an importance (a <strong>weight</strong>):</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>             points   importance\nsize            8   ×     3        =  24\nlight           6   ×     1        =   6\nnoise           5   ×    -2        = -10\n                             total =  20</pre></div></div>"
+},
+{
+"h": "<p>A negative importance means: more of this is bad. Another flat gets another total, and you choose the biggest one. A model does the same thing, but it <strong>learns</strong> the importance of each number from examples.</p><h3>Compute it</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>[1, 2, 3] · [4, 5, 6]  =  1×4 + 2×5 + 3×6  =  32</pre></div></div>"
@@ -1859,6 +1889,9 @@ Object.assign(LESSONS, {
 },
 {
 "c": "import numpy as np\n\nv = np.array([3, 4])\nprint(np.sqrt(v @ v), np.linalg.norm(v))\nprint(np.array([1, 0]) @ np.array([0, 1]))\nprint(np.array([1, 0]) @ np.array([-2, 0]))"
+},
+{
+"h": "<h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Where</th><th>What the dot product means</th></tr><tr><td>linear regression</td><td>the prediction: features · parameters</td></tr><tr><td>a neuron</td><td>inputs · weights: how much of its pattern is there?</td></tr><tr><td>search in documents</td><td>question · text: do they talk about the same thing?</td></tr><tr><td>attention, in language models</td><td>how much one word must look at another word</td></tr></table></div><p>You see two uses. <strong>Weights and inputs</strong> give a decision. <strong>Two things of the same kind</strong> give a similarity: a big result means that they look like each other.</p>"
 }
 ],
 "solved": [
@@ -1895,7 +1928,7 @@ Object.assign(LESSONS, {
 "[3, 8]",
 "10"
 ],
-"see": 0,
+"see": 1,
 "why": "1 × 3 + 2 × 4 = 11. A dot product is one number."
 },
 {
@@ -1905,7 +1938,7 @@ Object.assign(LESSONS, {
 "to count the cars",
 "to make the mileage smaller"
 ],
-"see": 1,
+"see": 2,
 "why": "Then the full prediction is one dot product."
 },
 {
@@ -1915,7 +1948,7 @@ Object.assign(LESSONS, {
 "they are the same",
 "they go in opposite directions"
 ],
-"see": 2,
+"see": 3,
 "why": "Positive: same direction. Negative: opposite directions."
 }
 ]
@@ -1927,6 +1960,18 @@ Object.assign(LESSONS, {
 }
 ],
 "course": [
+{
+"h": "<h3>Why do we need it?</h3><p>One prediction is one dot product. For 1000 cars you need 1000 dot products. A matrix multiplication does them all in one line, and a GPU can do them at the same time.</p><p>A neural network is almost only this: one matrix multiplication for each layer. If you understand the shapes here, the code of a network is easy to read.</p><h3>By hand, one time</h3><p>Take a row on the left and a column on the right. Multiply the pairs, then add.</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>[1  2]     [5  6]     [1×5 + 2×7   1×6 + 2×8]     [19  22]\n[3  4]  @  [7  8]  =  [3×5 + 4×7   3×6 + 4×8]  =  [43  50]</pre></div></div>"
+},
+{
+"h": "<p>Do it on paper one time, then check with NumPy:</p>"
+},
+{
+"c": "import numpy as np\n\nA = np.array([[1, 2], [3, 4]])\nB = np.array([[5, 6], [7, 8]])\nprint(A @ B)"
+},
 {
 "h": "<h3>The rule for shapes</h3>"
 },
@@ -1956,6 +2001,9 @@ Object.assign(LESSONS, {
 },
 {
 "c": "import numpy as np\n\nkm = np.array([20000, 60000, 150000])\nX = np.column_stack([np.ones(3), km])      # (3, 2)\ntheta = np.array([10000, -0.04])           # (2,)\nprint(X)\nprint(X @ theta)                           # (3,)"
+},
+{
+"h": "<h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>You write</th><th>It gives</th><th>Where</th></tr><tr><td><code>X @ theta</code></td><td>one prediction for each example</td><td>regression</td></tr><tr><td><code>X @ W + b</code></td><td>the output of a layer, for each example</td><td>neural networks</td></tr><tr><td><code>X.T @ error</code></td><td>the gradient: one number for each parameter</td><td>training</td></tr><tr><td><code>Q @ K.T</code></td><td>a score for each pair of words</td><td>attention</td></tr></table></div><h3>When the shapes do not match</h3><p>You will often see the error <code>matmul: Input operand 1 has a mismatch</code>. Do not try things at random. Do this:</p><ol><li>Print the two shapes.</li><li>Say what each number means, for example (examples, features) and (features, neurons).</li><li>The two numbers in the middle must be <strong>the same thing</strong>, here the features. If not, you need <code>.T</code>, or a column of 1 is absent.</li></ol>"
 }
 ],
 "solved": [
@@ -1996,7 +2044,7 @@ Object.assign(LESSONS, {
 "(3, 3)",
 "it is not possible"
 ],
-"see": 0,
+"see": 2,
 "why": "The two numbers in the middle are equal and disappear. The outside numbers stay."
 },
 {
@@ -2006,7 +2054,7 @@ Object.assign(LESSONS, {
 "there is none",
 "<code>@</code> is only for vectors"
 ],
-"see": 1,
+"see": 3,
 "why": "The two results are different, even for the same matrices."
 },
 {
@@ -2016,7 +2064,7 @@ Object.assign(LESSONS, {
 "(2, 3)",
 "(6,)"
 ],
-"see": 2,
+"see": 4,
 "why": "<code>.T</code> turns the rows into columns."
 },
 {
@@ -2026,7 +2074,7 @@ Object.assign(LESSONS, {
 "one feature of all the cars",
 "one theta"
 ],
-"see": 3,
+"see": 5,
 "why": "So one multiplication gives the price of every car."
 }
 ]
@@ -2039,7 +2087,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>From a line to a curve</h3><p>A line has the same slope everywhere. On a curve, the slope is different at each point. To find it, take two points that are very close and compute the slope between them:</p>"
+"h": "<h3>Why do we need it?</h3><p>Think of a machine with one button that you can turn. The machine shows one number: the error. You want a small error. Which way do you turn the button?</p><p>You could try every position. That is slow. The derivative answers at once: it says if the error goes up or down when you turn a little to the right, and how fast.</p><p>In a model, the button is a parameter. Here the good value of <code>t</code> is 2:</p>"
+},
+{
+"c": "def cost(t):                          # the model is: guess = t * x\n    pairs = [(1, 2), (2, 4), (3, 6)]  # x and the real answer\n    return sum((t * x - y) ** 2 for x, y in pairs) / 3\n\nh = 0.0001\nfor t in [1, 2, 3]:\n    slope = (cost(t + h) - cost(t)) / h\n    print(\"t =\", t, \" cost\", round(cost(t), 2), \" slope\", round(slope, 2))"
+},
+{
+"h": "<p>At <code>t = 1</code> the slope is negative: turn to the right, and the cost goes down. At <code>t = 3</code> it is positive: go back to the left. At <code>t = 2</code> it is almost 0: stop.</p><h3>From a line to a curve</h3><p>A line has the same slope everywhere. On a curve, the slope is different at each point. To find it, take two points that are very close and compute the slope between them:</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>slope at x  ≈  ( f(x + h) - f(x) ) / h      with h very small</pre></div></div>"
@@ -2048,7 +2102,7 @@ Object.assign(LESSONS, {
 "c": "def f(x):\n    return x ** 2\n\nfor h in [1, 0.1, 0.01, 0.001]:\n    slope = (f(3 + h) - f(3)) / h\n    print(h, slope)"
 },
 {
-"h": "<p>When h becomes smaller, the result goes to 6. So the derivative of x² at x = 3 is 6.</p><h3>The rules</h3><p>You do not need h every time. These rules give the exact answer. <code>f&#x27;</code> is read \"f prime\" and means the derivative of f.</p><div class=\"scroll\"><table><tr><th>Function</th><th>Derivative</th><th>In words</th></tr><tr><td><code>5</code></td><td><code>0</code></td><td>a constant does not change</td></tr><tr><td><code>x</code></td><td><code>1</code></td><td></td></tr><tr><td><code>x²</code></td><td><code>2x</code></td><td>the power comes down and loses 1</td></tr><tr><td><code>x³</code></td><td><code>3x²</code></td><td></td></tr><tr><td><code>4 · x²</code></td><td><code>4 · 2x</code></td><td>a number in front stays</td></tr><tr><td><code>x² + x</code></td><td><code>2x + 1</code></td><td>do each part, then add</td></tr></table></div><h3>The chain rule</h3><p>For a function inside another one: the derivative of the outside, <strong>times</strong> the derivative of the inside. For <code>(3x + 1)²</code>: outside gives <code>2 · (3x + 1)</code>, inside gives <code>3</code>. The result is <code>6 · (3x + 1)</code>.</p><h3>What the sign tells you</h3><ul><li><strong>Positive:</strong> the function goes up when x grows. To go down, move left.</li><li><strong>Negative:</strong> the function goes down when x grows. To go down, move right.</li><li><strong>Zero:</strong> flat. You may be at the bottom.</li></ul><p>In every case, to go down you move in the <strong>opposite</strong> direction of the derivative.</p>"
+"h": "<p>When h becomes smaller, the result goes to 6. So the derivative of x² at x = 3 is 6.</p><h3>The rules</h3><p>You do not need h every time. These rules give the exact answer. <code>f&#x27;</code> is read \"f prime\" and means the derivative of f.</p><div class=\"scroll\"><table><tr><th>Function</th><th>Derivative</th><th>In words</th></tr><tr><td><code>5</code></td><td><code>0</code></td><td>a constant does not change</td></tr><tr><td><code>x</code></td><td><code>1</code></td><td></td></tr><tr><td><code>x²</code></td><td><code>2x</code></td><td>the power comes down and loses 1</td></tr><tr><td><code>x³</code></td><td><code>3x²</code></td><td></td></tr><tr><td><code>4 · x²</code></td><td><code>4 · 2x</code></td><td>a number in front stays</td></tr><tr><td><code>x² + x</code></td><td><code>2x + 1</code></td><td>do each part, then add</td></tr></table></div><h3>The chain rule</h3><p>For a function inside another one: the derivative of the outside, <strong>times</strong> the derivative of the inside. For <code>(3x + 1)²</code>: outside gives <code>2 · (3x + 1)</code>, inside gives <code>3</code>. The result is <code>6 · (3x + 1)</code>.</p><h3>What the sign tells you</h3><ul><li><strong>Positive:</strong> the function goes up when x grows. To go down, move left.</li><li><strong>Negative:</strong> the function goes down when x grows. To go down, move right.</li><li><strong>Zero:</strong> flat. You may be at the bottom.</li></ul><p>In every case, to go down you move in the <strong>opposite</strong> direction of the derivative.</p><h3>When do you use it?</h3><ul><li><strong>In your first projects</strong>, you write the derivative by hand: for the regression, for <code>dslr</code>, and for your neural network.</li><li><strong>Later</strong>, PyTorch calculates it for you. You still need the idea to understand why a training is slow, why it explodes, or why it stops.</li><li><strong>To check your code:</strong> calculate the slope with a small <code>h</code>, and compare it with your formula. If the two numbers are different, your formula has a bug.</li></ul>"
 }
 ],
 "solved": [
@@ -2088,7 +2142,7 @@ Object.assign(LESSONS, {
 "the height of the curve",
 "the lowest point of the curve"
 ],
-"see": 0,
+"see": 1,
 "why": "On a curve, the slope is different at each point."
 },
 {
@@ -2098,7 +2152,7 @@ Object.assign(LESSONS, {
 "<code>4x</code>",
 "<code>8x²</code>"
 ],
-"see": 1,
+"see": 2,
 "why": "The number in front stays, and x² gives 2x."
 },
 {
@@ -2108,7 +2162,7 @@ Object.assign(LESSONS, {
 "<code>2 · (3x + 1)</code>",
 "<code>3 · (3x + 1)</code>"
 ],
-"see": 2,
+"see": 3,
 "why": "Outside: 2 · (3x + 1). Times inside: 3."
 },
 {
@@ -2118,7 +2172,7 @@ Object.assign(LESSONS, {
 "to the right",
 "nowhere, you are at the bottom"
 ],
-"see": 3,
+"see": 4,
 "why": "To go down, always move in the opposite direction of the derivative."
 }
 ]
@@ -2208,7 +2262,7 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A list of slopes</h3><p>For <code>f(a, b) = a² + b²</code>, the gradient is <code>[2a, 2b]</code>.</p>"
+"h": "<h3>Why do we need it?</h3><p>A model has many parameters, and you must choose a good value for each one. Can you try all the values? Count them, with 100 values per parameter:</p><div class=\"scroll\"><table><tr><th>Parameters</th><th>Combinations to try</th></tr><tr><td>1</td><td>100</td></tr><tr><td>2</td><td>10,000</td></tr><tr><td>5</td><td>10,000,000,000</td></tr><tr><td>a language model</td><td>impossible</td></tr></table></div><p>The gradient replaces this search. In one calculation, it says for <strong>every</strong> parameter: go up or go down, and how strongly.</p><h3>Read a gradient</h3><p>You have two parameters, and the gradient is <code>[-4, 0.5]</code>. Read each number alone:</p><ul><li><code>-4</code>, the first parameter: the error goes down if this parameter goes <strong>up</strong>. The number is big, so it matters a lot now.</li><li><code>0.5</code>, the second parameter: the error goes down if this parameter goes <strong>down</strong>. The number is small, so it matters less.</li></ul><h3>A list of slopes</h3><p>For <code>f(a, b) = a² + b²</code>, the gradient is <code>[2a, 2b]</code>.</p>"
 },
 {
 "c": "import numpy as np\n\ndef gradient(p):\n    a, b = p\n    return np.array([2 * a, 2 * b])\n\nprint(gradient([3, 1]))     # steep in a, less steep in b\nprint(gradient([0, 0]))     # flat: this is the bottom"
@@ -2226,7 +2280,7 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>for theta0:  average of (error)\nfor theta1:  average of (error × x)</pre></div></div>"
 },
 {
-"h": "<p>The 2 from the last lesson is often removed. It only makes the steps bigger, and you choose the size of the steps yourself.</p>"
+"h": "<p>The 2 from the last lesson is often removed. It only makes the steps bigger, and you choose the size of the steps yourself.</p><h3>When do you use it?</h3><p>Each time a model learns: linear regression, logistic regression, images, language models. The formula changes, but the plan does not: calculate the gradient, make a small step in the opposite direction, do it again.</p><p>You also look at it when a training goes wrong. A gradient of almost 0 means that the model does not learn any more. A gigantic gradient means that the steps are too big.</p>"
 }
 ],
 "solved": [
@@ -2263,7 +2317,7 @@ Object.assign(LESSONS, {
 "the biggest partial derivative",
 "the size of the step"
 ],
-"see": 0,
+"see": 2,
 "why": "One slope for each parameter."
 },
 {
@@ -2273,7 +2327,7 @@ Object.assign(LESSONS, {
 "to the bottom of the function",
 "to zero"
 ],
-"see": 1,
+"see": 3,
 "why": "So we take a step in the opposite direction."
 },
 {
@@ -2283,7 +2337,7 @@ Object.assign(LESSONS, {
 "the average of the errors",
 "the biggest error"
 ],
-"see": 2,
+"see": 4,
 "why": "For theta0 it is the average of the errors alone."
 }
 ]
@@ -2606,7 +2660,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Build it step by step</h3>"
+"h": "<h3>Why do we need it?</h3><p>You have two models. Model A is wrong by 100, −200 and 50. Model B is wrong by 0, 10 and −400. Which one is better? You cannot say it by looking. You need <strong>one number</strong> for each model, and then you compare.</p><p>The computer needs this number even more than you. It cannot see that a line \"looks good\". It can only make a number smaller.</p>"
+},
+{
+"c": "import numpy as np\n\nerrors_a = np.array([100, -200, 50])\nerrors_b = np.array([0, 10, -400])\nprint(\"mean of the errors:\", errors_a.mean().round(1), errors_b.mean().round(1))\nprint(\"MSE:               \", (errors_a ** 2).mean().round(), (errors_b ** 2).mean().round())"
+},
+{
+"h": "<p>Model A has the smaller MSE, so it is better. The big mistake of model B costs a lot.</p><h3>Build it step by step</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>error  = guess - real            for each car\nsquare = error × error\nMSE    = average of the squares</pre></div></div>"
@@ -2621,7 +2681,7 @@ Object.assign(LESSONS, {
 "c": "mse = 18166.67\nprint(\"RMSE:\", round(mse ** 0.5), \"so the model is wrong by about this amount\")"
 },
 {
-"h": "<h3>The shape of the cost</h3><p>If you try many values of theta1 and draw the cost of each one, you get a <strong>bowl</strong>. There is only one bottom. For linear regression this is always true, so you cannot get stuck in a wrong place.</p>"
+"h": "<h3>The shape of the cost</h3><p>If you try many values of theta1 and draw the cost of each one, you get a <strong>bowl</strong>. There is only one bottom. For linear regression this is always true, so you cannot get stuck in a wrong place.</p><h3>When do you use this one?</h3><p>The cost depends on the question that the model answers:</p><div class=\"scroll\"><table><tr><th>The model gives</th><th>Cost function</th><th>Example</th></tr><tr><td>a number</td><td>mean squared error</td><td>the price of a car</td></tr><tr><td>yes or no</td><td>log loss (step 2)</td><td>is this student in this house?</td></tr><tr><td>one class from many</td><td>cross-entropy (step 3)</td><td>which disease? which next word?</td></tr></table></div><p>Do not confuse the cost with the score that you show to people. The <strong>cost</strong> is for the training: it must be smooth. The <strong>score</strong> is for you: R², or the percentage of right answers.</p>"
 }
 ],
 "solved": [
@@ -2658,7 +2718,7 @@ Object.assign(LESSONS, {
 "the square of the biggest error",
 "the average of the errors"
 ],
-"see": 0,
+"see": 1,
 "why": "One number for all the cars. 0 is perfect."
 },
 {
@@ -2668,7 +2728,7 @@ Object.assign(LESSONS, {
 "2 times more",
 "10 times more"
 ],
-"see": 1,
+"see": 2,
 "why": "20² = 400 and 10² = 100. Big errors cost a lot."
 },
 {
@@ -2678,7 +2738,7 @@ Object.assign(LESSONS, {
 "it is always under 1",
 "it does not need the real prices"
 ],
-"see": 2,
+"see": 3,
 "why": "The MSE is in \"price squared\", and this means nothing to a person."
 },
 {
@@ -2688,7 +2748,7 @@ Object.assign(LESSONS, {
 "a line that always goes down",
 "many valleys"
 ],
-"see": 3,
+"see": 4,
 "why": "So gradient descent cannot get stuck in a wrong place."
 }
 ]
@@ -2701,7 +2761,7 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The algorithm</h3><ol><li>Start with theta0 = 0 and theta1 = 0.</li><li>Make a guess for every car and compute the errors.</li><li>Compute the gradient: the average error, and the average of error × x.</li><li>Move both parameters a little in the opposite direction.</li><li>Go back to step 2, many times.</li></ol><h3>The formula of the subject</h3>"
+"h": "<h3>Why do we need it?</h3><p>For a simple line, there is a formula that gives the best parameters directly. For a neural network, no such formula exists. Gradient descent works for both, so you learn it on the easy case. It is the same algorithm that trains the big language models, only with billions of parameters.</p><h3>The algorithm</h3><ol><li>Start with theta0 = 0 and theta1 = 0.</li><li>Make a guess for every car and compute the errors.</li><li>Compute the gradient: the average error, and the average of error × x.</li><li>Move both parameters a little in the opposite direction.</li><li>Go back to step 2, many times.</li></ol><h3>The formula of the subject</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>tmp0 = learningRate × (1/m) × Σ (guess - price)\ntmp1 = learningRate × (1/m) × Σ (guess - price) × mileage\n\ntheta0 = theta0 - tmp0\ntheta1 = theta1 - tmp1</pre></div></div>"
@@ -2713,7 +2773,19 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nx = np.array([1.0, 2.0, 3.0, 4.0])\ny = np.array([3.0, 5.0, 7.0, 9.0])      # the hidden rule is 1 + 2x\n\nt0 = t1 = 0.0\nrate = 0.1\nfor step in range(200):\n    error = t0 + t1 * x - y\n    d0 = error.mean()\n    d1 = (error * x).mean()\n    t0 -= rate * d0\n    t1 -= rate * d1\n    if step % 40 == 0:\n        print(step, round(t0, 3), round(t1, 3), \"cost\", round((error ** 2).mean(), 5))\nprint(\"result:\", round(t0, 2), round(t1, 2))"
 },
 {
-"h": "<p>Nobody told the program \"1 + 2x\". It found it from four examples.</p><h3>Update both at the same time</h3><p>Compute both derivatives <strong>first</strong>, then change both thetas. If you change theta0 and then use the new value to compute the step of theta1, you have a bug. It is hard to see, because the result is only a little wrong. This is why the subject uses tmp0 and tmp1.</p>"
+"h": "<p>Nobody told the program \"1 + 2x\". It found it from four examples.</p><h3>Update both at the same time</h3><p>Compute both derivatives <strong>first</strong>, then change both thetas. If you change theta0 and then use the new value to compute the step of theta1, you have a bug. It is hard to see, because the result is only a little wrong. This is why the subject uses tmp0 and tmp1.</p><h3>One step by hand</h3><p>Two cars only: x = 1 costs 3, and x = 2 costs 5. We start with <code>t0 = 0</code> and <code>t1 = 0</code>, and the learning rate is 0.1.</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>1. guesses        0 and 0\n2. errors         0 - 3 = -3      0 - 5 = -5\n3. d0             (-3 + -5) / 2          = -4\n   d1             (-3 × 1 + -5 × 2) / 2  = -6.5\n4. new t0         0 - 0.1 × -4    = 0.4\n   new t1         0 - 0.1 × -6.5  = 0.65</pre></div></div>"
+},
+{
+"h": "<p>The guesses were too low, so both parameters went up. Check that the cost is smaller:</p>"
+},
+{
+"c": "import numpy as np\n\nx, y = np.array([1, 2]), np.array([3, 5])\n\ndef cost(t0, t1):\n    return ((t0 + t1 * x - y) ** 2).mean()\n\nprint(\"before:\", cost(0, 0))\nprint(\"after: \", round(cost(0.4, 0.65), 2))"
+},
+{
+"h": "<p>One step is not enough, but the direction is right. The program only does this again and again.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Model</th><th>Gradient descent?</th></tr><tr><td>linear and logistic regression</td><td>yes</td></tr><tr><td>every neural network, and the language models</td><td>yes</td></tr><tr><td>decision trees, random forests</td><td>no, they learn by asking questions about the features</td></tr></table></div><p>You need three things: parameters that are numbers, a cost, and the slope of this cost. If you have them, gradient descent can work.</p>"
 }
 ],
 "solved": [
@@ -2754,7 +2826,7 @@ Object.assign(LESSONS, {
 "the direction of the gradient",
 "always to 0"
 ],
-"see": 0,
+"see": 1,
 "why": "The gradient points up, and you want to go down."
 },
 {
@@ -2764,7 +2836,7 @@ Object.assign(LESSONS, {
 "the sum of the thetas",
 "the learning rate"
 ],
-"see": 1,
+"see": 2,
 "why": "Σ is the sum over the cars, and m is the number of cars."
 },
 {
@@ -2774,7 +2846,7 @@ Object.assign(LESSONS, {
 "to save memory",
 "to keep the old prices"
 ],
-"see": 3,
+"see": 4,
 "why": "If theta0 changes first, the step of theta1 is computed with a wrong value."
 }
 ]
@@ -2946,7 +3018,13 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Two common ways</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Formula</th><th>Result</th></tr><tr><td>Min-max</td><td><code>(x - min) / (max - min)</code></td><td>between 0 and 1</td></tr><tr><td>Standardization</td><td><code>(x - mean) / std</code></td><td>mean 0, std 1</td></tr></table></div>"
+"h": "<h3>Why do we need it?</h3><p>A car has 60000 km and 4 years. The two numbers do not have the same size at all. In the gradient, the error is multiplied by the feature. So the gradient of the km is thousands of times bigger than the gradient of the age:</p>"
+},
+{
+"c": "import numpy as np\n\nkm = np.array([20000.0, 90000.0, 150000.0])\nage = np.array([1.0, 6.0, 9.0])\nerror = np.array([-900.0, -600.0, -400.0])\n\ndef scale(v):\n    return (v - v.mean()) / v.std()\n\nprint(\"before:\", (error * km).mean().round(), (error * age).mean().round())\nprint(\"after: \", (error * scale(km)).mean().round(), (error * scale(age)).mean().round())"
+},
+{
+"h": "<p>There is only <strong>one</strong> learning rate for both. If it is good for the km, the age almost does not move. If it is good for the age, the km explodes. After the scaling, one learning rate is good for both.</p><h3>Two common ways</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Formula</th><th>Result</th></tr><tr><td>Min-max</td><td><code>(x - min) / (max - min)</code></td><td>between 0 and 1</td></tr><tr><td>Standardization</td><td><code>(x - mean) / std</code></td><td>mean 0, std 1</td></tr></table></div>"
 },
 {
 "c": "import numpy as np\n\nkm = np.array([20000.0, 90000.0, 150000.0])\nprint((km - km.min()) / (km.max() - km.min()))\nprint((km - km.mean()) / km.std())"
@@ -2965,6 +3043,9 @@ Object.assign(LESSONS, {
 },
 {
 "c": "mean, std = 86666.67, 53124.59\nt0, t1 = 6583.33, -1964.98\ntheta1 = t1 / std\ntheta0 = t0 - theta1 * mean\nprint(theta0, theta1)\nprint(\"price at 90000 km:\", theta0 + theta1 * 90000)"
+},
+{
+"h": "<h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Model</th><th>Scale the features?</th></tr><tr><td>everything trained with gradient descent</td><td>yes</td></tr><tr><td>neural networks, images too</td><td>yes: the pixels go from 0–255 to small numbers</td></tr><tr><td>models that compare distances, like k-nearest neighbours</td><td>yes, or the biggest feature decides alone</td></tr><tr><td>decision trees and random forests</td><td>no, they look at one feature at a time</td></tr></table></div><p><strong>Which one of the two?</strong> Take standardization if you do not know. Take min-max when the limits are clear, like pixels from 0 to 255.</p><h3>The rule that people forget</h3><p>Calculate the mean and the std on the <strong>training data</strong> only, and save them. For a new car, use the <strong>same</strong> two numbers. Do not calculate new ones: with one car, the std is 0.</p>"
 }
 ],
 "solved": [
@@ -3002,7 +3083,7 @@ Object.assign(LESSONS, {
 "mean 1 and std 0",
 "between 0 and 1"
 ],
-"see": 0,
+"see": 1,
 "why": "<code>(x - mean) / std</code>. Min-max is the one that gives values between 0 and 1."
 },
 {
@@ -3012,7 +3093,7 @@ Object.assign(LESSONS, {
 "it removes the strange values",
 "it makes the points a perfect line"
 ],
-"see": 1,
+"see": 2,
 "why": "But the gradient is no longer gigantic, so the training works."
 },
 {
@@ -3022,7 +3103,7 @@ Object.assign(LESSONS, {
 "multiply them by 100",
 "nothing"
 ],
-"see": 2,
+"see": 3,
 "why": "With a normal mileage, the thetas of the scaled x give an absurd price."
 }
 ]

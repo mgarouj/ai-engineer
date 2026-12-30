@@ -388,6 +388,19 @@ The **cost function** gives one number that says how wrong the model is. Smaller
 
 The most common one for regression is the **mean squared error** (MSE): the average of the squared errors. Training means one thing only: make this number small.
 ### course
+#### Why do we need it?
+You have two models. Model A is wrong by 100, −200 and 50. Model B is wrong by 0, 10 and −400. Which one is better? You cannot say it by looking. You need **one number** for each model, and then you compare.
+
+The computer needs this number even more than you. It cannot see that a line "looks good". It can only make a number smaller.
+```python
+import numpy as np
+
+errors_a = np.array([100, -200, 50])
+errors_b = np.array([0, 10, -400])
+print("mean of the errors:", errors_a.mean().round(1), errors_b.mean().round(1))
+print("MSE:               ", (errors_a ** 2).mean().round(), (errors_b ** 2).mean().round())
+```
+Model A has the smaller MSE, so it is better. The big mistake of model B costs a lot.
 #### Build it step by step
 ```text
 error  = guess - real            for each car
@@ -418,6 +431,16 @@ print("RMSE:", round(mse ** 0.5), "so the model is wrong by about this amount")
 ```
 #### The shape of the cost
 If you try many values of theta1 and draw the cost of each one, you get a **bowl**. There is only one bottom. For linear regression this is always true, so you cannot get stuck in a wrong place.
+#### When do you use this one?
+The cost depends on the question that the model answers:
+
+| The model gives | Cost function | Example |
+|---|---|---|
+| a number | mean squared error | the price of a car |
+| yes or no | log loss (step 2) | is this student in this house? |
+| one class from many | cross-entropy (step 3) | which disease? which next word? |
+
+Do not confuse the cost with the score that you show to people. The **cost** is for the training: it must be smooth. The **score** is for you: R², or the percentage of right answers.
 ### solved
 The real values are [3, 5]. Model A guesses [4, 4] and model B guesses [3, 7]. Which one has the smaller MSE?
 ### plan
@@ -495,6 +518,8 @@ assert "for" in code or "min(" in code, "Use a loop to try every choice."
 
 This is how your model learns, and also how every neural network learns. If you understand one lesson very well, choose this one.
 ### course
+#### Why do we need it?
+For a simple line, there is a formula that gives the best parameters directly. For a neural network, no such formula exists. Gradient descent works for both, so you learn it on the easy case. It is the same algorithm that trains the big language models, only with billions of parameters.
 #### The algorithm
 1. Start with theta0 = 0 and theta1 = 0.
 2. Make a guess for every car and compute the errors.
@@ -532,6 +557,37 @@ print("result:", round(t0, 2), round(t1, 2))
 Nobody told the program "1 + 2x". It found it from four examples.
 #### Update both at the same time
 Compute both derivatives **first**, then change both thetas. If you change theta0 and then use the new value to compute the step of theta1, you have a bug. It is hard to see, because the result is only a little wrong. This is why the subject uses tmp0 and tmp1.
+#### One step by hand
+Two cars only: x = 1 costs 3, and x = 2 costs 5. We start with `t0 = 0` and `t1 = 0`, and the learning rate is 0.1.
+```text
+1. guesses        0 and 0
+2. errors         0 - 3 = -3      0 - 5 = -5
+3. d0             (-3 + -5) / 2          = -4
+   d1             (-3 × 1 + -5 × 2) / 2  = -6.5
+4. new t0         0 - 0.1 × -4    = 0.4
+   new t1         0 - 0.1 × -6.5  = 0.65
+```
+The guesses were too low, so both parameters went up. Check that the cost is smaller:
+```python
+import numpy as np
+
+x, y = np.array([1, 2]), np.array([3, 5])
+
+def cost(t0, t1):
+    return ((t0 + t1 * x - y) ** 2).mean()
+
+print("before:", cost(0, 0))
+print("after: ", round(cost(0.4, 0.65), 2))
+```
+One step is not enough, but the direction is right. The program only does this again and again.
+#### When do you use it?
+| Model | Gradient descent? |
+|---|---|
+| linear and logistic regression | yes |
+| every neural network, and the language models | yes |
+| decision trees, random forests | no, they learn by asking questions about the features |
+
+You need three things: parameters that are numbers, a cost, and the slope of this cost. If you have them, gradient descent can work.
 ### solved
 Do one step by hand. The data is one point: x = 2, y = 10. Start with t0 = 0 and t1 = 0, and a learning rate of 0.1.
 ### plan
@@ -835,6 +891,22 @@ assert len(train(x, y, 0.1, 10000, 1e-3)[2]) < len(c), "A bigger tolerance shoul
 
 Without it, gradient descent explodes on your car data, because the mileage is around 100000. This is **the** difficult point of the project.
 ### course
+#### Why do we need it?
+A car has 60000 km and 4 years. The two numbers do not have the same size at all. In the gradient, the error is multiplied by the feature. So the gradient of the km is thousands of times bigger than the gradient of the age:
+```python
+import numpy as np
+
+km = np.array([20000.0, 90000.0, 150000.0])
+age = np.array([1.0, 6.0, 9.0])
+error = np.array([-900.0, -600.0, -400.0])
+
+def scale(v):
+    return (v - v.mean()) / v.std()
+
+print("before:", (error * km).mean().round(), (error * age).mean().round())
+print("after: ", (error * scale(km)).mean().round(), (error * scale(age)).mean().round())
+```
+There is only **one** learning rate for both. If it is good for the km, the age almost does not move. If it is good for the age, the km explodes. After the scaling, one learning rate is good for both.
 #### Two common ways
 | Name | Formula | Result |
 |---|---|---|
@@ -878,6 +950,17 @@ theta0 = t0 - theta1 * mean
 print(theta0, theta1)
 print("price at 90000 km:", theta0 + theta1 * 90000)
 ```
+#### When do you use it?
+| Model | Scale the features? |
+|---|---|
+| everything trained with gradient descent | yes |
+| neural networks, images too | yes: the pixels go from 0–255 to small numbers |
+| models that compare distances, like k-nearest neighbours | yes, or the biggest feature decides alone |
+| decision trees and random forests | no, they look at one feature at a time |
+
+**Which one of the two?** Take standardization if you do not know. Take min-max when the limits are clear, like pixels from 0 to 255.
+#### The rule that people forget
+Calculate the mean and the std on the **training data** only, and save them. For a new car, use the **same** two numbers. Do not calculate new ones: with one car, the std is 0.
 ### solved
 Scale [10, 20, 40] with min-max. Then scale a new value, 30, in the same way.
 ### plan
