@@ -32,6 +32,11 @@ Everything in your React app is public: anybody can open the tools of the browse
 One key for each program, with the smallest rights and a **limit of money**. So one lost key is a small problem.
 ### solved
 A teammate pushed `config.py` with a key to GitHub, saw it after 5 minutes, deleted the line and pushed again. Is everything good?
+```begin
+history = ["key = 'abc123'", "key = os.environ['KEY']"]        # two versions in git
+
+# write your code here
+```
 ### plan
 1. **No:** the key is still in the old commit, and everybody can open it.
 2. **5 minutes are enough** for the robots.
@@ -41,7 +46,9 @@ A teammate pushed `config.py` with a key to GitHub, saw it after 5 minutes, dele
 ### solution
 ```python
 history = ["key = 'abc123'", "key = os.environ['KEY']"]        # two versions in git
+# the new version is clean
 print("now:", history[-1])
+# but the old one is still in git: make a new key
 print("still in the history:", any("abc123" in version for version in history))
 ```
 ### practice
@@ -141,6 +148,17 @@ Patterns find emails and phone numbers. They do **not** find all the names or ad
 Do not train a model on data of users without a clear yes. A model can repeat its training texts, and you cannot simply delete one person from the weights.
 ### solved
 A chatbot for a school saves: name, class, all the conversations for ever, the IP address, and the date of birth. What do you change?
+```begin
+# Write what you change for each one:
+plan = {
+    "name": "",
+    "conversations": "",
+    "IP address": "",
+    "date of birth": "",
+}
+for what, change in plan.items():
+    print(what, "->", change)
+```
 ### plan
 1. **Date of birth:** why? If you only need "is over 15", save yes or no.
 2. **Conversations for ever:** 30 days are enough to repair errors.
@@ -149,8 +167,11 @@ A chatbot for a school saves: name, class, all the conversations for ever, the I
 5. **Children:** more careful rules. The parents must probably agree.
 ### solution
 ```python
+# keep less, and keep it for less time
 plan = {"date of birth": "only: over 15, yes/no", "conversations": "delete after 30 days", "IP address": "7 days, separate", "name in the logs": "a random number"}
+# take each kind of data
 for what, change in plan.items():
+    # print what changes
     print(f"{what:18} -> {change}")
 ```
 ### practice
@@ -241,6 +262,11 @@ A **model card** or a system card is one page: what is it for, what is it **not*
 Many models are good in English and much weaker in Moroccan Darija. If your users write Darija, test it separately. Else you build a product that works only for some of them.
 ### solved
 A tool sorts applications for a school. Accepted: 60 of 100 from the city, 20 of 50 from villages. Is it unfair?
+```begin
+accepted = {"city": (60, 100), "village": (20, 50)}
+
+# write your code here
+```
 ### plan
 1. **Rates:** 60% and 40%.
 2. **Ratio:** 40 / 60 = 0.67. A rule that is often used as an alarm: under 0.8, look closely.
@@ -248,8 +274,11 @@ A tool sorts applications for a school. Accepted: 60 of 100 from the city, 20 of
 4. **Also compare** the errors: how many **good** students were refused in each group?
 ### solution
 ```python
+# accepted, all the applications
 accepted = {"city": (60, 100), "village": (20, 50)}
+# the part of accepted ones in each group
 rates = {g: a / n for g, (a, n) in accepted.items()}
+# 0.67 is under 0.8: look for the reason before you say that it is fair
 print(rates, "ratio:", round(min(rates.values()) / max(rates.values()), 2))
 ```
 ### practice
@@ -364,6 +393,12 @@ What happens then? Try again one time with a hint, give a safe standard answer, 
 If a cooking bot refuses "how do I kill the yeast?", people leave. So measure **two** errors: bad things that pass, and good things that are refused.
 ### solved
 A check for bad questions finds 95 of 100 attacks, and refuses 2% of the good questions. There are 10,000 good questions and 50 attacks per day. What happens each day?
+```begin
+good, attacks = 10_000, 50
+found, refused = 0.95, 0.02
+
+# write your code here
+```
 ### plan
 1. **Attacks:** 47.5 stopped, 2.5 pass.
 2. **Good questions:** 200 refused!
@@ -371,10 +406,15 @@ A check for bad questions finds 95 of 100 attacks, and refuses 2% of the good qu
 4. **So:** for a refused question, do not be hard ("You are blocked!"). Ask to write it in another way.
 ### solution
 ```python
+# good questions and attacks per day
 good, attacks = 10_000, 50
+# what the check stops, and the good questions that it refuses
 stopped, refused = attacks * 0.95, good * 0.02
+# 2 or 3 attacks still pass
 print("attacks that pass:", attacks - stopped)
+# 200 good users are refused
 print("good questions refused:", refused)
+# most of the refused questions are good ones
 print(f"part of real attacks in the refused ones: {stopped / (stopped + refused):.0%}")
 ```
 ### practice
@@ -494,6 +534,13 @@ volumes: { weights: {} }
 Take the newest version number from the site of the project. (For a GPU, more lines are necessary: see the documentation of Docker Compose.) The start of a model takes minutes, so `depends_on` must wait for "healthy", and not only for "started".
 ### solved
 `docker build` takes 4 minutes after each change of one line of Python. The Dockerfile: `FROM`, `COPY . .`, `RUN pip install -r requirements.txt`, `CMD`. Why, and what is the repair?
+```begin
+before = ["FROM", "COPY . .", "RUN pip install", "CMD"]
+
+# write the better order here
+after = []
+print(after)
+```
 ### plan
 1. **What changed?** One file of the code. So `COPY . .` is different.
 2. **All after it runs again:** also `pip install`, 4 minutes.
@@ -501,9 +548,13 @@ Take the newest version number from the site of the project. (For a GPU, more li
 4. **Result:** after a change of the code, only the last copy runs: 1 second.
 ### solution
 ```python
+# all the code is copied before pip
 before = ["FROM", "COPY . .", "RUN pip install", "CMD"]
+# only the list of packages is copied before pip
 after = ["FROM", "COPY requirements.txt .", "RUN pip install", "COPY . .", "CMD"]
+# each change of the code runs pip again
 print("before, runs again:", before[before.index("COPY . ."):])
+# now only the copy of the code runs again
 print("after,  runs again:", after[after.index("COPY . ."):])
 ```
 ### practice
@@ -623,6 +674,11 @@ print("deploy" if not bad else f"stop: {bad}")
 - **Back in one minute:** keep the old version ready. A prompt is a part of the version too!
 ### solved
 The tests take 1 minute, the evaluation 15 minutes and 2 euros. There are 40 pushes per day, and 5 merges to main. Run the evaluation when?
+```begin
+pushes, merges, price = 40, 5, 2
+
+# write your code here
+```
 ### plan
 1. **At each push:** 40 × 2 = 80 euros per day, and everybody waits 15 minutes. No.
 2. **Only on main:** 10 euros per day.
@@ -630,8 +686,11 @@ The tests take 1 minute, the evaluation 15 minutes and 2 euros. There are 40 pus
 4. **And** one time each night: the provider can change something without a push of yours.
 ### solution
 ```python
+# the numbers of the text
 pushes, merges, price = 40, 5, 2
+# 80 euros
 print("each push:", pushes * price, "euros per day")
+# 10 euros: fast tests on each push, the evaluation only on main
 print("only main:", merges * price, "euros per day")
 ```
 ### practice
@@ -751,6 +810,11 @@ If everything is an error, nobody looks any more.
 **Logs** say what happened. **Metrics** are numbers over time (requests per minute). **Traces** show the parts of one request as a tree. OpenTelemetry is the common standard for all three.
 ### solved
 The p95 time is 6 s. The logs of one slow request say: `search 20 ms, rerank 3,900 ms, model 1,800 ms`. What is the problem? What do you look at next?
+```begin
+parts = {"search": 20, "rerank": 3900, "model": 1800}
+
+# write your code here
+```
 ### plan
 1. **The sum:** 5.7 s, and the rerank takes 68% of it. Not the model!
 2. **Is it always slow?** Look at the p95 of `rerank` alone.
@@ -758,9 +822,13 @@ The p95 time is 6 s. The logs of one slow request say: `search 20 ms, rerank 3,9
 4. **Without the time of each part,** everybody would say "the model is slow", and repair the wrong thing.
 ### solution
 ```python
+# the time of each part, in ms
 parts = {"search": 20, "rerank": 3900, "model": 1800}
+# the total
 total = sum(parts.values())
+# from the slowest to the fastest
 for name, ms in sorted(parts.items(), key=lambda p: -p[1]):
+    # the reranker takes most of the time: look at it first
     print(f"{name:7} {ms:5} ms  {ms / total:4.0%}")
 ```
 ### practice
@@ -875,6 +943,13 @@ Bad answer → find the reason → a new case in the evaluation set → repair �
 An alarm must mean: a person has to do something **now**. If it rings each day for nothing, everybody ignores it, also on the real day.
 ### solved
 Normally 8% of the answers are "I do not know". Today: 26 of 200. Is it an alarm (limit 3)?
+```begin
+import math
+
+normal, bad, n, limit = 0.08, 26, 200, 3
+
+# write your code here
+```
 ### plan
 1. **Today:** 13%.
 2. **Standard deviation:** √(0.08 × 0.92 / 200) = 0.0192.
@@ -882,9 +957,12 @@ Normally 8% of the answers are "I do not know". Today: 26 of 200. Is it an alarm
 4. **If tomorrow is the same:** 52 of 400 gives 3.7. Then it is an alarm.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# today, and the same rate with 2 times more answers
 for bad, n in ((26, 200), (52, 400)):
+    # the distance to the normal 8%, counted in std. Above 3 is an alarm
     print(round((bad / n - 0.08) / math.sqrt(0.08 * 0.92 / n), 1))
 ```
 ### practice

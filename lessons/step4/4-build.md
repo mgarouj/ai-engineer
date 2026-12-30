@@ -46,6 +46,20 @@ The subject usually asks for a pie chart and a bar chart. The bars are easier to
 A count is not enough. Open 20 photos of each class. Look for photos in the wrong folder, black photos, copies. And ask yourself: can **I** see the difference between the classes?
 ### solved
 The dataset is given as a path, and the program must work for `leaves` and also for `leaves/Apple_rust` alone. How do you find the images in the two cases?
+```begin
+from collections import Counter
+from pathlib import Path
+
+ENDINGS = {".png", ".jpg", ".jpeg"}
+
+def count(root):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(count("leaves"))
+print(count("leaves/Apple_rust"))
+```
 ### plan
 1. **`rglob("*")`** goes through a folder and everything inside it, at any depth.
 2. **Keep only the images,** with the end of the name, in small letters: `.JPG` is an image too.
@@ -53,15 +67,22 @@ The dataset is given as a path, and the program must work for `leaves` and also 
 4. **Count** with `Counter`.
 ### solution
 ```python
+# the tools that we need
 from collections import Counter
 from pathlib import Path
 
+# the endings of image files
 ENDINGS = {".png", ".jpg", ".jpeg"}
 
+# root is the path that the user gives
 def count(root):
+    # rglob looks in all the folders below. The class is the name of the folder of the
+    # photo
     return Counter(p.parent.name for p in Path(root).rglob("*") if p.suffix.lower() in ENDINGS)
 
+# the full dataset
 print(count("leaves"))
+# one class alone works too
 print(count("leaves/Apple_rust"))
 ```
 ### practice
@@ -172,6 +193,15 @@ for name, n in counts.items():
 If rust has 13 images and needs 35 more, each photo needs almost 3 new versions. If you must make 10 versions of each photo, the class stays poor: many images, but few different leaves.
 ### solved
 Write a tool that makes the list of the work: which file, with which transformation, until a class is complete. Never the same pair twice.
+```begin
+def work_list(files, transformations, missing):
+    pass          # write your code here, in place of pass
+
+
+# try it
+for pair in work_list(["001.png", "002.png", "003.png"], ["flip", "rotate", "light"], 5):
+    print(pair)
+```
 ### plan
 1. **All the pairs** (file, transformation) are possible work.
 2. **The order:** first every file with the first transformation, then every file with the second one. So all the leaves are used before one is used twice.
@@ -179,14 +209,22 @@ Write a tool that makes the list of the work: which file, with which transformat
 4. **Cut** the list at the missing number. If there are not enough pairs, say it with an error.
 ### solution
 ```python
+# files, names of the transformations, and how many images are absent
 def work_list(files, transformations, missing):
+    # the number of transformations
     n = len(transformations)
+    # first each file one time, then again with the next transformation
     pairs = [(f, transformations[(i + turn) % n]) for turn in range(n) for i, f in enumerate(files)]
+    # do we need more than what is possible?
     if missing > len(pairs):
+        # say it clearly, and do not make copies
         raise ValueError(f"only {len(pairs)} different images are possible")
+    # only as many as we need
     return pairs[:missing]
 
+# an example
 for pair in work_list(["001.png", "002.png", "003.png"], ["flip", "rotate", "light"], 5):
+    # print each pair
     print(pair)
 ```
 ### practice
@@ -251,7 +289,7 @@ shutil.rmtree("zz_out")
 ```
 ### hints
 - `rng = random.Random(seed)`, then `rng.sample(files, round(len(files) * part))` for each class.
-- Make a dict name → function, for example `{"flip": lambda im: cv2.flip(im, 1), ...}`, and use `work_list` from the solved exercise.
+- Make a dict name → function, for example `{"flip": lambda im: cv2.flip(im, 1), ...}`, and use `work_list` from the exercise above.
 - `cv2.imread` and `cv2.imwrite` both use BGR, so the colors stay right if you do not convert.
 ### quiz
 ? What do you do first?
@@ -332,6 +370,14 @@ The small hill of red on the right comes from the brown spots.
 With the real photos, the shadow of the leaf can enter the mask, and the light changes. Try your program on 20 photos of each class, not only on one.
 ### solved
 Find a rule for "brown". How many pixels of the leaf are brown, in each class?
+```begin
+import cv2
+import numpy as np
+
+names = ["Apple_healthy", "Apple_Black_rot", "Apple_rust", "Apple_scab"]          # leaves/Apple_rust/001.png
+
+# write your code here
+```
 ### plan
 1. **Look at the colors.** A healthy leaf has about (72, 128, 48): the green is much bigger than the red. A brown pixel has about (150, 104, 62): the red is bigger.
 2. **The rule:** red > 88% of green.
@@ -340,16 +386,26 @@ Find a rule for "brown". How many pixels of the leaf are brown, in each class?
 5. **Read the medians.** The rule finds black rot and rust. But scab has almost nothing: its spots are **dark green**, not brown. One feature is not enough.
 ### solution
 ```python
+# OpenCV, for the images
 import cv2
+# NumPy, for the arrays
 import numpy as np
 
+# the four classes
 for name in ["Apple_healthy", "Apple_Black_rot", "Apple_rust", "Apple_scab"]:
+    # the result of each photo
     shares = []
+    # 15 photos of each class
     for i in range(1, 16):
+        # read the photo in RGB
         image = cv2.cvtColor(cv2.imread(f"leaves/{name}/{i:03}.png"), cv2.COLOR_BGR2RGB)
+        # the leaf has strong colors, the background has not
         leaf = cv2.cvtColor(image, cv2.COLOR_RGB2HSV)[:, :, 1] > 80
+        # astype(int) avoids errors with small whole numbers
         red, green = image[:, :, 0].astype(int), image[:, :, 1].astype(int)
+        # brown: red is almost as big as green, or bigger. Then the share of the leaf
         shares.append(((red > 0.88 * green) & leaf).sum() / leaf.sum())
+    # compare the four classes
     print(f"{name:16} brown: mean {np.mean(shares):5.1%}  median {np.median(shares):5.1%}  biggest {max(shares):5.1%}")
 ```
 ### practice
@@ -485,13 +541,7 @@ Without `deepcopy`, your "best weights" are always the last ones.
 You choose the epoch **with** the validation part, so this score is a little too optimistic. For an honest number, keep a third part, the **test**, and use it one time at the end.
 ### solved
 Save a model with everything that is needed to use it, then read it again and check that it gives the same answers.
-### plan
-1. **A dict** with the weights, the names of the classes and the size.
-2. **`torch.save`** writes it, `torch.load` reads it.
-3. **To load:** first create the same architecture, then `load_state_dict`.
-4. **`eval()`** in the two cases, then compare the scores.
-### solution
-```python
+```begin
 import torch
 from torch import nn
 
@@ -500,14 +550,46 @@ def make_network(classes):
 
 names = ["Apple_healthy", "Apple_rust"]
 model = make_network(len(names)).eval()
+
+# write your code here
+```
+### plan
+1. **A dict** with the weights, the names of the classes and the size.
+2. **`torch.save`** writes it, `torch.load` reads it.
+3. **To load:** first create the same architecture, then `load_state_dict`.
+4. **`eval()`** in the two cases, then compare the scores.
+### solution
+```python
+# PyTorch, for the tensors and the networks
+import torch
+# the tools that we need
+from torch import nn
+
+# build the network for this number of classes
+def make_network(classes):
+    # one block, then the answer
+    return nn.Sequential(nn.Conv2d(3, 8, 3), nn.BatchNorm2d(8), nn.ReLU(), nn.MaxPool2d(2), nn.Flatten(), nn.Linear(8 * 15 * 15, classes))
+
+# the names of the classes
+names = ["Apple_healthy", "Apple_rust"]
+# eval: the network is used, not trained
+model = make_network(len(names)).eval()
+# save the weights, and also the names and the size of the photos
 torch.save({"weights": model.state_dict(), "names": names, "size": 32}, "model.pt")
 
+# read the file again
 saved = torch.load("model.pt")
+# the same network, with the number of classes of the file
 other = make_network(len(saved["names"]))
+# put the saved weights in it
 other.load_state_dict(saved["weights"])
+# this one is used too, not trained
 other.eval()
+# one false photo with the right size
 x = torch.rand(1, 3, saved["size"], saved["size"])
+# no gradient is needed to use a network
 with torch.no_grad():
+    # the two answers must be the same
     print(model(x), other(x))
 ```
 ### practice
@@ -632,6 +714,16 @@ print(names[best], f"{probabilities[best].item():.1%}")
 The subject asks for the original photo, the transformed photo, and the prediction. Put the two photos side by side, and the name of the class under them. Read your subject for the exact form.
 ### solved
 A photo goes into a small network in two ways: once prepared correctly, and once with BGR. How different are the answers?
+```begin
+import torch
+from torch import nn
+from leaf_tools import accuracy, load_folder, train
+
+torch.manual_seed(0)
+X, y, names = load_folder("leaves", 32)
+
+# write your code here
+```
 ### plan
 1. **Train quickly** on the leaves, with RGB.
 2. **Take the photos of rust.** Their orange spots become blue in BGR.
@@ -639,19 +731,27 @@ A photo goes into a small network in two ways: once prepared correctly, and once
 4. **No error appears.** Only the accuracy tells you that something is wrong.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
+# the tools that we need
 from torch import nn
 from leaf_tools import accuracy, load_folder, train
 
+# the same random numbers each time
 torch.manual_seed(0)
+# the photos as tensors, in RGB
 X, y, names = load_folder("leaves", 32)
+# two blocks, then the answer for 4 classes
 model = nn.Sequential(
     nn.Conv2d(3, 8, 3, padding=1), nn.BatchNorm2d(8), nn.ReLU(), nn.MaxPool2d(2),
     nn.Conv2d(8, 16, 3, padding=1), nn.BatchNorm2d(16), nn.ReLU(), nn.MaxPool2d(2),
     nn.Flatten(), nn.Linear(1024, 4),
 )
+# train it
 train(model, X, y, epochs=12)
+# prepared in the right way
 print("with RGB:", round(accuracy(model, X, y), 2))
+# flip(1) turns the channels around: RGB becomes BGR
 print("with BGR:", round(accuracy(model, X.flip(1), y), 2))
 ```
 These are the training photos, so the first number is too optimistic. Here we only compare the two.
@@ -800,6 +900,14 @@ With 28 validation photos, one photo is 3.6%. With 100 photos, 90% can easily be
 Your repository usually contains a **signature** (sha1) of the zip file with your dataset and your model, and not the zip itself. If one byte changes, the signature is different. Make it at the very end, and keep a copy of the file.
 ### solved
 Which size of image is needed? Look at the smallest thing that is important.
+```begin
+import cv2
+import numpy as np
+
+sizes = [64, 32, 16, 8]          # try them on leaves/Apple_rust/001.png and the others
+
+# write your code here
+```
 ### plan
 1. **The smallest sign** is a rust spot. On a photo of 64 × 64, it is about 2 to 5 pixels wide.
 2. **At 32 × 32,** it is still 1 or 2 pixels. At 16 × 16, it is about 1 pixel or less, mixed with the green.
@@ -807,15 +915,23 @@ Which size of image is needed? Look at the smallest thing that is important.
 4. **Choose** the smallest size where the sign is still clear. Small images are much faster: half the size means 4 times fewer pixels.
 ### solution
 ```python
+# OpenCV, for the images
 import cv2
+# NumPy, for the arrays
 import numpy as np
 
+# the sizes to test
 for size in (64, 32, 16, 8):
+    # the result of each photo
     strongest = []
+    # 16 photos with rust
     for i in range(1, 17):
+        # read the photo in RGB
         image = cv2.cvtColor(cv2.imread(f"leaves/Apple_rust/{i:03}.png"), cv2.COLOR_BGR2RGB)
+        # make it smaller
         small = cv2.resize(image, (size, size), interpolation=cv2.INTER_AREA).astype(int)
         strongest.append((small[:, :, 0] - small[:, :, 1]).max())      # red minus green
+    # when the photo is too small, the orange disappears
     print(f"{size:2} x {size:2}: strongest orange {np.mean(strongest):.0f}")
 ```
 ### practice

@@ -6,9 +6,9 @@ Each lesson takes the same road. Some lessons do not have all the parts. Follow 
 1. **Overview:** what it is, and why you need it.
 2. **Diagram:** only in the lessons where a picture explains more than words. Press **Next** or move the sliders, and look at what changes.
 3. **Course:** read, and press **Run** on each program. Then change a number, and guess the result before you run it again.
-4. **Solved exercise:** try it alone for 10 minutes. Then read the way of thinking, and only then the solution.
+4. **Exercise:** write the code yourself first, and press **Run**. If you cannot find it after 10 minutes, open the help. Only then open the solution, and compare. For the very important ideas, the top of the exercise says what it is worth.
 5. **Small steps:** only before a hard exercise. Each step is a short exercise with one idea, and its answer is there to compare.
-6. **Your turn:** write the code, and press **Check**. When it is right, the lesson is ticked for you.
+6. **Your turn:** an exercise without a solution. Write the code, and press **Check**. When it is right, the lesson is ticked for you.
 7. **On your computer:** only in some lessons. It shows how to do the same thing with the real tools.
 8. **Quiz:** three or four short questions about the course. If an answer is wrong, you get a link to the exact part that you should read again. Then come back and try another answer.
 

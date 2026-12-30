@@ -1,7 +1,7 @@
 /* Shows one lesson. The address says which: lesson.html#1/variables-and-types
    lesson.html#guide shows the page "Before you start". */
 let shown = 0; // the step of this lesson: it gives the colors and the drawing
-const PARTS = [["overview", "Overview"], ["diagram", "Diagram"], ["course", "Course"], ["solved", "Solved exercise"], ["steps", "Small steps"], ["practice", "Your turn"], ["real", "On your computer"], ["quiz", "Quiz"]];
+const PARTS = [["overview", "Overview"], ["diagram", "Diagram"], ["course", "Course"], ["solved", "Exercise"], ["steps", "Small steps"], ["practice", "Your turn"], ["real", "On your computer"], ["quiz", "Quiz"]];
 
 function blocksHTML(blocks) { // a block is { h: html } or { c: code }
   return (blocks || []).map((b) => b.h ?? `<div data-code="${esc(b.c)}"></div>`).join("");
@@ -94,7 +94,7 @@ function drawLesson() {
   root.innerHTML = `
     ${parts.map(([id, t]) => `<section class="part ${id === "practice" ? "task" : id}" id="part-${id}" tabindex="-1"><h2>${label(id, t)}</h2>${
       id === "diagram" ? '<div class="dia"></div>'
-      : id === "solved" ? blocksHTML(lesson.solved) + `<h3>How to think about it</h3>${blocksHTML(lesson.plan)}<details><summary>Show the solution</summary>${blocksHTML(lesson.solution)}</details>`
+      : id === "solved" ? (lesson.value ? `<div class="value"><h3>What this exercise is worth</h3>${blocksHTML(lesson.value)}</div>` : "") + blocksHTML(lesson.solved) + `<p>Write it yourself first. If you cannot find it, open the help, and then the solution.</p><div class="try"></div><details><summary>Help: how to think about it</summary>${blocksHTML(lesson.plan)}</details><details><summary>Show the solution</summary>${blocksHTML(lesson.solution)}</details>`
       : id === "steps" ? "<p>Each step uses one idea of the next exercise. Try it first, then compare with the answer.</p>" + lesson.steps.map((s, n) => `<h3>${n + 1}. ${s.name}</h3>${blocksHTML(s.text)}<div class="step"></div><details><summary>Show the answer</summary>${blocksHTML([{ c: s.answer.trimEnd() }])}</details>`).join("")
       : id === "quiz" ? '<div class="quiz"></div>'
       : id === "practice" ? blocksHTML(lesson.practice) + '<div class="answer"></div>' + (lesson.hints || []).map((h, n) => `<details><summary>Hint ${n + 1}</summary><p>${h}</p></details>`).join("")
@@ -109,6 +109,7 @@ function drawLesson() {
   if (diagram) mountDiagram(root.querySelector(".dia"), diagram);
   connect(root);
   if (lesson.quiz) mountQuiz(root.querySelector(".quiz"), lesson.quiz);
+  if (lesson.solved) mountCode(root.querySelector(".try"), { code: lesson.begin, storeKey: `ai-lesson::${item.key}::exercise` });
   root.querySelectorAll(".step").forEach((el, n) => { const s = lesson.steps[n]; mountCode(el, { code: s.starter, tests: s.tests, storeKey: `ai-lesson::${item.key}::step ${n + 1}` }); });
   if (lesson.practice) mountCode(root.querySelector(".answer"), { code: lesson.starter, tests: lesson.tests, storeKey: "ai-lesson::" + item.key, onPass: () => { setDone(true); say("This lesson is now ticked on your roadmap."); } });
 }

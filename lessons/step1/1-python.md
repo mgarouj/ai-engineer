@@ -17,6 +17,10 @@ sold = False           # bool: True or False
 print(mileage, price, name, sold)
 print(type(price))
 ```
+**New syntax**
+
+- `# text` is a comment. Python does not read it. It is like `//` in C.
+- `print(a, b)` shows several values, with a space between them. You do not need `%d` or `\n`.
 `=` does not mean "equal". It means "make this name point to this value". To ask if two values are equal, write `==`.
 #### Do maths
 | Sign | Meaning | Example | Result |
@@ -37,8 +41,18 @@ print(number + 1)
 print(f"The car has {number} km")
 print(f"Rounded: {7700.456:.2f}")   # .2f means 2 decimals
 ```
+**New syntax: the f-string.** Put the letter `f` before the quotes. Then Python replaces each `{...}` by its value. Without the `f`, you see the braces in the result.
+
+- `{number}` shows the value of `number`. You can also calculate inside: `{price * 2}`.
+- `{price:.2f}` has two parts. Before the `:` is the value, after it is the form: 2 decimals. It is like `%.2f` in C.
 ### solved
 A car costs 8000. Its price drops by 15%. Print the new price like this: `New price: 6800.00`
+```begin
+price = 8000
+drop = 15
+
+# write your code here
+```
 ### plan
 1. **What do I have?** A price (8000) and a percentage (15).
 2. **What do I want?** The price after the drop.
@@ -46,12 +60,17 @@ A car costs 8000. Its price drops by 15%. Print the new price like this: `New pr
 4. **Check by hand:** 15% of 8000 is 1200, and 8000 − 1200 = 6800.
 ### solution
 ```python
+# the price before the drop
 price = 8000
+# the drop in percent
 drop = 15
 
+# how many euros 15% of the price is
 lost = price * drop / 100
+# take the lost part away from the price
 new_price = price - lost
 
+# print it, .2f means 2 numbers after the dot
 print(f"New price: {new_price:.2f}")
 ```
 Giving `lost` its own name makes the code easy to read. You could do it in one line, but small steps are easier to check.
@@ -113,12 +132,23 @@ prices[0] = 9000               # change a value
 print(prices, len(prices))
 print(prices[1:3])             # a slice: from 1, stop before 3
 ```
+**New syntax: the slice.** `prices[start:stop]` takes a part of the list. The value at `stop` is **not** in the result.
+
+| You write | You get |
+|---|---|
+| `prices[1:3]` | positions 1 and 2 |
+| `prices[:2]` | the first two |
+| `prices[2:]` | from position 2 to the end |
+| `prices[-2:]` | the last two |
+
+`prices.append(6900)` is a **method**: a function that belongs to the list. The point says "do this on `prices`", like in C++ or TypeScript.
 #### Tuple
 ```python
 car = (60000, 7700)
 km, price = car        # take the two values out at once
 print(km, price)
 ```
+**New syntax:** `km, price = car` takes the tuple apart. The first value goes in `km`, the second in `price`. It is a short way to write `km = car[0]` and `price = car[1]`. You need as many names as values.
 #### Dict
 ```python
 car = {"km": 60000, "price": 7700}
@@ -133,26 +163,38 @@ colors = {"red", "blue", "red"}
 print(len(colors))             # 2, because red is kept once
 print("blue" in colors)
 ```
+**New syntax:** `value in group` is a question, and the answer is True or False. It works with lists, sets and texts. With a dict, it looks in the keys.
 #### A common trap
 `b = a` does not copy a list. Both names point to the same list, like two pointers to the same memory in C. Use `a.copy()` when you want a real copy.
 ### solved
 You have a list of words. Count how many times each word appears.
 
 `["red", "blue", "red"]` must give `{"red": 2, "blue": 1}`.
+```begin
+words = ["red", "blue", "red"]
+
+# write your code here
+```
 ### plan
 1. **What do I want?** For each word, a number. "From a word, find a number" is exactly a dict.
 2. **How?** Start with an empty dict. Look at the words one by one and add 1 to the count of that word.
 3. **The difficult case:** the first time I see a word, it has no count yet. `get(word, 0)` gives 0 then.
 ### solution
 ```python
+# the list to count
 words = ["red", "blue", "red"]
+# an empty dict: it will keep word → number
 counts = {}
 
+# take the words one by one
 for word in words:
+    # take the old number (0 if the word is new) and add 1
     counts[word] = counts.get(word, 0) + 1
 
+# print the result
 print(counts)
 ```
+Read `counts[word] = counts.get(word, 0) + 1` from the right to the left: take the old count (or 0 if there is no count yet), add 1, and save the result under the same word.
 You will meet `for` in the next lesson. Here it simply takes the words one after another.
 ### practice
 You have a list of cars. Each car is a tuple (name, price).
@@ -232,6 +274,12 @@ for i, name in enumerate(names):    # the position and the value
 for name, price in zip(names, prices):   # two lists together
     print(name, price)
 ```
+**New syntax**
+
+- `for price in prices` gives you the **value**, not the position. In C you write `prices[i]`; here it is already done.
+- `range(3)` gives 0, 1, 2. `range(1, 4)` gives 1, 2, 3. The last number is never in it.
+- `enumerate(names)` gives pairs: `(0, "Clio")`, then `(1, "Golf")`. This is why there are two names after `for`: `i` takes the position and `name` takes the value.
+- `zip(names, prices)` puts two lists side by side and gives one pair at a time: `("Clio", 7700)`, then `("Golf", 9100)`.
 #### while: until something changes
 ```python
 error = 100
@@ -241,6 +289,7 @@ while error > 10:
     steps += 1
 print(steps, error)
 ```
+**New syntax:** `steps += 1` means `steps = steps + 1`. There is also `-=`, `*=` and `/=`. Python does not have `steps++`.
 If the condition never becomes false, the loop never ends. On this page, the program is stopped after 20 seconds.
 #### if, elif, else
 ```python
@@ -252,6 +301,7 @@ elif price > 5000:
 else:
     print("cheap")
 ```
+**New syntax:** `elif` is a short form of `else if`. You do not need parentheses around the condition. You will also see `if not prices:`, which means "if the list is empty". In Python, an empty list, an empty text, `0` and `None` all count as False in an `if`.
 #### Comprehension
 Read it like a sentence: "give me `p * 2` for each `p` in prices, if `p` is more than 7000".
 ```python
@@ -260,8 +310,30 @@ doubled = [p * 2 for p in prices]
 high = [p for p in prices if p > 7000]
 print(doubled, high)
 ```
+**New syntax: the comprehension.** It has three parts, and the last one is optional:
+```text
+[ p         for p in prices     if p > 7000 ]
+  what to   the loop            which ones
+  keep                          to take
+```
+It is the same as this loop:
+```python
+prices = [9100, 7700, 6900]
+
+high = []
+for p in prices:
+    if p > 7000:
+        high.append(p)
+print(high)
+```
+You can also take pairs apart in it: `[price for km, price in cars]` gives only the prices from a list of `(km, price)`.
 ### solved
 Find the average of a list of prices without using `sum()`.
+```begin
+prices = [9000, 7000, 8000]
+
+# write your code here
+```
 ### plan
 1. **What is an average?** The total divided by how many values there are.
 2. **What do I need to remember during the loop?** The total so far. This is called an **accumulator**.
@@ -269,13 +341,18 @@ Find the average of a list of prices without using `sum()`.
 4. **Where does the division go?** Outside the loop, so it runs once.
 ### solution
 ```python
+# the list of prices
 prices = [9000, 7000, 8000]
 
+# the sum starts at 0
 total = 0
+# take the prices one by one
 for price in prices:
     total += price        # the same as total = total + price
 
+# the sum divided by how many prices there are
 average = total / len(prices)
+# print the result
 print(average)
 ```
 You will use this same pattern in gradient descent: start at 0, add something for each car, divide at the end.
@@ -357,6 +434,11 @@ a = show(5)
 b = double(5)
 print("a is", a, "and b is", b)
 ```
+**New syntax**
+
+- `def name(arguments):` starts a function. The body is indented. There are no braces, and you do not write the types.
+- `None` means "no value". It is like `null` in TypeScript or `NULL` in C.
+- `pass` means "do nothing". You will see it in the exercises: it only fills the place, because a body cannot be empty.
 #### Default values and names
 ```python
 def train(data, rate=0.1, epochs=1000):
@@ -365,10 +447,21 @@ def train(data, rate=0.1, epochs=1000):
 train([1, 2, 3])                 # uses the defaults
 train([1, 2, 3], epochs=50)      # change only one, by name
 ```
+**New syntax:** in the `def` line, `rate=0.1` is a **default value**: it is used when you do not give this argument. In the call, `epochs=50` gives the value **by name**, so you can skip `rate`. The AI libraries do this everywhere, because their functions have many arguments.
 #### Local variables
 A variable created inside a function lives only inside it. When the function ends, the variable is gone, like a local variable in C.
 ### solved
 Write a function `minmax(values)` that returns the smallest and the biggest value of a list, without `min()` or `max()`.
+```begin
+def minmax(values):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(minmax([7700, 9100, 4800]))
+print(minmax([5]))
+print(minmax([-3, -8]))
+```
 ### plan
 1. **Input and output:** a list goes in, two numbers come out. A function can return two values as a tuple.
 2. **What do I remember during the loop?** The smallest and the biggest so far.
@@ -376,19 +469,34 @@ Write a function `minmax(values)` that returns the smallest and the biggest valu
 4. **Test:** a normal list, a list with one value, and negative numbers.
 ### solution
 ```python
+# a function that receives a list
 def minmax(values):
+    # at the start, the first value is the smallest and the biggest
     low = high = values[0]
+    # look at each value
     for v in values:
+        # is it smaller than the smallest so far?
         if v < low:
+            # then it is the new smallest
             low = v
+        # is it bigger than the biggest so far?
         if v > high:
+            # then it is the new biggest
             high = v
+    # give the two results back
     return low, high
 
+# a normal list
 print(minmax([7700, 9100, 4800]))
+# only one value
 print(minmax([5]))
+# negative values
 print(minmax([-3, -8]))
 ```
+**New syntax**
+
+- `low = high = values[0]` gives the same value to two names.
+- `return low, high` gives back a tuple with two values. Take them apart in the call: `low, high = minmax([7700, 9100])`.
 ### practice
 Write a function `estimate(mileage, theta0=0, theta1=0)` that returns `theta0 + theta1 * mileage`.
 
@@ -480,15 +588,25 @@ print(double("ha"))
 ```
 ### solved
 Add hints to a function that receives a list of (mileage, price) pairs and returns only the prices.
+```begin
+def prices_only(cars):          # add the type hints on this line
+    return [price for mileage, price in cars]
+
+
+print(prices_only([(60000, 7700), (20000, 9100)]))
+```
 ### plan
 1. **What goes in?** A list. Each element is a tuple of two numbers: `list[tuple[float, float]]`. Read it from the outside to the inside.
 2. **What comes out?** A list of numbers: `list[float]`.
 3. **Check:** cover the body with your hand. Can you use the function by reading only the first line? If yes, the hints are good.
 ### solution
 ```python
+# cars is a list of pairs of floats, and the function returns a list of floats
 def prices_only(cars: list[tuple[float, float]]) -> list[float]:
+    # keep only the price of each pair
     return [price for km, price in cars]
 
+# try it with two cars
 print(prices_only([(60000, 7700), (20000, 9100)]))
 ```
 ### practice
@@ -550,6 +668,11 @@ print(randint(1, 6))
 import statistics as st       # give it a shorter name
 print(st.mean([1, 2, 6]))
 ```
+**New syntax**
+
+- `import math`: you must write the name of the module before the function: `math.sqrt`.
+- `from random import randint`: you take one function, and use it without the name of the module.
+- `import statistics as st`: `as` gives a shorter name. This is the form of `import numpy as np`.
 For AI you will always see these two: `import numpy as np` and `import pandas as pd`. Everybody uses the same short names.
 #### Your own module
 If you have a file `model.py` with a function `predict`, another file in the same folder can use it:
@@ -568,23 +691,40 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+**New syntax:** `__name__` is a variable that Python creates in each file. If you start the file yourself, its value is `"__main__"`. If another file imports it, its value is the name of the file, for example `"model"`. So the `if` asks: "was this file started directly?"
 #### A trap
 Never call your own file `random.py` or `numpy.py`. Python would import your file instead of the real module.
 ### solved
 Compute the distance between two points using the `math` module. The points are (0, 0) and (3, 4).
+```begin
+import math
+
+def distance(a, b):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(distance((0, 0), (3, 4)))
+```
 ### plan
 1. **What is the formula?** Pythagoras: the square root of (difference in x)² + (difference in y)².
 2. **What does Python already have?** `math.sqrt`. Search the module before you write something yourself.
 3. **Check by hand:** 9 + 16 = 25, and the square root is 5.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# a and b are two points (x, y)
 def distance(a, b):
+    # the difference between the two x
     dx = b[0] - a[0]
+    # the difference between the two y
     dy = b[1] - a[1]
+    # Pythagoras: the root of the sum of the squares
     return math.sqrt(dx ** 2 + dy ** 2)
 
+# try it
 print(distance((0, 0), (3, 4)))
 print(math.dist((0, 0), (3, 4)))   # the module can also do it alone
 ```
@@ -667,8 +807,17 @@ import sys
 print(sys.version)
 print(sys.prefix != sys.base_prefix)   # True inside a venv
 ```
+**The signs in the commands**
+
+- `python3 -m venv .venv`: `-m` means "run this module". The module is `venv`, and `.venv` is the name of the new folder.
+- `pip freeze > requirements.txt`: `>` writes the result in a file, and not on the screen.
+- `pip install -r requirements.txt`: `-r` means "read the names from this file".
 ### solved
 You cloned a project from GitHub. It has a `requirements.txt` but no `.venv`. Which commands make it ready?
+```begin
+# Write the commands here, one on each line, after the #
+# 
+```
 ### plan
 1. **What is missing?** The venv, because it is never in git.
 2. **What must happen before installing?** The venv must exist and be active. If not, pip installs in the wrong place.
@@ -732,6 +881,7 @@ with open("cars.csv") as f:
     text = f.read()
 print(text)
 ```
+**New syntax:** `with open("cars.csv") as f:` opens the file and calls it `f` inside the block. It is a short form of `f = open(...)` at the start and `f.close()` at the end.
 `with` closes the file for you when the block ends, even if there is an error. You do not need `close()`.
 #### Go through the lines
 Each line ends with an invisible "new line" character. `strip()` removes it, and `split(",")` cuts the line at each comma.
@@ -742,6 +892,17 @@ with open("cars.csv") as f:
         km, price = line.strip().split(",")
         print(km, price, type(km))
 ```
+**New syntax**
+
+- `for line in f` gives the file line by line.
+- `next(f)` takes only the next line. Here it is the first one, so the loop starts at the second.
+- `line.strip().split(",")` is two steps, from the left to the right. For the line `"60000,7700\n"`:
+```text
+line                     "60000,7700\n"
+line.strip()             "60000,7700"
+      .split(",")        ["60000", "7700"]
+```
+Then `km, price = ...` takes the two values apart.
 Look at the type: everything from a file is **text**. Convert it before any maths.
 #### The csv module
 `DictReader` uses the first line as keys, so you can ask for a column by its name.
@@ -752,6 +913,7 @@ with open("cars.csv") as f:
     for row in csv.DictReader(f):
         print(float(row["km"]), float(row["price"]))
 ```
+Here each `row` is a dict: `{"km": "60000", "price": "7700"}`. So `row["km"]` gives the text `"60000"`, and `float(...)` makes a number from it. Read it from the inside to the outside.
 #### Write a file
 `"w"` means write. **It erases the old content.** `"a"` adds at the end.
 ```python
@@ -759,25 +921,43 @@ with open("result.txt", "w") as f:
     f.write("theta0=0\n")
 print(open("result.txt").read())
 ```
+**New syntax:** `"\n"` is one character: "go to the next line", like in C. `print` adds it alone, but `write` does not.
 ### solved
 Read `cars.csv` and find the most expensive car. Print its mileage and price.
+```begin
+import csv
+
+with open("cars.csv") as f:
+    rows = list(csv.DictReader(f))
+
+# write your code here
+```
 ### plan
 1. **Read:** use `DictReader` to have names instead of positions.
 2. **Convert:** `float()` first. If you compare texts, `"9100"` is bigger than `"10000"`, because text is compared letter by letter.
 3. **Search:** remember the best row so far, like in `minmax`.
 ### solution
 ```python
+# to read CSV files
 import csv
 
+# we do not have a best car yet
 best_km = best_price = None
+# open the file, Python closes it at the end
 with open("cars.csv") as f:
+    # each row is a dict with the names of the columns
     for row in csv.DictReader(f):
+        # the file gives text, so change it into numbers
         km, price = float(row["km"]), float(row["price"])
+        # is it the first car, or a more expensive one?
         if best_price is None or price > best_price:
+            # then remember this car
             best_km, best_price = km, price
 
+# print the best car
 print(best_km, best_price)
 ```
+**New syntax:** `best_price is None` asks "is there no value yet?". For `None`, write `is`, not `==`. Python reads `or` from the left: if the first part is True, it does not look at the second part. So it never compares a number with `None`.
 ### practice
 Write a function `read_data(path)` that reads a CSV with the columns `km` and `price`. It returns **two lists of floats**: the mileages and the prices.
 
@@ -845,6 +1025,7 @@ except ValueError:
     print("This is not a number:", text)
 print("The program continues")
 ```
+**New syntax:** `try` and `except` are like `try` and `catch` in C++ or TypeScript. After `except`, you write the type of the error that you want to catch.
 When a line inside `try` fails, Python jumps directly to `except`. The rest of the `try` block is skipped.
 #### Errors you will meet
 | Error | When |
@@ -882,8 +1063,18 @@ try:
 except ValueError as e:
     print("Problem:", e)
 ```
+**New syntax:** `raise` is like `throw`. In `except ValueError as e`, the name `e` is the error itself. When you print it, you see its message.
 ### solved
 Write `safe_divide(a, b)`. It returns `None` when `b` is 0 instead of crashing.
+```begin
+def safe_divide(a, b):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(safe_divide(10, 4))
+print(safe_divide(10, 0))
+```
 ### plan
 1. **What can fail?** Only the division, and only when `b` is 0.
 2. **Which error is it?** Run `1 / 0` once and read the name: `ZeroDivisionError`.
@@ -891,13 +1082,20 @@ Write `safe_divide(a, b)`. It returns `None` when `b` is 0 instead of crashing.
 4. **Keep the try small,** so that it only covers the line that can fail.
 ### solution
 ```python
+# a function that receives two numbers
 def safe_divide(a, b):
+    # try this, it can fail
     try:
+        # the normal case
         return a / b
+    # Python comes here if b is 0
     except ZeroDivisionError:
+        # give None back, the program does not crash
         return None
 
+# a normal division
 print(safe_divide(10, 4))
+# a division by 0
 print(safe_divide(10, 0))
 ```
 ### practice
@@ -1003,32 +1201,62 @@ class Car:
 
 print(Car(60000))
 ```
+**New syntax:** `__repr__` returns the text that Python shows when you print the object. Without it, you see something like `<Car object at 0x104f2>`, which tells you nothing.
+
+Names with two `_` before and after are **special methods**. You write them, but Python calls them: `__init__` when you create the object, `__repr__` when you print it.
 ### solved
 Create a class `Average`. You give it numbers one by one with `add`, and `value()` gives the average of everything so far.
+```begin
+class Average:
+    pass          # write your code here, in place of pass
+
+
+# try it
+a = Average()
+a.add(10)
+a.add(20)
+print(a.value())
+```
 ### plan
 1. **What must the object remember?** It does not need all the numbers. The total and the count are enough.
 2. **When does it change?** Each `add` changes both.
 3. **The difficult case:** `value()` before any number. Dividing by 0 would crash, so return 0.
 ### solution
 ```python
+# the plan of the object
 class Average:
+    # Python runs this when you create the object
     def __init__(self):
+        # the sum so far
         self.total = 0
+        # how many numbers so far
         self.count = 0
 
+    # a method to add one number
     def add(self, x):
+        # add it to the sum
         self.total += x
+        # one number more
         self.count += 1
 
+    # a method that gives the average
     def value(self):
+        # is there no number yet?
         if self.count == 0:
+            # then return 0, because a division by 0 crashes
             return 0
+        # the sum divided by how many
         return self.total / self.count
 
+# create one object
 avg = Average()
+# no number yet: 0
 print(avg.value())
+# three numbers
 for x in [10, 20, 60]:
+    # give each one to the object
     avg.add(x)
+# the average of the three
 print(avg.value())
 ```
 ### practice

@@ -44,6 +44,16 @@ The slow way looks at all parts of the list. This one looks at each token one ti
 Say it: "I see that I need to know the last position of each token, but I do not know yet how to move the start." Then the other person can help with a hint. Taking a hint well is a good sign. Ten minutes of silence are not.
 ### solved
 "You have a text of tokens and a limit. Give the k most frequent words. If two are equal, the one that came first." Solve it with a loud voice.
+```begin
+from collections import Counter
+
+def most_frequent(text, k):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(most_frequent("b a b c a", 2), most_frequent("", 3), most_frequent("a", 0))
+```
 ### plan
 1. **Questions:** are capitals different? What if there are fewer than k words?
 2. **Example:** `b a b c a`, k = 2 → `b, a` (both 2 times, b came first).
@@ -52,12 +62,18 @@ Say it: "I see that I need to know the last position of each token, but I do not
 5. **Test:** the example, an empty text, k = 0.
 ### solution
 ```python
+# the tools that we need
 from collections import Counter
 
+# k is how many words we want
 def most_frequent(text, k):
+    # small letters, cut into words, and count
     count = Counter(text.lower().split())
+    # from the most to the fewest. sorted keeps the order of equal words, so the first
+    # one stays first
     return sorted(count, key=lambda w: -count[w])[:k]
 
+# a normal case, an empty text, and k = 0
 print(most_frequent("b a b c a", 2), most_frequent("", 3), most_frequent("a", 0))
 ```
 ### practice
@@ -172,6 +188,17 @@ print(attention(rng.normal(size=(2, 4)), rng.normal(size=(3, 4)), rng.normal(siz
 Softmax of equal numbers gives equal parts. Cross-entropy of a model that knows nothing about 4 classes is ln 4 = 1.386. Say this in the interview: it shows that you check your work.
 ### solved
 "Write the cross-entropy for a batch, from logits. It must work for logits like 1000."
+```begin
+import numpy as np
+
+def cross_entropy(z, y):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(round(cross_entropy(np.zeros((2, 4)), np.array([0, 3])), 3))
+print(cross_entropy(np.array([[1000.0, 0.0]]), np.array([0])))
+```
 ### plan
 1. **Shapes:** logits (n, c), labels (n,). The result is one number.
 2. **Formula:** −log softmax of the right class = −(z_right − log Σ e^z).
@@ -179,14 +206,21 @@ Softmax of equal numbers gives equal parts. Cross-entropy of a model that knows 
 4. **Test:** equal logits with 4 classes → 1.386. Logits [1000, 0] with label 0 → 0.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# z: the logits, one row for each example. y: the right classes
 def cross_entropy(z, y):
+    # the biggest logit of each row
     m = z.max(axis=1, keepdims=True)
+    # the log of the sum, without e^1000
     log_sum = m[:, 0] + np.log(np.exp(z - m).sum(axis=1))
+    # minus the logit of the right class, then the mean
     return float(np.mean(log_sum - z[np.arange(len(z)), y]))
 
+# with equal logits it must be log(4) = 1.386
 print(round(cross_entropy(np.zeros((2, 4)), np.array([0, 3])), 3))
+# with 1000 it gives 0, not nan
 print(cross_entropy(np.array([[1000.0, 0.0]]), np.array([0])))
 ```
 ### practice
@@ -296,6 +330,12 @@ Questions at the same time = arriving per second × seconds of one answer. This 
 Assistant for customers. Search over all documents of a company. Agent that repairs simple bugs. Summaries of long calls. Recognizing bad content. For each one, make the whole road one time with a clock.
 ### solved
 "Design a system that summarizes 2,000 recorded calls per day for a support team." First 10 minutes.
+```begin
+calls, minutes, words_per_minute = 2_000, 8, 130
+one_call = 30          # seconds for one call, all steps
+
+# write your code here
+```
 ### plan
 1. **Questions:** which language? How long are the calls? Who reads the summary, and when? Is personal data inside?
 2. **Assume:** 8 minutes per call, needed the same evening. So no streaming and no live system: jobs in a queue.
@@ -305,10 +345,14 @@ Assistant for customers. Search over all documents of a company. Agent that repa
 6. **Danger:** card numbers in the text. Remove them before the model.
 ### solution
 ```python
+# calls per day, minutes of one call, words in one minute
 calls, minutes, words_per_minute = 2_000, 8, 130
+# one word is about 1.3 tokens
 tokens = calls * minutes * words_per_minute * 1.3
+# the tokens per day
 print(f"{tokens / 1e6:.1f} million tokens per day")
 one_call = 30                                   # seconds for one call, all steps
+# all the seconds, in hours, divided by 4 hours
 print(f"{calls * one_call / 3600 / 4:.1f} jobs at the same time, to finish in 4 hours")
 ```
 ### practice
@@ -413,6 +457,12 @@ Read the trace of one failed run from the start, and find the **first** wrong st
 Before the long search: back to the old version, or a message "answers can be wrong today". Interviewers like this sentence, because at work it is the first thing.
 ### solved
 Since Monday, the share of bad answers went from 8% to 20%. On Monday: 300 new documents in the index, and a new version of the prompt. How do you find the reason in one hour?
+```begin
+right = {("old prompt", "old documents"): 0.92, ("new prompt", "old documents"): 0.93,
+         ("old prompt", "new documents"): 0.80, ("new prompt", "new documents"): 0.81}
+
+# write your code here
+```
 ### plan
 1. **Now:** put the old prompt back. It is one minute, and changes nothing else.
 2. **Measure:** the evaluation set with 4 versions: old/new prompt × old/new documents.
@@ -421,10 +471,14 @@ Since Monday, the share of bad answers went from 8% to 20%. On Monday: 300 new d
 5. **Repair:** the date as a field, and a filter. Three of these questions go into the evaluation set.
 ### solution
 ```python
+# the four combinations, measured on the same questions
 right = {("old prompt", "old documents"): 0.92, ("new prompt", "old documents"): 0.93,
          ("old prompt", "new documents"): 0.80, ("new prompt", "new documents"): 0.81}
+# change only the prompt
 prompt = right["new prompt", "old documents"] - right["old prompt", "old documents"]
+# change only the documents
 documents = right["old prompt", "new documents"] - right["old prompt", "old documents"]
+# the documents are the problem
 print(f"effect of the prompt: {prompt:+.2f}   effect of the documents: {documents:+.2f}")
 ```
 ### practice
@@ -520,6 +574,13 @@ Stop at the time that they said. If you worked longer, write it honestly.
 A task of 4 to 8 hours is normal. If it looks like real work for their product, or needs a week, ask: "Is there a shorter version, or can we talk about a project that I already have?"
 ### solved
 You have one hour left. The system works, recall@5 is 0.70, there is no README and no evaluation of the answers. What do you do?
+```begin
+# Write your plan: (work, minutes)
+hour = [
+    ("", 0),
+]
+print(sum(minutes for work, minutes in hour), "minutes")
+```
 ### plan
 1. **Not** a new search method. If it breaks, you have nothing.
 2. **First 30 minutes:** README with the start commands, the number 0.70, and three examples of errors.
@@ -527,9 +588,13 @@ You have one hour left. The system works, recall@5 is 0.70, there is no README a
 4. **Last 10 minutes:** clone it into an empty folder and start it.
 ### solution
 ```python
+# what helps the reader the most comes first
 hour = [("README: start, number, 3 errors", 30), ("judge 20 answers by hand", 20), ("clone and start in an empty folder", 10)]
+# it must be 60
 print(sum(m for _, m in hour), "minutes")
+# take each work
 for work, m in hour:
+    # print the plan
     print(f"{m:3} min  {work}")
 ```
 ### practice

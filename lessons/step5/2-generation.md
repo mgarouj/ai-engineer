@@ -43,23 +43,48 @@ For the capital, the model is almost sure. For the weather, several answers are 
 #### Two useful rules
 - If you add the same number to all the logits, the probabilities do not change. Only the **differences** count.
 - If you put a logit to −∞, its probability becomes exactly 0. The others grow, and the sum stays 1. This is how you forbid a token.
+### value
+- **You learn to:** Forbid one answer, and see what happens to the other probabilities.
+- **Why it is important:** The model gives scores for all the tokens. The person who can change these scores controls what the model writes.
+- **Where you use it:** In your project `call me maybe`: you block each token that would break the JSON.
 ### solved
 A vocabulary has 3 tokens: `yes`, `no`, `maybe`, with the logits 2, 1 and 3. You forbid `maybe`. What are the probabilities before and after?
+```begin
+import numpy as np
+
+names = ["yes", "no", "maybe"]
+z = np.array([2.0, 1.0, 3.0])
+
+def softmax(z):
+    pass          # write your code here, in place of pass
+
+
+# try it, then forbid "maybe" and try again
+print(softmax(z))
+```
 ### plan
 1. **Before:** e² = 7.39, e¹ = 2.72, e³ = 20.09. The sum is 30.19. So 0.245, 0.090, 0.665.
 2. **After:** maybe → −∞, and e^(−∞) = 0. The sum is 10.11. So 0.731, 0.269, 0.
 3. **Look at yes / no:** 7.39 / 2.72 = 2.72 before and after. The model still prefers yes, exactly as much as before.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# scores into probabilities
 def softmax(z):
+    # e to the power of each score
     e = np.exp(z - z.max())
+    # divide by the sum
     return e / e.sum()
 
+# the logits of yes, no, maybe
 z = np.array([2.0, 1.0, 3.0])
+# before
 print(softmax(z).round(3))
+# minus infinity gives a probability of 0
 z[2] = -np.inf
+# after: maybe is 0, and the two others share its part
 print(softmax(z).round(3))
 ```
 ### practice
@@ -166,6 +191,12 @@ With this table of probabilities, what does greedy write from `<start>`? Is it t
 the:     cat 0.3, dog 0.3, sun 0.4
 a:       cat 0.9, dog 0.1
 ```
+```begin
+table = {"<start>": {"the": 0.6, "a": 0.4}, "the": {"cat": 0.3, "dog": 0.3, "sun": 0.4}, "a": {"cat": 0.9, "dog": 0.1}}
+word, text, p = "<start>", [], 1.0
+
+# write your code here
+```
 ### plan
 1. **First step:** the best is `the`, 0.6.
 2. **Second step:** after `the`, the best is `sun`, 0.4. The text is "the sun", with 0.6 × 0.4 = 0.24.
@@ -173,22 +204,32 @@ a:       cat 0.9, dog 0.1
 4. **Answer:** greedy writes "the sun", but "a cat" is more probable.
 ### solution
 ```python
+# the probabilities of the next word
 table = {"<start>": {"the": 0.6, "a": 0.4}, "the": {"cat": 0.3, "dog": 0.3, "sun": 0.4}, "a": {"cat": 0.9, "dog": 0.1}}
 
+# the start, no text yet, and a probability of 1
 word, text, p = "<start>", [], 1.0
+# stop when the table has no next word
 while word in table:
+    # the most probable next word
     choice = max(table[word], key=table[word].get)
+    # multiply the probabilities
     p *= table[word][choice]
+    # add the word to the text
     text.append(choice)
+    # and continue from it
     word = choice
+# the text of greedy
 print(text, round(p, 2))
 
+# the probability of all the texts of 2 words
 all_texts = {(a, b): pa * pb for a, pa in table["<start>"].items() for b, pb in table[a].items()}
+# another text is better: greedy did not see it
 print(max(all_texts, key=all_texts.get), round(max(all_texts.values()), 2))
 ```
 ### practice
 1. `greedy(next_logits, ids, limit)`: `next_logits(ids)` returns a list of scores, one for each token. Add the best token, at most `limit` times. Return only the **new** tokens. Do not change `ids`.
-2. `beam(table, start, length, width)`: `table` is like in the solved exercise. Keep the `width` most probable texts at each step. Return the best text with `length` words (without the start), as a tuple `(list of words, probability)`.
+2. `beam(table, start, length, width)`: `table` is like in the exercise above. Keep the `width` most probable texts at each step. Return the best text with `length` words (without the start), as a tuple `(list of words, probability)`.
 ```starter
 def greedy(next_logits, ids, limit):
     pass
@@ -298,8 +339,19 @@ for settings in ({"do_sample": False}, {"do_sample": True}, {"do_sample": True, 
 | ideas, stories | T from 0.7 to 1, top-p 0.9 |
 
 These are starting points. Test on your own examples.
+### value
+- **You learn to:** Decide which tokens stay possible before the choice.
+- **Why it is important:** The same model can be boring or creative, safe or wrong, only because of these settings.
+- **Where you use it:** In each request to a language model: low for facts and code, higher for ideas.
 ### solved
 The probabilities are A 0.5, B 0.3, C 0.15, D 0.05. What stays with top-p = 0.8? And with 0.9?
+```begin
+import numpy as np
+
+names, p = ["A", "B", "C", "D"], np.array([0.5, 0.3, 0.15, 0.05])
+
+# write your code here
+```
 ### plan
 1. **Sort** from big to small: A, B, C, D.
 2. **Add:** A 0.5, B 0.8, C 0.95, D 1.
@@ -307,19 +359,24 @@ The probabilities are A 0.5, B 0.3, C 0.15, D 0.05. What stays with top-p = 0.8?
 4. **Divide by the new sum:** for 0.8: A = 0.5 / 0.8 = 0.625, B = 0.375.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the names, and the probabilities from big to small
 names, p = ["A", "B", "C", "D"], np.array([0.5, 0.3, 0.15, 0.05])
+# the two limits
 for limit in (0.8, 0.9):
     before = np.cumsum(p) - p                 # the sum of the better tokens
     keep = before < limit - 1e-9              # small margin: 0.5 + 0.3 is not exactly 0.8 in a computer
+    # the others get 0
     q = np.where(keep, p, 0)
+    # divide by the new sum, so the total is 1 again
     print(limit, dict(zip(names, (q / q.sum()).round(3).tolist())))
 ```
 ### practice
 1. `heat(logits, T)`: the probabilities with the temperature T.
 2. `top_k(p, k)`: keep the k best probabilities, put the others to 0, and make the sum 1 again.
-3. `top_p(p, limit)`: like in the solved exercise, but `p` is **not sorted**. The best token always stays.
+3. `top_p(p, limit)`: like in the exercise above, but `p` is **not sorted**. The best token always stays.
 4. `draw(p, r)`: `r` is a random number from 0 to 1 (1 is not included). Return the place of the token: go through the list and add the probabilities; the first place where the sum is **bigger** than `r`.
 ```starter
 import numpy as np
@@ -421,16 +478,28 @@ for p in pieces:
 ```
 ### solved
 Write `finish(text, stops)`: cut the text before the first stop text that appears. If there is no stop text, return the text.
+```begin
+def finish(text, stops):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(repr(finish("Paris.\nQuestion: and Rome?\n\nOK", ["\n\n", "\nQuestion:"])))
+```
 ### plan
 1. **Several stops can appear.** The one that comes **first in the text** counts, not the first of the list.
 2. **Find the places:** `text.find(s)` gives −1 if it is absent.
 3. **Keep the smallest place** that is not −1, and cut there.
 ### solution
 ```python
+# text is what the model wrote
 def finish(text, stops):
+    # the place of each stop text that is there
     places = [text.find(s) for s in stops if s in text]
+    # cut at the first one, or return the full text
     return text[:min(places)] if places else text
 
+# the result is Paris.
 print(repr(finish("Paris.\nQuestion: and Rome?\n\nOK", ["\n\n", "\nQuestion:"])))
 ```
 ### practice
@@ -550,6 +619,15 @@ When you write token by token, "not finished" is good, and "wrong" is forbidden.
 A machine has a fixed number of states. It cannot count without a limit. JSON can have objects in objects, `{{{…}}}`, so you also need a counter, or a **stack** (a list where you put and take at the end).
 ### solved
 Make a machine for a word in quotes, like `"cat"`: a quote, letters (zero or more), a quote, and then nothing.
+```begin
+def read_word(text):
+    pass          # write your code here, in place of pass
+
+
+# try it
+for t in ['"cat"', '"ca', '', '""', '"a"b', 'cat']:
+    print(f"{t!r:8} {read_word(t)}")
+```
 ### plan
 1. **Which states?** `start` (nothing read), `inside` (the first quote is read), `end` (the second quote is read).
 2. **Rules:** start + quote → inside. inside + letter → inside. inside + quote → end. From `end`, nothing is allowed.
@@ -557,16 +635,26 @@ Make a machine for a word in quotes, like `"cat"`: a quote, letters (zero or mor
 4. **Test the borders:** the empty text, `"`, `""`, `"a"b`.
 ### solution
 ```python
+# text is what we read
 def read_word(text):
+    # the machine starts here
     state = "start"
+    # read letter by letter
     for c in text:
+        # the first quote opens the word
         if state == "start" and c == '"': state = "inside"
+        # the second quote closes it
         elif state == "inside" and c == '"': state = "end"
+        # a letter keeps us inside
         elif state == "inside" and c.isalpha(): state = "inside"
+        # everything else is an error, also a letter after the end
         else: return "wrong"
+    # did we reach the end?
     return "complete" if state == "end" else "not finished"
 
+# six texts to test
 for t in ['"cat"', '"ca', '', '""', '"a"b', 'cat']:
+    # {t!r} shows the text with its quotes
     print(f"{t!r:8} {read_word(t)}")
 ```
 ### practice
@@ -691,19 +779,37 @@ A token like `"}}` closes a text and two objects at once. So test the **full tok
 Libraries like Outlines, llguidance and XGrammar, and servers like vLLM, do it very fast. In your 42 project, you write it yourself. Check in the subject which libraries are allowed.
 ### solved
 The allowed answers are `true` and `false`. The text is `t`. The vocabulary is `t`, `r`, `ru`, `rue`, `rues`, `e`, `false`. Which tokens are allowed?
+```begin
+answers = ["true", "false"]
+vocabulary = ["t", "r", "ru", "rue", "rues", "e", "false"]
+
+def allowed(text):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print("start:", allowed(""))
+print("after t:", allowed("t"))
+```
 ### plan
 1. **Test each token with the text:** `tt` no, `tr` yes, `tru` yes, `true` yes, `trues` no, `te` no, `tfalse` no.
 2. **Result:** r, ru, rue. Three tokens are possible, and the model chooses the way.
 3. **The trap:** `rues` starts well, but the full token goes too far.
 ### solution
 ```python
+# the only allowed answers
 answers = ["true", "false"]
+# the tokens of the model
 vocabulary = ["t", "r", "ru", "rue", "rues", "e", "false"]
 
+# text is what is written so far
 def allowed(text):
+    # keep a token if one answer can still start like this
     return [t for t in vocabulary if any(a.startswith(text + t) for a in answers)]
 
+# at the start
 print("start:", allowed(""))
+# after t: "r", "ru" and "rue" are possible
 print("after t:", allowed("t"))
 ```
 ### practice

@@ -51,8 +51,20 @@ The two rules to remember: features are `float32`, and class numbers are `int64`
 - `tensor.numpy()` goes back to NumPy.
 #### max gives two things
 `x.max(dim=1)` returns the values **and** their positions. If you want only the positions, use `x.argmax(dim=1)`.
+### value
+- **You learn to:** Do with tensors what you did with NumPy arrays.
+- **Why it is important:** All modern AI tools work with tensors. They are arrays that can run on a GPU and calculate their own gradients.
+- **Where you use it:** In every PyTorch program: the data, the weights and the answers are all tensors.
 ### solved
 You have the scores of 3 examples for 2 classes, and the right answers. Compute the accuracy with tensors.
+```begin
+import torch
+
+scores = torch.tensor([[2.0, 1.0], [0.3, 0.9], [1.5, -1.0]])
+y = torch.tensor([0, 1, 1])
+
+# write your code here
+```
 ### plan
 1. **The guess** is the position of the best score in each row: `argmax(dim=1)`.
 2. **Compare** with the right answers: a tensor of True and False.
@@ -60,12 +72,18 @@ You have the scores of 3 examples for 2 classes, and the right answers. Compute 
 4. **`.item()`** gives a normal Python number.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
 
+# one row for each example, one column for each class
 scores = torch.tensor([[2.0, 1.0], [0.3, 0.9], [1.5, -1.0]])
+# the right answers
 y = torch.tensor([0, 1, 1])
+# the place of the biggest score in each row, compared with y
 right = scores.argmax(dim=1) == y
+# True or False for each example
 print(right)
+# True counts as 1, so the mean is the accuracy
 print("accuracy:", round(right.float().mean().item(), 3))
 ```
 ### practice
@@ -182,8 +200,20 @@ with torch.no_grad():
 Use `no_grad` for the predictions too: it is faster and it uses less memory.
 #### Leave the graph
 `tensor.detach()` gives the same values without the graph. `.item()` gives a Python number. If you want to save the losses in a list, save `loss.item()`, not `loss`. If not, you keep all the graphs in memory.
+### value
+- **You learn to:** Let PyTorch calculate a gradient, and compare it with the formula.
+- **Why it is important:** Nobody writes the gradients of a big model by hand. But you must know what the tool does, to trust it and to repair it.
+- **Where you use it:** Behind each `loss.backward()` that you will write.
 ### solved
 Use autograd to check the slope `P - Y` of softmax with cross-entropy, for one example.
+```begin
+import torch
+
+z = torch.tensor([2.0, 1.0, -1.0], requires_grad=True)
+right = 1
+
+# write your code here
+```
 ### plan
 1. **Make the scores** with `requires_grad=True`.
 2. **Compute the loss** by hand: softmax, then −log of the right one.
@@ -191,13 +221,20 @@ Use autograd to check the slope `P - Y` of softmax with cross-entropy, for one e
 4. **Compare** with P − Y.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
 
+# requires_grad asks PyTorch to remember the calculations
 z = torch.tensor([2.0, 1.0, -1.0], requires_grad=True)
+# softmax: scores into probabilities
 p = z.exp() / z.exp().sum()
+# the right answer is class 1
 loss = -p[1].log()
+# go backward
 loss.backward()
+# the slopes that PyTorch found
 print("autograd:", z.grad)
+# the formula gives the same numbers
 print("P - Y:   ", p.detach() - torch.tensor([0.0, 1.0, 0.0]))
 ```
 ### practice
@@ -308,20 +345,37 @@ print(model)
 The model returns the raw scores, called **logits**. The loss `nn.CrossEntropyLoss` does the softmax itself, in a safe way. If you add a softmax in the model, it is done two times, and the network learns badly. No error tells you.
 ### solved
 Build a model for any list of sizes, such as `[4, 16, 16, 2]`.
+```begin
+from torch import nn
+
+def build(sizes):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(build([4, 16, 16, 2]))
+```
 ### plan
 1. **Take the sizes two by two:** each pair is a `Linear`.
 2. **After each one, a ReLU,** except after the last one.
 3. **Put them all in a list,** then give the list to `nn.Sequential` with `*`.
 ### solution
 ```python
+# the tools that we need
 from torch import nn
 
+# sizes is a list like [4, 16, 16, 2]
 def build(sizes):
+    # the layers go here
     layers = []
+    # each size with the next one
     for n_in, n_out in zip(sizes, sizes[1:]):
+        # a linear layer, then its activation
         layers += [nn.Linear(n_in, n_out), nn.ReLU()]
+    # without the last ReLU, because the end must give free scores
     return nn.Sequential(*layers[:-1])
 
+# try it
 print(build([4, 16, 16, 2]))
 ```
 ### practice
@@ -453,6 +507,15 @@ For the validation, `shuffle=False`: the order changes nothing in the score.
 If `__getitem__` returns a Python float, the DataLoader makes a float64 tensor, and your model refuses it. Return a float32 tensor.
 ### solved
 Split a dataset into 80% for the training and 20% for the validation, then make the two loaders.
+```begin
+import torch
+from torch.utils.data import DataLoader, TensorDataset, random_split
+
+torch.manual_seed(0)
+data = TensorDataset(torch.randn(100, 4), torch.randint(0, 2, (100,)))
+
+# write your code here
+```
 ### plan
 1. **`random_split`** cuts a dataset at random. Give it the parts.
 2. **Fix the seed** before it, so the split is always the same.
@@ -460,14 +523,22 @@ Split a dataset into 80% for the training and 20% for the validation, then make 
 4. **Reminder from dslr:** learn the mean and the std on the training part only.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
+# the tools that we need
 from torch.utils.data import DataLoader, TensorDataset, random_split
 
+# the same random numbers each time
 torch.manual_seed(0)
+# 100 examples with 4 features, and their answers
 data = TensorDataset(torch.randn(100, 4), torch.randint(0, 2, (100,)))
+# cut it at random: 80 and 20
 train, validation = random_split(data, [80, 20])
+# groups of 16, mixed again at each epoch
 train_loader = DataLoader(train, batch_size=16, shuffle=True)
+# no mixing is needed for the validation
 val_loader = DataLoader(validation, batch_size=16)
+# 5 groups of 16, then 1 group of 16 and 1 of 4
 print(len(train), len(validation), "|", len(train_loader), len(val_loader))
 ```
 ### practice
@@ -621,27 +692,53 @@ for epoch in range(1, 31):
 In every project with PyTorch. For houses, leaves or text, the five lines do not change. Only the data, the model and the loss function change.
 
 Some libraries hide the loop behind one function. This is comfortable, but when the result is strange, you must know what is inside. So write it by hand first.
+### value
+- **You learn to:** Test in one minute if your model and your loop can learn at all.
+- **Why it is important:** If a model cannot learn 8 examples by heart, there is a bug. It is better to know it now than after 3 hours of training.
+- **Where you use it:** At the start of every deep learning project, before the long training.
 ### solved
 Test number 1 of the list: check that a model can learn 8 examples by heart, even with random labels.
+```begin
+import torch
+from torch import nn
+
+torch.manual_seed(1)
+X, y = torch.randn(8, 4), torch.randint(0, 2, (8,))
+
+# write your code here
+```
 ### plan
 1. **Take 8 examples** with random labels. There is nothing real to learn.
 2. **Train a lot** on the same 8 examples, always the same batch.
 3. **The loss must go near 0.** If it does, the forward, the loss, the gradients and the updates all work.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
+# the tools that we need
 from torch import nn
 
+# the same random numbers each time
 torch.manual_seed(1)
+# 8 examples with random answers
 X, y = torch.randn(8, 4), torch.randint(0, 2, (8,))
+# a small network, big enough for 8 examples
 model = nn.Sequential(nn.Linear(4, 32), nn.ReLU(), nn.Linear(32, 2))
+# it will change the weights
 optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
+# many steps on the same 8 examples
 for step in range(201):
+    # 1. forget the old gradients
     optimizer.zero_grad()
+    # 2. guess, and measure the error
     loss = nn.CrossEntropyLoss()(model(X), y)
+    # 3. calculate the gradients
     loss.backward()
+    # 4. change the weights
     optimizer.step()
+    # only every 100 steps
     if step % 100 == 0:
+        # the loss must go almost to 0, else there is a bug
         print(step, round(loss.item(), 5))
 ```
 ### practice
@@ -765,20 +862,36 @@ Save also `optimizer.state_dict()` and the number of the epoch. Adam has its own
 If you trained on a GPU and you load on a computer without one: `torch.load(path, map_location="cpu")`.
 ### solved
 You load a file and PyTorch says: "size mismatch for 0.weight". What happened?
+```begin
+import torch
+from torch import nn
+
+torch.save(nn.Sequential(nn.Linear(4, 8)).state_dict(), "small.pth")
+
+# write a model with another size here, load the file, and read the error
+```
 ### plan
 1. **Read the name:** `0.weight` is the first layer.
 2. **The weights in the file** come from a model with other sizes.
 3. **The solution:** build the model with the same sizes as in the training. This is why we save the sizes too.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
+# the tools that we need
 from torch import nn
 
+# save the weights of a network with 8 outputs
 torch.save(nn.Sequential(nn.Linear(4, 8)).state_dict(), "small.pth")
+# build a network with 16 outputs
 model = nn.Sequential(nn.Linear(4, 16))
+# try this, it can fail
 try:
+    # load the 8 into the 16
     model.load_state_dict(torch.load("small.pth"))
+# the shapes do not match
 except RuntimeError as e:
+    # read the message: it gives the two shapes
     print(e)
 ```
 ### practice
@@ -902,6 +1015,18 @@ for X, y in loader:
     loss = loss_function(model(X), y)
     losses.append(loss)
 ```
+```begin
+import torch
+from torch import nn
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model = nn.Linear(4, 2)
+loss_function = nn.CrossEntropyLoss()
+loader = [(torch.randn(8, 4), torch.randint(0, 2, (8,)))]
+losses = []
+
+# write the repaired loop here
+```
 ### plan
 1. **`X.to("cuda")`** gives a new tensor and nobody keeps it. Write `X = X.to("cuda")`.
 2. **y stays on the CPU.** Move it too.
@@ -909,16 +1034,26 @@ for X, y in loader:
 4. **Note:** for a model, `model.to(...)` changes the model itself, so this line is fine.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
+# the tools that we need
 from torch import nn
 
+# use the GPU if there is one
 device = "cuda" if torch.cuda.is_available() else "cpu"
+# the model goes to the device
 model = nn.Linear(4, 2).to(device)
+# the losses go here
 losses = []
+# one batch, for the test
 for X, y in [(torch.randn(8, 4), torch.randint(0, 2, (8,)))]:
+    # repair 1: .to() returns a new tensor, so keep it. Repair 2: y must go too
     X, y = X.to(device), y.to(device)
+    # the same as before
     loss = nn.CrossEntropyLoss()(model(X), y)
+    # repair 3: .item() keeps only the number, not the full graph in memory
     losses.append(loss.item())
+# check the result
 print("device:", device, "| losses kept as", type(losses[0]).__name__)
 ```
 ### practice

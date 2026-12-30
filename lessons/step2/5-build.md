@@ -25,16 +25,25 @@ Pandas divides the variance by **n − 1**. In step 1 you divided by n. If your 
 4. Print a table with straight columns.
 ### solved
 Print a table with straight columns, even when the numbers have different lengths.
+```begin
+stats = {"Potions": [196, 58.94, 24.3], "A very long course name": [199, 8.59, 1.33]}
+
+# write your code here
+```
 ### plan
 1. **f-strings can fill with spaces:** `{x:>10}` puts x on the right of 10 places.
 2. **`{x:>12.2f}`** does the same, with 2 digits after the point.
 3. **A long name** would break the table, so cut it: `name[:12]`.
 ### solution
 ```python
+# count, mean and min of each course
 stats = {"Potions": [196, 58.94, 24.3], "A very long course name": [199, 8.59, 1.33]}
 
+# the names, cut at 12 letters, on the right of 14 places
 print(" " * 6 + "".join(f"{name[:12]:>14}" for name in stats))
+# one line for each number
 for i, label in enumerate(["count", "mean", "min"]):
+    # the label on the left, then the values with 2 numbers after the dot
     print(f"{label:6}" + "".join(f"{values[i]:>14.2f}" for values in stats.values()))
 ```
 ### practice
@@ -130,28 +139,54 @@ With many courses, several histograms can look almost the same. Use your eyes fi
 Show the chart, and say one clear sentence: "In this course, the four houses have the same shape at the same place, so it cannot help to separate them."
 ### solved
 Draw all the histograms of a class in one image, when you do not know the number of courses before.
-### plan
-1. **Choose 3 columns.** The number of rows is the number of courses divided by 3, rounded up.
-2. **`axes.flat`** gives all the charts in one list, so one loop is enough.
-3. **Empty charts can remain** at the end. Hide them.
-### solution
-```python
+```begin
 import math
 import pandas as pd
 import matplotlib.pyplot as plt
 
 df = pd.read_csv("students.csv")
 courses = ["Potions", "Runes", "Flying", "History", "Astronomy"]
+
+# write your code here
+```
+### plan
+1. **Choose 3 columns.** The number of rows is the number of courses divided by 3, rounded up.
+2. **`axes.flat`** gives all the charts in one list, so one loop is enough.
+3. **Empty charts can remain** at the end. Hide them.
+### solution
+```python
+# the maths functions of Python
+import math
+# Pandas, for the tables
+import pandas as pd
+# to draw charts
+import matplotlib.pyplot as plt
+
+# read the file
+df = pd.read_csv("students.csv")
+# the courses to draw
+courses = ["Potions", "Runes", "Flying", "History", "Astronomy"]
+# 3 charts in one row: how many rows do we need?
 rows = math.ceil(len(courses) / 3)
+# make the grid of charts
 fig, axes = plt.subplots(rows, 3, figsize=(10, 3 * rows))
+# take each chart
 for ax in axes.flat:
+    # hide it first, because some stay empty
     ax.set_visible(False)
+# give one course to each chart
 for ax, course in zip(axes.flat, courses):
+    # show this chart
     ax.set_visible(True)
+    # one group of students for each house
     for house, g in df.groupby("House"):
+        # a histogram, a little transparent
         ax.hist(g[course].dropna(), bins=12, alpha=0.5)
+    # the title of the chart
     ax.set_title(course)
+# leave enough space between the charts
 plt.tight_layout()
+# show the image
 plt.show()
 ```
 ### practice
@@ -235,31 +270,64 @@ Make a small table in your `notes/` folder. It is excellent for the evaluation:
 Several lists can reach 98%. A small list that you understand is better than a big one that you cannot explain.
 ### solved
 Test if a feature is really necessary: compare the model with it and without it.
+```begin
+import numpy as np
+import pandas as pd
+
+df = pd.read_csv("students.csv").dropna()
+everything = ["Potions", "Runes", "Flying", "History"]
+
+def score(columns):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print("all", score(everything))
+for c in everything:
+    print("without", c, score([x for x in everything if x != c]))
+```
 ### plan
 1. **A simple classifier is enough** to compare. I give each student to the house with the nearest center. It is short, and it needs no training loop.
 2. **Honest measure:** learn the centers on one half, and test on the other half.
 3. **Remove each feature** in turn and look at the difference.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
+# Pandas, for the tables
 import pandas as pd
 
+# read the file, and remove the rows with a hole
 df = pd.read_csv("students.csv").dropna()
+# the middle: first half to train, second half to test
 half = len(df) // 2
 
+# give a score to a list of columns
 def score(columns):
+    # the columns as an array of numbers
     X = df[columns].to_numpy(float)
+    # mean and std of the training half only
     mean, std = X[:half].mean(axis=0), X[:half].std(axis=0)
+    # standardize everything with them
     X = (X - mean) / std
+    # the right answers
     y = df["House"].to_numpy()
+    # each house one time
     names = np.unique(y)
+    # the mean student of each house
     centers = np.array([X[:half][y[:half] == h].mean(axis=0) for h in names])
+    # the distance of each test student to each center
     distance = ((X[half:, None] - centers) ** 2).sum(axis=2)
+    # the nearest center is the answer: how many are right?
     return (names[distance.argmin(axis=1)] == y[half:]).mean().round(3)
 
+# all the features
 everything = ["Potions", "Runes", "Flying", "History"]
+# the score with all of them
 print("all", score(everything))
+# remove one feature each time
 for c in everything:
+    # if the score does not fall, the feature is not necessary
     print("without", c, score([x for x in everything if x != c]))
 ```
 ### practice
@@ -345,12 +413,7 @@ JSON does not understand NumPy arrays, so use `.tolist()`.
 Print the log loss of each house from time to time. It must go down from 0.693. If it does not, look at the sign, the learning rate and the scaling.
 ### solved
 Show the log loss during a training, and stop when it no longer improves.
-### plan
-1. **At the start,** all the thetas are 0, so every probability is 0.5 and the cost is 0.693.
-2. **Compute the cost every 100 steps** only, to save time.
-3. **Stop** when the improvement is under a small limit.
-### solution
-```python
+```begin
 import numpy as np
 
 rng = np.random.default_rng(0)
@@ -358,15 +421,45 @@ x = rng.normal(0, 1, 100)
 y = (x + rng.normal(0, 0.8, 100) > 0).astype(int)
 X = np.column_stack([np.ones(100), x])
 
+# write your code here
+```
+### plan
+1. **At the start,** all the thetas are 0, so every probability is 0.5 and the cost is 0.693.
+2. **Compute the cost every 100 steps** only, to save time.
+3. **Stop** when the improvement is under a small limit.
+### solution
+```python
+# NumPy, for the arrays
+import numpy as np
+
+# a generator with a fixed start
+rng = np.random.default_rng(0)
+# 100 values of one feature
+x = rng.normal(0, 1, 100)
+# the right answers, with some noise
+y = (x + rng.normal(0, 0.8, 100) > 0).astype(int)
+# add a column of 1 for the start value
+X = np.column_stack([np.ones(100), x])
+
+# the thetas start at 0, and there is no old cost
 theta, before = np.zeros(2), None
+# a maximum, so the loop always ends
 for step in range(10001):
+    # the probabilities now
     p = 1 / (1 + np.exp(-(X @ theta)))
+    # not at each step, only every 100 steps
     if step % 100 == 0:
+        # the log loss
         cost = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+        # print the progress
         print(step, round(cost, 5))
+        # did it improve by almost nothing?
         if before is not None and before - cost < 1e-5:
+            # then stop the training
             break
+        # remember the cost for the next comparison
         before = cost
+    # one step of gradient descent
     theta -= 0.5 * X.T @ (p - y) / len(y)
 ```
 ### practice
@@ -465,25 +558,45 @@ print(open("result.csv").read())
 - The number of lines: one header, and exactly one line per student.
 ### solved
 Check that an output file is correct before you give it.
+```begin
+import csv
+
+text = "Index,Hogwarts House\n0,Gryffindor\n2,Slitherin\n"
+houses = {"Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"}
+
+# write your code here
+```
 ### plan
 1. **The header** must be exactly right.
 2. **The index** must go 0, 1, 2... with no hole. If I used `dropna()`, some students would be missing here.
 3. **The house** must be one of the four names.
 ### solution
 ```python
+# to read CSV files
 import csv
 
+# a file with two errors
 text = "Index,Hogwarts House\n0,Gryffindor\n2,Slitherin\n"
+# create the file
 with open("check.csv", "w") as f:
+    # write the text in it
     f.write(text)
 
+# the only right names
 houses = {"Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"}
+# open the file to check it
 with open("check.csv") as f:
+    # read all the rows
     rows = list(csv.DictReader(f))
+# i starts at 0
 for i, row in enumerate(rows):
+    # is the index the one that we expect?
     if int(row["Index"]) != i:
+        # say where the error is (+2: line 1 has the titles)
         print(f"line {i + 2}: the index is {row['Index']}, but it should be {i}")
+    # is the name of the house right?
     if row["Hogwarts House"] not in houses:
+        # say where the error is
         print(f"line {i + 2}: unknown house {row['Hogwarts House']}")
 ```
 ### practice
@@ -584,18 +697,31 @@ Answer these without looking at your code:
 5. Why must you use the mean of the training data in the prediction?
 ### solved
 Two courses are similar: `Astronomy = 100 − 5 × Runes`. Fill the holes of Runes with Astronomy, and count how many students this saves.
+```begin
+import pandas as pd
+
+df = pd.read_csv("students.csv")
+
+# write your code here
+```
 ### plan
 1. **From the formula:** Runes = (100 − Astronomy) / 5.
 2. **Only fill the holes.** Never touch a real grade.
 3. **A few holes can remain,** when both grades are missing. Fill these with the median.
 ### solution
 ```python
+# Pandas, for the tables
 import pandas as pd
 
+# read the file
 df = pd.read_csv("students.csv")
+# count the holes in the two columns
 print("holes before:", df["Runes"].isna().sum(), "in Runes,", df["Astronomy"].isna().sum(), "in Astronomy")
+# turn the formula around to find Runes from Astronomy
 df["Runes"] = df["Runes"].fillna((100 - df["Astronomy"]) / 5)
+# fill Astronomy from Runes
 df["Astronomy"] = df["Astronomy"].fillna(100 - 5 * df["Runes"])
+# count again: no hole remains
 print("holes after: ", df["Runes"].isna().sum(), "in Runes,", df["Astronomy"].isna().sum(), "in Astronomy")
 ```
 ### practice

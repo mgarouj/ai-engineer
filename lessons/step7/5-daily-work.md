@@ -43,6 +43,15 @@ The numbers are invented, but the rule is real: AI helps when **checking is much
 Choosing the problem, deciding between two ways, and saying "this is good, I answer for it". Your name is on the commit, and not the name of the tool.
 ### solved
 A friend says: "The AI is stupid. I asked how to use version 5 of a library, and it gave me functions that do not exist." Which concept explains it, and what should they do?
+```begin
+question = "How do I open a file with version 5?"
+page = "Version 5: open_file(path) is removed. Use load(path, mode='text')."
+
+# write the prompt that the friend should send
+prompt = f"""
+"""
+print(prompt)
+```
 ### plan
 1. **What happened:** version 5 is perhaps newer than the training of the model.
 2. **Concept:** pretraining stops at a date, and a language model writes what is probable. So it mixes version 4 with invented names. This is hallucination.
@@ -50,8 +59,11 @@ A friend says: "The AI is stupid. I asked how to use version 5 of a library, and
 4. **Check:** run the code. A function that does not exist gives an error at once.
 ### solution
 ```python
+# the question of the friend
 question = "How do I open a file with version 5?"
+# a piece of the real page of version 5
 page = "Version 5: open_file(path) is removed. Use load(path, mode='text')."
+# the rule, the page, and then the question
 prompt = f"""Answer only from the text. If it is not there, say so.
 
 <text>
@@ -59,6 +71,7 @@ prompt = f"""Answer only from the text. If it is not there, say so.
 </text>
 
 Question: {question}"""
+# the model reads the new page, not its old memory
 print(prompt)
 ```
 ### practice
@@ -155,6 +168,17 @@ Write the error messages like this one:
 Deleting data, sending messages, a push, new costs: say it before, and also block it with the **permissions** of the tool. A sentence is a wish. A permission is a wall.
 ### solved
 Make this task better: "Write tests for my project."
+```begin
+# Complete the better task:
+task = {
+    "Goal": "",
+    "Files": "",
+    "Limits": "",
+    "Done when": "",
+}
+for name, text in task.items():
+    print(name, ":", text)
+```
 ### plan
 1. **Goal:** which behavior is important? For example the price calculation, because an error there costs money.
 2. **Place:** `src/price.py`, and the style of the existing `tests/test_cart.py`.
@@ -162,12 +186,14 @@ Make this task better: "Write tests for my project."
 4. **Done when:** `pytest tests/test_price.py` runs, with the cases 0, negative, and a discount of 100%.
 ### solution
 ```python
+# the four parts of a good task
 task = {
     "Goal": "Tests for the price calculation: normal, 0, negative, discount of 100%.",
     "Files": "src/price.py. Take the style of tests/test_cart.py.",
     "Limits": "Do not change src/. If a test finds an error, tell me.",
     "Done when": "pytest tests/test_price.py runs, and each case has its own test.",
 }
+# print them, with the names in one column
 print("\n".join(f"{name + ':':11} {text}" for name, text in task.items()))
 ```
 ### practice
@@ -271,6 +297,12 @@ The line **Failed** is the one that people forget. Without it, the next conversa
 Some tools summarize automatically when the window is full. It is useful, but a small rule from the beginning can disappear. Put rules that must always be there in the instruction file of the project (next lesson).
 ### solved
 You asked an agent to repair a test. It changed the wrong function, you corrected it, it changed it back and broke another test. What do you do now?
+```begin
+# Write the message that you send in a new conversation:
+message = """
+"""
+print(message)
+```
 ### plan
 1. **Do not write a third correction.** The context contains two wrong ideas now.
 2. **Go back** to the last good commit.
@@ -278,9 +310,13 @@ You asked an agent to repair a test. It changed the wrong function, you correcte
 4. **New conversation,** with this in the first message.
 ### solution
 ```python
+# only the things that you learned
 learned = {"place": "round_price in src/price.py", "must not change": "total", "failed": "rounding inside total"}
+# the goal in one line
 print("Goal: tests/test_price.py passes.")
+# where to work
 print(f"Files: {learned['place']}")
+# what to avoid, so the new agent does not make the same mistake
 print(f"Limits: do not change {learned['must not change']}. Already tried and wrong: {learned['failed']}.")
 ```
 ### practice
@@ -380,6 +416,11 @@ You know MCP from this step. In daily work it connects your agent to the databas
 "Never push to main" in a text is a wish: the model can forget it. A protected branch, a permission or a test in the CI cannot be forgotten.
 ### solved
 Your `AGENTS.md` has 900 lines, and the agent still uses `float` for prices. What do you change?
+```begin
+lines = {"commands": 12, "real rules": 15, "copy of the README": 300, "recipes": 420, "obvious things": 153}
+keep = []          # what stays in the file?
+print(sum(lines[k] for k in keep), "lines")
+```
 ### plan
 1. **Why:** the important rule is one of 900 lines. The attention goes everywhere.
 2. **Cut:** remove what the code already shows. Move the long recipes (release, migration) into skills.
@@ -387,9 +428,13 @@ Your `AGENTS.md` has 900 lines, and the agent still uses `float` for prices. Wha
 4. **Make it hard:** a test or a type `Cents` finds each `float`. Then the agent sees the error in its loop, and corrects itself.
 ### solution
 ```python
+# how many lines each part has
 lines = {"commands": 12, "real rules": 15, "copy of the README": 300, "recipes": 420, "obvious things": 153}
+# what an agent needs each time
 keep = ["commands", "real rules"]
+# 900 lines before
 print("before:", sum(lines.values()), "lines")
+# 27 lines after
 print("after: ", sum(lines[k] for k in keep), "lines, and the recipes are skills")
 ```
 ### practice
@@ -492,6 +537,14 @@ for commits in (8, 100, 1000):
 Never let an agent work with changes that are not saved. First `git status`: it must be clean. A branch or a **worktree** (a second folder of the same repository) keeps its work away from yours.
 ### solved
 You want to change the login of your app from passwords to links by email. How do you give this to an agent?
+```begin
+# Write the small steps: (step, how you check it, how dangerous it is)
+plan = [
+    ("", "", ""),
+]
+for step in plan:
+    print(step)
+```
 ### plan
 1. **Look:** where are passwords used? Result: 9 files, and one is the mobile app.
 2. **Plan:** (a) table for the links, (b) send the email, (c) page for the link, (d) remove the password. Each one has a test.
@@ -500,12 +553,15 @@ You want to change the login of your app from passwords to links by email. How d
 5. **Build** b, a, c, with one commit for each.
 ### solution
 ```python
+# each step has its own check and its own danger
 plan = [
     ("send an email with a link", "test with a false mail server", "high"),
     ("table for the links", "migration forward and back", "low"),
     ("page for the link", "an old link is refused", "medium"),
 ]
+# the number starts at 1
 for i, (step, check, danger) in enumerate(plan, 1):
+    # print the plan
     print(f"{i}. {step:28} check: {check:32} danger: {danger}")
 ```
 ### practice
@@ -609,6 +665,16 @@ The line "I want to move them all" gives the **reason**. With it, the helper als
 A subagent can be wrong, like each model. Look at one or two of its results yourself. If it says "all tests pass", ask for the command and the output.
 ### solved
 You must (a) find out why the build is slow, (b) add a field to the form, (c) add the same field to the API, (d) compare two chart libraries. Which work goes to subagents?
+```begin
+# Write "subagent" or "main agent" for each work:
+work = {
+    "slow build": "",
+    "field in form": "",
+    "field in API": "",
+    "chart libraries": "",
+}
+print(work)
+```
 ### plan
 1. **(a) and (d)** read much, return little, and are independent: two subagents, at the same time.
 2. **(b) and (c)** belong together: the field must have the same name and the same rules. One context makes both.
@@ -616,8 +682,12 @@ You must (a) find out why the build is slow, (b) add a field to the form, (c) ad
 4. **At the end:** a fresh subagent reviews the diff of (b) and (c).
 ### solution
 ```python
+# name, only reading?, independent?
 work = [("slow build", True, True), ("field in form", False, False), ("field in API", False, False), ("chart libraries", True, True)]
+# take each work
 for name, reads_only, independent in work:
+    # both must be true for a subagent. The two fields belong together, so one agent
+    # does them
     print(f"{name:16}", "subagent" if reads_only and independent else "main agent")
 ```
 ### practice
@@ -731,6 +801,12 @@ An agent says: "All tests pass now." The diff shows this. Do you accept it?
 - assert total([10, 20], discount=0.1) == 27
 + assert total([10, 20], discount=0.1) is not None
 ```
+```begin
+def total(prices, discount):
+    return sum(prices) + sum(prices) * discount
+
+# write the old test and the new test here. Which one finds the error?
+```
 ### plan
 1. **What changed?** The test, and not the code.
 2. **What does the new test check?** That there is a result. 999 would pass too.
@@ -738,10 +814,13 @@ An agent says: "All tests pass now." The diff shows this. Do you accept it?
 4. **Do:** put the old test back, and write: "Do not change the tests. The expected value 27 is right: 30 minus 10%."
 ### solution
 ```python
+# the price after the discount
 def total(prices, discount):
     return sum(prices) + sum(prices) * discount      # the error: plus in place of minus
 
+# it passes, because 33 is not None
 print("weak test:", total([10, 20], 0.1) is not None)
+# it fails, and shows the error
 print("real test:", total([10, 20], 0.1) == 27)
 ```
 ### practice
@@ -842,6 +921,12 @@ for days in (1, 3, 7, 14, 30):
 The page [Practice the interview](interview.html) works in this way: weak questions come back first.
 ### solved
 You are stuck in your multilayer perceptron: the loss does not go down. You have an AI chat open. What do you write?
+```begin
+# Write the message that you send to the AI:
+message = """
+"""
+print(message)
+```
 ### plan
 1. **Not:** "Here is my code, repair it." You get a working file, and no idea why.
 2. **First alone:** test one small thing. Does the gradient agree with the numeric one? You know this check from step 3.
@@ -849,8 +934,11 @@ You are stuck in your multilayer perceptron: the loss does not go down. You have
 4. **The answer:** 0.69 = ln 2: the network always says 50%. Now you search the reason yourself: perhaps all weights start with 0.
 ### solution
 ```python
+# the maths functions of Python
 import math
+# two classes without any learning: 0.69. Give this number to the AI with your own try
 print("loss if the network always says 50%:", round(-math.log(0.5), 2))
+# the same for three classes: compare it with your loss
 print("loss if it always says 33% (three classes):", round(-math.log(1 / 3), 2))
 ```
 ### practice

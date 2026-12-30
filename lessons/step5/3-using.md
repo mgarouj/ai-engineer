@@ -46,6 +46,19 @@ for name, weights in [("tiny", 234_112), ("0.6B", 0.6e9), ("7B", 7e9), ("70B", 7
 Add some memory for the text in work. For many computers, 0.6B is easy, 7B in 4 bits is possible, and 70B is not.
 ### solved
 Write `answer(question)`: give only the new text, without the prompt and without special tokens.
+```begin
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+tokenizer = AutoTokenizer.from_pretrained("tiny")
+model = AutoModelForCausalLM.from_pretrained("tiny")
+
+def answer(question, limit=20):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(repr(answer("The capital of Kenya is")))
+```
 ### plan
 1. **Encode** as a batch: `return_tensors="pt"`.
 2. **Remember the length** of the prompt: `ids.shape[1]`.
@@ -53,16 +66,24 @@ Write `answer(question)`: give only the new text, without the prompt and without
 4. **Cut the tokens,** not the text. If you cut the text with `len(question)`, the special tokens and the spaces can make an error.
 ### solution
 ```python
+# the tools that we need
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
+# the program that cuts text into tokens
 tokenizer = AutoTokenizer.from_pretrained("tiny")
+# the model
 model = AutoModelForCausalLM.from_pretrained("tiny")
 
+# limit is the maximum of new tokens
 def answer(question, limit=20):
+    # the question as numbers
     ids = tokenizer(question, return_tensors="pt").input_ids
+    # the model writes the next tokens
     out = model.generate(ids, max_new_tokens=limit)
+    # jump over the question, and turn the rest into text
     return tokenizer.decode(out[0][ids.shape[1]:], skip_special_tokens=True)
 
+# try it
 print(repr(answer("The capital of Kenya is")))
 ```
 ### practice
@@ -204,16 +225,28 @@ To continue a conversation, add the answer to the list, then the new question, a
 The system message is stronger than the user message, but it is not a wall. A user can try "ignore your rules". Never put a password in it. And the text of a user must never create special tokens: if a person writes `<|system|>` in a message, remove it.
 ### solved
 Write the text for this conversation with the template of our model: system "Be short.", user "Hi", and then the turn of the assistant.
+```begin
+def template(messages, my_turn):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(template([{"role": "system", "content": "Be short."}, {"role": "user", "content": "Hi"}], True))
+```
 ### plan
 1. **One message:** `<|role|>` + content + `<|end|>`.
 2. **Two messages** one after the other, without spaces or new lines between them.
 3. **The turn of the model:** `<|assistant|>`, without content and without `<|end|>`.
 ### solution
 ```python
+# my_turn: must the assistant write now?
 def template(messages, my_turn):
+    # each message: role, text, end
     text = "".join(f"<|{m['role']}|>{m['content']}<|end|>" for m in messages)
+    # open the turn of the assistant, but do not close it
     return text + ("<|assistant|>" if my_turn else "")
 
+# try it
 print(template([{"role": "system", "content": "Be short."}, {"role": "user", "content": "Hi"}], True))
 ```
 ### practice
@@ -338,6 +371,14 @@ for name, prompt in {"A": "Choose a function. Request: {}", "B": "Choose a funct
 With 4 examples, one more right answer can be luck. Use 30 or more for a real choice.
 ### solved
 This prompt gives bad results. Find the problems: `Get the date from this email and don't write too much: {email}`
+```begin
+def date_prompt(email):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(date_prompt("Hello, can we meet on 12 May 2026? Sara"))
+```
 ### plan
 1. **Which date?** The email can have several: sent, meeting, end of the offer. Say which one.
 2. **Which format?** "3/4" can be 3 April or March 4. Ask for `YYYY-MM-DD`.
@@ -346,7 +387,9 @@ This prompt gives bad results. Find the problems: `Get the date from this email 
 5. **The email is not separated** from the order. Put it in tags.
 ### solution
 ```python
+# put the email into a clear prompt
 def date_prompt(email):
+    # one job, the exact format, a rule for "no date", and the email between two marks
     return f"""Find the date of the meeting in the email.
 Rules:
 - Answer only with the date, as YYYY-MM-DD.
@@ -355,6 +398,7 @@ Rules:
 {email}
 </email>"""
 
+# try it
 print(date_prompt("Hello, can we meet on 12 May 2026? Sara"))
 ```
 ### practice
@@ -477,6 +521,12 @@ You want labels `good` or `bad` for reviews. Which 3 examples do you choose from
 1. "Perfect!" good      2. "I love it" good      3. "Very nice" good
 4. "Broken after a day" bad      5. "Not bad at all" good
 ```
+```begin
+reviews = [("Perfect!", "good"), ("I love it", "good"), ("Very nice", "good"),
+           ("Broken after a day", "bad"), ("Not bad at all", "good")]
+
+# write your code here
+```
 ### plan
 1. **Both labels:** number 4 is the only bad one, so it must be there.
 2. **A difficult case:** number 5 contains the word "bad" but is good. Very useful.
@@ -484,10 +534,15 @@ You want labels `good` or `bad` for reviews. Which 3 examples do you choose from
 4. **Order:** good, bad, good.
 ### solution
 ```python
+# one good, one bad, and one difficult case
 examples = [("I love it", "good"), ("Broken after a day", "bad"), ("Not bad at all", "good")]
+# the task in one line
 prompt = "Label each review: good or bad.\n\n"
+# all the examples have the same form
 prompt += "".join(f"Review: {text}\nLabel: {label}\n\n" for text, label in examples)
+# the new review, and we stop after "Label:" so the model writes it
 prompt += "Review: The screen is too dark\nLabel:"
+# look at the prompt
 print(prompt)
 ```
 ### practice
@@ -596,6 +651,18 @@ The model reads `description` to understand which value to put. "City name, with
 `number` accepts 3 and 3.5. `integer` accepts only whole numbers. And in Python, `True` is a kind of `int`, so `isinstance(True, int)` is True: be careful when you write your own check.
 ### solved
 Write the schema of an alarm: an hour from 0 to 23, a name that is optional, and a list of days, that must be there.
+```begin
+from jsonschema import Draft202012Validator
+
+schema = {
+    "type": "object",
+    # write the rest here
+}
+
+# try it: the first alarm is right, the second one is wrong
+for data in ({"hour": 7, "days": ["mon", "tue"]}, {"hour": 25, "days": ["noday"]}):
+    print([e.message for e in Draft202012Validator(schema).iter_errors(data)] or "ok")
+```
 ### plan
 1. **The object:** three properties.
 2. **hour:** integer, minimum 0, maximum 23.
@@ -603,8 +670,10 @@ Write the schema of an alarm: an hour from 0 to 23, a name that is optional, and
 4. **required:** hour and days, but not name.
 ### solution
 ```python
+# the tools that we need
 from jsonschema import Draft202012Validator
 
+# the type and the limits of each field. The name is not in "required"
 schema = {
     "type": "object",
     "properties": {
@@ -614,7 +683,9 @@ schema = {
     },
     "required": ["hour", "days"],
 }
+# one right alarm, one wrong alarm
 for data in ({"hour": 7, "days": ["mon", "tue"]}, {"hour": 25, "days": ["noday"]}):
+    # the list of the errors, or "ok" if it is empty
     print([e.message for e in Draft202012Validator(schema).iter_errors(data)] or "ok")
 ```
 ### practice
@@ -746,25 +817,51 @@ except ValidationError as e:
 ```
 ### solved
 An answer of a model must be `{"name": ..., "score": ...}`, with a score from 0 to 1. Write `read(text)`: return the object, or a short message that the model can understand.
+```begin
+from pydantic import BaseModel, Field, ValidationError
+
+class Result(BaseModel):
+    pass          # write your code here, in place of pass
+
+
+def read(text):
+    pass          # write your code here, in place of pass
+
+
+# try it
+for t in ['{"name": "cat", "score": 0.9}', '{"name": "cat", "score": 9}', '{"score": 0.5}', "cat"]:
+    print(read(t))
+```
 ### plan
 1. **The class:** name is a text, score is a float with `ge=0, le=1`.
 2. **One call** does two jobs: `model_validate_json` finds broken JSON and wrong values. Both raise `ValidationError`.
 3. **The message:** the place and the text of each error. You can send it back to the model, and ask it to repair its answer.
 ### solution
 ```python
+# the tools that we need
 from pydantic import BaseModel, Field, ValidationError
 
+# the form that the answer must have
 class Result(BaseModel):
+    # a text, it must be there
     name: str
+    # a number from 0 to 1
     score: float = Field(ge=0, le=1)
 
+# text is the answer of the model
 def read(text):
+    # try this, it can fail
     try:
+        # read the JSON and check it
         return Result.model_validate_json(text)
+    # something is wrong
     except ValidationError as e:
+        # for each error: the place and the message
         return "; ".join(f"{'.'.join(map(str, x['loc'])) or 'text'}: {x['msg']}" for x in e.errors())
 
+# four answers to test
 for t in ['{"name": "cat", "score": 0.9}', '{"name": "cat", "score": 9}', '{"score": 0.5}', "cat"]:
+    # the object or the message
     print(read(t))
 ```
 ### practice
@@ -884,8 +981,18 @@ It learned these functions in its training. A real model reads the list in your 
 | a dangerous action | ask the user first |
 #### Never use eval
 `eval(answer)` looks practical, but the model could write any code. Read JSON, look for the name in **your** dict, and check the arguments.
+### value
+- **You learn to:** Run a function that a model asked for, without ever stopping the program.
+- **Why it is important:** A language model can only write text. With function calling, it can read a file, search, or send a request.
+- **Where you use it:** In every agent. The model makes mistakes, so your code must answer with an error that it can read.
 ### solved
 Write `run_call(text, functions)`: return the result, or a message that starts with "Error:". It must never stop the program.
+```begin
+import json
+
+def run_call(text, functions):
+    pass          # write your code here, in place of pass
+```
 ### plan
 1. **JSON:** `json.loads` can fail.
 2. **Name:** it must be in the dict.
@@ -893,23 +1000,39 @@ Write `run_call(text, functions)`: return the result, or a message that starts w
 4. **Order:** each step gives its own clear message. The model can then repair its answer.
 ### solution
 ```python
+# to read and write JSON
 import json
 
+# text is what the model wrote
 def run_call(text, functions):
+    # try this, it can fail
     try:
+        # read the JSON
         call = json.loads(text)
+        # take the two fields
         name, arguments = call["name"], call["arguments"]
+    # not JSON, or a field is absent
     except (ValueError, KeyError, TypeError):
+        # tell the model what is wrong
         return "Error: this is not a call with name and arguments"
+    # does this function exist?
     if name not in functions:
+        # give the list, so the model can correct itself
         return f"Error: unknown function {name}. Known: {', '.join(functions)}"
+    # try this, it can fail
     try:
+        # ** gives the arguments by their names
         return functions[name](**arguments)
+    # any error of the function itself
     except Exception as e:
+        # the program continues, and the model can read the error
         return f"Error: {type(e).__name__}: {e}"
 
+# one function for the test
 F = {"divide": lambda a, b: a / b}
+# a good call, a division by 0, an absent argument, an unknown function, no JSON
 for t in ['{"name": "divide", "arguments": {"a": 6, "b": 3}}', '{"name": "divide", "arguments": {"a": 6, "b": 0}}', '{"name": "divide", "arguments": {"a": 6}}', '{"name": "dance", "arguments": {}}', "6 / 3"]:
+    # none of them stops the program
     print(run_call(t, F))
 ```
 ### practice
@@ -1039,6 +1162,13 @@ The model stays good until 4 bits. With 3 bits it forgets half of the capitals, 
 - **GPTQ, AWQ:** smarter ways that look at data to choose the integers.
 ### solved
 Quantize 0.5, −1.0 and 0.3 with 3 bits, by hand.
+```begin
+import numpy as np
+
+w = np.array([0.5, -1.0, 0.3])
+
+# write your code here
+```
 ### plan
 1. **Biggest integer:** 2² − 1 = 3. The integers go from −3 to 3.
 2. **Scale:** the biggest absolute value is 1.0, so 1 / 3 = 0.333.
@@ -1046,11 +1176,16 @@ Quantize 0.5, −1.0 and 0.3 with 3 bits, by hand.
 4. **Back:** 0.667, −1, 0.333. The biggest error is 0.167, half a scale.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the weights
 w = np.array([0.5, -1.0, 0.3])
+# the biggest weight becomes 3, the biggest number that we use
 scale = np.abs(w).max() / 3
+# divide, round, and save as a small whole number
 q = np.round(w / scale).astype(np.int8)
+# the saved numbers, and the values that come back
 print(q, (q * scale).round(3))
 ```
 ### practice
@@ -1206,6 +1341,11 @@ Fine-tuning is good to teach **behaviour**, and not very good to teach facts. Yo
 The library **PEFT** adds LoRA to a Hugging Face model. **QLoRA** is LoRA on a model with 4 bits. The result is a small file, and you can have several of them for one big model.
 ### solved
 A model has 24 blocks. In each block, LoRA with rank 8 is added to 2 tables of 1024 × 1024. How many weights learn? What part is it of these tables?
+```begin
+blocks, tables, size, rank = 24, 2, 1024, 8
+
+# write your code here
+```
 ### plan
 1. **One table:** A has 8 × 1024 and B has 1024 × 8. Together 16,384.
 2. **All:** 24 × 2 × 16,384 = 786,432.
@@ -1213,9 +1353,13 @@ A model has 24 blocks. In each block, LoRA with rank 8 is added to 2 tables of 1
 4. **Part:** 1.56%. In general, it is 2r / size.
 ### solution
 ```python
+# the numbers of the text
 blocks, tables, size, rank = 24, 2, 1024, 8
+# each table gets two thin tables of 8 × 1024
 small = blocks * tables * 2 * rank * size
+# the weights of the full tables
 big = blocks * tables * size * size
+# less than 2% must learn
 print(small, big, f"{small / big:.2%}")
 ```
 ### practice

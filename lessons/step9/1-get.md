@@ -35,6 +35,14 @@ print("extra that I bring:", me - must - nice)
 Many AI products are 20% model and 80% normal software: API, login, database, page, tests. If you know web tools, this is not "something else". Say it: "I can bring an AI function from the notebook to the user."
 ### solved
 An offer says: "Junior AI engineer. You build our document assistant. Required: Python, experience with LLM APIs, Git. A plus: Kubernetes, fine-tuning, German." You know Python, Git, and you built the projects of this course. Do you apply? What will they ask?
+```begin
+offer = "Junior AI engineer. You build our document assistant. Required: Python, LLM APIs, Git."
+
+# Do you apply? Which topics do you prepare?
+apply = ""
+prepare = []
+print(apply, prepare)
+```
 ### plan
 1. **Must:** Python yes, Git yes, LLM APIs yes (steps 5 to 8). 3 of 3.
 2. **Nice:** fine-tuning a little (LoRA in step 5). Kubernetes and German no. This is no problem.
@@ -42,10 +50,15 @@ An offer says: "Junior AI engineer. You build our document assistant. Required: 
 4. **They will ask:** "document assistant" means RAG. So chunking, wrong sources, evaluation, private documents.
 ### solution
 ```python
+# the text of the offer
 offer = "Junior AI engineer. You build our document assistant. Required: Python, LLM APIs, Git."
+# a word of the offer → the topics to prepare
 topics = {"document": ["RAG", "citing sources", "privacy"], "chatbot": ["guardrails", "memory"], "agent": ["tools", "stop conditions"]}
+# take each word
 for word, prepare in topics.items():
+    # is it in the offer?
     if word in offer.lower():
+        # then prepare these topics
         print("prepare:", ", ".join(prepare))
 ```
 ### practice
@@ -143,6 +156,11 @@ Most people open one repository only. So pin the two best ones, and make sure th
 A model can correct your English and make lines shorter. But if it writes the content, your CV looks like all the others, and it can invent a number. Each line must be true, and you must be able to talk about it for five minutes.
 ### solved
 Improve this line: "Responsible for the implementation of a machine learning model for the detection of plant diseases."
+```begin
+line = ""          # write the better line
+print(len(line.split()), "words")
+print(line)
+```
 ### plan
 1. **Verb:** "Trained" in place of "Responsible for the implementation of".
 2. **For whom, what:** finds the disease of a leaf from a photo.
@@ -150,9 +168,12 @@ Improve this line: "Responsible for the implementation of a machine learning mod
 4. **Interesting detail:** what was difficult? Few photos of some classes.
 ### solution
 ```python
+# what it does, how good it is, how you did it
 line = ("Trained an image classifier that finds 8 plant diseases from a photo: 94% right on 800 new photos. "
         "Balanced rare classes with augmentation. PyTorch, OpenCV.")
+# short enough for one or two lines
 print(len(line.split()), "words")
+# look at the line
 print(line)
 ```
 ### practice
@@ -245,14 +266,23 @@ Better 5 good applications each week than 50 on one evening. Write each one in a
 A real company does not ask for money, for your bank data before a contract, or for a week of free work on its product.
 ### solved
 Lina sent 30 applications and got 1 first talk. Omar sent 30 and got 9 first talks, but no technical round. What should each one change?
+```begin
+# sent, first talks, technical rounds
+people = {"Lina": (30, 1, 0), "Omar": (30, 9, 0)}
+
+# write your code here
+```
 ### plan
 1. **Lina:** 1 of 30 = 3%. People do not see her value on the paper. Change the first screen of the CV and the choice of the offers.
 2. **Omar:** 9 of 30 = 30%. His CV works. 0 of 9 after the talk: he should practice the first two minutes and his project story.
 3. **Both:** change **one** thing, and look again after 15 applications.
 ### solution
 ```python
+# name, sent, first talks, technical rounds
 for name, sent, talks, rounds in [("Lina", 30, 1, 0), ("Omar", 30, 9, 0)]:
+    # first talks divided by applications
     rate = talks / sent
+    # few talks: change the CV. Many talks but no round: practise the first talk
     print(name, f"{rate:.0%}", "-> CV and offers" if rate < 0.1 else "-> the talk" if rounds == 0 else "-> technical")
 ```
 ### practice

@@ -46,6 +46,11 @@ loss_function = nn.CrossEntropyLoss(weight=weights)
 Balance the **training** part. Do not touch the validation part: it must look like the real world. And cut the data **before** the oversampling. If not, copies of the same photo are in the two parts, and your score is false.
 ### solved
 A dataset has 900 healthy leaves and 100 sick ones. What accuracy do you get with a model that always says "healthy"? What are the class weights?
+```begin
+counts = [900, 100]
+
+# write your code here
+```
 ### plan
 1. **Always healthy:** 900 right answers of 1000, so 90%. Without learning anything.
 2. **Recalls:** 1.0 for healthy and 0.0 for sick, so the mean is 0.5. This is the score of a coin.
@@ -53,9 +58,13 @@ A dataset has 900 healthy leaves and 100 sick ones. What accuracy do you get wit
 4. **So** an error on a sick leaf costs 9 times more.
 ### solution
 ```python
+# healthy, sick
 counts = [900, 100]
+# all the photos
 total = sum(counts)
+# 90%, and it finds no sick leaf
 print("always healthy:", counts[0] / total)
+# the rare class gets the bigger weight
 print("weights:", [round(total / (len(counts) * n), 2) for n in counts])
 ```
 ### practice
@@ -180,13 +189,7 @@ Ask this question for **each** transformation:
 2. Cut the data first, then augment. Two versions of the same leaf in the two parts is a data leak.
 ### solved
 Show the effect: train the same network with and without augmentation, on 70 photos, and test on the other 70.
-### plan
-1. **Few photos,** so the network overfits easily.
-2. **The same start** for both: the same seed, the same number of epochs.
-3. **Compare the training and the validation accuracy.** Without augmentation, the gap should be bigger.
-4. **One run is not a proof.** So I ran it with 4 seeds. The table is under the code.
-### solution
-```python
+```begin
 import numpy as np
 import torch
 from torch import nn
@@ -198,11 +201,46 @@ def block(a, b):
 X, y, names = load_folder("leaves", 32)
 order = np.random.default_rng(0).permutation(len(X))
 few, others = torch.tensor(order[:70]), torch.tensor(order[70:])
+
+# write your code here
+```
+### plan
+1. **Few photos,** so the network overfits easily.
+2. **The same start** for both: the same seed, the same number of epochs.
+3. **Compare the training and the validation accuracy.** Without augmentation, the gap should be bigger.
+4. **One run is not a proof.** So I ran it with 4 seeds. The table is under the code.
+### solution
+```python
+# NumPy, for the arrays
+import numpy as np
+# PyTorch, for the tensors and the networks
+import torch
+# the tools that we need
+from torch import nn
+from leaf_tools import accuracy, load_folder, train
+
+# one block of the network
+def block(a, b):
+    # filter, normalize, activate, divide the size by 2
+    return nn.Sequential(nn.Conv2d(a, b, 3, padding=1), nn.BatchNorm2d(b), nn.ReLU(), nn.MaxPool2d(2))
+
+# the photos as tensors
+X, y, names = load_folder("leaves", 32)
+# mix the positions
+order = np.random.default_rng(0).permutation(len(X))
+# 70 photos to train, 70 to test
+few, others = torch.tensor(order[:70]), torch.tensor(order[70:])
+# without, then with augmentation
 for augment in (False, True):
+    # the same start for both
     torch.manual_seed(0)
+    # three blocks, then the answer for 4 classes
     model = nn.Sequential(block(3, 8), block(8, 16), block(16, 16), nn.Flatten(), nn.Linear(256, 4))
+    # train it
     train(model, X[few], y[few], epochs=25, augment=augment)
+    # accuracy on the photos it knows, and on the others
     a, b = accuracy(model, X[few], y[few]), accuracy(model, X[others], y[others])
+    # compare the two lines
     print(f"augmentation {augment!s:5}  training {a:.2f}  others {b:.2f}")
 ```
 The accuracy on the other photos, for the seeds 0, 1, 2 and 3:
@@ -345,13 +383,7 @@ If you change the rate **and** the augmentation, and the score goes up, you do n
 **TensorBoard**, **MLflow** and **Weights & Biases** do the same thing with a web page and charts. The idea is the same: settings, results, files. Start with a simple file, and take a tool when you need one.
 ### solved
 Two settings, three seeds each. Which one is better, and are you sure?
-### plan
-1. **Group the runs** by setting.
-2. **Compute the mean and the std** of each group.
-3. **Compare the difference** of the means with the std. If the difference is smaller than the std, you are not sure.
-4. **Here:** 0.913 and 0.890 with a std near 0.02. The first one looks better, but it needs more runs.
-### solution
-```python
+```begin
 import pandas as pd
 
 runs = pd.DataFrame({
@@ -359,6 +391,26 @@ runs = pd.DataFrame({
     "seed": [0, 1, 2, 0, 1, 2],
     "val_accuracy": [0.93, 0.89, 0.92, 0.91, 0.87, 0.89],
 })
+
+# write your code here
+```
+### plan
+1. **Group the runs** by setting.
+2. **Compute the mean and the std** of each group.
+3. **Compare the difference** of the means with the std. If the difference is smaller than the std, you are not sure.
+4. **Here:** 0.913 and 0.890 with a std near 0.02. The first one looks better, but it needs more runs.
+### solution
+```python
+# Pandas, for the tables
+import pandas as pd
+
+# one row for each training
+runs = pd.DataFrame({
+    "rate": [0.003, 0.003, 0.003, 0.01, 0.01, 0.01],
+    "seed": [0, 1, 2, 0, 1, 2],
+    "val_accuracy": [0.93, 0.89, 0.92, 0.91, 0.87, 0.89],
+})
+# for each rate: mean, std and number of runs. Compare the difference with the std
 print(runs.groupby("rate")["val_accuracy"].agg(["mean", "std", "count"]).round(3))
 ```
 ### practice
@@ -492,15 +544,13 @@ Almost always, when you work with images or text. The question is how much of th
 | millions of images and many GPUs | you can start from zero |
 
 Look at your subject before you use it. Some projects ask you to build the network yourself.
+### value
+- **You learn to:** Compare two ways to train, when you have very few photos.
+- **Why it is important:** In real work you rarely have thousands of examples. A model that already learned from other images saves data, time and money.
+- **Where you use it:** In your plant project. The same idea works for text: almost nobody trains a language model from zero.
 ### solved
 You have only 5 photos per class. Compare: training from zero, and the pretrained network with a new last layer.
-### plan
-1. **Choose 5 photos per class** for the training. All the others are for the test.
-2. **From zero:** the same architecture with random weights.
-3. **Transfer:** pretrained, frozen, new last layer.
-4. **The same training** for the two, only the learning rate is different: one layer alone can take bigger steps.
-### solution
-```python
+```begin
 import numpy as np
 import torch
 from torch import nn
@@ -509,18 +559,53 @@ from pretrained import small_net
 
 X, y, names = load_folder("leaves", 32)
 rng = np.random.default_rng(0)
+
+# write your code here
+```
+### plan
+1. **Choose 5 photos per class** for the training. All the others are for the test.
+2. **From zero:** the same architecture with random weights.
+3. **Transfer:** pretrained, frozen, new last layer.
+4. **The same training** for the two, only the learning rate is different: one layer alone can take bigger steps.
+### solution
+```python
+# NumPy, for the arrays
+import numpy as np
+# PyTorch, for the tensors and the networks
+import torch
+# the tools that we need
+from torch import nn
+from leaf_tools import accuracy, load_folder, train
+from pretrained import small_net
+
+# the photos as tensors
+X, y, names = load_folder("leaves", 32)
+# a generator with a fixed start
+rng = np.random.default_rng(0)
+# 5 random photos of each class
 few = np.concatenate([rng.permutation(np.flatnonzero(y.numpy() == c))[:5] for c in range(4)])
+# all the other photos, for the test
 others = np.setdiff1d(np.arange(len(y)), few)
+# arrays into tensors
 few, others = torch.tensor(few), torch.tensor(others)
 
+# the two ways
 for name in ("from zero", "transfer"):
+    # the same start for both
     torch.manual_seed(0)
+    # with the learned weights, or with random ones
     model = small_net(weights=name == "transfer")
+    # only for the transfer
     if name == "transfer":
+        # take all the weights
         for p in model.parameters():
+            # they do not change any more
             p.requires_grad = False
+    # a new last layer for our 4 classes
     model.fc = nn.Linear(32, 4)
+    # train it, each way with a rate that fits
     train(model, X[few], y[few], epochs=100, rate=0.03 if name == "transfer" else 0.003, freeze_norm=name == "transfer")
+    # compare on the photos that it never saw
     print(f"{name:10} accuracy on {len(others)} other photos: {accuracy(model, X[others], y[others]):.2f}")
 ```
 ### practice
@@ -636,12 +721,7 @@ With small batches, keep the batch norm layers in `eval()` mode during the fine-
 A smaller rate in the last epochs gives a more stable result. In PyTorch, a **scheduler** does this for you, for example `torch.optim.lr_scheduler.CosineAnnealingLR`. By hand, it is one line: `group["lr"] /= 6`.
 ### solved
 Compare on the leaves: only the new layer, then fine-tuning of everything.
-### plan
-1. **Phase 1:** frozen network, train `fc`. Measure.
-2. **Phase 2:** unfreeze everything, small rate, batch norm in eval mode. Measure again.
-3. **Look at the validation photos,** not at the training photos.
-### solution
-```python
+```begin
 import torch
 from torch import nn
 from leaf_tools import accuracy, load_folder, split, train
@@ -650,13 +730,42 @@ from pretrained import small_net
 torch.manual_seed(0)
 X, y, names = load_folder("leaves", 32)
 training, validation = split(y, part=0.4)
+
+# write your code here
+```
+### plan
+1. **Phase 1:** frozen network, train `fc`. Measure.
+2. **Phase 2:** unfreeze everything, small rate, batch norm in eval mode. Measure again.
+3. **Look at the validation photos,** not at the training photos.
+### solution
+```python
+# PyTorch, for the tensors and the networks
+import torch
+# the tools that we need
+from torch import nn
+from leaf_tools import accuracy, load_folder, split, train
+from pretrained import small_net
+
+# the same random numbers each time
+torch.manual_seed(0)
+# the photos as tensors
+X, y, names = load_folder("leaves", 32)
+# cut the photos in two parts
+training, validation = split(y, part=0.4)
+# the pretrained network, with all its weights fixed
 model = small_net().requires_grad_(False)
+# a new last layer, this one can learn
 model.fc = nn.Linear(32, 4)
+# train only this layer
 train(model, X[training], y[training], epochs=25, rate=0.02, freeze_norm=True)
+# the first result
 print("only the last layer:", round(accuracy(model, X[validation], y[validation]), 3))
 
+# now all the weights can learn
 model.requires_grad_(True)
+# train again, with a rate 10 times smaller, to protect what it knows
 train(model, X[training], y[training], epochs=25, rate=0.002, freeze_norm=True)
+# compare with the first result
 print("after fine-tuning:  ", round(accuracy(model, X[validation], y[validation]), 3))
 ```
 ### practice
@@ -830,6 +939,14 @@ map 1:  4 0     gradient 1:  0.5  0.5
 map 2:  0 0     gradient 2: -1   -1
         0 3                 -1   -1
 ```
+```begin
+import torch
+
+maps = torch.tensor([[[4., 0], [0, 0]], [[0, 0], [0, 3]]])
+gradients = torch.stack([torch.full((2, 2), 0.5), torch.full((2, 2), -1.0)])
+
+# write your code here
+```
 ### plan
 1. **Weights:** the means of the gradients: 0.5 and −1.
 2. **Add:** 0.5 × map 1 + (−1) × map 2 gives 2 at the top left, −3 at the bottom right, and 0 for the others.
@@ -837,12 +954,18 @@ map 2:  0 0     gradient 2: -1   -1
 4. **Divide by the maximum:** the top left gets 1.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
 
+# the two maps
 maps = torch.tensor([[[4., 0], [0, 0]], [[0, 0], [0, 3]]])
+# their gradients
 gradients = torch.stack([torch.full((2, 2), 0.5), torch.full((2, 2), -1.0)])
+# the mean gradient of each map is its weight: 0.5 and −1
 weights = gradients.mean(dim=(1, 2), keepdim=True)
+# weight × map, add them, and relu removes the negative places
 heat = torch.relu((weights * maps).sum(dim=0))
+# divide by the max, so the result is between 0 and 1
 print(heat / heat.max())
 ```
 ### practice

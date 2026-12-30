@@ -34,6 +34,7 @@ td,th{padding:9px 16px;text-align:left;border-bottom:1px solid var(--line)}
 th{background:color-mix(in srgb,var(--a) 17%,transparent)}
 .scroll{overflow-x:auto}
 .solved{margin-top:44px;padding:28px 30px 14px;border-radius:26px;background:color-mix(in srgb,var(--a) 11%,var(--bg))}
+.value{margin-bottom:22px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 
 /* A screenshot with numbered marks. The same numbers are in the list under it. */
 .picture{--mark:#c4005f;margin:8px 0 26px}

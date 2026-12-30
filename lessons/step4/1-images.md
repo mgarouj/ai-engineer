@@ -60,19 +60,33 @@ print(np.clip(pixel.astype(int) + 10, 0, 255).astype(np.uint8))
 So convert before you calculate, use `np.clip`, then convert back.
 ### solved
 Find how much of the photo `leaf.png` is green: the share of pixels where green is the biggest channel.
+```begin
+import matplotlib.pyplot as plt
+
+image = plt.imread("leaf.png")[:, :, :3]
+
+# write your code here
+```
 ### plan
 1. **One question per pixel:** is green bigger than red, and bigger than blue?
 2. **No loop:** compare whole channels. The result is a table of True and False.
 3. **The mean of True and False** is the share of True, because True counts as 1.
 ### solution
 ```python
+# to draw charts
 import matplotlib.pyplot as plt
 
+# read the photo, and keep only red, green and blue
 image = plt.imread("leaf.png")[:, :, :3]
+# one table for each channel
 red, green, blue = image[:, :, 0], image[:, :, 1], image[:, :, 2]
+# True where green is bigger than both others
 is_green = (green > red) & (green > blue)
+# the mean of True and False is the share
 print(is_green.shape, f"{is_green.mean():.1%} of the photo is green")
+# show the True places in white
 plt.imshow(is_green, cmap="gray")
+# show the image
 plt.show()
 ```
 ### practice
@@ -194,6 +208,14 @@ This is the most common mistake:
 A cut is only a NumPy slice: `image[top:bottom, left:right]`. A slice shares the memory of the photo. Use `.copy()` if you want to draw on it.
 ### solved
 Draw a red circle around the lower spot of `leaf.png`, near x = 104 and y = 133. Then show this part alone.
+```begin
+import cv2
+import matplotlib.pyplot as plt
+
+image = cv2.cvtColor(cv2.imread("leaf.png"), cv2.COLOR_BGR2RGB)
+
+# write your code here
+```
 ### plan
 1. **Read, then convert** to RGB.
 2. **Copy before you draw,** because the OpenCV functions change the image that you give them.
@@ -201,17 +223,28 @@ Draw a red circle around the lower spot of `leaf.png`, near x = 104 and y = 133.
 4. **To cut,** the rows come first: y from 93 to 173, then x from 64 to 144.
 ### solution
 ```python
+# OpenCV, for the images
 import cv2
+# to draw charts
 import matplotlib.pyplot as plt
 
+# read the photo, and change BGR into RGB
 image = cv2.cvtColor(cv2.imread("leaf.png"), cv2.COLOR_BGR2RGB)
+# a copy, so the photo itself does not change
 drawn = image.copy()
+# center, radius, red, and a line of 2 pixels
 cv2.circle(drawn, (104, 133), 22, (255, 0, 0), 2)
+# rows (y) first, then columns (x): 40 pixels on each side
 part = image[93:173, 64:144]
+# two images side by side
 figure, axes = plt.subplots(1, 2, figsize=(9, 3.4))
+# the photo with the circle
 axes[0].imshow(drawn)
+# the part alone
 axes[1].imshow(part)
+# show them
 plt.show()
+# 80 × 80 pixels, 3 channels
 print(part.shape)
 ```
 ### practice
@@ -337,6 +370,14 @@ print("std of R, G, B: ", x.std(axis=(0, 1, 2)).round(3))
 `axis=(0, 1, 2)` means: over all photos, all rows and all columns. Only the channels stay.
 ### solved
 Make a square image from `leaf.png` without changing the shape of the leaf: add a gray border.
+```begin
+import cv2
+import matplotlib.pyplot as plt
+
+image = cv2.cvtColor(cv2.imread("leaf.png"), cv2.COLOR_BGR2RGB)
+
+# write your code here
+```
 ### plan
 1. **The side of the square** is the bigger of the two sizes: 256.
 2. **What is missing?** 256 − 192 = 64 rows, so 32 above and 32 below.
@@ -344,16 +385,26 @@ Make a square image from `leaf.png` without changing the shape of the leaf: add 
 4. **`cv2.copyMakeBorder`** adds the border.
 ### solution
 ```python
+# OpenCV, for the images
 import cv2
+# to draw charts
 import matplotlib.pyplot as plt
 
+# read the photo, and change BGR into RGB
 image = cv2.cvtColor(cv2.imread("leaf.png"), cv2.COLOR_BGR2RGB)
+# the size of the photo
 height, width = image.shape[:2]
+# the side of the square is the longest side
 side = max(height, width)
+# half of what is absent, above and on the left
 top, left = (side - height) // 2, (side - width) // 2
+# add the border on the four sides, in gray
 square = cv2.copyMakeBorder(image, top, side - height - top, left, side - width - left, cv2.BORDER_CONSTANT, value=(128, 128, 128))
+# the size before and after
 print(image.shape, "->", square.shape)
+# draw it
 plt.imshow(square)
+# show it
 plt.show()
 ```
 ### practice
@@ -493,6 +544,15 @@ print("box (x, y, width, height):", cv2.boundingRect(leaf))
 `max(..., key=cv2.contourArea)` takes the biggest zone. The small ones are noise.
 ### solved
 Count the sick spots of `leaf.png` and give the part of the leaf that they cover.
+```begin
+import cv2
+import matplotlib.pyplot as plt
+import numpy as np
+
+image = cv2.imread("leaf.png")
+
+# write your code here
+```
 ### plan
 1. **What makes a spot different?** It is brown or purple, not green. So: in the leaf, but not green.
 2. **Two masks:** the leaf (saturation), and the green pixels (hue).
@@ -501,20 +561,34 @@ Count the sick spots of `leaf.png` and give the part of the leaf that they cover
 5. **Count the contours** that are big enough.
 ### solution
 ```python
+# OpenCV, for the images
 import cv2
+# to draw charts
 import matplotlib.pyplot as plt
+# NumPy, for the arrays
 import numpy as np
 
+# read the photo
 image = cv2.imread("leaf.png")
+# blur it to remove the noise, then go to HSV
 hsv = cv2.cvtColor(cv2.GaussianBlur(image, (5, 5), 0), cv2.COLOR_BGR2HSV)
+# the leaf has strong colors: Otsu finds the limit
 leaf = cv2.threshold(hsv[:, :, 1], 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
+# the pixels with a green color
 green = cv2.inRange(hsv, np.array([30, 0, 0]), np.array([95, 255, 255]))
+# in the leaf, but not green
 spots = cv2.bitwise_and(leaf, cv2.bitwise_not(green))
+# remove the very small points
 spots = cv2.morphologyEx(spots, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+# the line around each zone
 contours, _ = cv2.findContours(spots, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+# count only the zones that are big enough
 print("zones:", len([c for c in contours if cv2.contourArea(c) > 50]))
+# sick pixels divided by leaf pixels
 print(f"sick part: {(spots > 0).sum() / (leaf > 0).sum():.1%}")
+# draw the spots
 plt.imshow(spots, cmap="gray")
+# show them
 plt.show()
 ```
 ### practice
@@ -633,6 +707,17 @@ The model always wants a batch, even for one photo.
 To show a tensor with matplotlib, do the way back: `x.permute(1, 2, 0)`.
 ### solved
 Take the first photo of each class and make one batch, ready for a network.
+```begin
+import glob
+
+import cv2
+import torch
+
+folders = sorted(glob.glob("leaves/*"))
+print(folders)
+
+# write your code here
+```
 ### plan
 1. **Read each photo** and convert it to RGB.
 2. **For each one:** tensor, `permute`, float, divide by 255.
@@ -640,17 +725,27 @@ Take the first photo of each class and make one batch, ready for a network.
 4. **Check:** the shape, the type, the minimum and the maximum.
 ### solution
 ```python
+# to find files by their name
 import glob
 
+# OpenCV, for the images
 import cv2
+# PyTorch, for the tensors and the networks
 import torch
 
+# the photos go here
 tensors = []
+# take each folder, so each class
 for folder in sorted(glob.glob("leaves/*")):
+    # the first photo, in RGB
     image = cv2.cvtColor(cv2.imread(f"{folder}/001.png"), cv2.COLOR_BGR2RGB)
+    # channels first, then numbers from 0 to 1
     tensors.append(torch.from_numpy(image).permute(2, 0, 1).float() / 255)
+# put them together, with one new axis at the front
 batch = torch.stack(tensors)
+# (photos, 3, height, width)
 print(batch.shape, batch.dtype)
+# check the values
 print(f"from {batch.min().item():.2f} to {batch.max().item():.2f}")
 ```
 ### practice

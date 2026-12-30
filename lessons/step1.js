@@ -14,12 +14,16 @@ Object.assign(LESSONS, {
 "c": "mileage = 60000        # int: a whole number\nprice = 7700.5         # float: a decimal number\nname = \"Clio\"          # str: a text, always inside quotes\nsold = False           # bool: True or False\n\nprint(mileage, price, name, sold)\nprint(type(price))"
 },
 {
-"h": "<p><code>=</code> does not mean \"equal\". It means \"make this name point to this value\". To ask if two values are equal, write <code>==</code>.</p><h3>Do maths</h3><div class=\"scroll\"><table><tr><th>Sign</th><th>Meaning</th><th>Example</th><th>Result</th></tr><tr><td><code>+ - *</code></td><td>add, subtract, multiply</td><td><code>3 * 4</code></td><td><code>12</code></td></tr><tr><td><code>/</code></td><td>divide, always gives a float</td><td><code>7 / 2</code></td><td><code>3.5</code></td></tr><tr><td><code>//</code></td><td>divide and drop the decimals</td><td><code>7 // 2</code></td><td><code>3</code></td></tr><tr><td><code>%</code></td><td>what is left after dividing</td><td><code>7 % 2</code></td><td><code>1</code></td></tr><tr><td><code>**</code></td><td>power</td><td><code>5 ** 2</code></td><td><code>25</code></td></tr></table></div><h3>Change a type</h3><p>Text and numbers do not mix. <code>&quot;5&quot; + 1</code> stops with an error. Convert first with <code>int()</code>, <code>float()</code> or <code>str()</code>. You will do this all the time, because files and keyboards always give you text.</p>"
+"h": "<p><strong>New syntax</strong></p><ul><li><code># text</code> is a comment. Python does not read it. It is like <code>//</code> in C.</li><li><code>print(a, b)</code> shows several values, with a space between them. You do not need <code>%d</code> or <code>\\n</code>.</li></ul><p><code>=</code> does not mean \"equal\". It means \"make this name point to this value\". To ask if two values are equal, write <code>==</code>.</p><h3>Do maths</h3><div class=\"scroll\"><table><tr><th>Sign</th><th>Meaning</th><th>Example</th><th>Result</th></tr><tr><td><code>+ - *</code></td><td>add, subtract, multiply</td><td><code>3 * 4</code></td><td><code>12</code></td></tr><tr><td><code>/</code></td><td>divide, always gives a float</td><td><code>7 / 2</code></td><td><code>3.5</code></td></tr><tr><td><code>//</code></td><td>divide and drop the decimals</td><td><code>7 // 2</code></td><td><code>3</code></td></tr><tr><td><code>%</code></td><td>what is left after dividing</td><td><code>7 % 2</code></td><td><code>1</code></td></tr><tr><td><code>**</code></td><td>power</td><td><code>5 ** 2</code></td><td><code>25</code></td></tr></table></div><h3>Change a type</h3><p>Text and numbers do not mix. <code>&quot;5&quot; + 1</code> stops with an error. Convert first with <code>int()</code>, <code>float()</code> or <code>str()</code>. You will do this all the time, because files and keyboards always give you text.</p>"
 },
 {
 "c": "text = \"60000\"\nnumber = float(text)\nprint(number + 1)\n\n# An f-string puts values inside a text\nprint(f\"The car has {number} km\")\nprint(f\"Rounded: {7700.456:.2f}\")   # .2f means 2 decimals"
+},
+{
+"h": "<p><strong>New syntax: the f-string.</strong> Put the letter <code>f</code> before the quotes. Then Python replaces each <code>{...}</code> by its value. Without the <code>f</code>, you see the braces in the result.</p><ul><li><code>{number}</code> shows the value of <code>number</code>. You can also calculate inside: <code>{price * 2}</code>.</li><li><code>{price:.2f}</code> has two parts. Before the <code>:</code> is the value, after it is the form: 2 decimals. It is like <code>%.2f</code> in C.</li></ul>"
 }
 ],
+"begin": "price = 8000\ndrop = 15\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A car costs 8000. Its price drops by 15%. Print the new price like this: <code>New price: 6800.00</code></p>"
@@ -32,7 +36,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "price = 8000\ndrop = 15\n\nlost = price * drop / 100\nnew_price = price - lost\n\nprint(f\"New price: {new_price:.2f}\")"
+"c": "# the price before the drop\nprice = 8000\n# the drop in percent\ndrop = 15\n\n# how many euros 15% of the price is\nlost = price * drop / 100\n# take the lost part away from the price\nnew_price = price - lost\n\n# print it, .2f means 2 numbers after the dot\nprint(f\"New price: {new_price:.2f}\")"
 },
 {
 "h": "<p>Giving <code>lost</code> its own name makes the code easy to read. You could do it in one line, but small steps are easier to check.</p>"
@@ -97,13 +101,13 @@ Object.assign(LESSONS, {
 "c": "prices = [9100, 8450, 7700]\nprint(prices[0], prices[-1])   # first and last\n\nprices.append(6900)            # add at the end\nprices[0] = 9000               # change a value\nprint(prices, len(prices))\nprint(prices[1:3])             # a slice: from 1, stop before 3"
 },
 {
-"h": "<h3>Tuple</h3>"
+"h": "<p><strong>New syntax: the slice.</strong> <code>prices[start:stop]</code> takes a part of the list. The value at <code>stop</code> is <strong>not</strong> in the result.</p><div class=\"scroll\"><table><tr><th>You write</th><th>You get</th></tr><tr><td><code>prices[1:3]</code></td><td>positions 1 and 2</td></tr><tr><td><code>prices[:2]</code></td><td>the first two</td></tr><tr><td><code>prices[2:]</code></td><td>from position 2 to the end</td></tr><tr><td><code>prices[-2:]</code></td><td>the last two</td></tr></table></div><p><code>prices.append(6900)</code> is a <strong>method</strong>: a function that belongs to the list. The point says \"do this on <code>prices</code>\", like in C++ or TypeScript.</p><h3>Tuple</h3>"
 },
 {
 "c": "car = (60000, 7700)\nkm, price = car        # take the two values out at once\nprint(km, price)"
 },
 {
-"h": "<h3>Dict</h3>"
+"h": "<p><strong>New syntax:</strong> <code>km, price = car</code> takes the tuple apart. The first value goes in <code>km</code>, the second in <code>price</code>. It is a short way to write <code>km = car[0]</code> and <code>price = car[1]</code>. You need as many names as values.</p><h3>Dict</h3>"
 },
 {
 "c": "car = {\"km\": 60000, \"price\": 7700}\nprint(car[\"price\"])\ncar[\"color\"] = \"red\"           # add a new key\nprint(car)\nprint(car.get(\"year\", \"unknown\"))   # no error if the key is missing"
@@ -115,9 +119,10 @@ Object.assign(LESSONS, {
 "c": "colors = {\"red\", \"blue\", \"red\"}\nprint(len(colors))             # 2, because red is kept once\nprint(\"blue\" in colors)"
 },
 {
-"h": "<h3>A common trap</h3><p><code>b = a</code> does not copy a list. Both names point to the same list, like two pointers to the same memory in C. Use <code>a.copy()</code> when you want a real copy.</p>"
+"h": "<p><strong>New syntax:</strong> <code>value in group</code> is a question, and the answer is True or False. It works with lists, sets and texts. With a dict, it looks in the keys.</p><h3>A common trap</h3><p><code>b = a</code> does not copy a list. Both names point to the same list, like two pointers to the same memory in C. Use <code>a.copy()</code> when you want a real copy.</p>"
 }
 ],
+"begin": "words = [\"red\", \"blue\", \"red\"]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You have a list of words. Count how many times each word appears.</p><p><code>[&quot;red&quot;, &quot;blue&quot;, &quot;red&quot;]</code> must give <code>{&quot;red&quot;: 2, &quot;blue&quot;: 1}</code>.</p>"
@@ -130,10 +135,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "words = [\"red\", \"blue\", \"red\"]\ncounts = {}\n\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\n\nprint(counts)"
+"c": "# the list to count\nwords = [\"red\", \"blue\", \"red\"]\n# an empty dict: it will keep word → number\ncounts = {}\n\n# take the words one by one\nfor word in words:\n    # take the old number (0 if the word is new) and add 1\n    counts[word] = counts.get(word, 0) + 1\n\n# print the result\nprint(counts)"
 },
 {
-"h": "<p>You will meet <code>for</code> in the next lesson. Here it simply takes the words one after another.</p>"
+"h": "<p>Read <code>counts[word] = counts.get(word, 0) + 1</code> from the right to the left: take the old count (or 0 if there is no count yet), add 1, and save the result under the same word. You will meet <code>for</code> in the next lesson. Here it simply takes the words one after another.</p>"
 }
 ],
 "starter": "cars = [(\"Clio\", 7700), (\"Golf\", 9100), (\"Polo\", 7700)]\n\n# write your code here\n",
@@ -211,24 +216,40 @@ Object.assign(LESSONS, {
 "c": "for i in range(3):              # 0, 1, 2\n    print(i)\n\nnames = [\"Clio\", \"Golf\"]\nprices = [7700, 9100]\nfor i, name in enumerate(names):    # the position and the value\n    print(i, name)\nfor name, price in zip(names, prices):   # two lists together\n    print(name, price)"
 },
 {
-"h": "<h3>while: until something changes</h3>"
+"h": "<p><strong>New syntax</strong></p><ul><li><code>for price in prices</code> gives you the <strong>value</strong>, not the position. In C you write <code>prices[i]</code>; here it is already done.</li><li><code>range(3)</code> gives 0, 1, 2. <code>range(1, 4)</code> gives 1, 2, 3. The last number is never in it.</li><li><code>enumerate(names)</code> gives pairs: <code>(0, &quot;Clio&quot;)</code>, then <code>(1, &quot;Golf&quot;)</code>. This is why there are two names after <code>for</code>: <code>i</code> takes the position and <code>name</code> takes the value.</li><li><code>zip(names, prices)</code> puts two lists side by side and gives one pair at a time: <code>(&quot;Clio&quot;, 7700)</code>, then <code>(&quot;Golf&quot;, 9100)</code>.</li></ul><h3>while: until something changes</h3>"
 },
 {
 "c": "error = 100\nsteps = 0\nwhile error > 10:\n    error = error / 2\n    steps += 1\nprint(steps, error)"
 },
 {
-"h": "<p>If the condition never becomes false, the loop never ends. On this page, the program is stopped after 20 seconds.</p><h3>if, elif, else</h3>"
+"h": "<p><strong>New syntax:</strong> <code>steps += 1</code> means <code>steps = steps + 1</code>. There is also <code>-=</code>, <code>*=</code> and <code>/=</code>. Python does not have <code>steps++</code>. If the condition never becomes false, the loop never ends. On this page, the program is stopped after 20 seconds.</p><h3>if, elif, else</h3>"
 },
 {
 "c": "price = 7000\nif price > 8000:\n    print(\"expensive\")\nelif price > 5000:\n    print(\"normal\")\nelse:\n    print(\"cheap\")"
 },
 {
-"h": "<h3>Comprehension</h3><p>Read it like a sentence: \"give me <code>p * 2</code> for each <code>p</code> in prices, if <code>p</code> is more than 7000\".</p>"
+"h": "<p><strong>New syntax:</strong> <code>elif</code> is a short form of <code>else if</code>. You do not need parentheses around the condition. You will also see <code>if not prices:</code>, which means \"if the list is empty\". In Python, an empty list, an empty text, <code>0</code> and <code>None</code> all count as False in an <code>if</code>.</p><h3>Comprehension</h3><p>Read it like a sentence: \"give me <code>p * 2</code> for each <code>p</code> in prices, if <code>p</code> is more than 7000\".</p>"
 },
 {
 "c": "prices = [9100, 7700, 6900]\ndoubled = [p * 2 for p in prices]\nhigh = [p for p in prices if p > 7000]\nprint(doubled, high)"
+},
+{
+"h": "<p><strong>New syntax: the comprehension.</strong> It has three parts, and the last one is optional:</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>[ p         for p in prices     if p &gt; 7000 ]\n  what to   the loop            which ones\n  keep                          to take</pre></div></div>"
+},
+{
+"h": "<p>It is the same as this loop:</p>"
+},
+{
+"c": "prices = [9100, 7700, 6900]\n\nhigh = []\nfor p in prices:\n    if p > 7000:\n        high.append(p)\nprint(high)"
+},
+{
+"h": "<p>You can also take pairs apart in it: <code>[price for km, price in cars]</code> gives only the prices from a list of <code>(km, price)</code>.</p>"
 }
 ],
+"begin": "prices = [9000, 7000, 8000]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Find the average of a list of prices without using <code>sum()</code>.</p>"
@@ -241,7 +262,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "prices = [9000, 7000, 8000]\n\ntotal = 0\nfor price in prices:\n    total += price        # the same as total = total + price\n\naverage = total / len(prices)\nprint(average)"
+"c": "# the list of prices\nprices = [9000, 7000, 8000]\n\n# the sum starts at 0\ntotal = 0\n# take the prices one by one\nfor price in prices:\n    total += price        # the same as total = total + price\n\n# the sum divided by how many prices there are\naverage = total / len(prices)\n# print the result\nprint(average)"
 },
 {
 "h": "<p>You will use this same pattern in gradient descent: start at 0, add something for each car, divide at the end.</p>"
@@ -322,15 +343,16 @@ Object.assign(LESSONS, {
 "c": "def show(x):\n    print(x * 2)\n\ndef double(x):\n    return x * 2\n\na = show(5)\nb = double(5)\nprint(\"a is\", a, \"and b is\", b)"
 },
 {
-"h": "<h3>Default values and names</h3>"
+"h": "<p><strong>New syntax</strong></p><ul><li><code>def name(arguments):</code> starts a function. The body is indented. There are no braces, and you do not write the types.</li><li><code>None</code> means \"no value\". It is like <code>null</code> in TypeScript or <code>NULL</code> in C.</li><li><code>pass</code> means \"do nothing\". You will see it in the exercises: it only fills the place, because a body cannot be empty.</li></ul><h3>Default values and names</h3>"
 },
 {
 "c": "def train(data, rate=0.1, epochs=1000):\n    print(f\"{len(data)} rows, rate {rate}, {epochs} epochs\")\n\ntrain([1, 2, 3])                 # uses the defaults\ntrain([1, 2, 3], epochs=50)      # change only one, by name"
 },
 {
-"h": "<h3>Local variables</h3><p>A variable created inside a function lives only inside it. When the function ends, the variable is gone, like a local variable in C.</p>"
+"h": "<p><strong>New syntax:</strong> in the <code>def</code> line, <code>rate=0.1</code> is a <strong>default value</strong>: it is used when you do not give this argument. In the call, <code>epochs=50</code> gives the value <strong>by name</strong>, so you can skip <code>rate</code>. The AI libraries do this everywhere, because their functions have many arguments.</p><h3>Local variables</h3><p>A variable created inside a function lives only inside it. When the function ends, the variable is gone, like a local variable in C.</p>"
 }
 ],
+"begin": "def minmax(values):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(minmax([7700, 9100, 4800]))\nprint(minmax([5]))\nprint(minmax([-3, -8]))\n",
 "solved": [
 {
 "h": "<p>Write a function <code>minmax(values)</code> that returns the smallest and the biggest value of a list, without <code>min()</code> or <code>max()</code>.</p>"
@@ -343,7 +365,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def minmax(values):\n    low = high = values[0]\n    for v in values:\n        if v < low:\n            low = v\n        if v > high:\n            high = v\n    return low, high\n\nprint(minmax([7700, 9100, 4800]))\nprint(minmax([5]))\nprint(minmax([-3, -8]))"
+"c": "# a function that receives a list\ndef minmax(values):\n    # at the start, the first value is the smallest and the biggest\n    low = high = values[0]\n    # look at each value\n    for v in values:\n        # is it smaller than the smallest so far?\n        if v < low:\n            # then it is the new smallest\n            low = v\n        # is it bigger than the biggest so far?\n        if v > high:\n            # then it is the new biggest\n            high = v\n    # give the two results back\n    return low, high\n\n# a normal list\nprint(minmax([7700, 9100, 4800]))\n# only one value\nprint(minmax([5]))\n# negative values\nprint(minmax([-3, -8]))"
+},
+{
+"h": "<p><strong>New syntax</strong></p><ul><li><code>low = high = values[0]</code> gives the same value to two names.</li><li><code>return low, high</code> gives back a tuple with two values. Take them apart in the call: <code>low, high = minmax([7700, 9100])</code>.</li></ul>"
 }
 ],
 "starter": "def estimate(mileage, theta0=0, theta1=0):\n    pass   # remove this line and write your code\n\n\nprint(estimate(50000, 10000, -0.04))\n",
@@ -432,6 +457,7 @@ Object.assign(LESSONS, {
 "c": "def double(x: int) -> int:\n    return x * 2\n\nprint(double(\"ha\"))"
 }
 ],
+"begin": "def prices_only(cars):          # add the type hints on this line\n    return [price for mileage, price in cars]\n\n\nprint(prices_only([(60000, 7700), (20000, 9100)]))\n",
 "solved": [
 {
 "h": "<p>Add hints to a function that receives a list of (mileage, price) pairs and returns only the prices.</p>"
@@ -444,7 +470,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def prices_only(cars: list[tuple[float, float]]) -> list[float]:\n    return [price for km, price in cars]\n\nprint(prices_only([(60000, 7700), (20000, 9100)]))"
+"c": "# cars is a list of pairs of floats, and the function returns a list of floats\ndef prices_only(cars: list[tuple[float, float]]) -> list[float]:\n    # keep only the price of each pair\n    return [price for km, price in cars]\n\n# try it with two cars\nprint(prices_only([(60000, 7700), (20000, 9100)]))"
 }
 ],
 "starter": "def average(values):\n    pass\n\n\nprint(average([2.0, 4.0]))\n",
@@ -505,7 +531,7 @@ Object.assign(LESSONS, {
 "c": "import math\nprint(math.sqrt(16))\n\nfrom random import randint\nprint(randint(1, 6))\n\nimport statistics as st       # give it a shorter name\nprint(st.mean([1, 2, 6]))"
 },
 {
-"h": "<p>For AI you will always see these two: <code>import numpy as np</code> and <code>import pandas as pd</code>. Everybody uses the same short names.</p><h3>Your own module</h3><p>If you have a file <code>model.py</code> with a function <code>predict</code>, another file in the same folder can use it:</p>"
+"h": "<p><strong>New syntax</strong></p><ul><li><code>import math</code>: you must write the name of the module before the function: <code>math.sqrt</code>.</li><li><code>from random import randint</code>: you take one function, and use it without the name of the module.</li><li><code>import statistics as st</code>: <code>as</code> gives a shorter name. This is the form of <code>import numpy as np</code>.</li></ul><p>For AI you will always see these two: <code>import numpy as np</code> and <code>import pandas as pd</code>. Everybody uses the same short names.</p><h3>Your own module</h3><p>If you have a file <code>model.py</code> with a function <code>predict</code>, another file in the same folder can use it:</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>project/\n    model.py       def predict(km, t0, t1): ...\n    train.py       from model import predict\n    predict.py     from model import predict</pre></div></div>"
@@ -517,9 +543,10 @@ Object.assign(LESSONS, {
 "c": "def main():\n    print(\"The program starts here\")\n\nif __name__ == \"__main__\":\n    main()"
 },
 {
-"h": "<h3>A trap</h3><p>Never call your own file <code>random.py</code> or <code>numpy.py</code>. Python would import your file instead of the real module.</p>"
+"h": "<p><strong>New syntax:</strong> <code>__name__</code> is a variable that Python creates in each file. If you start the file yourself, its value is <code>&quot;__main__&quot;</code>. If another file imports it, its value is the name of the file, for example <code>&quot;model&quot;</code>. So the <code>if</code> asks: \"was this file started directly?\"</p><h3>A trap</h3><p>Never call your own file <code>random.py</code> or <code>numpy.py</code>. Python would import your file instead of the real module.</p>"
 }
 ],
+"begin": "import math\n\ndef distance(a, b):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(distance((0, 0), (3, 4)))\n",
 "solved": [
 {
 "h": "<p>Compute the distance between two points using the <code>math</code> module. The points are (0, 0) and (3, 4).</p>"
@@ -532,7 +559,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import math\n\ndef distance(a, b):\n    dx = b[0] - a[0]\n    dy = b[1] - a[1]\n    return math.sqrt(dx ** 2 + dy ** 2)\n\nprint(distance((0, 0), (3, 4)))\nprint(math.dist((0, 0), (3, 4)))   # the module can also do it alone"
+"c": "# the maths functions of Python\nimport math\n\n# a and b are two points (x, y)\ndef distance(a, b):\n    # the difference between the two x\n    dx = b[0] - a[0]\n    # the difference between the two y\n    dy = b[1] - a[1]\n    # Pythagoras: the root of the sum of the squares\n    return math.sqrt(dx ** 2 + dy ** 2)\n\n# try it\nprint(distance((0, 0), (3, 4)))\nprint(math.dist((0, 0), (3, 4)))   # the module can also do it alone"
 }
 ],
 "starter": "# import what you need\n\ndef describe(values):\n    pass\n",
@@ -615,8 +642,12 @@ Object.assign(LESSONS, {
 },
 {
 "c": "import sys\nprint(sys.version)\nprint(sys.prefix != sys.base_prefix)   # True inside a venv"
+},
+{
+"h": "<p><strong>The signs in the commands</strong></p><ul><li><code>python3 -m venv .venv</code>: <code>-m</code> means \"run this module\". The module is <code>venv</code>, and <code>.venv</code> is the name of the new folder.</li><li><code>pip freeze &gt; requirements.txt</code>: <code>&gt;</code> writes the result in a file, and not on the screen.</li><li><code>pip install -r requirements.txt</code>: <code>-r</code> means \"read the names from this file\".</li></ul>"
 }
 ],
+"begin": "# Write the commands here, one on each line, after the #\n# \n",
 "solved": [
 {
 "h": "<p>You cloned a project from GitHub. It has a <code>requirements.txt</code> but no <code>.venv</code>. Which commands make it ready?</p>"
@@ -692,24 +723,34 @@ Object.assign(LESSONS, {
 "c": "with open(\"cars.csv\") as f:\n    text = f.read()\nprint(text)"
 },
 {
-"h": "<p><code>with</code> closes the file for you when the block ends, even if there is an error. You do not need <code>close()</code>.</p><h3>Go through the lines</h3><p>Each line ends with an invisible \"new line\" character. <code>strip()</code> removes it, and <code>split(&quot;,&quot;)</code> cuts the line at each comma.</p>"
+"h": "<p><strong>New syntax:</strong> <code>with open(&quot;cars.csv&quot;) as f:</code> opens the file and calls it <code>f</code> inside the block. It is a short form of <code>f = open(...)</code> at the start and <code>f.close()</code> at the end. <code>with</code> closes the file for you when the block ends, even if there is an error. You do not need <code>close()</code>.</p><h3>Go through the lines</h3><p>Each line ends with an invisible \"new line\" character. <code>strip()</code> removes it, and <code>split(&quot;,&quot;)</code> cuts the line at each comma.</p>"
 },
 {
 "c": "with open(\"cars.csv\") as f:\n    header = next(f).strip()        # take the first line out\n    for line in f:\n        km, price = line.strip().split(\",\")\n        print(km, price, type(km))"
 },
 {
-"h": "<p>Look at the type: everything from a file is <strong>text</strong>. Convert it before any maths.</p><h3>The csv module</h3><p><code>DictReader</code> uses the first line as keys, so you can ask for a column by its name.</p>"
+"h": "<p><strong>New syntax</strong></p><ul><li><code>for line in f</code> gives the file line by line.</li><li><code>next(f)</code> takes only the next line. Here it is the first one, so the loop starts at the second.</li><li><code>line.strip().split(&quot;,&quot;)</code> is two steps, from the left to the right. For the line <code>&quot;60000,7700\\n&quot;</code>:</li></ul>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>line                     &quot;60000,7700\\n&quot;\nline.strip()             &quot;60000,7700&quot;\n      .split(&quot;,&quot;)        [&quot;60000&quot;, &quot;7700&quot;]</pre></div></div>"
+},
+{
+"h": "<p>Then <code>km, price = ...</code> takes the two values apart. Look at the type: everything from a file is <strong>text</strong>. Convert it before any maths.</p><h3>The csv module</h3><p><code>DictReader</code> uses the first line as keys, so you can ask for a column by its name.</p>"
 },
 {
 "c": "import csv\n\nwith open(\"cars.csv\") as f:\n    for row in csv.DictReader(f):\n        print(float(row[\"km\"]), float(row[\"price\"]))"
 },
 {
-"h": "<h3>Write a file</h3><p><code>&quot;w&quot;</code> means write. <strong>It erases the old content.</strong> <code>&quot;a&quot;</code> adds at the end.</p>"
+"h": "<p>Here each <code>row</code> is a dict: <code>{&quot;km&quot;: &quot;60000&quot;, &quot;price&quot;: &quot;7700&quot;}</code>. So <code>row[&quot;km&quot;]</code> gives the text <code>&quot;60000&quot;</code>, and <code>float(...)</code> makes a number from it. Read it from the inside to the outside.</p><h3>Write a file</h3><p><code>&quot;w&quot;</code> means write. <strong>It erases the old content.</strong> <code>&quot;a&quot;</code> adds at the end.</p>"
 },
 {
 "c": "with open(\"result.txt\", \"w\") as f:\n    f.write(\"theta0=0\\n\")\nprint(open(\"result.txt\").read())"
+},
+{
+"h": "<p><strong>New syntax:</strong> <code>&quot;\\n&quot;</code> is one character: \"go to the next line\", like in C. <code>print</code> adds it alone, but <code>write</code> does not.</p>"
 }
 ],
+"begin": "import csv\n\nwith open(\"cars.csv\") as f:\n    rows = list(csv.DictReader(f))\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Read <code>cars.csv</code> and find the most expensive car. Print its mileage and price.</p>"
@@ -722,7 +763,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import csv\n\nbest_km = best_price = None\nwith open(\"cars.csv\") as f:\n    for row in csv.DictReader(f):\n        km, price = float(row[\"km\"]), float(row[\"price\"])\n        if best_price is None or price > best_price:\n            best_km, best_price = km, price\n\nprint(best_km, best_price)"
+"c": "# to read CSV files\nimport csv\n\n# we do not have a best car yet\nbest_km = best_price = None\n# open the file, Python closes it at the end\nwith open(\"cars.csv\") as f:\n    # each row is a dict with the names of the columns\n    for row in csv.DictReader(f):\n        # the file gives text, so change it into numbers\n        km, price = float(row[\"km\"]), float(row[\"price\"])\n        # is it the first car, or a more expensive one?\n        if best_price is None or price > best_price:\n            # then remember this car\n            best_km, best_price = km, price\n\n# print the best car\nprint(best_km, best_price)"
+},
+{
+"h": "<p><strong>New syntax:</strong> <code>best_price is None</code> asks \"is there no value yet?\". For <code>None</code>, write <code>is</code>, not <code>==</code>. Python reads <code>or</code> from the left: if the first part is True, it does not look at the second part. So it never compares a number with <code>None</code>.</p>"
 }
 ],
 "starter": "import csv\n\ndef read_data(path):\n    pass\n\n\nkms, prices = read_data(\"cars.csv\")\nprint(kms)\nprint(prices)\n",
@@ -790,7 +834,7 @@ Object.assign(LESSONS, {
 "c": "text = \"hello\"\ntry:\n    number = float(text)\n    print(\"The number is\", number)\nexcept ValueError:\n    print(\"This is not a number:\", text)\nprint(\"The program continues\")"
 },
 {
-"h": "<p>When a line inside <code>try</code> fails, Python jumps directly to <code>except</code>. The rest of the <code>try</code> block is skipped.</p><h3>Errors you will meet</h3><div class=\"scroll\"><table><tr><th>Error</th><th>When</th></tr><tr><td><code>ValueError</code></td><td>the type is right but the value is not: <code>float(&quot;hi&quot;)</code></td></tr><tr><td><code>TypeError</code></td><td>the wrong type: <code>&quot;5&quot; + 1</code></td></tr><tr><td><code>FileNotFoundError</code></td><td>the file does not exist</td></tr><tr><td><code>KeyError</code></td><td>the key is not in the dict</td></tr><tr><td><code>ZeroDivisionError</code></td><td>a division by zero</td></tr></table></div><h3>Catch only what you expect</h3><p>Never write <code>except:</code> alone. It also hides your own mistakes, and then you cannot find them.</p>"
+"h": "<p><strong>New syntax:</strong> <code>try</code> and <code>except</code> are like <code>try</code> and <code>catch</code> in C++ or TypeScript. After <code>except</code>, you write the type of the error that you want to catch. When a line inside <code>try</code> fails, Python jumps directly to <code>except</code>. The rest of the <code>try</code> block is skipped.</p><h3>Errors you will meet</h3><div class=\"scroll\"><table><tr><th>Error</th><th>When</th></tr><tr><td><code>ValueError</code></td><td>the type is right but the value is not: <code>float(&quot;hi&quot;)</code></td></tr><tr><td><code>TypeError</code></td><td>the wrong type: <code>&quot;5&quot; + 1</code></td></tr><tr><td><code>FileNotFoundError</code></td><td>the file does not exist</td></tr><tr><td><code>KeyError</code></td><td>the key is not in the dict</td></tr><tr><td><code>ZeroDivisionError</code></td><td>a division by zero</td></tr></table></div><h3>Catch only what you expect</h3><p>Never write <code>except:</code> alone. It also hides your own mistakes, and then you cannot find them.</p>"
 },
 {
 "c": "def read(path):\n    try:\n        with open(path) as f:\n            return f.read()\n    except FileNotFoundError:\n        print(f\"I cannot find {path}\")\n    except PermissionError:\n        print(f\"I am not allowed to read {path}\")\n    return None\n\nprint(read(\"nothing.csv\"))"
@@ -800,8 +844,12 @@ Object.assign(LESSONS, {
 },
 {
 "c": "def set_mileage(km):\n    if km < 0:\n        raise ValueError(\"mileage cannot be negative\")\n    return km\n\ntry:\n    set_mileage(-5)\nexcept ValueError as e:\n    print(\"Problem:\", e)"
+},
+{
+"h": "<p><strong>New syntax:</strong> <code>raise</code> is like <code>throw</code>. In <code>except ValueError as e</code>, the name <code>e</code> is the error itself. When you print it, you see its message.</p>"
 }
 ],
+"begin": "def safe_divide(a, b):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(safe_divide(10, 4))\nprint(safe_divide(10, 0))\n",
 "solved": [
 {
 "h": "<p>Write <code>safe_divide(a, b)</code>. It returns <code>None</code> when <code>b</code> is 0 instead of crashing.</p>"
@@ -814,7 +862,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n\nprint(safe_divide(10, 4))\nprint(safe_divide(10, 0))"
+"c": "# a function that receives two numbers\ndef safe_divide(a, b):\n    # try this, it can fail\n    try:\n        # the normal case\n        return a / b\n    # Python comes here if b is 0\n    except ZeroDivisionError:\n        # give None back, the program does not crash\n        return None\n\n# a normal division\nprint(safe_divide(10, 4))\n# a division by 0\nprint(safe_divide(10, 0))"
 }
 ],
 "starter": "def read_mileage(text):\n    pass\n\n\nprint(read_mileage(\"60000\"))\nprint(read_mileage(\"abc\"))\n",
@@ -895,8 +943,12 @@ Object.assign(LESSONS, {
 },
 {
 "c": "class Car:\n    def __init__(self, km):\n        self.km = km\n\n    def __repr__(self):\n        return f\"Car(km={self.km})\"\n\nprint(Car(60000))"
+},
+{
+"h": "<p><strong>New syntax:</strong> <code>__repr__</code> returns the text that Python shows when you print the object. Without it, you see something like <code>&lt;Car object at 0x104f2&gt;</code>, which tells you nothing.</p><p>Names with two <code>_</code> before and after are <strong>special methods</strong>. You write them, but Python calls them: <code>__init__</code> when you create the object, <code>__repr__</code> when you print it.</p>"
 }
 ],
+"begin": "class Average:\n    pass          # write your code here, in place of pass\n\n\n# try it\na = Average()\na.add(10)\na.add(20)\nprint(a.value())\n",
 "solved": [
 {
 "h": "<p>Create a class <code>Average</code>. You give it numbers one by one with <code>add</code>, and <code>value()</code> gives the average of everything so far.</p>"
@@ -909,7 +961,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "class Average:\n    def __init__(self):\n        self.total = 0\n        self.count = 0\n\n    def add(self, x):\n        self.total += x\n        self.count += 1\n\n    def value(self):\n        if self.count == 0:\n            return 0\n        return self.total / self.count\n\navg = Average()\nprint(avg.value())\nfor x in [10, 20, 60]:\n    avg.add(x)\nprint(avg.value())"
+"c": "# the plan of the object\nclass Average:\n    # Python runs this when you create the object\n    def __init__(self):\n        # the sum so far\n        self.total = 0\n        # how many numbers so far\n        self.count = 0\n\n    # a method to add one number\n    def add(self, x):\n        # add it to the sum\n        self.total += x\n        # one number more\n        self.count += 1\n\n    # a method that gives the average\n    def value(self):\n        # is there no number yet?\n        if self.count == 0:\n            # then return 0, because a division by 0 crashes\n            return 0\n        # the sum divided by how many\n        return self.total / self.count\n\n# create one object\navg = Average()\n# no number yet: 0\nprint(avg.value())\n# three numbers\nfor x in [10, 20, 60]:\n    # give each one to the object\n    avg.add(x)\n# the average of the three\nprint(avg.value())"
 }
 ],
 "starter": "class LinearModel:\n    pass\n\n\n# When your class is ready, try it:\n# model = LinearModel()\n# print(model.predict(10))\n",
@@ -1009,6 +1061,7 @@ Object.assign(LESSONS, {
 "h": "<p>If the notebook works after that, you can trust the result.</p><h3>Notebook or .py file?</h3><ul><li><strong>Notebook:</strong> look at data, draw charts, try an idea.</li><li><strong>.py file:</strong> the final program, code you want to import, and what you give to 42.</li></ul>"
 }
 ],
+"begin": "# Guess x first. Then write the lines in the order of the runs.\nx = 10        # cell 1\n",
 "solved": [
 {
 "h": "<p>A notebook has three cells. You run them in the order 1, 2, 3, 2. What is <code>x</code> at the end?</p><p>Cell 1: <code>x = 10</code>. Cell 2: <code>x = x * 2</code>. Cell 3: <code>x = x + 1</code>.</p>"
@@ -1021,7 +1074,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "x = 10        # cell 1\nx = x * 2     # cell 2\nx = x + 1     # cell 3\nx = x * 2     # cell 2 again\nprint(x)"
+"c": "x = 10        # cell 1\nx = x * 2     # cell 2\nx = x + 1     # cell 3\nx = x * 2     # cell 2 again\n# show the last value of x\nprint(x)"
 },
 {
 "h": "<p>After Restart and Run All, <code>x</code> would be 21. This difference is why you restart before you trust a notebook.</p>"
@@ -1084,13 +1137,13 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\na = np.array([9100, 7700, 6900])\nprint(a, a.shape, a.dtype)\n\nprint(np.zeros(3))\nprint(np.arange(0, 10, 2))        # from 0, stop before 10, step 2\nprint(np.linspace(0, 1, 5))       # 5 values from 0 to 1"
 },
 {
-"h": "<h3>Two dimensions</h3><p>The shape is (rows, columns). In machine learning, <strong>each row is one example</strong> and <strong>each column is one feature</strong>.</p>"
+"h": "<p><strong>New syntax</strong></p><ul><li><code>np.array([...])</code> takes a Python list and makes an array. So you see parentheses <strong>and</strong> brackets: the parentheses are for the function, the brackets are for the list.</li><li><code>a.shape</code> has no parentheses, because it is a value that the array keeps. <code>a.mean()</code> has parentheses, because it is a method: it must calculate something.</li></ul><h3>Two dimensions</h3><p>The shape is (rows, columns). In machine learning, <strong>each row is one example</strong> and <strong>each column is one feature</strong>.</p>"
 },
 {
 "c": "import numpy as np\n\ncars = np.array([[60000, 7700],\n                 [20000, 9100],\n                 [150000, 4300]])\nprint(cars.shape)      # (3, 2): 3 cars, 2 columns\nprint(cars[0])         # the first car\nprint(cars[0, 1])      # row 0, column 1\nprint(cars[:, 1])      # all rows, column 1: every price"
 },
 {
-"h": "<p>The sign <code>:</code> alone means \"everything in this direction\".</p><h3>Reshape</h3><p><code>reshape</code> puts the <strong>same numbers</strong> in a table with other rows and columns. The numbers and their order do not change. NumPy fills the first row, then the second row, then the next ones.</p>"
+"h": "<p><strong>New syntax</strong></p><ul><li><code>[[...], [...]]</code> is a list of lists. Each small list is one row.</li><li><code>cars[0, 1]</code> takes two positions: first the row, then the column. With a normal list you write <code>cars[0][1]</code>.</li></ul><p>The sign <code>:</code> alone means \"everything in this direction\".</p><h3>Reshape</h3><p><code>reshape</code> puts the <strong>same numbers</strong> in a table with other rows and columns. The numbers and their order do not change. NumPy fills the first row, then the second row, then the next ones.</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>a                  0 1 2 3 4 5        shape (6,)\n\na.reshape(2, 3)    0 1 2              2 rows, 3 columns\n                   3 4 5\n\na.reshape(3, 2)    0 1                3 rows, 2 columns\n                   2 3\n                   4 5\n\na.reshape(6, 1)    0                  6 rows, 1 column\n                   1\n                   2\n                   3\n                   4\n                   5</pre></div></div>"
@@ -1117,12 +1170,30 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\na = np.arange(6)\na.reshape(2, 3)          # the result is lost\nprint(a.shape)           # still (6,)\n\na = a.reshape(2, 3)      # the result is saved\nprint(a.shape)           # (2, 3)"
 },
 {
-"h": "<h3>Choose with a condition</h3>"
+"h": "<h3>Choose with a condition</h3><p><code>p[p &gt; 7000]</code> means: \"from the prices, keep the values that are bigger than 7000\". This syntax is new, so read it in two parts, from the inside to the outside.</p><ol><li><code>p &gt; 7000</code> asks the question for <strong>each</strong> value. The answer is an array of True and False.</li><li><code>p[...]</code> keeps the values where the answer is True, and removes the others.</li></ol>"
 },
 {
-"c": "import numpy as np\np = np.array([9100, 7700, 6900])\nprint(p > 7000)\nprint(p[p > 7000])"
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>p               9100    7700    6900\np &gt; 7000        True    True    False\np[p &gt; 7000]     9100    7700</pre></div></div>"
+},
+{
+"h": "<p>It does the same thing as this loop:</p>"
+},
+{
+"c": "import numpy as np\n\np = np.array([9100, 7700, 6900])\n\n# with a loop\nresult = []\nfor x in p:\n    if x > 7000:\n        result.append(x)\nprint(np.array(result))\n\n# the same thing in one line\nprint(p > 7000)\nprint(p[p > 7000])"
+},
+{
+"h": "<p><code>p</code> does not change. You get a new array, with fewer values.</p><p>For two conditions, write <code>&amp;</code> for \"and\", <code>|</code> for \"or\", and <code>~</code> for \"not\". Put each condition between parentheses. The words <code>and</code>, <code>or</code> and <code>not</code> give an error here.</p>"
+},
+{
+"c": "import numpy as np\n\np = np.array([9100, 7700, 6900, 4300])\nprint(p[(p > 5000) & (p < 8000)])      # between 5000 and 8000\nprint(p[(p < 5000) | (p > 9000)])      # very low or very high\nprint(p[~(p > 7000)])                  # not bigger than 7000"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Take only the rows and columns that you need from a table, without a loop.</li><li><strong>Why it is important:</strong> All the data of AI is in arrays. If you cannot select a part of an array, you cannot prepare data or read a result.</li><li><strong>Where you use it:</strong> In every project: separate the features from the prices, remove bad rows, look at the wrong answers of a model.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\ncars = np.array([[60000, 7700],\n                 [20000, 9100],\n                 [150000, 4300]])\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>From the table of cars, take the prices of the cars with less than 100000 km.</p>"
@@ -1135,7 +1206,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\ncars = np.array([[60000, 7700],\n                 [20000, 9100],\n                 [150000, 4300]])\n\nlow_km = cars[:, 0] < 100000\nprint(low_km)\nprint(cars[low_km, 1])"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# each row is a car: km, price\ncars = np.array([[60000, 7700],\n                 [20000, 9100],\n                 [150000, 4300]])\n\n# True for each car with less than 100000 km\nlow_km = cars[:, 0] < 100000\n# look at the True and False\nprint(low_km)\n# the rows that are True, and only column 1 (the price)\nprint(cars[low_km, 1])"
 }
 ],
 "steps": [
@@ -1143,7 +1214,7 @@ Object.assign(LESSONS, {
 "name": "Read the shape",
 "starter": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# write your code here\n",
 "tests": "import numpy as np\nassert (n_students, n_columns) == (5, 3), f\"n_students should be 5 and n_columns should be 3, but they are {n_students} and {n_columns}.\"\n",
-"answer": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\nn_students, n_columns = students.shape\nprint(n_students, n_columns)\n",
+"answer": "# NumPy, for the arrays\nimport numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# shape gives (rows, columns), so it fills the two names\nn_students, n_columns = students.shape\n# 5 students, 3 columns\nprint(n_students, n_columns)\n",
 "text": [
 {
 "h": "<p><code>students.shape</code> gives two numbers: first the rows, then the columns. Put them in <code>n_students</code> and <code>n_columns</code>.</p><p>You can give two names at once. For example, <code>a, b = (7, 8)</code> puts 7 in <code>a</code> and 8 in <code>b</code>.</p>"
@@ -1154,7 +1225,7 @@ Object.assign(LESSONS, {
 "name": "Take one row, then one number",
 "starter": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# write your code here\n",
 "tests": "import numpy as np\nassert np.array_equal(second, [8, 11, 6]), f\"second should be [8 11 6], but it is {second}.\"\nassert np.array_equal(english, 9), f\"english should be 9, but it is {english}.\"\n",
-"answer": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\nsecond = students[1]\nenglish = students[2, 1]\nprint(second)\nprint(english)\n",
+"answer": "# NumPy, for the arrays\nimport numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# counting starts at 0, so row 1 is the second student\nsecond = students[1]\n# row 2 is the third student, column 1 is english\nenglish = students[2, 1]\n# the full row\nprint(second)\n# only one number\nprint(english)\n",
 "text": [
 {
 "h": "<p>Write <code>students[row, column]</code>. Counting starts at 0, so the second student is row 1.</p><ul><li><code>second</code>: the whole row of the second student</li><li><code>english</code>: the English grade of the third student</li></ul>"
@@ -1165,7 +1236,7 @@ Object.assign(LESSONS, {
 "name": "Take one column",
 "starter": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# write your code here\n",
 "tests": "import numpy as np\nassert np.array_equal(maths, [12, 8, 17, 6, 14]), f\"maths should be [12 8 17 6 14], but it is {maths}.\"\nassert np.array_equal(absences, [0, 6, 2, 8, 1]), f\"absences should be [0 6 2 8 1], but it is {absences}.\"\n",
-"answer": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\nmaths = students[:, 0]\nabsences = students[:, 2]\nprint(maths)\nprint(absences)\n",
+"answer": "# NumPy, for the arrays\nimport numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# the : takes all the rows, 0 takes the first column\nmaths = students[:, 0]\n# all the rows, and the last column\nabsences = students[:, 2]\n# one number for each student\nprint(maths)\n# one number for each student\nprint(absences)\n",
 "text": [
 {
 "h": "<p>The sign <code>:</code> means \"all the rows\". Put the maths grades of all the students in <code>maths</code>, and the absences in <code>absences</code>.</p>"
@@ -1176,7 +1247,7 @@ Object.assign(LESSONS, {
 "name": "Ask a question about each row",
 "starter": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# write your code here\n",
 "tests": "import numpy as np\nassert np.shape(passed) == (5,), f\"passed needs one answer for each student, so the shape (5,), but it has {np.shape(passed)}.\"\nassert np.array_equal(passed, [True, False, True, False, True]), f\"passed should be [True False True False True], but it is {passed}.\"\n",
-"answer": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\npassed = students[:, 0] >= 10\nprint(passed)\n",
+"answer": "# NumPy, for the arrays\nimport numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# ask the question to the full maths column: True or False for each student\npassed = students[:, 0] >= 10\n# look at the True and False\nprint(passed)\n",
 "text": [
 {
 "h": "<p>A condition on a column gives one True or False for each row. Create <code>passed</code>: is the maths grade 10 or more?</p>"
@@ -1187,7 +1258,7 @@ Object.assign(LESSONS, {
 "name": "Keep some rows, and read another column",
 "starter": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\npassed = students[:, 0] >= 10\n\n# write your code here\n",
 "tests": "import numpy as np\nassert np.shape(english_passed) != (3, 3), \"You kept the right rows, but with all the columns. Choose the English column too.\"\nassert np.array_equal(english_passed, [15, 9, 10]), f\"english_passed should be [15 9 10], but it is {english_passed}.\"\n",
-"answer": "import numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\npassed = students[:, 0] >= 10\n\nenglish_passed = students[passed, 1]\nprint(english_passed)\n",
+"answer": "# NumPy, for the arrays\nimport numpy as np\n\n# columns: maths, english, absences\nstudents = np.array([[12, 15, 0],\n                     [8, 11, 6],\n                     [17, 9, 2],\n                     [6, 13, 8],\n                     [14, 10, 1]])\n\n# ask the question to the full maths column: True or False for each student\npassed = students[:, 0] >= 10\n\n# keep the rows that are True, and read their english grade\nenglish_passed = students[passed, 1]\n# the english grades of the students who passed maths\nprint(english_passed)\n",
 "text": [
 {
 "h": "<p>This is the most difficult idea. The question uses one column, and the values come from another one. Write <code>table[question, column]</code>: the question chooses the rows.</p><p>Create <code>english_passed</code>: the English grades of the students who have 10 or more in maths.</p>"
@@ -1198,7 +1269,7 @@ Object.assign(LESSONS, {
 "name": "Turn a simple row into a table",
 "starter": "import numpy as np\n\npoints = np.array([5, 8, 2])\n\n# write your code here\n",
 "tests": "import numpy as np\nassert np.shape(column) == (3, 1), f\"column should have the shape (3, 1), but it has {np.shape(column)}.\"\nassert np.array_equal(column, [[5], [8], [2]]), f\"column must keep the same numbers, but it is {column}.\"\n",
-"answer": "import numpy as np\n\npoints = np.array([5, 8, 2])\n\ncolumn = points.reshape(-1, 1)\nprint(column)\nprint(column.shape)\n",
+"answer": "# NumPy, for the arrays\nimport numpy as np\n\n# a simple row of 3 numbers\npoints = np.array([5, 8, 2])\n\n# 1 column, and NumPy finds the number of rows alone\ncolumn = points.reshape(-1, 1)\n# each number is now on its own row\nprint(column)\n# 3 rows, 1 column\nprint(column.shape)\n",
 "text": [
 {
 "h": "<p><code>points</code> has the shape (3,). Make <code>column</code> from it, with the shape (3, 1): 3 rows and 1 column. Use <code>reshape</code>, and let <code>-1</code> find the number of rows.</p>"
@@ -1209,7 +1280,7 @@ Object.assign(LESSONS, {
 "name": "Put everything together",
 "starter": "import numpy as np\n\n# columns: size, rooms, price\nhouses = np.array([[50, 2, 600],\n                   [120, 5, 1500],\n                   [80, 3, 900],\n                   [95, 4, 1100],\n                   [40, 1, 450],\n                   [150, 6, 2100]])\n\n# write your code here\n",
 "tests": "import numpy as np\nassert (n_houses, n_columns) == (6, 3), f\"n_houses should be 6 and n_columns should be 3, but they are {n_houses} and {n_columns}.\"\nassert np.array_equal(rooms, [2, 5, 3, 4, 1, 6]), f\"rooms should be [2 5 3 4 1 6], but it is {rooms}.\"\nassert np.array_equal(big_prices, [1500, 1100, 2100]), f\"big_prices should be [1500 1100 2100], but it is {big_prices}.\"\nassert np.shape(size_column) == (6, 1), f\"size_column should have the shape (6, 1), but it has {np.shape(size_column)}.\"\nassert np.array_equal(size_column[:, 0], [50, 120, 80, 95, 40, 150]), \"size_column must contain the sizes.\"\n",
-"answer": "import numpy as np\n\n# columns: size, rooms, price\nhouses = np.array([[50, 2, 600],\n                   [120, 5, 1500],\n                   [80, 3, 900],\n                   [95, 4, 1100],\n                   [40, 1, 450],\n                   [150, 6, 2100]])\n\nn_houses, n_columns = houses.shape\nrooms = houses[:, 1]\nbig_prices = houses[houses[:, 0] > 90, 2]\nsize_column = houses[:, 0].reshape(-1, 1)\n\nprint(n_houses, n_columns)\nprint(rooms)\nprint(big_prices)\nprint(size_column)\n",
+"answer": "# NumPy, for the arrays\nimport numpy as np\n\n# columns: size, rooms, price\nhouses = np.array([[50, 2, 600],\n                   [120, 5, 1500],\n                   [80, 3, 900],\n                   [95, 4, 1100],\n                   [40, 1, 450],\n                   [150, 6, 2100]])\n\n# how many rows, how many columns\nn_houses, n_columns = houses.shape\n# all the rows, and only the column of rooms\nrooms = houses[:, 1]\n# the rows with a size above 90, and only their price\nbig_prices = houses[houses[:, 0] > 90, 2]\n# the sizes, turned into one column\nsize_column = houses[:, 0].reshape(-1, 1)\n\n# 6 houses, 3 columns\nprint(n_houses, n_columns)\n# one number for each house\nprint(rooms)\n# only the big houses\nprint(big_prices)\n# one size on each row\nprint(size_column)\n",
 "text": [
 {
 "h": "<p>Now a new table, with the price in thousands of dirhams. Create:</p><ul><li><code>n_houses</code> and <code>n_columns</code>, taken from the shape</li><li><code>rooms</code>: the whole column of rooms</li><li><code>big_prices</code>: the prices of the houses with a size above 90</li><li><code>size_column</code>: the sizes as a table with one column</li></ul>"
@@ -1220,7 +1291,7 @@ Object.assign(LESSONS, {
 "name": "Reshape: from one row to a table",
 "starter": "import numpy as np\n\nsales = np.array([3, 5, 2, 8, 4, 4, 6, 9, 1, 7, 5, 10])\n\n# write your code here\n",
 "tests": "import numpy as np\nassert np.shape(days) == (3, 4), f\"days should have the shape (3, 4), but it has {np.shape(days)}.\"\nassert np.array_equal(days, [[3, 5, 2, 8], [4, 4, 6, 9], [1, 7, 5, 10]]), f\"days must keep the same numbers in the same order, but it is {days}.\"\nassert np.array_equal(second_day, [4, 4, 6, 9]), f\"second_day should be [4 4 6 9], but it is {second_day}.\"\n",
-"answer": "import numpy as np\n\nsales = np.array([3, 5, 2, 8, 4, 4, 6, 9, 1, 7, 5, 10])\n\ndays = sales.reshape(3, 4)\nsecond_day = days[1]\nprint(days)\nprint(second_day)\n",
+"answer": "# NumPy, for the arrays\nimport numpy as np\n\n# 12 numbers in one row\nsales = np.array([3, 5, 2, 8, 4, 4, 6, 9, 1, 7, 5, 10])\n\n# the same 12 numbers, in 3 rows of 4\ndays = sales.reshape(3, 4)\n# row 1 is the second day\nsecond_day = days[1]\n# look at the table\nprint(days)\n# the 4 sales of this day\nprint(second_day)\n",
 "text": [
 {
 "h": "<p>A shop writes its sales for 3 days, 4 numbers each day, in one long row. Create:</p><ul><li><code>days</code>: a table with one row for each day</li><li><code>second_day</code>: the 4 numbers of the second day</li></ul><p>Before you run it, write the table on paper.</p>"
@@ -1231,7 +1302,7 @@ Object.assign(LESSONS, {
 "name": "Reshape: an image as one row",
 "starter": "import numpy as np\n\nimage = np.array([[0, 50, 100],\n                  [150, 200, 250]])\n\n# write your code here\n",
 "tests": "import numpy as np\nassert np.shape(flat) == (6,), f\"flat should have the shape (6,), but it has {np.shape(flat)}.\"\nassert np.array_equal(flat, [0, 50, 100, 150, 200, 250]), f\"flat must keep the same numbers in the same order, but it is {flat}.\"\nassert np.shape(back) == (2, 3), f\"back should have the shape (2, 3), but it has {np.shape(back)}.\"\nassert np.array_equal(back, image), f\"back should be the same as image, but it is {back}.\"\n",
-"answer": "import numpy as np\n\nimage = np.array([[0, 50, 100],\n                  [150, 200, 250]])\n\nflat = image.reshape(-1)\nback = flat.reshape(2, 3)\nprint(flat)\nprint(back)\n",
+"answer": "# NumPy, for the arrays\nimport numpy as np\n\n# 2 rows and 3 columns of pixels\nimage = np.array([[0, 50, 100],\n                  [150, 200, 250]])\n\n# all the pixels in one row\nflat = image.reshape(-1)\n# the same pixels in the old shape\nback = flat.reshape(2, 3)\n# 6 numbers in one row\nprint(flat)\n# the image is back\nprint(back)\n",
 "text": [
 {
 "h": "<p>This small image has 2 rows and 3 columns of pixels. Create:</p><ul><li><code>flat</code>: all the pixels in one simple row, with the shape (6,)</li><li><code>back</code>: made from <code>flat</code>, with the shape of the image again</li></ul>"
@@ -1310,13 +1381,19 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\na = np.array([3.0, 5.0, 10.0])\nprint(a.sum(), a.mean(), a.max(), a.std())\n\ntable = np.array([[1, 2], [3, 4]])\nprint(table.sum(axis=0))   # down each column\nprint(table.sum(axis=1))   # across each row"
 },
 {
+"h": "<p><strong>New syntax:</strong> <code>a.sum()</code> works on all the values. With <code>axis=0</code> or <code>axis=1</code>, you get one result for each column, or for each row.</p>"
+},
+{
+"h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>[1  2]    axis=1 -&gt;  3      (1 + 2)\n[3  4]    axis=1 -&gt;  7      (3 + 4)\n\naxis=0:\n 4  6                       (1 + 3) and (2 + 4)</pre></div></div>"
+},
+{
 "h": "<p>A way to remember: <code>axis=0</code> makes the rows disappear, and <code>axis=1</code> makes the columns disappear.</p><h3>How much faster?</h3>"
 },
 {
 "c": "import numpy as np, time\n\na = np.arange(1_000_000, dtype=float)\n\nt = time.perf_counter()\ntotal = 0.0\nfor x in a:\n    total += x * x\nloop = time.perf_counter() - t\n\nt = time.perf_counter()\ntotal = (a * a).sum()\nfast = time.perf_counter() - t\n\nprint(f\"loop {loop:.3f} s, NumPy {fast:.4f} s, {loop / fast:.0f} times faster\")"
 },
 {
-"h": "<h3>From a loop to one line</h3><p>Take the loop, and ask: \"what do I do to <strong>each</strong> value?\" Then write it one time, for the whole array.</p>"
+"h": "<p><strong>New syntax</strong></p><ul><li><code>1_000_000</code> is the number 1000000. The <code>_</code> only makes it easier to read.</li><li><code>dtype=float</code> says which type the numbers have.</li><li><code>time.perf_counter()</code> gives the time now, in seconds. Read it before and after, and subtract: you know how long the code took.</li></ul><h3>From a loop to one line</h3><p>Take the loop, and ask: \"what do I do to <strong>each</strong> value?\" Then write it one time, for the whole array.</p>"
 },
 {
 "c": "import numpy as np\n\nkm = np.array([20000, 60000, 150000])\n\n# with a loop\nresult = []\nfor x in km:\n    result.append(x / 1000)\nprint(result)\n\n# without a loop: the same thing for the whole array\nprint(km / 1000)"
@@ -1325,6 +1402,12 @@ Object.assign(LESSONS, {
 "h": "<h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>You want</th><th>You write</th></tr><tr><td>to change every value</td><td><code>km / 1000</code></td></tr><tr><td>to combine two arrays, position by position</td><td><code>guess - real</code></td></tr><tr><td>one number from all the values</td><td><code>error.mean()</code></td></tr><tr><td>one number for each column</td><td><code>table.mean(axis=0)</code></td></tr><tr><td>to count the values that match a condition</td><td><code>(km &gt; 100000).sum()</code></td></tr></table></div><p>Keep a normal loop when each round needs the result of the round before. The rounds of a training are like this: round 2 needs the parameters of round 1. But <strong>inside</strong> the round, there is no loop over the cars.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Do one calculation on a full array at once.</li><li><strong>Why it is important:</strong> A loop in Python is slow. Models do millions of calculations, so a program without vectorized code can take hours in place of seconds.</li><li><strong>Where you use it:</strong> This exact calculation is the error of a model. You use it in your first project, and in each training after it.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\nreal = np.array([9100, 7700, 4300])\nguess = np.array([9200, 7600, 4000])\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Compute the average of the squared errors between guesses and real prices, without a loop.</p>"
@@ -1337,7 +1420,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nreal = np.array([9100, 7700, 4300])\nguess = np.array([9200, 7600, 4000])\n\nmse = ((guess - real) ** 2).mean()\nprint(round(mse, 2))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the real prices\nreal = np.array([9100, 7700, 4300])\n# the guesses of the model\nguess = np.array([9200, 7600, 4000])\n\n# subtract, square, then take the average, all without a loop\nmse = ((guess - real) ** 2).mean()\n# print it with 2 numbers after the dot\nprint(round(mse, 2))"
 },
 {
 "h": "<p>You have just written the cost function of your project in one line.</p>"
@@ -1428,6 +1511,12 @@ Object.assign(LESSONS, {
 "h": "<p>If your error has a strange shape, this is almost always the reason. Print the shapes.</p><h3>When do you use it?</h3><p>You will meet it in almost every project, often without seeing it:</p><ul><li><strong>Prepare the data:</strong> subtract the mean of each column, and divide by its std.</li><li><strong>In a neural network:</strong> <code>X @ W + b</code> adds the same row <code>b</code> to every example.</li><li><strong>With images:</strong> divide each color by its own number. An image (224, 224, 3) works with an array (3,).</li><li><strong>With probabilities:</strong> divide each row by its total, so the row adds up to 1.</li></ul><p>Before you write the line, ask: \"do I want one number per <strong>column</strong>, or one number per <strong>row</strong>?\" Per column: the shape (columns,) works directly. Per row: you need the shape (rows, 1).</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Do a calculation between a table and one row, without copying the row.</li><li><strong>Why it is important:</strong> Many bugs in AI code come from shapes that do not match. When you understand broadcasting, you see these bugs quickly.</li><li><strong>Where you use it:</strong> To center data before a training, to add the bias in a neural network, and in attention.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\ntable = np.array([[60000, 4], [20000, 1], [100000, 7]], dtype=float)\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Center a table: subtract from each column its own average, so every column then has an average of 0.</p>"
@@ -1440,7 +1529,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\ntable = np.array([[60000, 4], [20000, 1], [100000, 7]], dtype=float)\ncentered = table - table.mean(axis=0)\n\nprint(centered)\nprint(centered.mean(axis=0))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# a table with 3 rows and 2 columns\ntable = np.array([[60000, 4], [20000, 1], [100000, 7]], dtype=float)\n# axis=0 gives one average for each column, and we subtract it from each row\ncentered = table - table.mean(axis=0)\n\n# print the new table\nprint(centered)\n# check: each average is now 0\nprint(centered.mean(axis=0))"
 }
 ],
 "starter": "import numpy as np\n\ngrades = np.array([[10.0, 12.0, 8.0],\n                   [15.0, 5.0, 20.0]])\n\n# write your code here\n",
@@ -1507,19 +1596,19 @@ Object.assign(LESSONS, {
 "c": "import pandas as pd\ndf = pd.read_csv(\"cars.csv\")\n\nprint(df[\"price\"].mean())            # one column\nprint(df[df[\"km\"] < 50000])          # rows that match a condition\nprint(df.loc[0, \"price\"])            # row 0, column price"
 },
 {
-"h": "<h3>Add a column and sort</h3>"
+"h": "<p>The second line is new syntax. <code>df[&quot;km&quot;] &lt; 50000</code> gives True or False for each row, and <code>df[...]</code> keeps the rows with True. It is the same idea as <code>p[p &lt; 7000]</code> in NumPy, but you keep whole rows.</p><p><code>df.loc[0, &quot;price&quot;]</code> takes one value: first the row, then the name of the column.</p><h3>Add a column and sort</h3>"
 },
 {
 "c": "import pandas as pd\ndf = pd.read_csv(\"cars.csv\")\n\ndf[\"price_per_1000km\"] = df[\"price\"] / (df[\"km\"] / 1000)\nprint(df.sort_values(\"price_per_1000km\").head(3))"
 },
 {
-"h": "<h3>Missing values</h3><p>Real data has holes. Pandas shows them as <code>NaN</code>. You can drop those rows or fill the holes.</p>"
+"h": "<p><strong>New syntax:</strong> if you write <code>df[&quot;new name&quot;] = ...</code> with a name that does not exist, pandas creates the column. The calculation is done for each row, without a loop, like in NumPy.</p><h3>Missing values</h3><p>Real data has holes. Pandas shows them as <code>NaN</code>. You can drop those rows or fill the holes.</p>"
 },
 {
 "c": "import pandas as pd\n\ndf = pd.DataFrame({\"km\": [10, None, 30], \"price\": [5, 6, 7]})\nprint(df.isna().sum())               # how many holes per column\nprint(df.dropna())\nprint(df[\"km\"].fillna(df[\"km\"].mean()))"
 },
 {
-"h": "<h3>Go to NumPy</h3>"
+"h": "<p><strong>New syntax:</strong> you often see several operations in a row, joined by points. Read them from the left to the right:</p><ul><li><code>df.isna()</code> makes a table of True and False: is this place empty? Then <code>.sum()</code> counts the True values in each column.</li><li><code>df[&quot;km&quot;].fillna(...)</code> fills the holes of the column. The value to put in the holes is between the parentheses, so Python calculates it first: <code>df[&quot;km&quot;].mean()</code>.</li></ul><h3>Go to NumPy</h3>"
 },
 {
 "c": "import pandas as pd\ndf = pd.read_csv(\"cars.csv\")\nkm = df[\"km\"].to_numpy(dtype=float)\nprint(type(km), km.shape)"
@@ -1531,9 +1620,15 @@ Object.assign(LESSONS, {
 "c": "import pandas as pd\n\ndf = pd.DataFrame({\"city\": [\"Rabat\", \"Fes\", \"Rabat\", \"Fes\", \"Rabat\"],\n                   \"price\": [900, 500, 1100, 700, 1000]})\nprint(df.groupby(\"city\")[\"price\"].mean())\nprint(df[\"city\"].value_counts())       # how many rows per city"
 },
 {
-"h": "<h3>When do you use pandas, and when NumPy?</h3><div class=\"scroll\"><table><tr><th>What you do</th><th>Tool</th></tr><tr><td>read a CSV, look at it, find the holes</td><td>pandas</td></tr><tr><td>filter, sort, make groups</td><td>pandas</td></tr><tr><td>calculate with matrices, train a model by hand</td><td>NumPy</td></tr><tr><td>give the data to a model</td><td>go from pandas to NumPy with <code>to_numpy()</code></td></tr></table></div><p>So the normal road is: file → pandas → clean → NumPy → model.</p>"
+"h": "<p>Read <code>df.groupby(&quot;city&quot;)[&quot;price&quot;].mean()</code> in three steps: make one group for each city, take the price column, calculate the mean of each group.</p><h3>When do you use pandas, and when NumPy?</h3><div class=\"scroll\"><table><tr><th>What you do</th><th>Tool</th></tr><tr><td>read a CSV, look at it, find the holes</td><td>pandas</td></tr><tr><td>filter, sort, make groups</td><td>pandas</td></tr><tr><td>calculate with matrices, train a model by hand</td><td>NumPy</td></tr><tr><td>give the data to a model</td><td>go from pandas to NumPy with <code>to_numpy()</code></td></tr></table></div><p>So the normal road is: file → pandas → clean → NumPy → model.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Ask a question to a data file, and get the answer in one line.</li><li><strong>Why it is important:</strong> Before you train a model, you must know your data. Bad data gives a bad model, and the code shows no error.</li><li><strong>Where you use it:</strong> In the first hour of each project: filter, count, compare groups, find strange values.</li></ul>"
+}
+],
+"begin": "import pandas as pd\n\ndf = pd.read_csv(\"cars.csv\")\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>In <code>cars.csv</code>, what is the average price of the cars with more than 100000 km?</p>"
@@ -1546,7 +1641,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import pandas as pd\n\ndf = pd.read_csv(\"cars.csv\")\nhigh_km = df[df[\"km\"] > 100000]\nprint(high_km)\nprint(high_km[\"price\"].mean())"
+"c": "# Pandas, for the tables\nimport pandas as pd\n\n# read the file into a table\ndf = pd.read_csv(\"cars.csv\")\n# keep only the rows where km is more than 100000\nhigh_km = df[df[\"km\"] > 100000]\n# look at these rows\nprint(high_km)\n# the average of their prices\nprint(high_km[\"price\"].mean())"
 }
 ],
 "starter": "import pandas as pd\n\ndf = pd.read_csv(\"cars.csv\")\n\n# write your code here\n",
@@ -1620,9 +1715,10 @@ Object.assign(LESSONS, {
 "c": "import matplotlib.pyplot as plt\n\nfig, (left, right) = plt.subplots(1, 2, figsize=(8, 3))\nleft.scatter([1, 2, 3], [3, 2, 1])\nleft.set_title(\"data\")\nright.plot([100, 40, 15, 8, 5])\nright.set_title(\"error\")\nplt.show()"
 },
 {
-"h": "<h3>Save it</h3><p>In a program on your computer, <code>plt.savefig(&quot;cars.png&quot;)</code> saves the chart. Call it <strong>before</strong> <code>plt.show()</code>.</p>"
+"h": "<p><strong>New syntax:</strong> <code>plt.subplots(1, 2)</code> makes 1 row with 2 charts. It gives back two things: the full picture (<code>fig</code>) and the two charts. <code>fig, (left, right) = ...</code> takes them apart, and gives a name to each chart. <code>figsize=(8, 3)</code> is the size: width, then height.</p><p>With one chart you write <code>plt.title(...)</code>. With several charts, you say which one: <code>left.set_title(...)</code>.</p><h3>Save it</h3><p>In a program on your computer, <code>plt.savefig(&quot;cars.png&quot;)</code> saves the chart. Call it <strong>before</strong> <code>plt.show()</code>.</p>"
 }
 ],
+"begin": "import matplotlib.pyplot as plt\n\nerror = 100\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Draw the error of a model during training. It starts at 100 and loses 10% at each step, for 30 steps.</p>"
@@ -1635,7 +1731,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import matplotlib.pyplot as plt\n\nerrors = []\nerror = 100\nfor step in range(30):\n    errors.append(error)\n    error = error * 0.9\n\nplt.plot(errors)\nplt.xlabel(\"Step\")\nplt.ylabel(\"Error\")\nplt.show()"
+"c": "# to draw charts\nimport matplotlib.pyplot as plt\n\n# the list for the chart\nerrors = []\n# the error at the start\nerror = 100\n# 30 steps\nfor step in range(30):\n    # keep the error of this step\n    errors.append(error)\n    # it loses 10%, so 90% stays\n    error = error * 0.9\n\n# draw a line with all the errors\nplt.plot(errors)\n# the name of the axis at the bottom\nplt.xlabel(\"Step\")\n# the name of the axis on the left\nplt.ylabel(\"Error\")\n# show the chart\nplt.show()"
 },
 {
 "h": "<p>With only one list, <code>plot</code> uses 0, 1, 2... for x.</p>"
@@ -1709,6 +1805,7 @@ Object.assign(LESSONS, {
 "h": "<p>Two points give exactly one line. Your data has many points that are <strong>not</strong> perfectly on one line. That is why you need machine learning: to find the line that is the closest to all of them.</p>"
 }
 ],
+"begin": "x1, y1 = 2, 7\nx2, y2 = 6, 15\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A line goes through (2, 7) and (6, 15). Find its slope and intercept, then the value of y for x = 10.</p>"
@@ -1721,7 +1818,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "x1, y1 = 2, 7\nx2, y2 = 6, 15\n\nb = (y2 - y1) / (x2 - x1)\na = y1 - b * x1\n\nprint(\"slope\", b, \"intercept\", a)\nprint(\"y for x = 10:\", a + b * 10)"
+"c": "# the first point\nx1, y1 = 2, 7\n# the second point\nx2, y2 = 6, 15\n\n# slope: how much y goes up, divided by how much x goes up\nb = (y2 - y1) / (x2 - x1)\n# intercept: put the first point into the line and find a\na = y1 - b * x1\n\n# print the two numbers\nprint(\"slope\", b, \"intercept\", a)\n# use the line for x = 10\nprint(\"y for x = 10:\", a + b * 10)"
 }
 ],
 "starter": "def line_from(p1, p2):\n    pass\n\n\nprint(line_from((0, 10000), (50000, 8000)))\n",
@@ -1788,9 +1885,10 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nx = np.array([2.0, 4.0, 9.0])\nmean = x.sum() / len(x)\ndistance = x - mean\nsquared = distance ** 2\nvariance = squared.sum() / len(x)\nstd = variance ** 0.5\nprint(mean, distance, squared, variance, std)"
 },
 {
-"h": "<h3>Why square?</h3><p>Without the square, the distances always add up to 0: the positive ones cancel the negative ones. The square makes everything positive, and it gives more importance to values that are far away.</p><h3>Divide by n or by n − 1?</h3><p>Divide by n when you have all the data. Divide by n − 1 when your data is a small sample of something bigger. NumPy uses n and Pandas uses n − 1, so <code>np.std(x)</code> and <code>df.std()</code> give slightly different numbers. This is normal.</p>"
+"h": "<p><strong>New syntax:</strong> <code>variance ** 0.5</code> is the square root. The power 2 makes the square, and the power 0.5 does the opposite.</p><h3>Why square?</h3><p>Without the square, the distances always add up to 0: the positive ones cancel the negative ones. The square makes everything positive, and it gives more importance to values that are far away.</p><h3>Divide by n or by n − 1?</h3><p>Divide by n when you have all the data. Divide by n − 1 when your data is a small sample of something bigger. NumPy uses n and Pandas uses n − 1, so <code>np.std(x)</code> and <code>df.std()</code> give slightly different numbers. This is normal.</p>"
 }
 ],
+"begin": "values = [4, 8]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Find the std of [4, 8] by hand, then with code.</p>"
@@ -1803,7 +1901,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "values = [4, 8]\n\nmean = sum(values) / len(values)\nvariance = sum((v - mean) ** 2 for v in values) / len(values)\nstd = variance ** 0.5\nprint(mean, variance, std)"
+"c": "# the two values\nvalues = [4, 8]\n\n# the mean\nmean = sum(values) / len(values)\n# the mean of the squared distances to the mean\nvariance = sum((v - mean) ** 2 for v in values) / len(values)\n# power 0.5 is the square root\nstd = variance ** 0.5\n# print the three results\nprint(mean, variance, std)"
+},
+{
+"h": "<p><strong>New syntax:</strong> <code>sum((v - mean) ** 2 for v in values)</code> is a comprehension inside <code>sum</code>, without the brackets. Read it: \"for each <code>v</code> in values, calculate <code>(v - mean) ** 2</code>, and add everything\".</p>"
 }
 ],
 "starter": "def mean(values):\n    pass\n\n\ndef variance(values):\n    pass\n\n\ndef std(values):\n    pass\n\n\nprint(mean([2, 4, 9]), variance([2, 4, 9]), std([2, 4, 9]))\n",
@@ -1891,9 +1992,15 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nv = np.array([3, 4])\nprint(np.sqrt(v @ v), np.linalg.norm(v))\nprint(np.array([1, 0]) @ np.array([0, 1]))\nprint(np.array([1, 0]) @ np.array([-2, 0]))"
 },
 {
-"h": "<h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Where</th><th>What the dot product means</th></tr><tr><td>linear regression</td><td>the prediction: features · parameters</td></tr><tr><td>a neuron</td><td>inputs · weights: how much of its pattern is there?</td></tr><tr><td>search in documents</td><td>question · text: do they talk about the same thing?</td></tr><tr><td>attention, in language models</td><td>how much one word must look at another word</td></tr></table></div><p>You see two uses. <strong>Weights and inputs</strong> give a decision. <strong>Two things of the same kind</strong> give a similarity: a big result means that they look like each other.</p>"
+"h": "<p><strong>New syntax:</strong> <code>np.sqrt(...)</code> is the square root. <code>np.linalg</code> is the part of NumPy for vectors and matrices, and <code>np.linalg.norm(v)</code> gives the length of <code>v</code> directly.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Where</th><th>What the dot product means</th></tr><tr><td>linear regression</td><td>the prediction: features · parameters</td></tr><tr><td>a neuron</td><td>inputs · weights: how much of its pattern is there?</td></tr><tr><td>search in documents</td><td>question · text: do they talk about the same thing?</td></tr><tr><td>attention, in language models</td><td>how much one word must look at another word</td></tr></table></div><p>You see two uses. <strong>Weights and inputs</strong> give a decision. <strong>Two things of the same kind</strong> give a similarity: a big result means that they look like each other.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Turn \"multiply, then add\" into one operation.</li><li><strong>Why it is important:</strong> It is the most important operation of AI. A neuron is a dot product, and a big language model does billions of them for each word.</li><li><strong>Where you use it:</strong> In linear regression, in neurons, in attention, and to compare two texts in a search.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\nquantity = np.array([3, 1, 4])\nprice = np.array([2, 5, 0.5])\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You buy 3 apples at 2, 1 bread at 5 and 4 eggs at 0.5. Find the total with a dot product.</p>"
@@ -1906,7 +2013,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nquantity = np.array([3, 1, 4])\nprice = np.array([2, 5, 0.5])\nprint(quantity @ price)"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# how many of each thing\nquantity = np.array([3, 1, 4])\n# the price of each thing\nprice = np.array([2, 5, 0.5])\n# @ multiplies the pairs and adds them: 3×2 + 1×5 + 4×0.5\nprint(quantity @ price)"
 }
 ],
 "starter": "def dot(a, b):\n    pass\n\n\ndef predict(theta, features):\n    pass\n\n\nprint(dot([1, 2, 3], [4, 5, 6]))\nprint(predict([10000, -0.04], [50000]))\n",
@@ -2003,9 +2110,15 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nkm = np.array([20000, 60000, 150000])\nX = np.column_stack([np.ones(3), km])      # (3, 2)\ntheta = np.array([10000, -0.04])           # (2,)\nprint(X)\nprint(X @ theta)                           # (3,)"
 },
 {
-"h": "<h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>You write</th><th>It gives</th><th>Where</th></tr><tr><td><code>X @ theta</code></td><td>one prediction for each example</td><td>regression</td></tr><tr><td><code>X @ W + b</code></td><td>the output of a layer, for each example</td><td>neural networks</td></tr><tr><td><code>X.T @ error</code></td><td>the gradient: one number for each parameter</td><td>training</td></tr><tr><td><code>Q @ K.T</code></td><td>a score for each pair of words</td><td>attention</td></tr></table></div><h3>When the shapes do not match</h3><p>You will often see the error <code>matmul: Input operand 1 has a mismatch</code>. Do not try things at random. Do this:</p><ol><li>Print the two shapes.</li><li>Say what each number means, for example (examples, features) and (features, neurons).</li><li>The two numbers in the middle must be <strong>the same thing</strong>, here the features. If not, you need <code>.T</code>, or a column of 1 is absent.</li></ol>"
+"h": "<p><strong>New syntax</strong></p><ul><li><code>np.ones(3)</code> gives <code>[1. 1. 1.]</code>.</li><li><code>np.column_stack([a, b])</code> puts simple rows side by side, as <strong>columns</strong> of a table. Here the first column is full of 1, and the second one is the km.</li></ul><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>You write</th><th>It gives</th><th>Where</th></tr><tr><td><code>X @ theta</code></td><td>one prediction for each example</td><td>regression</td></tr><tr><td><code>X @ W + b</code></td><td>the output of a layer, for each example</td><td>neural networks</td></tr><tr><td><code>X.T @ error</code></td><td>the gradient: one number for each parameter</td><td>training</td></tr><tr><td><code>Q @ K.T</code></td><td>a score for each pair of words</td><td>attention</td></tr></table></div><h3>When the shapes do not match</h3><p>You will often see the error <code>matmul: Input operand 1 has a mismatch</code>. Do not try things at random. Do this:</p><ol><li>Print the two shapes.</li><li>Say what each number means, for example (examples, features) and (features, neurons).</li><li>The two numbers in the middle must be <strong>the same thing</strong>, here the features. If not, you need <code>.T</code>, or a column of 1 is absent.</li></ol>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Calculate one small matrix product with your own hands.</li><li><strong>Why it is important:</strong> A layer of a neural network is a matrix multiplication. If you know where each number comes from, the shapes are no longer magic.</li><li><strong>Where you use it:</strong> In every layer that you write, and each time you see the error \"shapes not aligned\".</li></ul>"
+}
+],
+"begin": "A = [[1, 2], [3, 4]]\nB = [[5, 6], [7, 8]]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Compute by hand [[1, 2], [3, 4]] @ [[5, 6], [7, 8]].</p>"
@@ -2018,10 +2131,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "A = [[1, 2], [3, 4]]\nB = [[5, 6], [7, 8]]\n\nresult = []\nfor row in A:\n    line = []\n    for col in range(len(B[0])):\n        total = 0\n        for k in range(len(B)):\n            total += row[k] * B[k][col]\n        line.append(total)\n    result.append(line)\nprint(result)"
+"c": "# the first matrix\nA = [[1, 2], [3, 4]]\n# the second matrix\nB = [[5, 6], [7, 8]]\n\n# the rows of the result go here\nresult = []\n# take each row of A\nfor row in A:\n    # one row of the result\n    line = []\n    # take each column of B\n    for col in range(len(B[0])):\n        # the sum for one place of the result\n        total = 0\n        # walk on the row and on the column together\n        for k in range(len(B)):\n            # multiply the pair and add it\n            total += row[k] * B[k][col]\n        # this place is finished\n        line.append(total)\n    # this row is finished\n    result.append(line)\n# print the result\nprint(result)"
 },
 {
-"h": "<p>Three loops: each row, each column, and the dot product inside.</p>"
+"h": "<p>Read <code>B[k][col]</code> as \"row <code>k</code> of B, then position <code>col</code> in this row\". B is a normal list of lists here, so you need two pairs of brackets. <code>len(B)</code> is the number of rows, and <code>len(B[0])</code> is the number of columns. Three loops: each row, each column, and the dot product inside.</p>"
 }
 ],
 "starter": "import numpy as np\n\ndef predict_all(X, theta):\n    pass\n\n\nX = np.array([[50, 2], [80, 3], [120, 5]])\ntheta = np.array([1000, 20, 100])\nprint(predict_all(X, theta))\n",
@@ -2093,7 +2206,7 @@ Object.assign(LESSONS, {
 "c": "def cost(t):                          # the model is: guess = t * x\n    pairs = [(1, 2), (2, 4), (3, 6)]  # x and the real answer\n    return sum((t * x - y) ** 2 for x, y in pairs) / 3\n\nh = 0.0001\nfor t in [1, 2, 3]:\n    slope = (cost(t + h) - cost(t)) / h\n    print(\"t =\", t, \" cost\", round(cost(t), 2), \" slope\", round(slope, 2))"
 },
 {
-"h": "<p>At <code>t = 1</code> the slope is negative: turn to the right, and the cost goes down. At <code>t = 3</code> it is positive: go back to the left. At <code>t = 2</code> it is almost 0: stop.</p><h3>From a line to a curve</h3><p>A line has the same slope everywhere. On a curve, the slope is different at each point. To find it, take two points that are very close and compute the slope between them:</p>"
+"h": "<p><strong>New syntax:</strong> <code>sum((t * x - y) ** 2 for x, y in pairs)</code> is a loop inside <code>sum</code>. Each pair is taken apart in <code>x</code> and <code>y</code>, the square is calculated, and <code>sum</code> adds all the squares. <code>round(value, 2)</code> keeps 2 decimals. At <code>t = 1</code> the slope is negative: turn to the right, and the cost goes down. At <code>t = 3</code> it is positive: go back to the left. At <code>t = 2</code> it is almost 0: stop.</p><h3>From a line to a curve</h3><p>A line has the same slope everywhere. On a curve, the slope is different at each point. To find it, take two points that are very close and compute the slope between them:</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>slope at x  ≈  ( f(x + h) - f(x) ) / h      with h very small</pre></div></div>"
@@ -2105,6 +2218,12 @@ Object.assign(LESSONS, {
 "h": "<p>When h becomes smaller, the result goes to 6. So the derivative of x² at x = 3 is 6.</p><h3>The rules</h3><p>You do not need h every time. These rules give the exact answer. <code>f&#x27;</code> is read \"f prime\" and means the derivative of f.</p><div class=\"scroll\"><table><tr><th>Function</th><th>Derivative</th><th>In words</th></tr><tr><td><code>5</code></td><td><code>0</code></td><td>a constant does not change</td></tr><tr><td><code>x</code></td><td><code>1</code></td><td></td></tr><tr><td><code>x²</code></td><td><code>2x</code></td><td>the power comes down and loses 1</td></tr><tr><td><code>x³</code></td><td><code>3x²</code></td><td></td></tr><tr><td><code>4 · x²</code></td><td><code>4 · 2x</code></td><td>a number in front stays</td></tr><tr><td><code>x² + x</code></td><td><code>2x + 1</code></td><td>do each part, then add</td></tr></table></div><h3>The chain rule</h3><p>For a function inside another one: the derivative of the outside, <strong>times</strong> the derivative of the inside. For <code>(3x + 1)²</code>: outside gives <code>2 · (3x + 1)</code>, inside gives <code>3</code>. The result is <code>6 · (3x + 1)</code>.</p><h3>What the sign tells you</h3><ul><li><strong>Positive:</strong> the function goes up when x grows. To go down, move left.</li><li><strong>Negative:</strong> the function goes down when x grows. To go down, move right.</li><li><strong>Zero:</strong> flat. You may be at the bottom.</li></ul><p>In every case, to go down you move in the <strong>opposite</strong> direction of the derivative.</p><h3>When do you use it?</h3><ul><li><strong>In your first projects</strong>, you write the derivative by hand: for the regression, for <code>dslr</code>, and for your neural network.</li><li><strong>Later</strong>, PyTorch calculates it for you. You still need the idea to understand why a training is slow, why it explodes, or why it stops.</li><li><strong>To check your code:</strong> calculate the slope with a small <code>h</code>, and compare it with your formula. If the two numbers are different, your formula has a bug.</li></ul>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Find a formula that says how fast a function changes, and check it.</li><li><strong>Why it is important:</strong> A model learns because the derivative says in which direction the error goes down. Without it, there is no training.</li><li><strong>Where you use it:</strong> In gradient descent, then in backpropagation. You use the check with a small step to find mistakes in your formulas.</li></ul>"
+}
+],
+"begin": "def f(x):\n    pass          # write your code here, in place of pass\n\n\ndef df(x):          # the derivative\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor x in [2, 3, 4]:\n    print(x, f(x), df(x))\n",
 "solved": [
 {
 "h": "<p>Find the derivative of <code>f(x) = x² − 6x + 10</code>. For which x is f the smallest?</p>"
@@ -2117,7 +2236,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def f(x):\n    return x ** 2 - 6 * x + 10\n\ndef df(x):\n    return 2 * x - 6\n\nfor x in [2, 3, 4]:\n    print(x, f(x), df(x))\n\nh = 1e-6\nprint(\"check with a small step:\", (f(4 + h) - f(4)) / h)"
+"c": "# the function\ndef f(x):\n    # its formula\n    return x ** 2 - 6 * x + 10\n\n# its derivative\ndef df(x):\n    # x² gives 2x, −6x gives −6, and 10 gives 0\n    return 2 * x - 6\n\n# three values around the lowest point\nfor x in [2, 3, 4]:\n    # at x = 3 the derivative is 0: this is the smallest place\n    print(x, f(x), df(x))\n\n# a very small step\nh = 1e-6\n# how much f changes, divided by the step: it must be near df(4) = 2\nprint(\"check with a small step:\", (f(4 + h) - f(4)) / h)"
 },
 {
 "h": "<p>Keep the last line in mind. Comparing your formula with a small step is the best way to find a mistake in a derivative.</p>"
@@ -2191,9 +2310,10 @@ Object.assign(LESSONS, {
 "c": "def f(a, b):\n    return a ** 2 + 3 * a * b\n\nh = 1e-6\na, b = 2, 5\nprint(\"for a:\", (f(a + h, b) - f(a, b)) / h, \"formula:\", 2 * a + 3 * b)\nprint(\"for b:\", (f(a, b + h) - f(a, b)) / h, \"formula:\", 3 * a)"
 },
 {
-"h": "<p>Look at the code: only <strong>one</strong> of the two values gets the small h.</p><h3>The one you need for your project</h3><p>For one car, the squared error is <code>(theta0 + theta1 · x − y)²</code>. Use the chain rule. The outside gives <code>2 · (theta0 + theta1 · x − y)</code>, which is <code>2 · error</code>. The inside depends on the parameter:</p><ul><li>for theta0, the inside changes by 1, so the result is <code>2 · error</code></li><li>for theta1, the inside changes by x, so the result is <code>2 · error · x</code></li></ul><p>Remember this result: <strong>error</strong>, and <strong>error times x</strong>. You will write it in your training program.</p>"
+"h": "<p><strong>New syntax:</strong> <code>1e-6</code> is a short way to write a very small number: 1 divided by 10 six times, so 0.000001. In the same way, <code>1e6</code> is 1000000. Look at the code: only <strong>one</strong> of the two values gets the small h.</p><h3>The one you need for your project</h3><p>For one car, the squared error is <code>(theta0 + theta1 · x − y)²</code>. Use the chain rule. The outside gives <code>2 · (theta0 + theta1 · x − y)</code>, which is <code>2 · error</code>. The inside depends on the parameter:</p><ul><li>for theta0, the inside changes by 1, so the result is <code>2 · error</code></li><li>for theta1, the inside changes by x, so the result is <code>2 · error · x</code></li></ul><p>Remember this result: <strong>error</strong>, and <strong>error times x</strong>. You will write it in your training program.</p>"
 }
 ],
+"begin": "def f(a, b):\n    return a ** 2 * b + 4 * b\n\na, b = 3, 2\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Find both partial derivatives of <code>f(a, b) = a²b + 4b</code> at a = 3, b = 2.</p>"
@@ -2206,7 +2326,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def f(a, b):\n    return a ** 2 * b + 4 * b\n\na, b, h = 3, 2, 1e-6\nprint(2 * a * b, (f(a + h, b) - f(a, b)) / h)\nprint(a ** 2 + 4, (f(a, b + h) - f(a, b)) / h)"
+"c": "# the function with two variables\ndef f(a, b):\n    # its formula\n    return a ** 2 * b + 4 * b\n\n# the point, and a very small step\na, b, h = 3, 2, 1e-6\n# move only a: the formula 2ab, then the check\nprint(2 * a * b, (f(a + h, b) - f(a, b)) / h)\n# move only b: the formula a² + 4, then the check\nprint(a ** 2 + 4, (f(a, b + h) - f(a, b)) / h)"
 }
 ],
 "starter": "def cost(t0, t1, x, y):\n    return (t0 + t1 * x - y) ** 2\n\n\ndef d_t0(t0, t1, x, y):\n    pass\n\n\ndef d_t1(t0, t1, x, y):\n    pass\n\n\nprint(d_t0(1, 2, 3, 5), d_t1(1, 2, 3, 5))\n",
@@ -2274,7 +2394,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\np = np.array([3.0, 1.0])\nfor step in range(5):\n    g = 2 * p                # the gradient of a² + b²\n    p = p - 0.2 * g          # a small step, opposite to it\n    print(step, p.round(3), \"height\", round((p ** 2).sum(), 4))"
 },
 {
-"h": "<p>The height becomes smaller at each step.</p><h3>The gradient of your model</h3><p>For all the cars, take the average of the partial derivatives:</p>"
+"h": "<p><strong>New syntax:</strong> <code>p</code> keeps the two values together, so one line updates both. <code>p.round(3)</code> rounds each value of an array, and <code>round(x, 4)</code> rounds one number. The height becomes smaller at each step.</p><h3>The gradient of your model</h3><p>For all the cars, take the average of the partial derivatives:</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>for theta0:  average of (error)\nfor theta1:  average of (error × x)</pre></div></div>"
@@ -2283,6 +2403,12 @@ Object.assign(LESSONS, {
 "h": "<p>The 2 from the last lesson is often removed. It only makes the steps bigger, and you choose the size of the steps yourself.</p><h3>When do you use it?</h3><p>Each time a model learns: linear regression, logistic regression, images, language models. The formula changes, but the plan does not: calculate the gradient, make a small step in the opposite direction, do it again.</p><p>You also look at it when a training goes wrong. A gradient of almost 0 means that the model does not learn any more. A gigantic gradient means that the steps are too big.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Find the direction that makes a function smaller, when there are several numbers to change.</li><li><strong>Why it is important:</strong> A real model has thousands or billions of numbers. The gradient says how to change each of them.</li><li><strong>Where you use it:</strong> In every training. <code>loss.backward()</code> in PyTorch calculates exactly this.</li></ul>"
+}
+],
+"begin": "def f(a, b):\n    return (a - 1) ** 2 + 2 * b ** 2\n\na, b = 4, 1\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Find the gradient of <code>f(a, b) = (a − 1)² + 2b²</code> at (4, 1). In which direction do you move to go down?</p>"
@@ -2295,7 +2421,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def f(a, b):\n    return (a - 1) ** 2 + 2 * b ** 2\n\na, b = 4, 1\nga, gb = 2 * (a - 1), 4 * b\nprint(\"gradient\", ga, gb)\n\na2, b2 = a - 0.1 * ga, b - 0.1 * gb\nprint(f(a, b), \"->\", round(f(a2, b2), 2))"
+"c": "# the function with two variables\ndef f(a, b):\n    # its formula\n    return (a - 1) ** 2 + 2 * b ** 2\n\n# the point where we are\na, b = 4, 1\n# the two partial derivatives: this is the gradient\nga, gb = 2 * (a - 1), 4 * b\n# print it\nprint(\"gradient\", ga, gb)\n\n# go in the opposite direction, with a small step\na2, b2 = a - 0.1 * ga, b - 0.1 * gb\n# f is smaller after the step\nprint(f(a, b), \"->\", round(f(a2, b2), 2))"
 }
 ],
 "starter": "import numpy as np\n\ndef gradient(x, y, t0, t1):\n    pass\n\n\nx = np.array([1.0, 2.0, 3.0])\ny = np.array([2.0, 4.0, 6.0])\nprint(gradient(x, y, 0, 0))\nprint(gradient(x, y, 0, 2))\n",
@@ -2359,6 +2485,7 @@ Object.assign(LESSONS, {
 "h": "<p>The second one is better when you have many examples: nobody has to choose 50000, 9000 or 6000.</p><h3>Two moments in the life of a model</h3><ul><li><strong>Training:</strong> slow, done once. It reads the data and saves the numbers it found.</li><li><strong>Prediction</strong> (also called inference): fast, done many times. It loads the numbers and makes a guess.</li></ul><p>This is why the project asks for <strong>two programs</strong>. Big models like ChatGPT work the same way: months of training, then predictions for everybody.</p><h3>The kinds of learning</h3><div class=\"scroll\"><table><tr><th>Kind</th><th>What it gets</th><th>Example</th></tr><tr><td>Supervised</td><td>examples with the right answer</td><td>a price from a mileage</td></tr><tr><td>Unsupervised</td><td>examples without answers</td><td>groups of similar clients</td></tr><tr><td>Reinforcement</td><td>rewards and penalties</td><td>a program that learns a game</td></tr></table></div><p>Your project is <strong>supervised</strong>. The answer is a number, so it is called <strong>regression</strong>. When the answer is a category, like \"sick\" or \"healthy\", it is called <strong>classification</strong>. That is the next project.</p>"
 }
 ],
+"begin": "real = [9000, 5000]\nmodels = {\"A\": [8000, 6000], \"B\": [9100, 4900], \"C\": [9000, 9000]}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Three different models guess the price of two cars. Which one is the best? The real prices are 9000 and 5000.</p><p>Model A guesses 8000 and 6000. Model B guesses 9100 and 4900. Model C guesses 9000 and 9000.</p>"
@@ -2371,7 +2498,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "real = [9000, 5000]\nmodels = {\"A\": [8000, 6000], \"B\": [9100, 4900], \"C\": [9000, 9000]}\n\nfor name, guesses in models.items():\n    distance = [abs(g - r) for g, r in zip(guesses, real)]\n    print(name, sum(distance) / len(distance))"
+"c": "# the real prices\nreal = [9000, 5000]\n# the guesses of each model\nmodels = {\"A\": [8000, 6000], \"B\": [9100, 4900], \"C\": [9000, 9000]}\n\n# take each model with its guesses\nfor name, guesses in models.items():\n    # how far each guess is, without the sign\n    distance = [abs(g - r) for g, r in zip(guesses, real)]\n    # the average distance: the smallest is the best model\n    print(name, sum(distance) / len(distance))"
+},
+{
+"h": "<p><strong>New syntax</strong></p><ul><li><code>models.items()</code> gives the pairs of a dict: the key and the value. So <code>name</code> is <code>&quot;A&quot;</code>, and <code>guesses</code> is <code>[8000, 6000]</code>.</li><li><code>[abs(g - r) for g, r in zip(guesses, real)]</code>: <code>zip</code> gives one guess with one real value, and <code>abs</code> removes the minus sign.</li></ul>"
 }
 ],
 "starter": "answers = {\n    \"temperature tomorrow, in degrees\": \"\",\n    \"is this email spam or not\": \"\",\n    \"make groups of similar songs, with no names given\": \"\",\n    \"the price of a house\": \"\",\n    \"which digit is in this image, from 0 to 9\": \"\",\n}\n",
@@ -2432,12 +2562,13 @@ Object.assign(LESSONS, {
 "c": "import pandas as pd\n\ndf = pd.DataFrame({\"km\": [60000, 20000, 150000], \"age\": [4, 1, 9], \"price\": [7700, 9100, 4300]})\n\nX = df[[\"km\", \"age\"]].to_numpy()     # two brackets: a table\ny = df[\"price\"].to_numpy()           # one bracket: a column\nprint(X.shape, y.shape)"
 },
 {
-"h": "<p>The first number of both shapes must be the same: one target for each example.</p><h3>A good feature</h3><ul><li>It is <strong>connected</strong> to the target. The mileage says something about the price. The color of the seller's shirt does not.</li><li>You <strong>know it at the moment of the guess</strong>. \"The date when the car was sold\" is useless if you want a price before the sale.</li><li>It is <strong>not the answer itself</strong>. If one feature is \"price in dollars\" and the target is \"price in euros\", the model learns nothing useful.</li></ul><p>The second and third mistakes are called <strong>data leakage</strong>. The model looks perfect during the training, and fails in real life.</p><h3>Is a feature connected? Measure it</h3><p>The <strong>correlation</strong> goes from −1 to 1. Near 0 means no straight-line connection. Near −1 or 1 means a strong one.</p>"
+"h": "<p><strong>New syntax:</strong> <code>df[&quot;price&quot;]</code> takes <strong>one</strong> column. <code>df[[&quot;km&quot;, &quot;age&quot;]]</code> takes <strong>several</strong>: the inside brackets make a list of names, and the outside brackets take these columns. <code>.to_numpy()</code> changes the result to a NumPy array. The first number of both shapes must be the same: one target for each example.</p><h3>A good feature</h3><ul><li>It is <strong>connected</strong> to the target. The mileage says something about the price. The color of the seller's shirt does not.</li><li>You <strong>know it at the moment of the guess</strong>. \"The date when the car was sold\" is useless if you want a price before the sale.</li><li>It is <strong>not the answer itself</strong>. If one feature is \"price in dollars\" and the target is \"price in euros\", the model learns nothing useful.</li></ul><p>The second and third mistakes are called <strong>data leakage</strong>. The model looks perfect during the training, and fails in real life.</p><h3>Is a feature connected? Measure it</h3><p>The <strong>correlation</strong> goes from −1 to 1. Near 0 means no straight-line connection. Near −1 or 1 means a strong one.</p>"
 },
 {
 "c": "import pandas as pd\ndf = pd.read_csv(\"cars.csv\")\nprint(df.corr())"
 }
 ],
+"begin": "columns = [\"hours of study\", \"student number\", \"final grade\", \"exam room\",\n           \"grade of the last exam\", \"time when the exam was finished\"]\ntarget = \"\"\nfeatures = []\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You want to guess the exam grade of a student <strong>before</strong> the exam. You have these columns: hours of study, student number, final grade, exam room, grade of the last exam, time when the exam was finished. Which ones are features?</p>"
@@ -2450,7 +2581,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "target = \"final grade\"\nfeatures = [\"hours of study\", \"grade of the last exam\"]\nprint(\"X:\", features)\nprint(\"y:\", target)"
+"c": "# what we want to guess\ntarget = \"final grade\"\n# the columns that we know before the exam\nfeatures = [\"hours of study\", \"grade of the last exam\"]\n# X is the usual name of the features\nprint(\"X:\", features)\n# y is the usual name of the target\nprint(\"y:\", target)"
 }
 ],
 "starter": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"id\": [1, 2, 3, 4],\n    \"km\": [60000, 20000, 150000, 90000],\n    \"age\": [4, 1, 9, 6],\n    \"days_to_sell\": [12, 3, 40, 20],\n    \"price\": [7700, 9100, 4300, 6350],\n})\n\n# X = ...\n# y = ...\n",
@@ -2520,6 +2651,7 @@ Object.assign(LESSONS, {
 "h": "<p>Before the training, both thetas are 0, so every guess is 0. The subject asks for exactly this behaviour.</p><h3>Names you will meet</h3><p>The guess is written <strong>ŷ</strong> (\"y hat\") in books, and <code>y_pred</code> in code. The real value is <strong>y</strong>, or <code>y_true</code>. The same formula also appears as <code>y = wx + b</code>: w (weight) is theta1, and b (bias) is theta0.</p>"
 }
 ],
+"begin": "data = [(1, 8), (2, 11), (4, 17)]\n\ndef h1(x):\n    pass          # write your code here, in place of pass\n\n\ndef h2(x):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor name, h in [(\"H1\", h1), (\"H2\", h2)]:\n    print(name, [h(x) - y for x, y in data])\n",
 "solved": [
 {
 "h": "<p>Two hypotheses for the same data: H1 is <code>10 + 2x</code> and H2 is <code>5 + 3x</code>. The data is (1, 8), (2, 11), (4, 17). Which one fits?</p>"
@@ -2532,7 +2664,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "data = [(1, 8), (2, 11), (4, 17)]\n\ndef h1(x): return 10 + 2 * x\ndef h2(x): return 5 + 3 * x\n\nfor name, h in [(\"H1\", h1), (\"H2\", h2)]:\n    print(name, [h(x) - y for x, y in data])"
+"c": "# pairs (x, y)\ndata = [(1, 8), (2, 11), (4, 17)]\n\n# the first hypothesis\ndef h1(x): return 10 + 2 * x\n# the second hypothesis\ndef h2(x): return 5 + 3 * x\n\n# take each hypothesis with its name\nfor name, h in [(\"H1\", h1), (\"H2\", h2)]:\n    # guess − real for each point: 0 everywhere means a perfect line\n    print(name, [h(x) - y for x, y in data])"
+},
+{
+"h": "<p><strong>New syntax:</strong> a function is a value, like a number. Here the list keeps the functions <code>h1</code> and <code>h2</code>. Without parentheses, <code>h1</code> is the function itself; with parentheses, <code>h1(3)</code> runs it. It is the same idea as a pointer to a function in C.</p><p>A very short function can be on one line: <code>def h1(x): return 10 + 2 * x</code>.</p>"
 }
 ],
 "starter": "import numpy as np\n\nkms = np.array([20000, 90000, 150000])\n\ndef estimate_price(mileage, theta0, theta1):\n    pass\n\nguesses = None\nprint(guesses)\n",
@@ -2591,8 +2726,12 @@ Object.assign(LESSONS, {
 },
 {
 "c": "import json\n\nwith open(\"theta.json\", \"w\") as f:\n    json.dump({\"theta0\": 9900, \"theta1\": -0.037}, f)\n\nwith open(\"theta.json\") as f:\n    data = json.load(f)\nprint(data[\"theta0\"] + data[\"theta1\"] * 60000)"
+},
+{
+"h": "<p><strong>New syntax:</strong> <code>json.dump(data, f)</code> writes a dict in the file <code>f</code>. <code>json.load(f)</code> reads the file and gives the dict back. The numbers stay numbers, so you do not need <code>float()</code>.</p>"
 }
 ],
+"begin": "theta0, theta1 = 12000, -0.05\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Somebody gives you theta0 = 12000 and theta1 = −0.05. What do they mean? At which mileage does the model say that a car is worth nothing?</p>"
@@ -2605,7 +2744,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "theta0, theta1 = 12000, -0.05\n\nprint(\"for 10000 km:\", theta1 * 10000)\nprint(\"zero at:\", -theta0 / theta1)\nprint(\"at 300000 km:\", theta0 + theta1 * 300000)"
+"c": "# the price at 0 km, and the change for one km\ntheta0, theta1 = 12000, -0.05\n\n# what 10000 km cost\nprint(\"for 10000 km:\", theta1 * 10000)\n# the place where theta0 + theta1 × km is 0\nprint(\"zero at:\", -theta0 / theta1)\n# after this place the price is negative, and that makes no sense\nprint(\"at 300000 km:\", theta0 + theta1 * 300000)"
 }
 ],
 "starter": "import json\n\ndef save(path, theta0, theta1):\n    pass\n\n\ndef load(path):\n    pass\n\n\nprint(load(\"nothing.json\"))\nsave(\"theta.json\", 9900, -0.037)\nprint(load(\"theta.json\"))\n",
@@ -2684,6 +2823,12 @@ Object.assign(LESSONS, {
 "h": "<h3>The shape of the cost</h3><p>If you try many values of theta1 and draw the cost of each one, you get a <strong>bowl</strong>. There is only one bottom. For linear regression this is always true, so you cannot get stuck in a wrong place.</p><h3>When do you use this one?</h3><p>The cost depends on the question that the model answers:</p><div class=\"scroll\"><table><tr><th>The model gives</th><th>Cost function</th><th>Example</th></tr><tr><td>a number</td><td>mean squared error</td><td>the price of a car</td></tr><tr><td>yes or no</td><td>log loss (step 2)</td><td>is this student in this house?</td></tr><tr><td>one class from many</td><td>cross-entropy (step 3)</td><td>which disease? which next word?</td></tr></table></div><p>Do not confuse the cost with the score that you show to people. The <strong>cost</strong> is for the training: it must be smooth. The <strong>score</strong> is for you: R², or the percentage of right answers.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Give one number that says how wrong a model is.</li><li><strong>Why it is important:</strong> A computer cannot improve \"a bad model\". It can only make a number smaller. This number is the cost.</li><li><strong>Where you use it:</strong> In your first project it is the number that the training makes smaller. Other models only change the formula of the cost.</li></ul>"
+}
+],
+"begin": "def mse(guess, real):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(\"A\", mse([4, 4], [3, 5]))\nprint(\"B\", mse([3, 7], [3, 5]))\n",
 "solved": [
 {
 "h": "<p>The real values are [3, 5]. Model A guesses [4, 4] and model B guesses [3, 7]. Which one has the smaller MSE?</p>"
@@ -2696,7 +2841,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def mse(guess, real):\n    total = 0\n    for g, r in zip(guess, real):\n        total += (g - r) ** 2\n    return total / len(real)\n\nprint(\"A\", mse([4, 4], [3, 5]))\nprint(\"B\", mse([3, 7], [3, 5]))"
+"c": "# a function that receives the guesses and the real values\ndef mse(guess, real):\n    # the sum starts at 0\n    total = 0\n    # take each guess with its real value\n    for g, r in zip(guess, real):\n        # the error, squared, goes into the sum\n        total += (g - r) ** 2\n    # divide by the number of values\n    return total / len(real)\n\n# the errors are 1 and −1\nprint(\"A\", mse([4, 4], [3, 5]))\n# the errors are 0 and 2: one big error costs more\nprint(\"B\", mse([3, 7], [3, 5]))"
 }
 ],
 "starter": "import numpy as np\n\nx = np.array([1.0, 2.0, 3.0, 4.0])\ny = np.array([3.6, 5.9, 8.4, 11.1])\nchoices = [1.0, 1.5, 2.0, 2.5, 3.0]\n\ndef cost(x, y, theta0, theta1):\n    pass\n\nbest = None\nprint(best)\n",
@@ -2773,7 +2918,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nx = np.array([1.0, 2.0, 3.0, 4.0])\ny = np.array([3.0, 5.0, 7.0, 9.0])      # the hidden rule is 1 + 2x\n\nt0 = t1 = 0.0\nrate = 0.1\nfor step in range(200):\n    error = t0 + t1 * x - y\n    d0 = error.mean()\n    d1 = (error * x).mean()\n    t0 -= rate * d0\n    t1 -= rate * d1\n    if step % 40 == 0:\n        print(step, round(t0, 3), round(t1, 3), \"cost\", round((error ** 2).mean(), 5))\nprint(\"result:\", round(t0, 2), round(t1, 2))"
 },
 {
-"h": "<p>Nobody told the program \"1 + 2x\". It found it from four examples.</p><h3>Update both at the same time</h3><p>Compute both derivatives <strong>first</strong>, then change both thetas. If you change theta0 and then use the new value to compute the step of theta1, you have a bug. It is hard to see, because the result is only a little wrong. This is why the subject uses tmp0 and tmp1.</p><h3>One step by hand</h3><p>Two cars only: x = 1 costs 3, and x = 2 costs 5. We start with <code>t0 = 0</code> and <code>t1 = 0</code>, and the learning rate is 0.1.</p>"
+"h": "<p><strong>New syntax</strong></p><ul><li><code>t0 -= rate * d0</code> means <code>t0 = t0 - rate * d0</code>.</li><li><code>step % 40 == 0</code> is True for 0, 40, 80... The sign <code>%</code> gives what is left after the division. So the program prints one time every 40 steps.</li></ul><p>Nobody told the program \"1 + 2x\". It found it from four examples.</p><h3>Update both at the same time</h3><p>Compute both derivatives <strong>first</strong>, then change both thetas. If you change theta0 and then use the new value to compute the step of theta1, you have a bug. It is hard to see, because the result is only a little wrong. This is why the subject uses tmp0 and tmp1.</p><h3>One step by hand</h3><p>Two cars only: x = 1 costs 3, and x = 2 costs 5. We start with <code>t0 = 0</code> and <code>t1 = 0</code>, and the learning rate is 0.1.</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>1. guesses        0 and 0\n2. errors         0 - 3 = -3      0 - 5 = -5\n3. d0             (-3 + -5) / 2          = -4\n   d1             (-3 × 1 + -5 × 2) / 2  = -6.5\n4. new t0         0 - 0.1 × -4    = 0.4\n   new t1         0 - 0.1 × -6.5  = 0.65</pre></div></div>"
@@ -2788,6 +2933,12 @@ Object.assign(LESSONS, {
 "h": "<p>One step is not enough, but the direction is right. The program only does this again and again.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Model</th><th>Gradient descent?</th></tr><tr><td>linear and logistic regression</td><td>yes</td></tr><tr><td>every neural network, and the language models</td><td>yes</td></tr><tr><td>decision trees, random forests</td><td>no, they learn by asking questions about the features</td></tr></table></div><p>You need three things: parameters that are numbers, a cost, and the slope of this cost. If you have them, gradient descent can work.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Do one training step by hand: guess, measure the error, correct.</li><li><strong>Why it is important:</strong> This is how almost every model learns, from your line of prices to ChatGPT. Only the size changes.</li><li><strong>Where you use it:</strong> In your first project you write this loop. Later PyTorch does it for you, and you know what happens inside.</li></ul>"
+}
+],
+"begin": "x, y = 2, 10\nrate = 0.1\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Do one step by hand. The data is one point: x = 2, y = 10. Start with t0 = 0 and t1 = 0, and a learning rate of 0.1.</p>"
@@ -2800,10 +2951,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "x, y = 2, 10\nt0 = t1 = 0\nrate = 0.1\n\nfor step in range(4):\n    guess = t0 + t1 * x\n    error = guess - y\n    print(f\"step {step}: guess {guess:.2f}, error {error:.2f}\")\n    d0, d1 = error, error * x\n    t0, t1 = t0 - rate * d0, t1 - rate * d1"
+"c": "# the only point of the data\nx, y = 2, 10\n# the two parameters start at 0\nt0 = t1 = 0\n# the learning rate\nrate = 0.1\n\n# four steps\nfor step in range(4):\n    # the guess of the model now\n    guess = t0 + t1 * x\n    # how wrong it is\n    error = guess - y\n    # look at the progress\n    print(f\"step {step}: guess {guess:.2f}, error {error:.2f}\")\n    # the two slopes: the second one is multiplied by x\n    d0, d1 = error, error * x\n    # move the two parameters in the opposite direction\n    t0, t1 = t0 - rate * d0, t1 - rate * d1"
 },
 {
-"h": "<p>The error is divided by 2 at each step.</p>"
+"h": "<p><strong>New syntax:</strong> <code>t0, t1 = new0, new1</code> changes both at the same time. Python first calculates <strong>everything on the right</strong>, with the old values. Then it saves the two results. So you do not need tmp0 and tmp1. The error is divided by 2 at each step.</p>"
 }
 ],
 "starter": "import numpy as np\n\ndef train(x, y, rate, steps):\n    pass\n\n\nx = np.array([0.0, 1.0, 2.0, 3.0])\ny = np.array([5.0, 4.0, 3.0, 2.0])\nprint(train(x, y, 0.1, 1000))\n",
@@ -2865,12 +3016,18 @@ Object.assign(LESSONS, {
 "c": "def descend(rate, steps=8):\n    x = 10.0                      # the bottom of x² is at 0\n    path = [x]\n    for _ in range(steps):\n        x = x - rate * 2 * x\n        path.append(round(x, 2))\n    return path\n\nprint(\"small 0.01\", descend(0.01))\nprint(\"good  0.3 \", descend(0.3))\nprint(\"big   1.1 \", descend(1.1))"
 },
 {
-"h": "<p>With 1.1, the value changes sign at each step and moves further away.</p><h3>How to recognize the problem</h3><div class=\"scroll\"><table><tr><th>What you see</th><th>Reason</th><th>What to do</th></tr><tr><td>the cost goes down very slowly</td><td>too small</td><td>multiply it by 3</td></tr><tr><td>the cost goes up, or you see <code>nan</code> or <code>inf</code></td><td>too big</td><td>divide it by 10</td></tr><tr><td>the cost goes down, then becomes flat</td><td>it is good</td><td>stop there</td></tr></table></div><h3>How to choose</h3><p>Try values that grow by about 3 each time: 0.001, 0.003, 0.01, 0.03, 0.1, 0.3. Take the biggest one that still goes down smoothly.</p><h3>Your project has a trap</h3><p>With the mileage in km, x is around 100000. The gradient for theta1 is then gigantic, and even a rate of 0.01 explodes at once. Do not fix this with a tiny learning rate. The right answer is <strong>feature scaling</strong>, two lessons from here.</p>"
+"h": "<p><strong>New syntax:</strong> in <code>for _ in range(steps)</code>, the name <code>_</code> says: \"I do not use this value, I only want to repeat\". <code>path[-1]</code> would be the last value of the list. With 1.1, the value changes sign at each step and moves further away.</p><h3>How to recognize the problem</h3><div class=\"scroll\"><table><tr><th>What you see</th><th>Reason</th><th>What to do</th></tr><tr><td>the cost goes down very slowly</td><td>too small</td><td>multiply it by 3</td></tr><tr><td>the cost goes up, or you see <code>nan</code> or <code>inf</code></td><td>too big</td><td>divide it by 10</td></tr><tr><td>the cost goes down, then becomes flat</td><td>it is good</td><td>stop there</td></tr></table></div><h3>How to choose</h3><p>Try values that grow by about 3 each time: 0.001, 0.003, 0.01, 0.03, 0.1, 0.3. Take the biggest one that still goes down smoothly.</p><h3>Your project has a trap</h3><p>With the mileage in km, x is around 100000. The gradient for theta1 is then gigantic, and even a rate of 0.01 explodes at once. Do not fix this with a tiny learning rate. The right answer is <strong>feature scaling</strong>, two lessons from here.</p>"
 },
 {
 "c": "import numpy as np\n\nkm = np.array([20000.0, 90000.0, 150000.0])\nprice = np.array([9100.0, 6350.0, 4300.0])\nt0 = t1 = 0.0\nfor step in range(4):\n    error = t0 + t1 * km - price\n    print(step, \"cost\", (error ** 2).mean())\n    t0, t1 = t0 - 0.01 * error.mean(), t1 - 0.01 * (error * km).mean()"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Choose a learning rate with a test, and not with luck.</li><li><strong>Why it is important:</strong> It is often the first number to check when a training fails. Too small: it learns nothing. Too big: the cost explodes.</li><li><strong>Where you use it:</strong> In every training that you start, also when you adapt a big model to your data.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\nx = np.array([0.0, 1.0, 2.0, 3.0])\ny = np.array([5.0, 4.0, 3.0, 2.0])\n\ndef final_cost(rate, steps=50):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor rate in [0.001, 0.01, 0.1, 0.3, 0.6]:\n    print(rate, final_cost(rate))\n",
 "solved": [
 {
 "h": "<p>Test several learning rates on the same data, and keep the one with the smallest cost after 50 steps.</p>"
@@ -2883,7 +3040,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nx = np.array([0.0, 1.0, 2.0, 3.0])\ny = np.array([5.0, 4.0, 3.0, 2.0])\n\ndef final_cost(rate, steps=50):\n    t0 = t1 = 0.0\n    for _ in range(steps):\n        e = t0 + t1 * x - y\n        t0, t1 = t0 - rate * e.mean(), t1 - rate * (e * x).mean()\n    return ((t0 + t1 * x - y) ** 2).mean()\n\nfor rate in [0.001, 0.01, 0.1, 0.3, 0.6]:\n    print(rate, final_cost(rate))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the inputs\nx = np.array([0.0, 1.0, 2.0, 3.0])\n# the right answers\ny = np.array([5.0, 4.0, 3.0, 2.0])\n\n# train with this rate, and return the cost at the end\ndef final_cost(rate, steps=50):\n    # start again from 0 for each rate\n    t0 = t1 = 0.0\n    # repeat the training step\n    for _ in range(steps):\n        # the errors of all the points\n        e = t0 + t1 * x - y\n        # move the two parameters\n        t0, t1 = t0 - rate * e.mean(), t1 - rate * (e * x).mean()\n    # the mean squared error after the training\n    return ((t0 + t1 * x - y) ** 2).mean()\n\n# the rates to compare\nfor rate in [0.001, 0.01, 0.1, 0.3, 0.6]:\n    # the best rate gives the smallest cost\n    print(rate, final_cost(rate))"
 }
 ],
 "starter": "def judge(costs):\n    pass\n\n\nprint(judge([100, 250, 900]))\nprint(judge([100, 99, 98]))\nprint(judge([100, 30, 4, 1]))\n",
@@ -2948,8 +3105,12 @@ Object.assign(LESSONS, {
 },
 {
 "c": "costs = [10.0, 4.0, 2.0, 1.9, 1.8999999]\ntolerance = 1e-4\nfor i in range(1, len(costs)):\n    change = costs[i - 1] - costs[i]\n    print(i, change)\n    if abs(change) < tolerance:\n        print(\"converged at\", i)\n        break"
+},
+{
+"h": "<p><strong>New syntax</strong></p><ul><li><code>range(1, len(costs))</code> starts at 1, because the first cost has nothing before it.</li><li><code>costs[i - 1]</code> is the value just before <code>costs[i]</code>.</li><li><code>1e-4</code> is 0.0001.</li><li><code>break</code> stops the loop immediately, like in C.</li></ul>"
 }
 ],
+"begin": "cost = 1000\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A training starts with a cost of 1000 and each epoch divides it by 2. How many epochs do you need to go below 1?</p>"
@@ -2962,7 +3123,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "cost = 1000\nepochs = 0\nwhile cost >= 1:\n    cost = cost / 2\n    epochs += 1\nprint(epochs, cost)"
+"c": "# the cost at the start\ncost = 1000\n# no epoch yet\nepochs = 0\n# continue while the cost is not below 1\nwhile cost >= 1:\n    # one epoch divides the cost by 2\n    cost = cost / 2\n    # count it\n    epochs += 1\n# how many epochs, and the last cost\nprint(epochs, cost)"
 }
 ],
 "starter": "import numpy as np\n\ndef train(x, y, rate, max_epochs=10000, tolerance=1e-9):\n    pass\n\n\nx = np.array([0.0, 1.0, 2.0, 3.0])\ny = np.array([5.0, 4.0, 3.0, 2.0])\nresult = train(x, y, 0.1)\nif result:\n    t0, t1, costs = result\n    print(t0, t1, len(costs), \"epochs\")\n",
@@ -3048,6 +3209,12 @@ Object.assign(LESSONS, {
 "h": "<h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Model</th><th>Scale the features?</th></tr><tr><td>everything trained with gradient descent</td><td>yes</td></tr><tr><td>neural networks, images too</td><td>yes: the pixels go from 0–255 to small numbers</td></tr><tr><td>models that compare distances, like k-nearest neighbours</td><td>yes, or the biggest feature decides alone</td></tr><tr><td>decision trees and random forests</td><td>no, they look at one feature at a time</td></tr></table></div><p><strong>Which one of the two?</strong> Take standardization if you do not know. Take min-max when the limits are clear, like pixels from 0 to 255.</p><h3>The rule that people forget</h3><p>Calculate the mean and the std on the <strong>training data</strong> only, and save them. For a new car, use the <strong>same</strong> two numbers. Do not calculate new ones: with one car, the std is 0.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Put numbers of very different sizes on the same scale, and use the same rule for new data.</li><li><strong>Why it is important:</strong> With mileage in thousands and a small number next to it, gradient descent becomes very slow or fails.</li><li><strong>Where you use it:</strong> In your first project, before the training. A classic mistake is to scale the new data in another way.</li></ul>"
+}
+],
+"begin": "data = [10, 20, 40]\n\ndef scale(v):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint([round(scale(v), 2) for v in data])\nprint(round(scale(30), 2))\n",
 "solved": [
 {
 "h": "<p>Scale [10, 20, 40] with min-max. Then scale a new value, 30, in the same way.</p>"
@@ -3060,7 +3227,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "data = [10, 20, 40]\nlow, high = min(data), max(data)\n\ndef scale(v):\n    return (v - low) / (high - low)\n\nprint([round(scale(v), 2) for v in data])\nprint(round(scale(30), 2))"
+"c": "# the training data\ndata = [10, 20, 40]\n# the smallest and the biggest value of the training data\nlow, high = min(data), max(data)\n\n# scale one value\ndef scale(v):\n    # how far it is from low, compared with the full distance\n    return (v - low) / (high - low)\n\n# the smallest gives 0, the biggest gives 1\nprint([round(scale(v), 2) for v in data])\n# a new value uses the same low and high\nprint(round(scale(30), 2))"
 }
 ],
 "starter": "import numpy as np\nimport pandas as pd\n\ndef train_cars(km, price):\n    pass\n\n\ndf = pd.read_csv(\"cars.csv\")\nkm = df[\"km\"].to_numpy(dtype=float)\nprice = df[\"price\"].to_numpy(dtype=float)\nprint(train_cars(km, price))\n",
@@ -3128,6 +3295,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Why not only the MSE?</h3><p>An MSE of 50000: is it good? You cannot know without the unit and the size of the prices. R² has no unit, so an R² of 0.95 is always easy to read: the model explains 95% of the changes in the price.</p><h3>Be careful</h3><ul><li>A high R² on the training data does not prove that the model is good on <strong>new</strong> data. You will learn how to test this in the next project.</li><li>R² is not a percentage of right answers.</li><li>A low R² is not always your fault. Maybe the price depends on things that are not in the data, like the age or the brand.</li></ul>"
 }
 ],
+"begin": "real = [1, 2, 3]\nguess = [1, 2, 6]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>The real values are [1, 2, 3]. A model guesses [1, 2, 6]. Compute R² and explain it.</p>"
@@ -3140,7 +3308,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "real = [1, 2, 3]\nguess = [1, 2, 6]\n\naverage = sum(real) / len(real)\nmine = sum((r - g) ** 2 for r, g in zip(real, guess))\nlazy = sum((r - average) ** 2 for r in real)\nprint(1 - mine / lazy)"
+"c": "# the real values\nreal = [1, 2, 3]\n# the guesses\nguess = [1, 2, 6]\n\n# the average of the real values\naverage = sum(real) / len(real)\n# the squared errors of the model\nmine = sum((r - g) ** 2 for r, g in zip(real, guess))\n# the squared errors if we always guess the average\nlazy = sum((r - average) ** 2 for r in real)\n# 1 is perfect, 0 is like the average, below 0 is worse\nprint(1 - mine / lazy)"
 }
 ],
 "starter": "import numpy as np\nimport pandas as pd\n\ndef r2(real, guess):\n    pass\n\n\ndf = pd.read_csv(\"cars.csv\")\nscore = None\nprint(score)\n",
@@ -3204,6 +3372,7 @@ Object.assign(LESSONS, {
 "h": "<p>Create the venv, install <code>numpy</code> and <code>matplotlib</code>, and add a <code>.gitignore</code>.</p><h3>Questions to answer before any training</h3><ol><li>How many rows are there? Are some values missing or impossible, like a negative price?</li><li>What are the smallest and the biggest values?</li><li>On the chart, do the points look like a line? Does it go up or down?</li><li>Is there a point far from all the others?</li></ol><h3>What can go wrong</h3><p>Your evaluator will try to break your program: no file, an empty file, a text in place of a number. Decide what happens in each case, and show a clear message, never a long error.</p>"
 }
 ],
+"begin": "rows = [(\"60000\", \"7700\"), (\"abc\", \"5000\"), (\"20000\", \"-10\"), (\"90000\", \"6350\")]\ngood, bad = [], 0\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Check a small dataset and count the bad rows, without crashing.</p>"
@@ -3216,7 +3385,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "rows = [(\"60000\", \"7700\"), (\"abc\", \"5000\"), (\"20000\", \"-10\"), (\"90000\", \"6350\")]\n\ngood, bad = [], 0\nfor km, price in rows:\n    try:\n        km, price = float(km), float(price)\n    except ValueError:\n        bad += 1\n        continue\n    if km < 0 or price < 0:\n        bad += 1\n        continue\n    good.append((km, price))\n\nprint(good)\nprint(f\"{bad} rows ignored\")"
+"c": "# the rows, as text like in a file\nrows = [(\"60000\", \"7700\"), (\"abc\", \"5000\"), (\"20000\", \"-10\"), (\"90000\", \"6350\")]\n\n# the good rows, and a counter of the bad ones\ngood, bad = [], 0\n# take the rows one by one\nfor km, price in rows:\n    # try this, it can fail\n    try:\n        # text into numbers\n        km, price = float(km), float(price)\n    # the text is not a number\n    except ValueError:\n        # count a bad row\n        bad += 1\n        # go to the next row\n        continue\n    # is one of the numbers negative?\n    if km < 0 or price < 0:\n        # count a bad row\n        bad += 1\n        # go to the next row\n        continue\n    # this row is good, keep it\n    good.append((km, price))\n\n# the good rows\nprint(good)\n# how many were bad\nprint(f\"{bad} rows ignored\")"
+},
+{
+"h": "<p><strong>New syntax</strong></p><ul><li><code>good, bad = [], 0</code> creates two variables on one line: an empty list and the number 0.</li><li><code>continue</code> leaves this row and goes to the next one, like in C.</li><li><code>good.append((km, price))</code> has two pairs of parentheses. The inside pair makes a tuple, so the list gets <strong>one</strong> element with two values.</li></ul>"
 }
 ],
 "starter": "import csv\n\ndef load_data(path):\n    pass\n\n\nprint(load_data(\"cars.csv\"))\n",
@@ -3275,6 +3447,7 @@ Object.assign(LESSONS, {
 "h": "<h3>The plan of train.py</h3><ol><li>Load the data (<code>load_data</code>).</li><li>Scale the mileage.</li><li>Start with both thetas at 0 and do gradient descent.</li><li>Convert the thetas back to normal km.</li><li>Save them.</li></ol><h3>What the subject wants to see</h3><ul><li>Use the formula of the subject, with tmp0 and tmp1 updated <strong>at the same time</strong>.</li><li><code>np.polyfit</code> does everything alone, so it is not allowed. But you can use it <strong>once, for yourself</strong>, to check your result.</li></ul><h3>How to find a bug</h3><p>Print the cost every 100 epochs.</p><ul><li>It goes up: the sign or the learning rate is wrong.</li><li>It does not move: the rate is too small, or you never update the thetas.</li><li>It goes down but the line is far from the points: look at the conversion back to km.</li></ul>"
 }
 ],
+"begin": "import numpy as np\n\nx = np.array([0.0, 1.0, 2.0])\ny = np.array([1.0, 3.0, 4.0])\nt0, t1, h = 0.7, -0.4, 1e-6\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Check that a gradient formula is right, by comparing it with small steps.</p>"
@@ -3287,7 +3460,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nx = np.array([0.0, 1.0, 2.0])\ny = np.array([1.0, 3.0, 4.0])\ncost = lambda t0, t1: ((t0 + t1 * x - y) ** 2).mean() / 2\n\nt0, t1, h = 0.7, -0.4, 1e-6\ne = t0 + t1 * x - y\nprint(\"theta0:\", e.mean(), (cost(t0 + h, t1) - cost(t0, t1)) / h)\nprint(\"theta1:\", (e * x).mean(), (cost(t0, t1 + h) - cost(t0, t1)) / h)"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the inputs\nx = np.array([0.0, 1.0, 2.0])\n# the right answers\ny = np.array([1.0, 3.0, 4.0])\n# the cost for any pair of parameters\ncost = lambda t0, t1: ((t0 + t1 * x - y) ** 2).mean() / 2\n\n# a point to test, and a very small step\nt0, t1, h = 0.7, -0.4, 1e-6\n# the errors at this point\ne = t0 + t1 * x - y\n# the formula for theta0, then the same slope with a small step\nprint(\"theta0:\", e.mean(), (cost(t0 + h, t1) - cost(t0, t1)) / h)\n# the formula for theta1, then the same slope with a small step\nprint(\"theta1:\", (e * x).mean(), (cost(t0, t1 + h) - cost(t0, t1)) / h)"
+},
+{
+"h": "<p><strong>New syntax:</strong> <code>cost = lambda t0, t1: ...</code> is a small function on one line, without <code>def</code> and without <code>return</code>. It is like the arrow function of TypeScript: <code>(t0, t1) =&gt; ...</code>.</p>"
 }
 ],
 "starter": "import numpy as np\n\ndef train(kms, prices, rate=0.1, epochs=1000):\n    pass\n\n\nprint(train([20000, 60000, 90000, 150000], [9100, 7700, 6350, 4300]))\n",
@@ -3347,8 +3523,12 @@ Object.assign(LESSONS, {
 },
 {
 "c": "import math\nprint(math.isfinite(7680.5), math.isfinite(float(\"nan\")), math.isfinite(float(\"inf\")))"
+},
+{
+"h": "<p><code>nan</code> means \"not a number\", for example the result of an impossible calculation. <code>inf</code> means a number without limit. <code>math.isfinite(x)</code> is True only for a normal number.</p>"
 }
 ],
+"begin": "import json\n\ndef read_settings(path):\n    pass          # write your code here, in place of pass\n\n\n# try it\nwith open(\"bad.json\", \"w\") as f:\n    f.write(\"{oops\")            # a damaged file\nprint(read_settings(\"missing.json\"))\nprint(read_settings(\"bad.json\"))\n",
 "solved": [
 {
 "h": "<p>Read a settings file that may be damaged.</p>"
@@ -3361,7 +3541,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import json\n\ndef read_settings(path):\n    try:\n        with open(path) as f:\n            return json.load(f)\n    except FileNotFoundError:\n        return {\"level\": 1}\n    except json.JSONDecodeError:\n        print(f\"{path} is damaged. I use the default settings.\")\n        return {\"level\": 1}\n\nwith open(\"bad.json\", \"w\") as f:\n    f.write(\"{oops\")\nprint(read_settings(\"missing.json\"))\nprint(read_settings(\"bad.json\"))"
+"c": "# to read and write JSON\nimport json\n\n# path is the name of the file\ndef read_settings(path):\n    # try this, it can fail\n    try:\n        # open the file to read it\n        with open(path) as f:\n            # JSON text becomes a Python dict\n            return json.load(f)\n    # the file does not exist\n    except FileNotFoundError:\n        # use the default settings\n        return {\"level\": 1}\n    # the file exists, but it is not good JSON\n    except json.JSONDecodeError:\n        # tell the user\n        print(f\"{path} is damaged. I use the default settings.\")\n        # use the default settings too\n        return {\"level\": 1}\n\n# make a damaged file for the test\nwith open(\"bad.json\", \"w\") as f:\n    # this is not JSON\n    f.write(\"{oops\")\n# a file that does not exist\nprint(read_settings(\"missing.json\"))\n# the damaged file\nprint(read_settings(\"bad.json\"))"
 }
 ],
 "starter": "import json\nimport math\n\ndef save_thetas(path, theta0, theta1):\n    pass\n\n\ndef load_thetas(path):\n    pass\n\n\nsave_thetas(\"thetas.json\", 9900.0, -0.037)\nprint(load_thetas(\"thetas.json\"))\n",
@@ -3429,9 +3609,10 @@ Object.assign(LESSONS, {
 "c": "while True:\n    text = input(\"Mileage: \")\n    try:\n        km = float(text)\n        break\n    except ValueError:\n        print(\"Please type a number.\")\nprint(\"Thank you:\", km)"
 },
 {
-"h": "<p>Try it with two lines in the box: <code>abc</code>, then <code>60000</code>.</p><h3>Decide before you code</h3><ul><li>What if the mileage is negative?</li><li>What if the estimated price is negative, for a car with 500000 km?</li><li>What if the user presses Ctrl+C or Ctrl+D? In Python, these are <code>KeyboardInterrupt</code> and <code>EOFError</code>.</li><li><code>float(&quot;nan&quot;)</code> and <code>float(&quot;inf&quot;)</code> work without an error! Refuse them.</li></ul>"
+"h": "<p><strong>New syntax:</strong> <code>while True</code> repeats without end. Only <code>break</code> can leave it. If <code>float(text)</code> fails, Python jumps to <code>except</code>, so it never reaches <code>break</code>, and the question comes again. Try it with two lines in the box: <code>abc</code>, then <code>60000</code>.</p><h3>Decide before you code</h3><ul><li>What if the mileage is negative?</li><li>What if the estimated price is negative, for a car with 500000 km?</li><li>What if the user presses Ctrl+C or Ctrl+D? In Python, these are <code>KeyboardInterrupt</code> and <code>EOFError</code>.</li><li><code>float(&quot;nan&quot;)</code> and <code>float(&quot;inf&quot;)</code> work without an error! Refuse them.</li></ul>"
 }
 ],
+"begin": "def ask_age():\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(\"You are\", ask_age())\n",
 "solved": [
 {
 "h": "<p>Ask for an age between 0 and 120, and ask again while the answer is wrong.</p>"
@@ -3444,10 +3625,10 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def ask_age():\n    while True:\n        try:\n            age = int(input(\"Age: \"))\n        except ValueError:\n            print(\"Please type a whole number.\")\n            continue\n        if 0 <= age <= 120:\n            return age\n        print(\"The age must be between 0 and 120.\")\n\nprint(\"You are\", ask_age())"
+"c": "# a function that returns only a good age\ndef ask_age():\n    # repeat until we return\n    while True:\n        # try this, it can fail\n        try:\n            # ask, and change the text into a whole number\n            age = int(input(\"Age: \"))\n        # the text was not a number\n        except ValueError:\n            # explain what we want\n            print(\"Please type a whole number.\")\n            # ask again\n            continue\n        # is it a possible age?\n        if 0 <= age <= 120:\n            # yes: leave the loop and the function\n            return age\n        # no: explain, and the loop asks again\n        print(\"The age must be between 0 and 120.\")\n\n# use the function\nprint(\"You are\", ask_age())"
 },
 {
-"h": "<p>To run it, type for example <code>ten</code>, <code>200</code> and <code>25</code> in the box, one per line.</p>"
+"h": "<p><strong>New syntax:</strong> <code>0 &lt;= age &lt;= 120</code> checks two limits at once. In C you must write <code>0 &lt;= age &amp;&amp; age &lt;= 120</code>. And here <code>return</code> leaves the loop and the function together. To run it, type for example <code>ten</code>, <code>200</code> and <code>25</code> in the box, one per line.</p>"
 }
 ],
 "starter": "theta0 = 9900\ntheta1 = -0.037\n\n# write your program here\n# mileage = input(\"Mileage: \")\n",
@@ -3509,6 +3690,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.array([1.0, 2.0, 3.0, 4.0])\ny = np.array([2.5, 3.5, 6.5, 7.0])\nline = 0.7 + 1.65 * x\n\nplt.vlines(x, line, y, color=\"gray\", linestyle=\"dashed\")\nplt.scatter(x, y)\nplt.plot(x, line, color=\"red\")\nplt.show()"
 }
 ],
+"begin": "import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.array([3.0, 1.0, 4.0, 2.0])\ny = np.array([6.5, 2.5, 7.0, 3.5])\nt0, t1 = 0.7, 1.65          # the line is t0 + t1 * x\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Draw a line that covers the whole chart, even when the points are not in order.</p>"
@@ -3521,7 +3703,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.array([3.0, 1.0, 4.0, 2.0])\ny = np.array([6.5, 2.5, 7.0, 3.5])\n\nends = np.array([x.min(), x.max()])\nplt.scatter(x, y)\nplt.plot(ends, 0.7 + 1.65 * ends, color=\"red\")\nplt.show()"
+"c": "# NumPy, for the arrays\nimport numpy as np\n# to draw charts\nimport matplotlib.pyplot as plt\n\n# the inputs, not in order\nx = np.array([3.0, 1.0, 4.0, 2.0])\n# the values of the points\ny = np.array([6.5, 2.5, 7.0, 3.5])\n\n# only the two ends are needed for a line\nends = np.array([x.min(), x.max()])\n# draw the points\nplt.scatter(x, y)\n# calculate the line at the two ends, and draw it\nplt.plot(ends, 0.7 + 1.65 * ends, color=\"red\")\n# show the chart\nplt.show()"
 }
 ],
 "starter": "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\ndef draw(kms, prices, theta0, theta1):\n    pass\n\n\ndf = pd.read_csv(\"cars.csv\")\ndraw(df[\"km\"].to_numpy(), df[\"price\"].to_numpy(), 9956.6, -0.0393)\nplt.show()\n",
@@ -3532,7 +3714,7 @@ Object.assign(LESSONS, {
 }
 ],
 "hints": [
-"Build the two ends as in the solved exercise.",
+"Build the two ends as in the exercise above.",
 "<code>plt.xlabel</code>, <code>plt.ylabel</code> and <code>plt.title</code>."
 ],
 "quiz": [
@@ -3582,9 +3764,10 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\nerror = np.array([100.0, -100.0, 100.0, 900.0])\nprint(\"MAE \", np.abs(error).mean())\nprint(\"RMSE\", np.sqrt((error ** 2).mean()))"
 },
 {
-"h": "<p>The RMSE is much bigger here because of the error of 900. When the two numbers are far apart, look for a strange point in your data.</p><h3>Prepare your evaluation</h3><p>Can you answer these without looking at your code?</p><ol><li>Why do you scale the mileage, and how do you come back to km?</li><li>Why must theta0 and theta1 be updated at the same time?</li><li>What happens if the learning rate is 10 times bigger?</li><li>Why do we square the errors?</li><li>What does an R² of 0.7 mean?</li></ol><p>If one is difficult, open its lesson again. You can also explain it aloud to a friend: if they understand, you know it.</p>"
+"h": "<p>Read <code>np.sqrt((error ** 2).mean())</code> from the inside to the outside: square each error, take the mean, then the square root. <code>np.abs(error)</code> removes the minus sign of each value. The RMSE is much bigger here because of the error of 900. When the two numbers are far apart, look for a strange point in your data.</p><h3>Prepare your evaluation</h3><p>Can you answer these without looking at your code?</p><ol><li>Why do you scale the mileage, and how do you come back to km?</li><li>Why must theta0 and theta1 be updated at the same time?</li><li>What happens if the learning rate is 10 times bigger?</li><li>Why do we square the errors?</li><li>What does an R² of 0.7 mean?</li></ol><p>If one is difficult, open its lesson again. You can also explain it aloud to a friend: if they understand, you know it.</p>"
 }
 ],
+"begin": "import numpy as np\n\nerrors = {\"A\": [10, 10, 10, 10], \"B\": [0, 0, 0, 40]}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Compare two models with MAE and RMSE. Model A has the errors [10, 10, 10, 10]. Model B has [0, 0, 0, 40].</p>"
@@ -3597,7 +3780,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nfor name, e in [(\"A\", [10, 10, 10, 10]), (\"B\", [0, 0, 0, 40])]:\n    e = np.array(e, dtype=float)\n    print(name, \"MAE\", np.abs(e).mean(), \"RMSE\", np.sqrt((e ** 2).mean()))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# take each model with its errors\nfor name, e in [(\"A\", [10, 10, 10, 10]), (\"B\", [0, 0, 0, 40])]:\n    # a list becomes an array, for the maths\n    e = np.array(e, dtype=float)\n    # MAE: mean without the signs. RMSE: root of the mean of the squares\n    print(name, \"MAE\", np.abs(e).mean(), \"RMSE\", np.sqrt((e ** 2).mean()))"
 }
 ],
 "starter": "import numpy as np\n\ndef evaluate(kms, prices, theta0, theta1):\n    pass\n\n\nprint(evaluate([1, 2, 3], [1, 2, 6], 0, 1))\n",

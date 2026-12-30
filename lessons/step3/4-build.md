@@ -30,6 +30,14 @@ With a seed, the split is always the same. Then you can compare two networks hon
 The mean and the std come from the training part only, and you compute them in the training program. So write the original values in the two files.
 ### solved
 Why is it a problem if the split changes every time you start the program?
+```begin
+import numpy as np
+
+rng = np.random.default_rng(0)
+real_quality = 0.95
+
+# write your code here
+```
 ### plan
 1. **You change the network,** and the validation accuracy goes from 0.95 to 0.97.
 2. **Is the network better?** Or was the second validation part easier? You cannot know.
@@ -37,12 +45,18 @@ Why is it a problem if the split changes every time you start the program?
 4. **So** fix the seed for the comparison. At the end, try some other seeds to see how stable your result is.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# a generator with a fixed start
 rng = np.random.default_rng(0)
+# the network is really right in 95% of the cases
 real_quality = 0.95
+# 8 different validation parts of 60 examples
 scores = [(rng.random(60) < real_quality).mean() for _ in range(8)]
+# the network did not change
 print("same network, 8 different validation parts:")
+# but the score changes, only by luck
 print(np.round(scores, 3))
 ```
 ### practice
@@ -138,6 +152,19 @@ Because the user of your program chooses the sizes. A list and a loop are shorte
 Your subject says which libraries you can use. The rule in general: NumPy for the matrices is fine, but a library that contains neural networks is not.
 ### solved
 Write a tool that checks the gradients of **any** network, as long as you give it a loss function and a list of arrays.
+```begin
+import numpy as np
+
+w = np.array([1.0, -2.0, 3.0])
+
+def check_gradients(loss, arrays, gradients, h=1e-5):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print("right gradient:", check_gradients(lambda: (w ** 2).sum(), [w], [2 * w]))
+print("wrong gradient:", check_gradients(lambda: (w ** 2).sum(), [w], [3 * w]))
+```
 ### plan
 1. **Do not touch the inside of the network.** The tool receives `loss()`, a function without parameters, and the arrays.
 2. **For each value of each array:** move it a little up, then a little down, measure, and put it back.
@@ -145,24 +172,41 @@ Write a tool that checks the gradients of **any** network, as long as you give i
 4. **Test the tool** on something simple, where you know the slope.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# loss is a function, arrays are the weights, gradients are your results
 def check_gradients(loss, arrays, gradients, h=1e-5):
+    # the worst error so far
     worst = 0
+    # each array with its gradient
     for array, gradient in zip(arrays, gradients):
+        # each place in the array
         for i in np.ndindex(array.shape):
+            # remember the value
             keep = array[i]
+            # a little bigger
             array[i] = keep + h
+            # the loss there
             up = loss()
+            # a little smaller
             array[i] = keep - h
+            # the loss there
             down = loss()
+            # put the old value back
             array[i] = keep
+            # the real slope
             real = (up - down) / (2 * h)
+            # the difference, compared with the size of the numbers
             worst = max(worst, abs(real - gradient[i]) / max(1e-8, abs(real) + abs(gradient[i])))
+    # almost 0 is good
     return worst
 
+# three weights for the test
 w = np.array([1.0, -2.0, 3.0])
+# the derivative of w² is 2w
 print("right gradient:", check_gradients(lambda: (w ** 2).sum(), [w], [2 * w]))
+# 3w is wrong, and the tool sees it
 print("wrong gradient:", check_gradients(lambda: (w ** 2).sum(), [w], [3 * w]))
 ```
 ### practice
@@ -172,7 +216,7 @@ Write the class `Network`:
 - `forward(X)` returns the probabilities: ReLU in the hidden layers, softmax at the end. It must work with big scores.
 - `backward(y)` uses the values of the last `forward`. y contains the class numbers. It returns `(dW, db)`: two lists in the same order as `self.W` and `self.b`.
 
-Copy the tool of the solved exercise to test your class.
+Copy the tool of the exercise above to test your class.
 ```starter
 import numpy as np
 
@@ -296,6 +340,15 @@ print(cross_val_score(model, df.iloc[:, 2:], df["diagnosis"], cv=5).mean().round
 One straight boundary is not enough for this invented data, so your network has something to win. (scikit-learn is slow to load the first time. In your project, use it only to compare.)
 ### solved
 The training loss is `nan` after 3 epochs. Find the reason with a method, not by luck.
+```begin
+import numpy as np
+
+rng = np.random.default_rng(0)
+X = np.column_stack([rng.normal(14, 3, 100), rng.normal(0.1, 0.02, 100)])
+y = (X[:, 0] > 14).astype(float) * 10
+
+# write your code here
+```
 ### plan
 1. **Are the features standardized?** Print their mean and std.
 2. **Is there a `nan` in the data?** `np.isnan(X).any()`.
@@ -304,16 +357,25 @@ The training loss is `nan` after 3 epochs. Find the reason with a method, not by
 5. **Print the size of the gradients** at each epoch. You will see the explosion before the `nan`.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# a generator with a fixed start
 rng = np.random.default_rng(0)
+# two features: one is near 14, the other near 0.1
 X = np.column_stack([rng.normal(14, 3, 100), rng.normal(0.1, 0.02, 100)])
+# what we want to guess
 y = (X[:, 0] > 14).astype(float) * 10
 
+# the same training on raw data, then on standardized data
 for name, table in [("raw", X), ("standardized", (X - X.mean(0)) / X.std(0))]:
+    # the weights start at 0
     w = np.zeros(2)
+    # 200 steps
     for _ in range(200):
+        # one step of gradient descent
         w -= 0.05 * table.T @ (table @ w - y) / 100
+    # with raw data the numbers explode
     print(f"{name:13} weights: {w}")
 ```
 ### practice
@@ -423,23 +485,43 @@ A good bonus: draw the validation loss of several networks on the same chart. Sa
 Use the table of the lesson "Learning curves". Say in one sentence what you see, then what you change.
 ### solved
 The line of the loss jumps a lot, and you do not see the direction. Make a smooth version without hiding the truth.
+```begin
+import matplotlib.pyplot as plt
+import numpy as np
+
+rng = np.random.default_rng(0)
+loss = 0.6 * np.exp(-np.arange(80) / 20) + 0.1 + rng.normal(0, 0.04, 80)
+
+# write your code here
+```
 ### plan
 1. **A moving average:** each point becomes a mix of the old average and the new value. You know this formula from Momentum.
 2. **Draw both:** the real line very light, the smooth line on top.
 3. **Say it in the legend.** A smooth line alone can hide a problem.
 ### solution
 ```python
+# to draw charts
 import matplotlib.pyplot as plt
+# NumPy, for the arrays
 import numpy as np
 
+# a generator with a fixed start
 rng = np.random.default_rng(0)
+# a loss that goes down, with noise
 loss = 0.6 * np.exp(-np.arange(80) / 20) + 0.1 + rng.normal(0, 0.04, 80)
+# the first value stays the same
 smooth = [loss[0]]
+# take the next values
 for v in loss[1:]:
+    # 85% of the old smooth value, 15% of the new one
     smooth.append(0.85 * smooth[-1] + 0.15 * v)
+# the real values stay visible, but light
 plt.plot(loss, color="tab:blue", alpha=0.3, label="real values")
+# the smooth line, dark
 plt.plot(smooth, color="tab:blue", label="smooth (0.85)")
+# names and legend
 plt.xlabel("Epoch"); plt.ylabel("Loss"); plt.legend()
+# show the chart
 plt.show()
 ```
 ### practice
@@ -550,6 +632,16 @@ Protect the log: keep p between 1e-15 and 1 − 1e-15.
 For a cancer, a false negative (the tumor is malignant and the network says benign) is much worse than a false positive. Print the confusion matrix too, and be ready to talk about it at the evaluation.
 ### solved
 Your prediction program gives an accuracy of 0.62 on the training file, but the training said 0.97. Where is the bug?
+```begin
+import numpy as np
+
+rng = np.random.default_rng(0)
+X = rng.normal(14, 3, (200, 1))
+y = (X[:, 0] > 14).astype(int)
+w, b = 5.0, 0.0          # learned on standardized data
+
+# write your code here
+```
 ### plan
 1. **The same data should give the same score.** So the bug is between the save and the prediction, not in the learning.
 2. **Compare one example:** print its probabilities at the end of the training, and in the new program.
@@ -557,15 +649,23 @@ Your prediction program gives an accuracy of 0.62 on the training file, but the 
 4. **The usual reasons:** the mean and the std are not saved, the columns are in another order, or an activation is missing.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# a generator with a fixed start
 rng = np.random.default_rng(0)
+# 200 students with one grade
 X = rng.normal(14, 3, (200, 1))
+# the right answers
 y = (X[:, 0] > 14).astype(int)
+# the model, and the mean and std of its training
 w, b, mean, std = 5.0, 0.0, X.mean(), X.std()
 
+# the probability of a yes
 probability = lambda x: 1 / (1 + np.exp(-(w * x[:, 0] + b)))
+# with the same preparation as in the training: right
 print("with the saved mean and std:", ((probability((X - mean) / std) > 0.5) == y).mean())
+# without it: the same model is wrong half of the time
 print("without them:               ", ((probability(X) > 0.5) == y).mean())
 ```
 ### practice
@@ -698,6 +798,16 @@ If step 3 fails, the bug is in your backward. You do not need to look anywhere e
 Count the lines and the seconds of the two versions. It is an interesting thing to show at the evaluation.
 ### solved
 Compare the gradients of one layer: your formula, and the one of PyTorch.
+```begin
+import numpy as np
+import torch
+from torch import nn
+
+rng = np.random.default_rng(0)
+X, y, W = rng.normal(size=(6, 3)), np.array([0, 1, 1, 0, 1, 0]), rng.normal(size=(3, 2))
+
+# write your code here
+```
 ### plan
 1. **Same weights:** copy W and b with the transpose.
 2. **Your gradient:** `X.T @ (P - Y) / n`.
@@ -705,21 +815,35 @@ Compare the gradients of one layer: your formula, and the one of PyTorch.
 4. **Turn it around too:** the gradient of the weight has the shape (neurons, inputs).
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
+# PyTorch, for the tensors and the networks
 import torch
+# the tools that we need
 from torch import nn
 
+# a generator with a fixed start
 rng = np.random.default_rng(0)
+# examples, answers and weights
 X, y, W = rng.normal(size=(6, 3)), np.array([0, 1, 1, 0, 1, 0]), rng.normal(size=(3, 2))
+# the scores
 Z = X @ W
+# softmax, row by row
 P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)
+# the gradient with your formula
 mine = X.T @ (P - np.eye(2)[y]) / 6
 
+# the same layer in PyTorch
 layer = nn.Linear(3, 2, bias=False)
+# no gradient is needed for a copy
 with torch.no_grad():
+    # copy our weights (PyTorch keeps them turned)
     layer.weight.copy_(torch.tensor(W.T))
+# the same loss
 loss = nn.CrossEntropyLoss()(layer(torch.tensor(X).float()), torch.tensor(y))
+# PyTorch calculates its gradient
 loss.backward()
+# almost 0: the two gradients are the same
 print("biggest difference:", np.abs(mine - layer.weight.grad.numpy().T).max())
 ```
 ### practice

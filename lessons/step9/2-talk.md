@@ -42,6 +42,12 @@ The numbers are invented. But look: good in each round, and still only one chanc
 
 ### solved
 You have an interview in 5 days: technical talk and live coding. You have 2 hours per day. What is your plan?
+```begin
+# Write your plan, one work for each day:
+days = ["", "", "", "", ""]
+for i, work in enumerate(days, 1):
+    print(f"day {i}: {work}")
+```
 ### plan
 1. **Day 1:** read the offer, their product, their blog. Guess 10 questions.
 2. **Day 2:** your two projects: say the story with a loud voice, and prepare the "why" of each decision.
@@ -50,8 +56,11 @@ You have an interview in 5 days: technical talk and live coding. You have 2 hour
 5. **Day 5:** one mock interview, then stop early. Sleep helps more than the last hour.
 ### solution
 ```python
+# one work for each day
 days = ["company and offer", "my two projects", "live coding with a clock", "weak topics", "mock interview, sleep"]
+# the first day is 1
 for i, work in enumerate(days, 1):
+    # print the plan
     print(f"day {i}: {work}")
 ```
 ### practice
@@ -142,6 +151,18 @@ Say it directly, and show how you think: "I never used it. I think it is a kind 
 "Tell me about embeddings." Ask back, or choose: "Do you mean how they are trained, or how I use them in a search? I start with the search."
 ### solved
 Answer in one minute: "What is overfitting?"
+```begin
+# Write your answer, then say it with a loud voice:
+answer = {
+    "what": "",
+    "why": "",
+    "how": "",
+    "limit": "",
+}
+text = " ".join(answer.values())
+print(text)
+print(round(len(text.split()) / 130 * 60), "seconds")
+```
 ### plan
 1. **What:** the model learns the training data by heart, and it is bad on new data.
 2. **Why it matters:** the numbers look great during the training, and the product fails.
@@ -149,14 +170,18 @@ Answer in one minute: "What is overfitting?"
 4. **What to do, and its limit:** more data, regularization, stop early. Too much of it, and the model learns nothing (underfitting).
 ### solution
 ```python
+# four short parts
 answer = {
     "what": "The model learns the training data by heart, so it is bad on new data.",
     "why": "The training numbers look great, but users only bring new data.",
     "how": "I see it when the validation loss goes up while the training loss still goes down.",
     "limit": "More data or regularization helps, but too much regularization makes the model too simple.",
 }
+# join them into one text
 text = " ".join(answer.values())
+# read it with a loud voice
 print(text)
+# people say about 130 words in one minute
 print(round(len(text.split()) / 130 * 60), "seconds")
 ```
 ### practice
@@ -249,6 +274,18 @@ The project of the subject was the same for everybody. So do not tell the subjec
 Say "I" for your part, and "we" for the team. If an AI wrote much of the code, say it simply, and show that you understand and checked it. An exact answer to the next question is the proof.
 ### solved
 A student says: "I did a RAG. I used Python and pgvector and Docker. It was difficult but in the end it worked very well." Repair this story.
+```begin
+# Write the better story:
+story = {
+    "Problem": "",
+    "I did": "",
+    "Difficult": "",
+    "Result": "",
+    "Next time": "",
+}
+for part, text in story.items():
+    print(part, ":", text)
+```
 ### plan
 1. **Problem:** absent. Who needs it?
 2. **Tools:** they are at the beginning, but nobody asked. They come later.
@@ -256,6 +293,7 @@ A student says: "I did a RAG. I used Python and pgvector and Docker. It was diff
 4. **"Very well":** a number, and how it was measured.
 ### solution
 ```python
+# five parts, and the difficult one is the most interesting
 story = [
     ("Problem", "Our club has 300 pages of notes, and nobody finds anything."),
     ("I did", "I built a search with answers and sources."),
@@ -263,7 +301,9 @@ story = [
     ("Result", "44 of 50 test questions are right. Before the change it was 31."),
     ("Next time", "I would talk with three users before I start."),
 ]
+# take each part
 for part, text in story:
+    # print the story
     print(f"{part + ':':11}{text}")
 ```
 ### practice
@@ -362,6 +402,17 @@ Look at typical salaries in your city before. If they ask early: "What range do 
 Prepare four, and ask two. How do you know that a new version is better? Who will help me in the first month? What does a good first half year look like?
 ### solved
 They ask: "Tell me about a time when you disagreed with somebody." You have only the story "In a group project, I wanted React and the other person wanted plain HTML." Make it good.
+```begin
+# Write the better story:
+answer = {
+    "Situation": "",
+    "Action": "",
+    "Result": "",
+    "Lesson": "",
+}
+for part, text in answer.items():
+    print(part, ":", text)
+```
 ### plan
 1. **Not:** "In the end I was right."
 2. **Situation:** two weeks, three pages, the other person did not know React.
@@ -370,13 +421,16 @@ They ask: "Tell me about a time when you disagreed with somebody." You have only
 5. **Lesson:** first the needs, then the tool.
 ### solution
 ```python
+# four parts, and the other person is not "stupid"
 answer = {
     "Situation": "Two of us, two weeks, three small pages. I wanted React, my partner wanted plain HTML.",
     "Action": "I asked why. They had never used React. We listed what the pages must do, and I saw that HTML was enough.",
     "Result": "We finished in 9 days.",
     "Lesson": "Since then I write down the needs before I talk about tools.",
 }
+# take each part
 for part, text in answer.items():
+    # print the answer
     print(f"{part + ':':11}{text}")
 ```
 ### practice

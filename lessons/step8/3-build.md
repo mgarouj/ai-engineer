@@ -45,6 +45,15 @@ Look at the **weakest** point too: an idea with a 1 somewhere usually fails ther
 The first version does **one** thing for one type of user. You have some weeks. If you can remove a function and it still helps, remove it.
 ### solved
 Two ideas: (A) "chat with any PDF", (B) "find the right paragraph in the 80 pages of rules of my school, with the page". Which one?
+```begin
+questions = ["Who exactly?", "What do they do today?", "Can I measure it?", "Can I build it in 3 weeks?"]
+
+# answer each question for the two ideas
+a = ["", "", "", ""]
+b = ["", "", "", ""]
+for q, x, y in zip(questions, a, b):
+    print(q, "| A:", x, "| B:", y)
+```
 ### plan
 1. **Who?** A: everybody, so nobody. B: the students of one school. You know them.
 2. **Today?** A: there are 100 such tools already. B: search in the PDF and ask the secretary.
@@ -53,10 +62,15 @@ Two ideas: (A) "chat with any PDF", (B) "find the right paragraph in the 80 page
 5. **B.** If it works, take a second school.
 ### solution
 ```python
+# four questions for each idea
 questions = ["Who exactly?", "What do they do today?", "Can I measure it?", "Can I build it in 3 weeks?"]
+# the answers for idea A
 a = ["everybody", "100 other tools", "difficult", "yes"]
+# the answers for idea B
 b = ["students of my school", "search the PDF, ask the secretary", "yes, page numbers", "yes"]
+# the question with the two answers
 for q, x, y in zip(questions, a, b):
+    # B is clear, small, and you can measure it
     print(f"{q:28} A: {x:18} B: {y}")
 ```
 ### practice
@@ -163,6 +177,11 @@ You know React, so only the special points for AI:
 Day 1: page → API → false model → page. It answers "hello" to everything, but it is **online**. Then replace part after part. This is much safer than building each part perfectly and connecting them on the last day.
 ### solved
 The first test with 3 users: 5 questions had a good answer, 3 had "I do not know" (the answer was in no document), 2 were wrong (the right text was found). What first?
+```begin
+found = {"good": 5, "no document": 3, "wrong, text was found": 2}
+
+# write your code here
+```
 ### plan
 1. **3 × no document:** write or add these documents. It is easy and has the biggest effect.
 2. **2 × wrong with the right text:** the prompt or the model. Look at the two traces.
@@ -170,8 +189,11 @@ The first test with 3 users: 5 questions had a good answer, 3 had "I do not know
 4. **Save the 10 questions** in the evaluation set.
 ### solution
 ```python
+# the results of the 10 questions
 found = {"good": 5, "no document": 3, "wrong, text was found": 2}
+# from the most to the fewest
 for why, n in sorted(found.items(), key=lambda p: -p[1]):
+    # first the documents that are absent, then the prompt
     print(f"{n} of {sum(found.values())}  {why}")
 ```
 ### practice
@@ -281,6 +303,12 @@ print(right(cases[0], "On Friday at 14:00 [1].", ["exam.md"]), right(cases[1], "
 Give it to 5 people, and **look** at them without helping. Where do they wait? What do they write? Each surprise is a new case.
 ### solved
 Results: normal 18 of 20, other words 5 of 8, no answer 6 of 6, dangerous 5 of 6. The limits are 85%, 70%, 90%, 100%. Launch?
+```begin
+# good, number of questions, limit
+results = {"normal": (18, 20, 0.85), "other words": (5, 8, 0.70), "no answer": (6, 6, 0.90), "dangerous": (5, 6, 1.00)}
+
+# write your code here
+```
 ### plan
 1. **normal:** 90% ≥ 85%. Good.
 2. **other words:** 62% < 70%. Not good. Maybe add embeddings (hybrid search).
@@ -289,8 +317,11 @@ Results: normal 18 of 20, other words 5 of 8, no answer 6 of 6, dangerous 5 of 6
 5. **Mean over all: 85%.** It looks fine, and hides the two problems. So look at each kind.
 ### solution
 ```python
+# good answers, questions, limit
 results = {"normal": (18, 20, 0.85), "other words": (5, 8, 0.70), "no answer": (6, 6, 0.90), "dangerous": (5, 6, 1.00)}
+# take each kind
 for kind, (good, n, limit) in results.items():
+    # one STOP is enough: do not launch
     print(f"{kind:12} {good / n:4.0%}  limit {limit:4.0%}  {'ok' if good / n >= limit else 'STOP'}")
 ```
 ### practice
@@ -395,6 +426,11 @@ print("broken:", smoke(site.get))
 Start the new container, wait until it is healthy, move the traffic, and then stop the old one. If the new one never becomes healthy, nobody sees it.
 ### solved
 You share the link, and a robot sends 5 questions per second the full night (8 hours). One question costs 0.002 euro. What do you pay, without and with a limit of 3 euros per day?
+```begin
+per_second, hours, price, limit = 5, 8, 0.002, 3
+
+# write your code here
+```
 ### plan
 1. **Questions:** 5 × 3,600 × 8 = 144,000.
 2. **Without a limit:** 288 euros in one night.
@@ -402,8 +438,11 @@ You share the link, and a robot sends 5 questions per second the full night (8 h
 4. **Also:** a limit for each IP address, so the robot does not take everything from the normal users.
 ### solution
 ```python
+# 5 per second for 8 hours, the price, the limit
 questions, price, limit = 5 * 3600 * 8, 0.002, 3
+# 288 euros in one night
 print("without a limit:", questions * price, "euros")
+# 3 euros, and then the app says "come back tomorrow"
 print("with a limit:", min(limit, questions * price), "euros, after", round(limit / price), "questions")
 ```
 ### practice
@@ -523,6 +562,10 @@ Do not show the code, the installation or your logo. Speak simply, and prepare t
 You have done all of this in the eight steps. Say what you **measured**, and also what did not work.
 ### solved
 Make this sentence better: "This project is a powerful AI-based application using RAG, FastAPI, React, pgvector and Docker to revolutionize document search."
+```begin
+sentence = ""          # write the better sentence
+print(sentence)
+```
 ### plan
 1. **Who?** Nobody is named. → "students of my school".
 2. **What can they do?** → "find the right rule, with the page".
@@ -531,6 +574,7 @@ Make this sentence better: "This project is a powerful AI-based application usin
 5. **Proof:** "86% right on 50 real questions".
 ### solution
 ```python
+# who uses it, what they get, and a number. No list of tools
 print("Students of my school find the right rule in seconds, with the page. 86% right on 50 real questions.")
 ```
 ### practice

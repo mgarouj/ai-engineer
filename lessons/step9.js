@@ -17,6 +17,7 @@ Object.assign(LESSONS, {
 "h": "<h3>What you bring from web development</h3><p>Many AI products are 20% model and 80% normal software: API, login, database, page, tests. If you know web tools, this is not \"something else\". Say it: \"I can bring an AI function from the notebook to the user.\"</p>"
 }
 ],
+"begin": "offer = \"Junior AI engineer. You build our document assistant. Required: Python, LLM APIs, Git.\"\n\n# Do you apply? Which topics do you prepare?\napply = \"\"\nprepare = []\nprint(apply, prepare)\n",
 "solved": [
 {
 "h": "<p>An offer says: \"Junior AI engineer. You build our document assistant. Required: Python, experience with LLM APIs, Git. A plus: Kubernetes, fine-tuning, German.\" You know Python, Git, and you built the projects of this course. Do you apply? What will they ask?</p>"
@@ -29,7 +30,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "offer = \"Junior AI engineer. You build our document assistant. Required: Python, LLM APIs, Git.\"\ntopics = {\"document\": [\"RAG\", \"citing sources\", \"privacy\"], \"chatbot\": [\"guardrails\", \"memory\"], \"agent\": [\"tools\", \"stop conditions\"]}\nfor word, prepare in topics.items():\n    if word in offer.lower():\n        print(\"prepare:\", \", \".join(prepare))"
+"c": "# the text of the offer\noffer = \"Junior AI engineer. You build our document assistant. Required: Python, LLM APIs, Git.\"\n# a word of the offer → the topics to prepare\ntopics = {\"document\": [\"RAG\", \"citing sources\", \"privacy\"], \"chatbot\": [\"guardrails\", \"memory\"], \"agent\": [\"tools\", \"stop conditions\"]}\n# take each word\nfor word, prepare in topics.items():\n    # is it in the offer?\n    if word in offer.lower():\n        # then prepare these topics\n        print(\"prepare:\", \", \".join(prepare))"
 }
 ],
 "starter": "def read_offer(text):\n    pass\n\ndef match(offer, me):\n    pass\n\n\ntext = \"\"\"Junior AI engineer\nRequired:\n- Python\n- RAG\nNice to have:\n- Go\"\"\"\noffer = read_offer(text)\nprint(offer)\nprint(match(offer or {\"must\": [], \"nice\": []}, [\"python\"]))\n",
@@ -100,6 +101,7 @@ Object.assign(LESSONS, {
 "h": "<h3>The order on the page</h3><ol><li>Name, city, email, links (GitHub, demo)</li><li>Two sentences: what you do, and what you search</li><li>Two to four projects, the best first</li><li>Work and internships, also if they are not about AI</li><li>School, languages, tools (only those that you can explain)</li></ol><p>One page. Export it as PDF, and read the PDF again.</p><h3>Your GitHub</h3><p>Most people open one repository only. So pin the two best ones, and make sure that:</p><ul><li>the first screen of the README says what it does, with a picture or a link</li><li>it starts with the commands that you wrote (try them in an empty folder)</li><li>there is no key and no private file in the history</li><li>there is a part \"What does not work yet\"</li></ul><h3>AI and your CV</h3><p>A model can correct your English and make lines shorter. But if it writes the content, your CV looks like all the others, and it can invent a number. Each line must be true, and you must be able to talk about it for five minutes.</p>"
 }
 ],
+"begin": "line = \"\"          # write the better line\nprint(len(line.split()), \"words\")\nprint(line)\n",
 "solved": [
 {
 "h": "<p>Improve this line: \"Responsible for the implementation of a machine learning model for the detection of plant diseases.\"</p>"
@@ -112,7 +114,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "line = (\"Trained an image classifier that finds 8 plant diseases from a photo: 94% right on 800 new photos. \"\n        \"Balanced rare classes with augmentation. PyTorch, OpenCV.\")\nprint(len(line.split()), \"words\")\nprint(line)"
+"c": "# what it does, how good it is, how you did it\nline = (\"Trained an image classifier that finds 8 plant diseases from a photo: 94% right on 800 new photos. \"\n        \"Balanced rare classes with augmentation. PyTorch, OpenCV.\")\n# short enough for one or two lines\nprint(len(line.split()), \"words\")\n# look at the line\nprint(line)"
 }
 ],
 "starter": "VERBS = {\"built\", \"trained\", \"measured\", \"wrote\", \"reduced\", \"designed\", \"tested\", \"led\", \"created\"}\nEMPTY = [\"responsible\", \"passionate\", \"various\", \"cutting-edge\", \"etc\"]\n\ndef check_line(line):\n    pass\n\ndef sort_projects(projects, wanted):\n    pass\n\n\nprint(check_line(\"Responsible for various AI projects, etc.\"))\n",
@@ -183,6 +185,7 @@ Object.assign(LESSONS, {
 "h": "<p>The numbers are invented. Your own numbers show where to work:</p><ul><li>few first talks → change the CV, the message, or the kind of offers</li><li>many first talks, few technical rounds → practice speaking about yourself and your projects</li><li>the technical round stops you → practice the questions and live coding</li></ul><h3>A rhythm</h3><p>Better 5 good applications each week than 50 on one evening. Write each one in a table: company, date, link, the version of your CV, answer. After 10 days without an answer, write <strong>one</strong> friendly message.</p><h3>Be careful with strange offers</h3><p>A real company does not ask for money, for your bank data before a contract, or for a week of free work on its product.</p>"
 }
 ],
+"begin": "# sent, first talks, technical rounds\npeople = {\"Lina\": (30, 1, 0), \"Omar\": (30, 9, 0)}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Lina sent 30 applications and got 1 first talk. Omar sent 30 and got 9 first talks, but no technical round. What should each one change?</p>"
@@ -195,7 +198,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "for name, sent, talks, rounds in [(\"Lina\", 30, 1, 0), (\"Omar\", 30, 9, 0)]:\n    rate = talks / sent\n    print(name, f\"{rate:.0%}\", \"-> CV and offers\" if rate < 0.1 else \"-> the talk\" if rounds == 0 else \"-> technical\")"
+"c": "# name, sent, first talks, technical rounds\nfor name, sent, talks, rounds in [(\"Lina\", 30, 1, 0), (\"Omar\", 30, 9, 0)]:\n    # first talks divided by applications\n    rate = talks / sent\n    # few talks: change the CV. Many talks but no round: practise the first talk\n    print(name, f\"{rate:.0%}\", \"-> CV and offers\" if rate < 0.1 else \"-> the talk\" if rounds == 0 else \"-> technical\")"
 }
 ],
 "starter": "STATES = [\"sent\", \"talk\", \"technical\", \"offer\"]\n\ndef funnel(apps):\n    pass\n\ndef weakest(counts, small=5):\n    pass\n\ndef remind(apps, today, wait=10):\n    pass\n\n\napps = [{\"company\": \"Blue\", \"sent\": 1, \"state\": \"no\", \"reached\": \"talk\"}, {\"company\": \"Red\", \"sent\": 3, \"state\": \"sent\", \"reached\": \"sent\"}]\nprint(funnel(apps))\nprint(remind(apps, 20))\n",
@@ -260,6 +263,7 @@ Object.assign(LESSONS, {
 "h": "<p>The numbers are invented. But look: good in each round, and still only one chance of seven. So one \"no\" is normal, and several processes at the same time are better than one.</p><h3>The day itself</h3><ul><li>Try camera, sound and internet 15 minutes before.</li><li>Water, paper, and your CV on the table.</li><li>If you did not understand the question, ask. It is part of the job.</li><li>At the end, ask two real questions: \"How do you measure if the assistant is good?\" \"What went wrong in the last months?\"</li></ul>"
 }
 ],
+"begin": "# Write your plan, one work for each day:\ndays = [\"\", \"\", \"\", \"\", \"\"]\nfor i, work in enumerate(days, 1):\n    print(f\"day {i}: {work}\")\n",
 "solved": [
 {
 "h": "<p>You have an interview in 5 days: technical talk and live coding. You have 2 hours per day. What is your plan?</p>"
@@ -272,7 +276,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "days = [\"company and offer\", \"my two projects\", \"live coding with a clock\", \"weak topics\", \"mock interview, sleep\"]\nfor i, work in enumerate(days, 1):\n    print(f\"day {i}: {work}\")"
+"c": "# one work for each day\ndays = [\"company and offer\", \"my two projects\", \"live coding with a clock\", \"weak topics\", \"mock interview, sleep\"]\n# the first day is 1\nfor i, work in enumerate(days, 1):\n    # print the plan\n    print(f\"day {i}: {work}\")"
 }
 ],
 "starter": "def chances(rounds):\n    pass\n\ndef processes(p, goal):\n    pass\n\ndef best_round(rounds, plus=0.1):\n    pass\n\n\nrounds = [(\"talk\", 0.6), (\"technical\", 0.5), (\"team\", 0.8)]\nprint(chances(rounds))\nprint(processes(0.2, 0.9))\nprint(best_round(rounds))\n",
@@ -342,6 +346,7 @@ Object.assign(LESSONS, {
 "h": "<h3>If you do not know it</h3><p>Say it directly, and show how you think: \"I never used it. I think it is a kind of quantization, because the name contains 4-bit. I would first look at the memory and the quality on my evaluation set.\" This is much better than inventing. They want to know what you do on a day when you do not know something, and this will be most days.</p><h3>If the question is too open</h3><p>\"Tell me about embeddings.\" Ask back, or choose: \"Do you mean how they are trained, or how I use them in a search? I start with the search.\"</p>"
 }
 ],
+"begin": "# Write your answer, then say it with a loud voice:\nanswer = {\n    \"what\": \"\",\n    \"why\": \"\",\n    \"how\": \"\",\n    \"limit\": \"\",\n}\ntext = \" \".join(answer.values())\nprint(text)\nprint(round(len(text.split()) / 130 * 60), \"seconds\")\n",
 "solved": [
 {
 "h": "<p>Answer in one minute: \"What is overfitting?\"</p>"
@@ -354,7 +359,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "answer = {\n    \"what\": \"The model learns the training data by heart, so it is bad on new data.\",\n    \"why\": \"The training numbers look great, but users only bring new data.\",\n    \"how\": \"I see it when the validation loss goes up while the training loss still goes down.\",\n    \"limit\": \"More data or regularization helps, but too much regularization makes the model too simple.\",\n}\ntext = \" \".join(answer.values())\nprint(text)\nprint(round(len(text.split()) / 130 * 60), \"seconds\")"
+"c": "# four short parts\nanswer = {\n    \"what\": \"The model learns the training data by heart, so it is bad on new data.\",\n    \"why\": \"The training numbers look great, but users only bring new data.\",\n    \"how\": \"I see it when the validation loss goes up while the training loss still goes down.\",\n    \"limit\": \"More data or regularization helps, but too much regularization makes the model too simple.\",\n}\n# join them into one text\ntext = \" \".join(answer.values())\n# read it with a loud voice\nprint(text)\n# people say about 130 words in one minute\nprint(round(len(text.split()) / 130 * 60), \"seconds\")"
 }
 ],
 "starter": "import re\n\ndef seconds(text, speed=130):\n    pass\n\ndef check(answer, hard):\n    pass\n\n\nprint(seconds(\"one two three four five six seven\"))\nprint(check({\"what\": \"Embeddings are latent vectors.\", \"how\": \"Like points on a map.\"}, {\"latent\"}))\n",
@@ -419,6 +424,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Questions that always follow</h3><ul><li>Why this tool, and not another one?</li><li>What was the biggest error?</li><li>What happens with 100 times more users?</li><li>Which part did you do, and which part your team?</li><li>How do you know that it is good?</li></ul><p>For each tool in your project, prepare one sentence: \"I took A and not B, because …\". \"The tutorial used it\" is honest, but then say what you would check today.</p><h3>42 projects as stories</h3><p>The project of the subject was the same for everybody. So do not tell the subject. Tell <strong>your</strong> difficult moment: \"My gradient was right, but the loss jumped. The mileage was not normalized.\"</p><h3>Team, and AI help</h3><p>Say \"I\" for your part, and \"we\" for the team. If an AI wrote much of the code, say it simply, and show that you understand and checked it. An exact answer to the next question is the proof.</p>"
 }
 ],
+"begin": "# Write the better story:\nstory = {\n    \"Problem\": \"\",\n    \"I did\": \"\",\n    \"Difficult\": \"\",\n    \"Result\": \"\",\n    \"Next time\": \"\",\n}\nfor part, text in story.items():\n    print(part, \":\", text)\n",
 "solved": [
 {
 "h": "<p>A student says: \"I did a RAG. I used Python and pgvector and Docker. It was difficult but in the end it worked very well.\" Repair this story.</p>"
@@ -431,7 +437,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "story = [\n    (\"Problem\", \"Our club has 300 pages of notes, and nobody finds anything.\"),\n    (\"I did\", \"I built a search with answers and sources.\"),\n    (\"Difficult\", \"It answered old rules. The date was not in the parts, so I added it, and filtered by year.\"),\n    (\"Result\", \"44 of 50 test questions are right. Before the change it was 31.\"),\n    (\"Next time\", \"I would talk with three users before I start.\"),\n]\nfor part, text in story:\n    print(f\"{part + ':':11}{text}\")"
+"c": "# five parts, and the difficult one is the most interesting\nstory = [\n    (\"Problem\", \"Our club has 300 pages of notes, and nobody finds anything.\"),\n    (\"I did\", \"I built a search with answers and sources.\"),\n    (\"Difficult\", \"It answered old rules. The date was not in the parts, so I added it, and filtered by year.\"),\n    (\"Result\", \"44 of 50 test questions are right. Before the change it was 31.\"),\n    (\"Next time\", \"I would talk with three users before I start.\"),\n]\n# take each part\nfor part, text in story:\n    # print the story\n    print(f\"{part + ':':11}{text}\")"
 }
 ],
 "starter": "import re\nPARTS = [\"problem\", \"did\", \"difficult\", \"result\", \"next\"]\n\ndef timing(story, speed=130):\n    pass\n\ndef review(story, speed=130):\n    pass\n\n\nstory = {\"problem\": \"Nobody finds the rules.\", \"did\": \"We built a search.\", \"result\": \"It works well.\"}\nprint(timing(story))\nprint(review(story))\n",
@@ -502,6 +508,7 @@ Object.assign(LESSONS, {
 "h": "<p>The usual themes: mistake, conflict, deadline, learning something new, feedback, a decision without enough information, a thing that you are proud of.</p><h3>\"Why us?\" and \"Why AI?\"</h3><p>Say one thing that is true only for this company: a product that you tried, an article of their team. For \"Why AI?\", tell a moment: \"My first model predicted a price from 24 lines of code. I wanted to know what is behind the bigger ones.\"</p><h3>Money and contract</h3><p>Look at typical salaries in your city before. If they ask early: \"What range do you have for this role?\" is polite. You do not need to answer at once to an offer. Ask for it in writing, and for two or three days.</p><h3>Your questions to them</h3><p>Prepare four, and ask two. How do you know that a new version is better? Who will help me in the first month? What does a good first half year look like?</p>"
 }
 ],
+"begin": "# Write the better story:\nanswer = {\n    \"Situation\": \"\",\n    \"Action\": \"\",\n    \"Result\": \"\",\n    \"Lesson\": \"\",\n}\nfor part, text in answer.items():\n    print(part, \":\", text)\n",
 "solved": [
 {
 "h": "<p>They ask: \"Tell me about a time when you disagreed with somebody.\" You have only the story \"In a group project, I wanted React and the other person wanted plain HTML.\" Make it good.</p>"
@@ -514,7 +521,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "answer = {\n    \"Situation\": \"Two of us, two weeks, three small pages. I wanted React, my partner wanted plain HTML.\",\n    \"Action\": \"I asked why. They had never used React. We listed what the pages must do, and I saw that HTML was enough.\",\n    \"Result\": \"We finished in 9 days.\",\n    \"Lesson\": \"Since then I write down the needs before I talk about tools.\",\n}\nfor part, text in answer.items():\n    print(f\"{part + ':':11}{text}\")"
+"c": "# four parts, and the other person is not \"stupid\"\nanswer = {\n    \"Situation\": \"Two of us, two weeks, three small pages. I wanted React, my partner wanted plain HTML.\",\n    \"Action\": \"I asked why. They had never used React. We listed what the pages must do, and I saw that HTML was enough.\",\n    \"Result\": \"We finished in 9 days.\",\n    \"Lesson\": \"Since then I write down the needs before I talk about tools.\",\n}\n# take each part\nfor part, text in answer.items():\n    # print the answer\n    print(f\"{part + ':':11}{text}\")"
 }
 ],
 "starter": "from itertools import combinations\n\ndef best_story(stories, themes, used=()):\n    pass\n\ndef not_covered(stories, themes):\n    pass\n\ndef smallest_set(stories, themes):\n    pass\n\n\nS = {\"late parser\": {\"mistake\", \"deadline\", \"team\"}, \"PyTorch alone\": {\"learning\"}, \"angry student\": {\"conflict\", \"team\"}}\nprint(best_story(S, {\"team\"}))\nprint(not_covered(S, {\"mistake\", \"feedback\"}))\nprint(smallest_set(S, {\"team\", \"learning\"}))\n",
@@ -579,6 +586,7 @@ Object.assign(LESSONS, {
 "h": "<p>The slow way looks at all parts of the list. This one looks at each token one time: O(n).</p><h3>If you are stuck</h3><p>Say it: \"I see that I need to know the last position of each token, but I do not know yet how to move the start.\" Then the other person can help with a hint. Taking a hint well is a good sign. Ten minutes of silence are not.</p>"
 }
 ],
+"begin": "from collections import Counter\n\ndef most_frequent(text, k):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(most_frequent(\"b a b c a\", 2), most_frequent(\"\", 3), most_frequent(\"a\", 0))\n",
 "solved": [
 {
 "h": "<p>\"You have a text of tokens and a limit. Give the k most frequent words. If two are equal, the one that came first.\" Solve it with a loud voice.</p>"
@@ -591,7 +599,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "from collections import Counter\n\ndef most_frequent(text, k):\n    count = Counter(text.lower().split())\n    return sorted(count, key=lambda w: -count[w])[:k]\n\nprint(most_frequent(\"b a b c a\", 2), most_frequent(\"\", 3), most_frequent(\"a\", 0))"
+"c": "# the tools that we need\nfrom collections import Counter\n\n# k is how many words we want\ndef most_frequent(text, k):\n    # small letters, cut into words, and count\n    count = Counter(text.lower().split())\n    # from the most to the fewest. sorted keeps the order of equal words, so the first\n    # one stays first\n    return sorted(count, key=lambda w: -count[w])[:k]\n\n# a normal case, an empty text, and k = 0\nprint(most_frequent(\"b a b c a\", 2), most_frequent(\"\", 3), most_frequent(\"a\", 0))"
 }
 ],
 "starter": "from collections import OrderedDict\n\ndef top_k(scores, k):\n    pass\n\nclass LRU:\n    def __init__(self, size):\n        self.size = size\n\n    def get(self, key):\n        pass\n\n    def put(self, key, value):\n        pass\n\ndef shortest_part(tokens, wanted):\n    pass\n\n\nprint(top_k([(\"b\", 0.9), (\"a\", 0.9), (\"b\", 0.2), (\"c\", 0.5)], 2))\nprint(shortest_part(\"a x b a c b\".split(), {\"a\", \"b\", \"c\"}))\n",
@@ -656,6 +664,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Say the traps before they ask</h3><ul><li><code>exp(1000)</code> is infinite → subtract the maximum first.</li><li><code>log(0)</code> → calculate the log directly from the scores, and not from the softmax.</li><li>An empty group in k-means → keep the old center.</li><li><code>axis</code> forgotten → the sum goes over everything.</li></ul><h3>Test with a case that you know</h3><p>Softmax of equal numbers gives equal parts. Cross-entropy of a model that knows nothing about 4 classes is ln 4 = 1.386. Say this in the interview: it shows that you check your work.</p>"
 }
 ],
+"begin": "import numpy as np\n\ndef cross_entropy(z, y):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(round(cross_entropy(np.zeros((2, 4)), np.array([0, 3])), 3))\nprint(cross_entropy(np.array([[1000.0, 0.0]]), np.array([0])))\n",
 "solved": [
 {
 "h": "<p>\"Write the cross-entropy for a batch, from logits. It must work for logits like 1000.\"</p>"
@@ -668,7 +677,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\ndef cross_entropy(z, y):\n    m = z.max(axis=1, keepdims=True)\n    log_sum = m[:, 0] + np.log(np.exp(z - m).sum(axis=1))\n    return float(np.mean(log_sum - z[np.arange(len(z)), y]))\n\nprint(round(cross_entropy(np.zeros((2, 4)), np.array([0, 3])), 3))\nprint(cross_entropy(np.array([[1000.0, 0.0]]), np.array([0])))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# z: the logits, one row for each example. y: the right classes\ndef cross_entropy(z, y):\n    # the biggest logit of each row\n    m = z.max(axis=1, keepdims=True)\n    # the log of the sum, without e^1000\n    log_sum = m[:, 0] + np.log(np.exp(z - m).sum(axis=1))\n    # minus the logit of the right class, then the mean\n    return float(np.mean(log_sum - z[np.arange(len(z)), y]))\n\n# with equal logits it must be log(4) = 1.386\nprint(round(cross_entropy(np.zeros((2, 4)), np.array([0, 3])), 3))\n# with 1000 it gives 0, not nan\nprint(cross_entropy(np.array([[1000.0, 0.0]]), np.array([0])))"
 }
 ],
 "starter": "import numpy as np\n\ndef k_means(x, centers, steps):\n    pass\n\ndef top_p(logits, p):\n    pass\n\ndef nearest(query, vectors, k):\n    pass\n\n\nx = np.array([[0.0, 0.0], [0.0, 1.0], [9.0, 9.0], [9.0, 8.0]])\nprint(k_means(x, np.array([[0.0, 0.0], [5.0, 5.0]]), 3))\nprint(top_p(np.log(np.array([0.5, 0.3, 0.2])), 0.7))\n",
@@ -733,6 +742,7 @@ Object.assign(LESSONS, {
 "h": "<p>Questions at the same time = arriving per second × seconds of one answer. This formula helps in almost each design.</p><h3>Words that they want to hear, with a reason</h3><ul><li><strong>Permissions before the search:</strong> a user may only find documents that they can open.</li><li><strong>\"I do not know\"</strong> is an allowed answer, with a way to a person.</li><li><strong>Smaller model first,</strong> big model only for difficult questions.</li><li><strong>Streaming,</strong> because the first words count for the feeling.</li><li><strong>Log the version</strong> of the prompt, the model and the index with each answer.</li></ul><h3>Typical tasks to practice</h3><p>Assistant for customers. Search over all documents of a company. Agent that repairs simple bugs. Summaries of long calls. Recognizing bad content. For each one, make the whole road one time with a clock.</p>"
 }
 ],
+"begin": "calls, minutes, words_per_minute = 2_000, 8, 130\none_call = 30          # seconds for one call, all steps\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>\"Design a system that summarizes 2,000 recorded calls per day for a support team.\" First 10 minutes.</p>"
@@ -745,7 +755,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "calls, minutes, words_per_minute = 2_000, 8, 130\ntokens = calls * minutes * words_per_minute * 1.3\nprint(f\"{tokens / 1e6:.1f} million tokens per day\")\none_call = 30                                   # seconds for one call, all steps\nprint(f\"{calls * one_call / 3600 / 4:.1f} jobs at the same time, to finish in 4 hours\")"
+"c": "# calls per day, minutes of one call, words in one minute\ncalls, minutes, words_per_minute = 2_000, 8, 130\n# one word is about 1.3 tokens\ntokens = calls * minutes * words_per_minute * 1.3\n# the tokens per day\nprint(f\"{tokens / 1e6:.1f} million tokens per day\")\none_call = 30                                   # seconds for one call, all steps\n# all the seconds, in hours, divided by 4 hours\nprint(f\"{calls * one_call / 3600 / 4:.1f} jobs at the same time, to finish in 4 hours\")"
 }
 ],
 "starter": "import math\n\ndef cost_per_day(questions, tokens_in, tokens_out, price_in, price_out, cached=0.0):\n    pass\n\ndef at_once(questions, busy, seconds):\n    pass\n\ndef index_size(documents, words, chunk, overlap, dim):\n    pass\n\ndef route(easy, cheap, big, checked=0.0):\n    pass\n\n\nprint(cost_per_day(20_000, 3_000, 300, 0.5, 2.0))\nprint(at_once(20_000, 0.15, 6))\nprint(index_size(100_000, 1_000, 300, 50, 1024))\n",
@@ -816,6 +826,7 @@ Object.assign(LESSONS, {
 "h": "<p>Here you repair the search first. A better prompt cannot find an absent page.</p><h3>Cut an agent in the middle</h3><p>Read the trace of one failed run from the start, and find the <strong>first</strong> wrong step. All the errors after it are only results of it. Typical first errors: the tool was not described well, the result was too long, the check was absent.</p><h3>Other symptoms</h3><ul><li><strong>Slow:</strong> look at the times of each part before you change the model.</li><li><strong>Expensive:</strong> tokens per question. Often the history grows, or the system repeats a failed call.</li><li><strong>Good in the test, bad in the product:</strong> the test questions are not like the real ones.</li><li><strong>Sometimes good, sometimes bad:</strong> temperature, or two versions at the same time.</li></ul><h3>Say what you do for the user now</h3><p>Before the long search: back to the old version, or a message \"answers can be wrong today\". Interviewers like this sentence, because at work it is the first thing.</p>"
 }
 ],
+"begin": "right = {(\"old prompt\", \"old documents\"): 0.92, (\"new prompt\", \"old documents\"): 0.93,\n         (\"old prompt\", \"new documents\"): 0.80, (\"new prompt\", \"new documents\"): 0.81}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Since Monday, the share of bad answers went from 8% to 20%. On Monday: 300 new documents in the index, and a new version of the prompt. How do you find the reason in one hour?</p>"
@@ -828,7 +839,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "right = {(\"old prompt\", \"old documents\"): 0.92, (\"new prompt\", \"old documents\"): 0.93,\n         (\"old prompt\", \"new documents\"): 0.80, (\"new prompt\", \"new documents\"): 0.81}\nprompt = right[\"new prompt\", \"old documents\"] - right[\"old prompt\", \"old documents\"]\ndocuments = right[\"old prompt\", \"new documents\"] - right[\"old prompt\", \"old documents\"]\nprint(f\"effect of the prompt: {prompt:+.2f}   effect of the documents: {documents:+.2f}\")"
+"c": "# the four combinations, measured on the same questions\nright = {(\"old prompt\", \"old documents\"): 0.92, (\"new prompt\", \"old documents\"): 0.93,\n         (\"old prompt\", \"new documents\"): 0.80, (\"new prompt\", \"new documents\"): 0.81}\n# change only the prompt\nprompt = right[\"new prompt\", \"old documents\"] - right[\"old prompt\", \"old documents\"]\n# change only the documents\ndocuments = right[\"old prompt\", \"new documents\"] - right[\"old prompt\", \"old documents\"]\n# the documents are the problem\nprint(f\"effect of the prompt: {prompt:+.2f}   effect of the documents: {documents:+.2f}\")"
 }
 ],
 "starter": "def sort_cases(cases):\n    pass\n\ndef first_wrong(trace):\n    pass\n\ndef reason(results):\n    pass\n\n\nprint(sort_cases([{\"wanted\": \"a\", \"sources\": [\"b\"], \"right\": False}]))\nprint(first_wrong([{\"ok\": True}, {\"ok\": None}, {\"ok\": False}]))\n",
@@ -899,6 +910,7 @@ Object.assign(LESSONS, {
 "h": "<h3>A small evaluation is enough</h3><p>20 questions with the right document. Write them <strong>before</strong> you improve the system, and also 3 questions without an answer in the documents. With so few questions, one more right answer changes the result by 5%. Say this too.</p><h3>Protect yourself</h3><p>A task of 4 to 8 hours is normal. If it looks like real work for their product, or needs a week, ask: \"Is there a shorter version, or can we talk about a project that I already have?\"</p>"
 }
 ],
+"begin": "# Write your plan: (work, minutes)\nhour = [\n    (\"\", 0),\n]\nprint(sum(minutes for work, minutes in hour), \"minutes\")\n",
 "solved": [
 {
 "h": "<p>You have one hour left. The system works, recall@5 is 0.70, there is no README and no evaluation of the answers. What do you do?</p>"
@@ -911,7 +923,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "hour = [(\"README: start, number, 3 errors\", 30), (\"judge 20 answers by hand\", 20), (\"clone and start in an empty folder\", 10)]\nprint(sum(m for _, m in hour), \"minutes\")\nfor work, m in hour:\n    print(f\"{m:3} min  {work}\")"
+"c": "# what helps the reader the most comes first\nhour = [(\"README: start, number, 3 errors\", 30), (\"judge 20 answers by hand\", 20), (\"clone and start in an empty folder\", 10)]\n# it must be 60\nprint(sum(m for _, m in hour), \"minutes\")\n# take each work\nfor work, m in hour:\n    # print the plan\n    print(f\"{m:3} min  {work}\")"
 }
 ],
 "starter": "def evaluate(questions, search, answer, k=5):\n    pass\n\n\nquestions = [{\"text\": \"How long is the holiday?\", \"document\": \"d1\", \"words\": [\"25\"]}, {\"text\": \"Who is the king?\", \"document\": None, \"words\": []}]\nprint(evaluate(questions, lambda text: [\"d1\", \"d2\"], lambda text, ids: \"25 days\"))\n",
@@ -976,6 +988,7 @@ Object.assign(LESSONS, {
 "h": "<p>One column and normal letters. Some companies read the CV with a program first, and tables or pictures can confuse it. Copy the text out of your PDF: is the order still right?</p><h3>What not to write</h3><p>Your age, photo or family are not needed in many countries, and in some they are unusual. Look at what is normal where you apply. Never write a passport number or your full address.</p>"
 }
 ],
+"begin": "# words now. Write how many you keep in each part:\nnow = {\"intro\": 60, \"projects\": 380, \"work\": 150, \"school\": 90, \"tools\": 60}\nafter = {\"intro\": 0, \"projects\": 0, \"work\": 0, \"school\": 0, \"tools\": 0}\nprint(sum(now.values()), \"->\", sum(after.values()))\n",
 "solved": [
 {
 "h": "<p>Your CV has 740 words and 6 projects. It should have about 400 words. What do you cut?</p>"
@@ -988,7 +1001,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "parts = {\"intro\": (60, 30), \"projects\": (380, 200), \"work\": (150, 100), \"school\": (90, 40), \"tools\": (60, 30)}\nprint(\"before:\", sum(a for a, _ in parts.values()), \" after:\", sum(b for _, b in parts.values()))"
+"c": "# words before, words after\nparts = {\"intro\": (60, 30), \"projects\": (380, 200), \"work\": (150, 100), \"school\": (90, 40), \"tools\": (60, 30)}\n# the two totals\nprint(\"before:\", sum(a for a, _ in parts.values()), \" after:\", sum(b for _, b in parts.values()))"
 }
 ],
 "starter": "import re\n\ndef check_cv(text, wanted):\n    pass\n\n\ncv = \"\"\"Lina Haddad\nlina@example.com\nI am a motivated developer.\nBuilt a search over 1,200 pages.\"\"\"\nfor problem in check_cv(cv, [\"Python\", \"search\"]) or []:\n    print(problem)\n",
@@ -1053,6 +1066,7 @@ Object.assign(LESSONS, {
 "h": "<p>This page answers most of the \"why\" questions.</p><h3>A demo that cannot fail</h3><p>Internet and models fail on the wrong day. Prepare a video of 60 seconds, and three questions that you tested this morning. Also show <strong>one</strong> case that does not work, and explain it. This builds trust.</p>"
 }
 ],
+"begin": "answer = \"\"          # write what you say\nprint(answer)\n",
 "solved": [
 {
 "h": "<p>In the interview they ask: \"Why pgvector and not a special vector database?\" You took it because a tutorial used it. What do you say?</p>"
@@ -1065,7 +1079,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "answer = [\"At the beginning, because I already knew Postgres.\",\n          \"For 40,000 parts it needs 20 ms, and I can filter by user in the same query.\",\n          \"With many millions of vectors I would measure again.\"]\nprint(\" \".join(answer))"
+"c": "# the truth, then a number, then the limit of your choice\nanswer = [\"At the beginning, because I already knew Postgres.\",\n          \"For 40,000 parts it needs 20 ms, and I can filter by user in the same query.\",\n          \"With many millions of vectors I would measure again.\"]\n# say it as one answer\nprint(\" \".join(answer))"
 }
 ],
 "starter": "import re\n\ndef ready(project):\n    pass\n\n\nprint(ready({\"files\": {\"README.md\": \"My project\"}, \"decisions\": []}))\n",
@@ -1130,6 +1144,7 @@ Object.assign(LESSONS, {
 "h": "<h3>The answers are not a law</h3><p>Technology changes, and for many questions there are several good answers. Learn the <strong>points</strong>, and not the sentences. If you know a better reason, use yours.</p>"
 }
 ],
+"begin": "known = {\"RAG\": 0.80, \"agents\": 0.45, \"evaluation\": 0.50, \"deep learning\": 0.40}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Your points: RAG 80%, agents 45%, evaluation 50%, deep learning 40%. The offer is for a RAG and agent team. What do you practice first?</p>"
@@ -1142,7 +1157,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "known = {\"RAG\": 0.80, \"agents\": 0.45, \"evaluation\": 0.50, \"deep learning\": 0.40}\nweight = {\"RAG\": 3, \"agents\": 3, \"evaluation\": 3, \"deep learning\": 1}\nfor t in sorted(known, key=lambda t: -(1 - known[t]) * weight[t]):\n    print(f\"{t:14} {(1 - known[t]) * weight[t]:.2f}\")"
+"c": "# how good you are, from 0 to 1\nknown = {\"RAG\": 0.80, \"agents\": 0.45, \"evaluation\": 0.50, \"deep learning\": 0.40}\n# how important the topic is for this offer\nweight = {\"RAG\": 3, \"agents\": 3, \"evaluation\": 3, \"deep learning\": 1}\n# what is absent × how important it is, the biggest first\nfor t in sorted(known, key=lambda t: -(1 - known[t]) * weight[t]):\n    # start at the top of the list\n    print(f\"{t:14} {(1 - known[t]) * weight[t]:.2f}\")"
 }
 ],
 "starter": "def next_topics(known, weight, n=3):\n    pass\n\ndef schedule(topics, days):\n    pass\n\n\nprint(next_topics({\"RAG\": 0.8, \"agents\": 0.45}, {\"RAG\": 3, \"agents\": 3, \"Python\": 2}))\nprint(schedule([\"RAG\", \"agents\"], 8))\n",
@@ -1204,6 +1219,7 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>Today:      I am a student at 42, and I build assistants on top of language models.\nYesterday:  I came from web development. My last project searches 1,200 pages of rules, and I measured it.\nTomorrow:   I am looking for a team where I can put such systems in front of real users. That is why I am here.</pre></div></div>"
 }
 ],
+"begin": "marks = {\"clear\": [2, 2, 3], \"correct\": [3, 3, 4], \"honest\": [4, 4, 4], \"questions back\": [1, 1, 1]}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>The feedback of three mock interviews: clear 2, 2, 3; correct 3, 3, 4; honest 4, 4, 4; questions back 1, 1, 1. What do you train?</p>"
@@ -1216,7 +1232,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "marks = {\"clear\": [2, 2, 3], \"correct\": [3, 3, 4], \"honest\": [4, 4, 4], \"questions back\": [1, 1, 1]}\nfor name, m in marks.items():\n    print(f\"{name:15} mean {sum(m) / len(m):.1f}   change {m[-1] - m[0]:+d}\")"
+"c": "# the marks of the three interviews\nmarks = {\"clear\": [2, 2, 3], \"correct\": [3, 3, 4], \"honest\": [4, 4, 4], \"questions back\": [1, 1, 1]}\n# take each quality\nfor name, m in marks.items():\n    # the mean, and the change from the first to the last. \"Questions back\" is the\n    # lowest, and it does not move\n    print(f\"{name:15} mean {sum(m) / len(m):.1f}   change {m[-1] - m[0]:+d}\")"
 }
 ],
 "starter": "def summary(interviews):\n    pass\n\ndef train_next(interviews):\n    pass\n\ndef fair(speaking):\n    pass\n\n\nmarks = [{\"clear\": 2, \"correct\": 3}, {\"clear\": 3, \"correct\": 3}]\nprint(summary(marks))\nprint(train_next(marks))\nprint(fair([(\"other\", 20), (\"me\", 90), (\"me\", 30), (\"other\", 10), (\"me\", 50)]))\n",
@@ -1287,6 +1303,7 @@ Object.assign(LESSONS, {
 "h": "<p>Tools change every month. The base stays: data, evaluation, clear thinking. You have it now.</p>"
 }
 ],
+"begin": "# asked, weak\nlog = {\"evaluation\": (4, 3), \"generators\": (1, 1), \"about yourself\": (4, 0)}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>After 4 interviews your list shows: \"How do you evaluate?\" 4 times (weak 3 times), \"Python generators\" 1 time (weak), \"Tell me about yourself\" 4 times (good). What do you do this week?</p>"
@@ -1299,7 +1316,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "log = {\"evaluation\": (4, 3), \"generators\": (1, 1), \"about yourself\": (4, 0)}\nfor q, (asked, weak) in sorted(log.items(), key=lambda x: -x[1][1]):\n    print(f\"{q:16} asked {asked}, weak {weak}\")"
+"c": "# asked, weak\nlog = {\"evaluation\": (4, 3), \"generators\": (1, 1), \"about yourself\": (4, 0)}\n# the most weak answers first\nfor q, (asked, weak) in sorted(log.items(), key=lambda x: -x[1][1]):\n    # start with evaluation\n    print(f\"{q:16} asked {asked}, weak {weak}\")"
 }
 ],
 "starter": "def learn_next(interviews, n=3):\n    pass\n\ndef decide(offers, weights):\n    pass\n\n\nlog = [[(\"evaluation\", False), (\"yourself\", True)], [(\"evaluation\", False), (\"generators\", False)]]\nprint(learn_next(log))\nprint(decide({\"Blue\": {\"learning\": 5, \"money\": 2}, \"Red\": {\"learning\": 2, \"money\": 5}}, {\"learning\": 3, \"money\": 1}))\n",

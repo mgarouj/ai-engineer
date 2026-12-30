@@ -29,6 +29,7 @@ Object.assign(LESSONS, {
 "h": "<p>Start with the <strong>first value</strong>, never with 0. With 0, a list of positive numbers would always give 0.</p><h3>What these numbers tell you</h3><ul><li>Different counts in different columns: some values are missing.</li><li>A minimum of −5 for a grade: something is wrong in the file.</li><li>One column goes from 0 to 1 and another from 0 to 100000: you will need scaling.</li></ul>"
 }
 ],
+"begin": "values = [3, None, -2, 8, None]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Find the count, the min and the max of <code>[3, None, -2, 8, None]</code> in only one loop.</p>"
@@ -41,7 +42,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "values = [3, None, -2, 8, None]\n\ncount = 0\nlow = high = None\nfor v in values:\n    if v is None:\n        continue\n    count += 1\n    if low is None or v < low:\n        low = v\n    if high is None or v > high:\n        high = v\nprint(count, low, high)"
+"c": "# None means that the value is absent\nvalues = [3, None, -2, 8, None]\n\n# how many values we have\ncount = 0\n# we do not know the min and the max yet\nlow = high = None\n# look at each value\nfor v in values:\n    # is the value absent?\n    if v is None:\n        # go to the next one\n        continue\n    # count it\n    count += 1\n    # is it the first value, or a smaller one?\n    if low is None or v < low:\n        # the new min\n        low = v\n    # is it the first value, or a bigger one?\n    if high is None or v > high:\n        # the new max\n        high = v\n# print the three results\nprint(count, low, high)"
 }
 ],
 "starter": "def summary(texts):\n    pass\n\n\nprint(summary([\"45.8\", \"\", \"24.3\", \"77.2\"]))\n",
@@ -54,7 +55,7 @@ Object.assign(LESSONS, {
 "hints": [
 "Skip the empty texts first, with <code>if t == &quot;&quot;: continue</code>.",
 "Use <code>float(t)</code> before you compare.",
-"Start <code>low</code> and <code>high</code> with <code>None</code>, as in the solved exercise."
+"Start <code>low</code> and <code>high</code> with <code>None</code>, as in the exercise above."
 ],
 "quiz": [
 {
@@ -118,6 +119,7 @@ Object.assign(LESSONS, {
 "h": "<p>There are other ways to compute percentiles, with small differences. This one is the default of Pandas and NumPy, so you can compare your result with them.</p>"
 }
 ],
+"begin": "values = [7, 1, 3, 9, 5]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Find the 25%, 50% and 75% of [7, 1, 3, 9, 5].</p>"
@@ -130,7 +132,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "values = sorted([7, 1, 3, 9, 5])\nfor p in (25, 50, 75):\n    position = (len(values) - 1) * p / 100\n    print(p, \"position\", position, \"value\", values[int(position)])"
+"c": "# always sort first\nvalues = sorted([7, 1, 3, 9, 5])\n# the three quartiles\nfor p in (25, 50, 75):\n    # the place of the value: (n − 1) × p / 100\n    position = (len(values) - 1) * p / 100\n    # the places are whole numbers here, so take the value directly\n    print(p, \"position\", position, \"value\", values[int(position)])"
 }
 ],
 "starter": "def percentile(values, p):\n    pass\n\n\nprint(percentile([40, 10, 30, 20], 25))\n",
@@ -200,6 +202,7 @@ Object.assign(LESSONS, {
 "h": "<h3>What to do with an outlier</h3><ol><li><strong>Look at it.</strong> Is it possible in real life?</li><li><strong>An impossible value</strong> (a negative age): replace it with \"missing\", or remove the row.</li><li><strong>A possible value:</strong> keep it. Real life has extreme cases, and your model must know them.</li></ol><p>Never remove points only because the result looks better. That is cheating with yourself.</p>"
 }
 ],
+"begin": "import numpy as np\n\nages = np.array([20, 21, 22, 22, 23, 210], dtype=float)\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>The ages in a class are [20, 21, 22, 22, 23, 210]. Find the outlier and explain it.</p>"
@@ -212,7 +215,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nages = np.array([20, 21, 22, 22, 23, 210], dtype=float)\nq1, q3 = np.percentile(ages, [25, 75])\nlimit = q3 + 1.5 * (q3 - q1)\nages[ages > limit] = np.nan\nprint(limit, ages)\nprint(\"mean without it:\", np.nanmean(ages))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the ages\nages = np.array([20, 21, 22, 22, 23, 210], dtype=float)\n# 25% and 75% of the sorted values\nq1, q3 = np.percentile(ages, [25, 75])\n# the rule: far above the quartiles is an outlier\nlimit = q3 + 1.5 * (q3 - q1)\n# put \"no value\" in the place of the outlier\nages[ages > limit] = np.nan\n# print the limit and the new list\nprint(limit, ages)\n# nanmean is a mean that jumps over the empty values\nprint(\"mean without it:\", np.nanmean(ages))"
 }
 ],
 "starter": "import numpy as np\n\ndef split_outliers(values):\n    pass\n\n\nprint(split_outliers([48, 50, 51, 52, 53, 55, 56, 99]))\n",
@@ -285,6 +288,7 @@ Object.assign(LESSONS, {
 "h": "<p>The grade in Flying changes the probability a lot. This is exactly what a classifier does: <code>P(house | grades)</code>.</p><h3>The order matters</h3><p>P(A | B) is not P(B | A). Almost all professional basketball players are tall. But almost all tall people are not professional basketball players.</p>"
 }
 ],
+"begin": "total, football, maths, both = 20, 8, 9, 6\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>In a class of 20 students, 8 play football. 6 of these 8 also like maths. In total, 9 students like maths. Find P(football), P(maths | football) and P(football | maths).</p>"
@@ -297,7 +301,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "total, football, maths, both = 20, 8, 9, 6\nprint(\"P(football)        \", football / total)\nprint(\"P(maths | football)\", both / football)\nprint(\"P(football | maths)\", round(both / maths, 2))"
+"c": "# the four numbers of the text\ntotal, football, maths, both = 20, 8, 9, 6\n# the part of all the students\nprint(\"P(football)        \", football / total)\n# only the students who play football count here\nprint(\"P(maths | football)\", both / football)\n# only the students who like maths count here\nprint(\"P(football | maths)\", round(both / maths, 2))"
 }
 ],
 "starter": "def given(rows, a, b):\n    pass\n\n\npeople = [\n    {\"house\": \"G\", \"flying\": 80},\n    {\"house\": \"G\", \"flying\": 90},\n    {\"house\": \"R\", \"flying\": 85},\n    {\"house\": \"R\", \"flying\": 40},\n]\nprint(given(people, lambda r: r[\"house\"] == \"G\", lambda r: r[\"flying\"] > 70))\n",
@@ -367,6 +371,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Other shapes to recognize</h3><div class=\"scroll\"><table><tr><th>Shape</th><th>What you see</th><th>Example</th></tr><tr><td>Normal</td><td>one bell</td><td>heights</td></tr><tr><td>Uniform</td><td>flat</td><td>a die</td></tr><tr><td>Skewed</td><td>a long tail on one side</td><td>salaries</td></tr><tr><td>Two peaks</td><td>two bells</td><td>two groups mixed together</td></tr></table></div><p>Two peaks are very interesting for you: they often mean that the feature <strong>separates two groups</strong>.</p><h3>The z-score</h3><p>How strange is one value? Count how many std it is from the mean: <code>z = (x − mean) / std</code>. A z of 0 is normal, and a z of 3 is very rare.</p>"
 }
 ],
+"begin": "def z(value, mean, std):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(\"maths  \", z(15, 12, 2))\nprint(\"english\", z(17, 14, 4))\n",
 "solved": [
 {
 "h": "<p>Maths: mean 12, std 2, and you have 15. English: mean 14, std 4, and you have 17. In which subject are you better, compared with the class?</p>"
@@ -379,7 +384,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def z(value, mean, std):\n    return (value - mean) / std\n\nprint(\"maths  \", z(15, 12, 2))\nprint(\"english\", z(17, 14, 4))"
+"c": "# how many std a value is above the mean\ndef z(value, mean, std):\n    # the distance to the mean, divided by the std\n    return (value - mean) / std\n\n# your z in maths\nprint(\"maths  \", z(15, 12, 2))\n# your z in English: the bigger z is the better result\nprint(\"english\", z(17, 14, 4))"
 }
 ],
 "starter": "def z_scores(values):\n    pass\n\n\ndef inside(values, k):\n    pass\n\n\nprint(z_scores([2, 4, 4, 4, 5, 5, 7, 9]))\nprint(inside([2, 4, 4, 4, 5, 5, 7, 9], 1))\n",
@@ -461,6 +466,7 @@ Object.assign(LESSONS, {
 "h": "<p>Here y depends completely on x, and the correlation is still 0.</p>"
 }
 ],
+"begin": "import numpy as np\n\nrunes = np.array([13.0, 5.0, 11.0, 4.0])\nastronomy = 100 - 5 * runes\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Two features have a correlation of −1. Do you need both in your model?</p>"
@@ -473,7 +479,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nrunes = np.array([13.0, 5.0, 11.0, 4.0])\nastronomy = 100 - 5 * runes\nprint(\"correlation:\", np.corrcoef(runes, astronomy)[0, 1])\nprint(\"runes from astronomy:\", (100 - astronomy) / 5)"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the first feature\nrunes = np.array([13.0, 5.0, 11.0, 4.0])\n# the second one is calculated from the first\nastronomy = 100 - 5 * runes\n# the correlation is −1\nprint(\"correlation:\", np.corrcoef(runes, astronomy)[0, 1])\n# we can get one from the other, so one is enough\nprint(\"runes from astronomy:\", (100 - astronomy) / 5)"
 }
 ],
 "starter": "def correlation(xs, ys):\n    pass\n\n\nprint(correlation([1, 2, 3, 4], [2, 4, 5, 9]))\n",
@@ -543,6 +549,7 @@ Object.assign(LESSONS, {
 "h": "<ul><li>In <strong>Potions</strong>, the houses are in different places. This course helps you to guess the house.</li><li>In <strong>History</strong>, all the houses are on top of each other. We say that the distribution is <strong>homogeneous</strong>. This course cannot help you.</li></ul><p><code>alpha=0.5</code> makes the bars half transparent, so you can see all the houses.</p><h3>Choose the number of bins</h3><p>Too few bins hide the shape. Too many bins show only noise. Start with 15 or 20, and try others.</p>"
 }
 ],
+"begin": "values = [1, 2, 2, 5, 9, 10]\nbins = 3\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Count the values of [1, 2, 2, 5, 9, 10] in 3 bins of the same size, by hand.</p>"
@@ -555,7 +562,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "values = [1, 2, 2, 5, 9, 10]\nbins = 3\nlow, high = min(values), max(values)\nsize = (high - low) / bins\n\ncounts = [0] * bins\nfor v in values:\n    i = int((v - low) / size)\n    if i == bins:          # the maximum goes into the last bin\n        i -= 1\n    counts[i] += 1\nprint(counts)"
+"c": "# the values\nvalues = [1, 2, 2, 5, 9, 10]\n# the number of bins\nbins = 3\n# the two ends\nlow, high = min(values), max(values)\n# the size of one bin\nsize = (high - low) / bins\n\n# one counter for each bin, all at 0\ncounts = [0] * bins\n# take the values one by one\nfor v in values:\n    # in which bin does the value fall?\n    i = int((v - low) / size)\n    if i == bins:          # the maximum goes into the last bin\n        # one bin back\n        i -= 1\n    # count it\n    counts[i] += 1\n# print the counters\nprint(counts)"
 }
 ],
 "starter": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"students.csv\")\ncourses = [\"Potions\", \"Runes\", \"Flying\", \"History\"]\n\ndef spread(groups):\n    pass\n\n\nmost_similar = None\nprint(most_similar)\n",
@@ -626,6 +633,7 @@ Object.assign(LESSONS, {
 "h": "<p>With only two courses, the four houses are almost completely separated. Now you can already guess the house of a new student with your eyes. Your program will do the same with numbers.</p>"
 }
 ],
+"begin": "courses = [\"Potions\", \"Runes\", \"Flying\", \"History\", \"Astronomy\"]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You have 5 numeric courses. How many different pairs can you draw? Make the list.</p>"
@@ -638,7 +646,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "courses = [\"Potions\", \"Runes\", \"Flying\", \"History\", \"Astronomy\"]\npairs = []\nfor i in range(len(courses)):\n    for j in range(i + 1, len(courses)):\n        pairs.append((courses[i], courses[j]))\nprint(len(pairs))\nprint(pairs[:3])"
+"c": "# the five courses\ncourses = [\"Potions\", \"Runes\", \"Flying\", \"History\", \"Astronomy\"]\n# the pairs go here\npairs = []\n# the first course of the pair\nfor i in range(len(courses)):\n    # the second starts after the first, so no pair comes twice\n    for j in range(i + 1, len(courses)):\n        # keep the pair\n        pairs.append((courses[i], courses[j]))\n# how many pairs\nprint(len(pairs))\n# look at the first three\nprint(pairs[:3])"
 }
 ],
 "starter": "import pandas as pd\n\ndef most_similar(df, courses):\n    pass\n\n\ndf = pd.read_csv(\"students.csv\")\nprint(most_similar(df, [\"Potions\", \"Runes\", \"Flying\", \"History\", \"Astronomy\"]))\n",
@@ -650,7 +658,7 @@ Object.assign(LESSONS, {
 ],
 "hints": [
 "<code>df[a].corr(df[b])</code> gives the correlation and ignores the missing values.",
-"Use the two loops of the solved exercise, and remember the best pair so far."
+"Use the two loops of the exercise above, and remember the best pair so far."
 ],
 "quiz": [
 {
@@ -702,6 +710,7 @@ Object.assign(LESSONS, {
 "h": "<h3>What you should see here</h3><ul><li><strong>Potions with Runes:</strong> four clean groups. Excellent.</li><li><strong>Flying:</strong> one house is higher than the others.</li><li><strong>History:</strong> in its row and column, all the colors are mixed. It does not help.</li></ul><h3>With many columns</h3><p>Your project has more courses, so the image is large. Make it bigger with <code>figsize</code>, make the text smaller, and save it with <code>plt.savefig(&quot;pair_plot.png&quot;)</code>. The library <code>seaborn</code> can draw it in one line with <code>pairplot</code>. Even so, build it once yourself, because you will understand it better.</p>"
 }
 ],
+"begin": "n = 13\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>How many charts are in a pair plot with 13 courses? How many are really different?</p>"
@@ -714,7 +723,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "n = 13\nprint(\"cells\", n * n)\nprint(\"histograms\", n)\nprint(\"different pairs\", n * (n - 1) // 2)"
+"c": "# the number of courses\nn = 13\n# each course with each course\nprint(\"cells\", n * n)\n# on the diagonal, a course is with itself\nprint(\"histograms\", n)\n# A with B is the same as B with A, so divide by 2\nprint(\"different pairs\", n * (n - 1) // 2)"
 }
 ],
 "starter": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndef pair_plot(df, courses):\n    n = len(courses)\n    fig, axes = plt.subplots(n, n, figsize=(8, 8))\n    # fill the grid here\n\n\ndf = pd.read_csv(\"students.csv\")\npair_plot(df, [\"Potions\", \"Runes\", \"Flying\"])\nplt.show()\n",
@@ -791,6 +800,7 @@ Object.assign(LESSONS, {
 "h": "<p>Save this number with your model. The prediction program must use the same one.</p>"
 }
 ],
+"begin": "columns = 3\nmissing = 0.10\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A table has 3 columns. In each one, 10% of the values are missing at random places. About how many rows remain after <code>dropna()</code>?</p>"
@@ -803,7 +813,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "for columns in (1, 3, 13):\n    print(columns, \"columns:\", round(0.9 ** columns, 3), \"of the rows remain\")"
+"c": "# tables with 1, 3 and 13 columns\nfor columns in (1, 3, 13):\n    # a row stays only if no column is empty: 0.9 × 0.9 × ...\n    print(columns, \"columns:\", round(0.9 ** columns, 3), \"of the rows remain\")"
 }
 ],
 "starter": "import numpy as np\n\ndef learn_fill(X):\n    pass\n\n\ndef fill(X, values):\n    pass\n\n\nX = np.array([[1.0, 10.0], [np.nan, 20.0], [5.0, np.nan]])\nvalues = learn_fill(X)\nprint(values)\nprint(fill(X, values))\n",
@@ -870,6 +880,7 @@ Object.assign(LESSONS, {
 "c": "import pandas as pd\n\ndf = pd.read_csv(\"students.csv\")\ny = (df[\"House\"] == \"Gryffindor\").astype(int)\nprint(df[\"House\"].head(8).tolist())\nprint(y.head(8).tolist())"
 }
 ],
+"begin": "values = [\"cat\", \"dog\", \"cat\", \"bird\"]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Encode [\"cat\", \"dog\", \"cat\", \"bird\"] as one-hot, without Pandas.</p>"
@@ -882,7 +893,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "values = [\"cat\", \"dog\", \"cat\", \"bird\"]\ncategories = sorted(set(values))\ntable = [[1 if c == v else 0 for c in categories] for v in values]\nprint(categories)\nfor row in table:\n    print(row)"
+"c": "# the values\nvalues = [\"cat\", \"dog\", \"cat\", \"bird\"]\n# each category one time, in order\ncategories = sorted(set(values))\n# one row for each value: 1 in its column, 0 in the others\ntable = [[1 if c == v else 0 for c in categories] for v in values]\n# the names of the columns\nprint(categories)\n# take each row\nfor row in table:\n    # print it\n    print(row)"
 }
 ],
 "starter": "import numpy as np\n\ndef one_hot(values, categories):\n    pass\n\n\ndef decode(table, categories):\n    pass\n\n\nhouses = [\"Gryffindor\", \"Hufflepuff\", \"Ravenclaw\", \"Slytherin\"]\nprint(one_hot([\"Ravenclaw\", \"Gryffindor\"], houses))\nprint(decode(np.array([[0.1, 0.2, 0.9, 0.3]]), houses))\n",
@@ -946,6 +957,7 @@ Object.assign(LESSONS, {
 "h": "<p><code>axis=0</code> goes down the rows, so you get one result per column. Broadcasting does the subtraction for every student.</p><h3>Learn on the training data, use everywhere</h3><p>This is the most important rule. Compute the mean and the std on the <strong>training</strong> data. Save them. Use the <strong>same</strong> numbers for the test data.</p><p>Imagine that you must predict one single student. The mean of one student is the student, so you would get 0 for every course. It makes no sense to compute them again.</p><h3>What about a column that never changes?</h3><p>Its std is 0, and you divide by 0. This column brings no information. Replace the std by 1, or remove the column.</p>"
 }
 ],
+"begin": "mean, std = 50, 10\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>The training data has a mean of 50 and a std of 10. Standardize the test grades 50, 65 and 20.</p>"
@@ -958,7 +970,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "mean, std = 50, 10\nfor grade in (50, 65, 20):\n    print(grade, (grade - mean) / std)"
+"c": "# the numbers of the training data\nmean, std = 50, 10\n# the three test grades\nfor grade in (50, 65, 20):\n    # subtract the mean, divide by the std\n    print(grade, (grade - mean) / std)"
 }
 ],
 "starter": "import numpy as np\n\nclass Scaler:\n    def fit(self, X):\n        pass\n\n    def transform(self, X):\n        pass\n\n\ntrain = np.array([[1.0, 100.0], [3.0, 300.0]])\nscaler = Scaler()\nscaler.fit(train)\nprint(scaler.transform(train))\n",
@@ -1023,6 +1035,7 @@ Object.assign(LESSONS, {
 "h": "<p>History has a score near 0, so it does not help. Runes and Astronomy have the best scores, and they are almost equal, because they carry the same information. Potions comes next, and it brings something new.</p><h3>One column alone is not always enough</h3><p>Potions alone gives two groups, not four. Runes alone also gives two. <strong>Together</strong> they give four. So look at pairs too, with the pair plot.</p><h3>Be ready to explain</h3><p>At your evaluation, \"I tried and it works\" is a weak answer. A strong answer is: \"I removed this one because its histogram is the same for all houses, and this one because its correlation with that one is −1. Here are the charts.\"</p>"
 }
 ],
+"begin": "hours = [1, 2, 3, 4]\nminutes = [60, 120, 180, 240]\nshoe_size = [42, 38, 44, 39]\nstudent_id = [101, 102, 103, 104]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You must choose between these columns to guess if a student passes an exam: hours of study, minutes of study, shoe size, student id.</p>"
@@ -1035,7 +1048,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "hours = [1, 2, 3, 4]\nminutes = [h * 60 for h in hours]\nprint(minutes)\nprint(\"minutes / hours is always\", {m / h for m, h in zip(minutes, hours)})\nprint(\"keep:\", [\"hours of study\"])"
+"c": "# one feature\nhours = [1, 2, 3, 4]\n# the same information in minutes\nminutes = [h * 60 for h in hours]\n# look at it\nprint(minutes)\n# always 60, so the second column gives nothing new\nprint(\"minutes / hours is always\", {m / h for m, h in zip(minutes, hours)})\n# shoe size and student id do not help either\nprint(\"keep:\", [\"hours of study\"])"
 }
 ],
 "starter": "def choose(scores, similar, limit):\n    pass\n\n\nscores = {\"Potions\": 2.54, \"Runes\": 2.91, \"History\": 0.1, \"Astronomy\": 2.88, \"Flying\": 1.15}\nprint(choose(scores, [(\"Runes\", \"Astronomy\")], 0.5))\n",
@@ -1100,6 +1113,7 @@ Object.assign(LESSONS, {
 "h": "<p>Two problems. The line gives 3.3 for 20 hours, and this is not a probability. And one normal student, who studied 40 hours and passed, moved the line: the student with 6 hours, who passed, is now only at 0.5. We need another shape, and that is the next lesson.</p>"
 }
 ],
+"begin": "answers = {\n    \"age in a photo\": \"\",\n    \"language of a text\": \"\",\n    \"clients tomorrow\": \"\",\n}\nprint(answers)\n",
 "solved": [
 {
 "h": "<p>For each question, choose regression or classification: the age of a person in a photo, the language of a text, the number of clients tomorrow.</p>"
@@ -1112,7 +1126,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "answers = {\n    \"age in a photo\": \"regression\",\n    \"language of a text\": \"classification\",\n    \"clients tomorrow\": \"regression\",\n}\nfor question, kind in answers.items():\n    print(question, \"->\", kind)"
+"c": "# a number is regression, a category is classification\nanswers = {\n    \"age in a photo\": \"regression\",\n    \"language of a text\": \"classification\",\n    \"clients tomorrow\": \"regression\",\n}\n# take each question with its answer\nfor question, kind in answers.items():\n    # print it\n    print(question, \"->\", kind)"
 }
 ],
 "starter": "import pandas as pd\n\ndef guess_house(potions, runes):\n    pass\n\n\ndf = pd.read_csv(\"students.csv\").dropna()\nguesses = [guess_house(p, r) for p, r in zip(df[\"Potions\"], df[\"Runes\"])]\nprint(\"correct:\", (df[\"House\"] == guesses).mean())\n",
@@ -1189,6 +1203,12 @@ Object.assign(LESSONS, {
 "h": "<h3>A technical problem</h3><p><code>np.exp(1000)</code> is too big for the computer: it becomes <code>inf</code>, and NumPy shows a warning. The simplest solution is to keep z between −500 and 500 with <code>np.clip(z, -500, 500)</code>. The result does not change, because at 500 the sigmoid is already 1.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Situation</th><th>Use</th></tr><tr><td>the answer is yes or no</td><td>sigmoid on the output</td></tr><tr><td>several \"yes\" are possible, for example a photo with a cat <strong>and</strong> a dog</td><td>one sigmoid for each label</td></tr><tr><td>only one class from many</td><td>softmax (step 3)</td></tr><tr><td>the layers in the middle of a network</td><td>ReLU (step 3), because the sigmoid is almost flat for big numbers and the learning becomes slow</td></tr></table></div>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Turn any number into a probability between 0 and 1.</li><li><strong>Why it is important:</strong> People do not want \"1.5\" as an answer. They want to know how sure the model is.</li><li><strong>Where you use it:</strong> In logistic regression, in neurons, and in every yes or no question: spam, sick, fraud.</li></ul>"
+}
+],
+"begin": "import math\n\ndef sigmoid(z):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(round(sigmoid(1.5), 3), round(sigmoid(-1.5), 3))\n",
 "solved": [
 {
 "h": "<p>A model gives z = 1.5 for a student. What is the probability? What z would give the opposite probability?</p>"
@@ -1201,7 +1221,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import math\n\ndef sigmoid(z):\n    return 1 / (1 + math.exp(-z))\n\nprint(round(sigmoid(1.5), 3), round(sigmoid(-1.5), 3))"
+"c": "# the maths functions of Python\nimport math\n\n# a function that receives any number\ndef sigmoid(z):\n    # the formula: the result is always between 0 and 1\n    return 1 / (1 + math.exp(-z))\n\n# z and −z give two probabilities with a total of 1\nprint(round(sigmoid(1.5), 3), round(sigmoid(-1.5), 3))"
 }
 ],
 "starter": "import numpy as np\n\ndef sigmoid(z):\n    pass\n\n\ndef logit(p):\n    pass\n\n\nprint(sigmoid(np.array([-2.0, 0.0, 2.0])))\nprint(logit(0.5))\n",
@@ -1283,6 +1303,12 @@ Object.assign(LESSONS, {
 "h": "<h3>Two details</h3><ul><li>y must be 0 or 1. Never text, and never 1 to 4.</li><li>Standardize the features first, as always with gradient descent.</li></ul><h3>When do you use it?</h3><ul><li><strong>As the first model</strong> for each yes/no question: will the client leave? is this mail spam? is this payment a fraud? It is fast, and it shows you if the problem is easy.</li><li><strong>When you must explain the answer.</strong> You can show the parameters, and say which feature pushed to \"yes\".</li><li><strong>Not</strong> when the border between the two groups is a complicated curve. Its border is always straight. Then use trees or a neural network.</li></ul>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Do one training step of a model that answers yes or no.</li><li><strong>Why it is important:</strong> Many real problems are a choice, not a number. This small model is also one neuron of a neural network.</li><li><strong>Where you use it:</strong> In the project of the four houses, where you train one of these models for each house.</li></ul>"
+}
+],
+"begin": "import math\n\nx, y = 2, 1\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Do one step by hand. One student: x = 2, y = 1. Start with both thetas at 0 and a rate of 1.</p>"
@@ -1295,7 +1321,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import math\n\nt0 = t1 = 0\nx, y = 2, 1\nfor step in range(3):\n    p = 1 / (1 + math.exp(-(t0 + t1 * x)))\n    error = p - y\n    print(f\"step {step}: p = {p:.3f}\")\n    t0, t1 = t0 - error, t1 - error * x"
+"c": "# the maths functions of Python\nimport math\n\n# the two thetas start at 0\nt0 = t1 = 0\n# the student\nx, y = 2, 1\n# three steps, to see the progress\nfor step in range(3):\n    # the probability that the model gives now\n    p = 1 / (1 + math.exp(-(t0 + t1 * x)))\n    # how wrong it is\n    error = p - y\n    # print the probability\n    print(f\"step {step}: p = {p:.3f}\")\n    # move the thetas in the opposite direction, with a rate of 1\n    t0, t1 = t0 - error, t1 - error * x"
 }
 ],
 "starter": "import numpy as np\n\ndef predict_proba(X, theta):\n    pass\n\n\ndef train(X, y, rate=0.5, steps=1000):\n    pass\n\n\nX = np.array([[1, -2.0], [1, -1.0], [1, 1.0], [1, 2.0]])\ny = np.array([0, 0, 1, 1])\ntheta = train(X, y)\nprint(theta)\nif theta is not None:\n    print(predict_proba(X, theta))\n",
@@ -1382,6 +1408,7 @@ Object.assign(LESSONS, {
 "h": "<p>On one side of the line the answer is yes, and on the other side it is no.</p><h3>You can move the limit</h3><p>0.5 is only a habit. For a serious disease, you prefer to warn too often: use 0.2. To send an email to the spam folder, you want to be sure: use 0.9.</p><h3>When a straight line is not enough</h3><p>If one group is inside a circle of another group, no straight line can separate them. You then need new features, like x², or a neural network. That is your next project.</p>"
 }
 ],
+"begin": "import numpy as np\n\ntheta = np.array([-3, 1, 1])\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A model has theta = [−3, 1, 1]. Where is the boundary? Which answer does it give for (1, 1) and (3, 2)?</p>"
@@ -1394,7 +1421,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\ntheta = np.array([-3, 1, 1])\nfor x1, x2 in [(1, 1), (3, 2), (1, 2)]:\n    z = theta @ [1, x1, x2]\n    print((x1, x2), \"z =\", z, \"yes\" if z > 0 else \"no\" if z < 0 else \"exactly on the boundary\")"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the start value, then one weight for each feature\ntheta = np.array([-3, 1, 1])\n# the points to test\nfor x1, x2 in [(1, 1), (3, 2), (1, 2)]:\n    # the 1 is for the start value\n    z = theta @ [1, x1, x2]\n    # above 0 is yes, below 0 is no, and 0 is the boundary\n    print((x1, x2), \"z =\", z, \"yes\" if z > 0 else \"no\" if z < 0 else \"exactly on the boundary\")"
 }
 ],
 "starter": "import numpy as np\n\ndef boundary_x2(theta, x1):\n    pass\n\n\ndef decide(p, limit=0.5):\n    pass\n\n\nprint(boundary_x2([-3, 1, 1], 1))\nprint(decide(np.array([0.1, 0.5, 0.9])))\n",
@@ -1473,6 +1500,7 @@ Object.assign(LESSONS, {
 "c": "import numpy as np\n\np = np.array([0.0, 0.5, 1.0])\nprint(np.clip(p, 1e-15, 1 - 1e-15))"
 }
 ],
+"begin": "import math\n\nA = [0.6, 0.6]\nB = [0.99, 0.05]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Two models look at two students with y = [1, 1]. Model A gives [0.6, 0.6]. Model B gives [0.99, 0.05]. Which one has the smaller log loss?</p>"
@@ -1485,7 +1513,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import math\n\nfor name, probabilities in [(\"A\", [0.6, 0.6]), (\"B\", [0.99, 0.05])]:\n    costs = [-math.log(p) for p in probabilities]\n    print(name, [round(c, 2) for c in costs], \"average\", round(sum(costs) / 2, 2))"
+"c": "# the maths functions of Python\nimport math\n\n# take each model with its probabilities\nfor name, probabilities in [(\"A\", [0.6, 0.6]), (\"B\", [0.99, 0.05])]:\n    # the cost of each student: −log of the probability of the right answer\n    costs = [-math.log(p) for p in probabilities]\n    # one answer that is sure and wrong makes the average big\n    print(name, [round(c, 2) for c in costs], \"average\", round(sum(costs) / 2, 2))"
 }
 ],
 "starter": "import numpy as np\n\ndef log_loss(y, p):\n    pass\n\n\nlazy = None\nprint(log_loss(np.array([1, 0, 1]), np.array([0.9, 0.2, 0.6])))\nprint(lazy)\n",
@@ -1556,6 +1584,7 @@ Object.assign(LESSONS, {
 "h": "<p>In 3 epochs, batch has done only 3 steps. Stochastic arrives fast, but its line shakes and never becomes calm.</p><h3>What to use in dslr</h3><p>The dataset is small, so batch is fine. Check the bonus part of your subject: other versions of gradient descent can appear there.</p>"
 }
 ],
+"begin": "import math\n\nn, size, epochs = 1000, 64, 5\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You have 1000 students, groups of 64, and 5 epochs. How many steps? How big is the last group?</p>"
@@ -1568,7 +1597,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import math\n\nn, size, epochs = 1000, 64, 5\nsteps = math.ceil(n / size)\nprint(\"steps in one epoch:\", steps)\nprint(\"total:\", steps * epochs)\nprint(\"last group:\", n - (steps - 1) * size)"
+"c": "# the maths functions of Python\nimport math\n\n# the numbers of the text\nn, size, epochs = 1000, 64, 5\n# ceil rounds up, because the last group can be small\nsteps = math.ceil(n / size)\n# steps for one epoch\nprint(\"steps in one epoch:\", steps)\n# steps for all the epochs\nprint(\"total:\", steps * epochs)\n# what remains after the full groups\nprint(\"last group:\", n - (steps - 1) * size)"
 }
 ],
 "starter": "import numpy as np\n\ndef batches(n, size, rng):\n    pass\n\n\ndef train(X, y, size, rate, epochs, rng):\n    pass\n\n\nrng = np.random.default_rng(0)\nprint(batches(10, 4, rng))\n",
@@ -1639,6 +1668,7 @@ Object.assign(LESSONS, {
 "h": "<p>The second student has no probability above 0.5. We still choose the highest one, Hufflepuff.</p><h3>The four probabilities do not add up to 1</h3><p>Each model works alone and does not know the others. This is not a problem, because you only compare them. In the next project you will learn <strong>softmax</strong>, which gives probabilities that add up to 1.</p><h3>What to save</h3><p>For each house: its thetas. And for everybody: the names of the features, the mean, the std, and the values to fill the holes. Without these, the prediction program cannot do the same preparation.</p>"
 }
 ],
+"begin": "import numpy as np\n\nnames = [\"cat\", \"dog\", \"bird\"]\nthetas = np.array([[0, -2], [-1, 0], [0, 2]])\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Three models have these thetas (start, x). Cat: [0, −2]. Dog: [−1, 0]. Bird: [0, 2]. What is the answer for x = 1 and for x = −0.2?</p>"
@@ -1651,7 +1681,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nnames = [\"cat\", \"dog\", \"bird\"]\nthetas = np.array([[0, -2], [-1, 0], [0, 2]])\nfor x in (1, -0.2):\n    z = thetas @ np.array([1, x])\n    print(\"x =\", x, \"z =\", z, \"->\", names[z.argmax()])"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the three answers\nnames = [\"cat\", \"dog\", \"bird\"]\n# one row for each model: start, x\nthetas = np.array([[0, -2], [-1, 0], [0, 2]])\n# the two values to test\nfor x in (1, -0.2):\n    # the three scores together\n    z = thetas @ np.array([1, x])\n    # argmax gives the place of the biggest score\n    print(\"x =\", x, \"z =\", z, \"->\", names[z.argmax()])"
 }
 ],
 "starter": "import numpy as np\n\ndef train_one(X, y, rate=0.5, steps=1500):\n    theta = np.zeros(X.shape[1])\n    for _ in range(steps):\n        p = 1 / (1 + np.exp(-(X @ theta)))\n        theta -= rate * X.T @ (p - y) / len(y)\n    return theta\n\n\ndef train_all(X, labels):\n    pass\n\n\ndef predict_all(X, models):\n    pass\n\n\nX = np.array([[1, -1.0, -1.0], [1, -1.0, 1.0], [1, 1.0, -1.0], [1, 1.0, 1.0]])\nlabels = np.array([\"a\", \"b\", \"c\", \"d\"])\nmodels = train_all(X, labels)\nprint(models)\nif models:\n    print(predict_all(X, models))\n",
@@ -1726,6 +1756,12 @@ Object.assign(LESSONS, {
 "h": "<p>If the file is sorted by house and you do not shuffle, the test part could contain only one house.</p><h3>The seed</h3><p><code>default_rng(0)</code> always gives the same \"random\" order. The number 0 is the <strong>seed</strong>. With a fixed seed you can run your program again and get the same result. This is important to compare two versions.</p><h3>In dslr</h3><p>The subject gives you a file for the training, and another one for the final prediction, without the houses. You cannot measure your quality on that one. So cut the <strong>training</strong> file to test yourself.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Cut the data so that the test is honest, also when one group is small.</li><li><strong>Why it is important:</strong> A model that you test on its own training data always looks good. Then it fails with real users.</li><li><strong>Where you use it:</strong> In every project, before any training. In an interview, it is one of the most frequent questions.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\nrng = np.random.default_rng(0)\ny = np.array([1] * 10 + [0] * 90)          # 1 is a sick patient\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You have 100 patients and 10 of them are sick. You take 20 for the test at random. What can go wrong?</p>"
@@ -1738,7 +1774,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nrng = np.random.default_rng(0)\ny = np.array([1] * 10 + [0] * 90)\n\ntest = []\nfor label in (0, 1):\n    positions = rng.permutation(np.where(y == label)[0])\n    test.extend(positions[:len(positions) // 5])\nprint(\"in the test:\", len(test), \"| sick:\", y[test].sum())"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# a generator with a fixed start, so the result is always the same\nrng = np.random.default_rng(0)\n# 10 sick patients (1) and 90 healthy ones (0)\ny = np.array([1] * 10 + [0] * 90)\n\n# the positions of the test patients\ntest = []\n# do the same for each group\nfor label in (0, 1):\n    # mix the positions of this group\n    positions = rng.permutation(np.where(y == label)[0])\n    # take one fifth of them for the test\n    test.extend(positions[:len(positions) // 5])\n# 20 patients, and exactly 2 are sick\nprint(\"in the test:\", len(test), \"| sick:\", y[test].sum())"
 }
 ],
 "starter": "import numpy as np\n\ndef split(X, y, test_part=0.2, seed=0):\n    pass\n\n\nX = np.arange(20).reshape(10, 2)\ny = np.arange(10)\nprint(split(X, y))\n",
@@ -1808,6 +1844,12 @@ Object.assign(LESSONS, {
 "h": "<p>The first number is a lie. The test students helped to choose the features.</p><h3>A good reflex</h3><p>If your result is too beautiful, for example 100% on the first try, do not celebrate. Look for a leak.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Find the information that the model must not see.</li><li><strong>Why it is important:</strong> A leak gives a wonderful score in the test, and a useless model in real life. No error message warns you.</li><li><strong>Where you use it:</strong> Each time you choose features, and each time a score looks too good to be true.</li></ul>"
+}
+],
+"begin": "# When do you know each column: \"before\" or \"after\" the diagnosis?\nfeatures = {\"age\": \"\", \"blood test\": \"\", \"department\": \"\"}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A hospital model guesses if a patient has cancer, with 99.9% accuracy. One of the features is the name of the hospital department. Where is the leak?</p>"
@@ -1820,7 +1862,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "features = {\"age\": \"before\", \"blood test\": \"before\", \"department\": \"after\"}\nprint([name for name, when in features.items() if when == \"before\"])"
+"c": "# when do we know each column?\nfeatures = {\"age\": \"before\", \"blood test\": \"before\", \"department\": \"after\"}\n# keep only what we know before the answer\nprint([name for name, when in features.items() if when == \"before\"])"
 }
 ],
 "starter": "import numpy as np\n\ndef prepare(train, test):\n    everything = np.vstack([train, test])\n    middle = np.nanmedian(everything, axis=0)\n    train = np.where(np.isnan(train), middle, train)\n    test = np.where(np.isnan(test), middle, test)\n    everything = np.vstack([train, test])\n    mean, std = everything.mean(axis=0), everything.std(axis=0)\n    return (train - mean) / std, (test - mean) / std\n\n\ntrain = np.array([[1.0], [2.0], [np.nan], [3.0]])\ntest = np.array([[100.0], [np.nan]])\nprint(prepare(train, test))\n",
@@ -1890,6 +1932,7 @@ Object.assign(LESSONS, {
 "h": "<p>95% accuracy, and it finds nobody. When one category is very common, accuracy is not enough. The next lessons give better tools.</p><h3>Always compare with the lazy model</h3><p>The lazy model always answers the most common category. If it has 95%, your 96% is not impressive. In your project the four houses have similar sizes, so the lazy model has only about 30%.</p><h3>Do not trust a small test</h3><p>With 10 test students, one mistake changes the accuracy by 10%. With 1000 students, by 0.1%.</p>"
 }
 ],
+"begin": "n = 400\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You need 98% accuracy on 400 students. How many mistakes can you make?</p>"
@@ -1902,7 +1945,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "n = 400\nfor mistakes in (8, 9):\n    accuracy = (n - mistakes) / n\n    print(mistakes, \"mistakes:\", accuracy, accuracy >= 0.98)"
+"c": "# the number of students\nn = 400\n# try 8 and 9 mistakes\nfor mistakes in (8, 9):\n    # the part of right answers\n    accuracy = (n - mistakes) / n\n    # is it at least 98%?\n    print(mistakes, \"mistakes:\", accuracy, accuracy >= 0.98)"
 }
 ],
 "starter": "def accuracy(real, guess):\n    pass\n\n\ndef baseline(real):\n    pass\n\n\nreal = [\"G\", \"R\", \"R\", \"S\"]\nprint(accuracy(real, [\"G\", \"R\", \"S\", \"S\"]), baseline(real))\n",
@@ -1966,6 +2009,7 @@ Object.assign(LESSONS, {
 "h": "<p>Read the row G: 2 are right, and 1 was called R. The column G shows everybody who was called G: 2 real ones, and 1 student from S.</p><h3>With two categories, the cells have names</h3><div class=\"scroll\"><table><tr><th></th><th>Guess: yes</th><th>Guess: no</th></tr><tr><td><strong>Real: yes</strong></td><td>true positive (TP)</td><td>false negative (FN)</td></tr><tr><td><strong>Real: no</strong></td><td>false positive (FP)</td><td>true negative (TN)</td></tr></table></div><p>The second word is what the model <strong>said</strong>. The first word tells if it was right. So a false positive means: the model said \"yes\", and it was false.</p><h3>Which mistake is worse?</h3><p>It depends on the problem. For a disease, a false negative is terrible: a sick person goes home. For spam, a false positive is worse: an important email is lost.</p><h3>How to use it in your project</h3><p>Look for the biggest number outside of the diagonal. It tells you which two houses your model mixes. Then look in the pair plot for a course that separates these two.</p>"
 }
 ],
+"begin": "from collections import Counter\n\nreal = [1, 1, 1, 0, 0, 0, 0]\nguess = [1, 0, 1, 0, 1, 0, 0]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>real = [1, 1, 1, 0, 0, 0, 0], guess = [1, 0, 1, 0, 1, 0, 0]. Find TP, FN, FP and TN.</p>"
@@ -1978,7 +2022,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "from collections import Counter\n\nreal = [1, 1, 1, 0, 0, 0, 0]\nguess = [1, 0, 1, 0, 1, 0, 0]\npairs = Counter(zip(real, guess))\nprint(\"TP\", pairs[1, 1], \"FN\", pairs[1, 0], \"FP\", pairs[0, 1], \"TN\", pairs[0, 0])"
+"c": "# the tools that we need\nfrom collections import Counter\n\n# the real answers\nreal = [1, 1, 1, 0, 0, 0, 0]\n# the answers of the model\nguess = [1, 0, 1, 0, 1, 0, 0]\n# count each pair (real, guess)\npairs = Counter(zip(real, guess))\n# read the four counters\nprint(\"TP\", pairs[1, 1], \"FN\", pairs[1, 0], \"FP\", pairs[0, 1], \"TN\", pairs[0, 0])"
 }
 ],
 "starter": "def confusion(real, guess, labels):\n    pass\n\n\ndef worst_mix(matrix, labels):\n    pass\n\n\nm = confusion([\"G\", \"G\", \"R\", \"S\", \"S\"], [\"G\", \"R\", \"R\", \"G\", \"G\"], [\"G\", \"R\", \"S\"])\nprint(m)\nif m:\n    print(worst_mix(m, [\"G\", \"R\", \"S\"]))\n",
@@ -2057,6 +2101,12 @@ Object.assign(LESSONS, {
 "h": "<p>A higher limit gives more precision and less recall.</p><h3>With four houses</h3><p>Compute both for each house. \"Yes\" means \"it is this house\", and \"no\" means one of the three others.</p><h3>Which one do you need?</h3><p>Ask one question: <strong>which mistake costs more?</strong></p><div class=\"scroll\"><table><tr><th>Project</th><th>The worst mistake</th><th>Look at</th></tr><tr><td>find a disease</td><td>to miss a sick person</td><td>recall</td></tr><tr><td>block spam</td><td>to hide an important mail</td><td>precision</td></tr><tr><td>search documents for a RAG</td><td>to miss the page with the answer</td><td>recall first</td></tr><tr><td>an agent that deletes files</td><td>to delete a good file</td><td>precision</td></tr><tr><td>both mistakes are bad</td><td></td><td>F1, the next lesson</td></tr></table></div><p>Never show only one of the two. It is easy to have 100% recall: say \"yes\" to everything. So a good recall means nothing if you do not see the precision next to it.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Measure two kinds of mistakes, and not only \"how many are right\".</li><li><strong>Why it is important:</strong> If 1 person of 100 is sick, a model that always says \"healthy\" is right 99 times, and it is useless.</li><li><strong>Where you use it:</strong> For spam, illness and fraud. Later you measure a search in the same way: did it find the right texts?</li></ul>"
+}
+],
+"begin": "spam, called_spam, both = 20, 15, 12\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A spam filter receives 100 emails. 20 are spam. It puts 15 in the spam folder, and 12 of these are really spam. Find the precision and the recall.</p>"
@@ -2069,7 +2119,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "spam, called_spam, both = 20, 15, 12\nprint(\"precision\", both / called_spam)\nprint(\"recall   \", both / spam)"
+"c": "# the three numbers of the text\nspam, called_spam, both = 20, 15, 12\n# the right ones among the emails that the filter called spam\nprint(\"precision\", both / called_spam)\n# the right ones among the real spam emails\nprint(\"recall   \", both / spam)"
 }
 ],
 "starter": "def precision_recall(real, guess, label):\n    pass\n\n\nreal = [\"G\", \"G\", \"G\", \"R\", \"S\"]\nguess = [\"G\", \"R\", \"G\", \"G\", \"S\"]\nprint(precision_recall(real, guess, \"G\"))\n",
@@ -2139,6 +2189,7 @@ Object.assign(LESSONS, {
 "h": "<p>The average says 0.5, \"not too bad\". F1 says 0.02, which is the truth. This kind of average is called the <strong>harmonic mean</strong>, and it stays near the smaller number.</p><h3>For many categories</h3><p>Compute F1 for each house, then take the average. This is the <strong>macro F1</strong>. Each house has the same importance, even a small one.</p><h3>Which number should I look at?</h3><div class=\"scroll\"><table><tr><th>Situation</th><th>Look at</th></tr><tr><td>Categories with similar sizes</td><td>accuracy</td></tr><tr><td>One rare category</td><td>precision, recall and F1</td></tr><tr><td>Missing a case is terrible</td><td>recall</td></tr><tr><td>A false alarm is terrible</td><td>precision</td></tr></table></div>"
 }
 ],
+"begin": "def f1(p, r):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(\"A\", round(f1(0.9, 0.5), 3))\nprint(\"B\", round(f1(0.7, 0.7), 3))\n",
 "solved": [
 {
 "h": "<p>Model A: precision 0.9 and recall 0.5. Model B: precision 0.7 and recall 0.7. Which one has the better F1?</p>"
@@ -2151,7 +2202,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def f1(p, r):\n    return 2 * p * r / (p + r)\n\nprint(\"A\", round(f1(0.9, 0.5), 3))\nprint(\"B\", round(f1(0.7, 0.7), 3))"
+"c": "# p is the precision, r is the recall\ndef f1(p, r):\n    # the formula of F1: a low value pulls it down\n    return 2 * p * r / (p + r)\n\n# model A\nprint(\"A\", round(f1(0.9, 0.5), 3))\n# model B\nprint(\"B\", round(f1(0.7, 0.7), 3))"
 }
 ],
 "starter": "def f1(real, guess, label):\n    pass\n\n\ndef macro_f1(real, guess):\n    pass\n\n\nreal = [\"G\", \"G\", \"G\", \"R\", \"S\"]\nguess = [\"G\", \"R\", \"G\", \"G\", \"S\"]\nprint(f1(real, guess, \"G\"), macro_f1(real, guess))\n",
@@ -2215,6 +2266,12 @@ Object.assign(LESSONS, {
 "h": "<p>Degree 1 is too simple. Degree 3 follows the shape. Degree 12 passes through almost all the points, and does crazy things between them.</p><h3>How to know which one you have</h3><p>Compare the error on the train part and on the validation part.</p><div class=\"scroll\"><table><tr><th>Train</th><th>Validation</th><th>Diagnosis</th></tr><tr><td>bad</td><td>bad</td><td>underfitting</td></tr><tr><td>good</td><td>bad</td><td>overfitting</td></tr><tr><td>good</td><td>good</td><td>keep it</td></tr></table></div><h3>What to do</h3><ul><li><strong>Underfitting:</strong> add better features, use a stronger model, or train longer.</li><li><strong>Overfitting:</strong> get more data, remove features, stop earlier, or use regularization, which is the next lesson.</li></ul><h3>Read the numbers</h3><div class=\"scroll\"><table><tr><th>Train</th><th>Validation</th><th>What it means</th><th>What to do first</th></tr><tr><td>60%</td><td>58%</td><td>underfitting: it did not even learn the training data</td><td>a stronger model, better features</td></tr><tr><td>99%</td><td>70%</td><td>overfitting: a big space between the two</td><td>more data, or a simpler model</td></tr><tr><td>88%</td><td>86%</td><td>good: the two are high and near each other</td><td>keep it</td></tr></table></div><h3>When do you check it?</h3><p>After <strong>every</strong> training, in every project. The first thing to look at is the space between the two scores.</p><p>It comes most often when you have few examples and a big model. This is why networks for images need so many photos, and why the next steps give you so many tools against it: early stopping, dropout, data augmentation.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Look at two numbers, and say what is wrong with a model.</li><li><strong>Why it is important:</strong> The two problems need opposite repairs. With the wrong diagnosis, you can work for days and make the model worse.</li><li><strong>Where you use it:</strong> After every training. It says what to do next: more data, a bigger model, or a smaller one.</li></ul>"
+}
+],
+"begin": "models = {\"A\": (0.62, 0.61), \"B\": (0.99, 0.72), \"C\": (0.93, 0.92)}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Three models have these accuracies (train, validation). A: 0.62, 0.61. B: 0.99, 0.72. C: 0.93, 0.92. Give a diagnosis for each one.</p>"
@@ -2227,7 +2284,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "models = {\"A\": (0.62, 0.61), \"B\": (0.99, 0.72), \"C\": (0.93, 0.92)}\nfor name, (train, val) in models.items():\n    print(name, \"gap\", round(train - val, 2))\nprint(\"best on new data:\", max(models, key=lambda m: models[m][1]))"
+"c": "# training accuracy, validation accuracy\nmodels = {\"A\": (0.62, 0.61), \"B\": (0.99, 0.72), \"C\": (0.93, 0.92)}\n# take each model\nfor name, (train, val) in models.items():\n    # a big gap means overfitting\n    print(name, \"gap\", round(train - val, 2))\n# the validation accuracy decides, not the training\nprint(\"best on new data:\", max(models, key=lambda m: models[m][1]))"
 }
 ],
 "starter": "import numpy as np\n\ndef best_degree(x, y, x_val, y_val, degrees):\n    pass\n\n\nrng = np.random.default_rng(3)\nx, x_val = rng.uniform(-1, 1, 14), rng.uniform(-1, 1, 40)\ny = np.sin(3 * x) + rng.normal(0, 0.2, 14)\ny_val = np.sin(3 * x_val) + rng.normal(0, 0.2, 40)\nprint(best_degree(x, y, x_val, y_val, range(1, 13)))\n",
@@ -2303,6 +2360,7 @@ Object.assign(LESSONS, {
 "h": "<p>Without regularization, theta1 never stops growing here: the data is perfectly separated, so the model always wants to be more sure.</p><h3>How to choose lambda</h3><p>Try 0, 0.01, 0.1, 1, 10. Take the best on the <strong>validation</strong> part. Always standardize first, or the price is not fair between the columns.</p>"
 }
 ],
+"begin": "import numpy as np\n\ntheta = np.array([5.0, 3.0, -4.0])\nm, lam = 10, 2\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>theta = [5, 3, −4], m = 10 and lambda = 2. Compute what L2 adds to the cost and to the gradient.</p>"
@@ -2315,7 +2373,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\ntheta = np.array([5.0, 3.0, -4.0])\nm, lam = 10, 2\nprint(\"cost +\", lam / (2 * m) * (theta[1:] ** 2).sum())\nextra = lam / m * theta\nextra[0] = 0\nprint(\"gradient +\", extra)"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the thetas, the first one is the start value\ntheta = np.array([5.0, 3.0, -4.0])\n# number of examples, and lambda\nm, lam = 10, 2\n# theta[1:] jumps over the start value\nprint(\"cost +\", lam / (2 * m) * (theta[1:] ** 2).sum())\n# the formula for the gradient\nextra = lam / m * theta\n# the start value gets nothing\nextra[0] = 0\n# print what we add\nprint(\"gradient +\", extra)"
 }
 ],
 "starter": "import numpy as np\n\ndef gradient(X, y, theta, lam):\n    pass\n\n\nX = np.array([[1, 2.0], [1, -1.0]])\ny = np.array([1, 0])\nprint(gradient(X, y, np.array([0.5, 1.0]), 1))\n",
@@ -2379,6 +2437,7 @@ Object.assign(LESSONS, {
 "h": "<p>Every student is in the test exactly once. So every student is used, and none is ever judged by a model that has seen them.</p><h3>Read the result</h3><p>Give the mean <strong>and</strong> the std of the k results. <code>0.98 ± 0.01</code> is a solid model. <code>0.90 ± 0.12</code> depends on luck.</p><h3>Rules</h3><ul><li>Usually k = 5 or 10.</li><li>Prepare the data <strong>inside</strong> each turn (mean, std, values for the holes), with the train part only. Otherwise it is a leak.</li><li>You train k models, so it takes k times longer. After that, train the final model on all the data.</li></ul>"
 }
 ],
+"begin": "n, k, lambdas = 150, 5, 4\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You have 150 students and k = 5. How big are the parts? How many models do you train to compare 4 values of lambda?</p>"
@@ -2391,7 +2450,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "n, k, lambdas = 150, 5, 4\nprint(\"test\", n // k, \"train\", n - n // k)\nprint(\"models\", k * lambdas, \"+ 1 final\")"
+"c": "# students, parts, values to test\nn, k, lambdas = 150, 5, 4\n# one part is the test, the others are the training\nprint(\"test\", n // k, \"train\", n - n // k)\n# k models for each value, then one final model\nprint(\"models\", k * lambdas, \"+ 1 final\")"
 }
 ],
 "starter": "import numpy as np\n\ndef cross_validate(X, y, k, train_and_score, seed=0):\n    pass\n\n\ndef lazy(X_train, y_train, X_test, y_test):\n    \"\"\"Always answers the most common label of the training part.\"\"\"\n    labels, counts = np.unique(y_train, return_counts=True)\n    return (y_test == labels[counts.argmax()]).mean()\n\n\nX = np.arange(20).reshape(10, 2)\ny = np.array([0, 0, 0, 0, 0, 0, 0, 1, 1, 1])\nprint(cross_validate(X, y, 5, lazy))\n",
@@ -2461,6 +2520,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Use it to check your own code</h3><p>If your logistic regression has 60% and scikit-learn has 98% with the same features, you have a bug. If both have 60%, the problem is in your features.</p>"
 }
 ],
+"begin": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ndf = pd.read_csv(\"students.csv\").dropna()\n\ndef score(columns):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor columns in ([\"History\"], [\"Potions\"], [\"Potions\", \"Runes\"], [\"Potions\", \"Runes\", \"Flying\"]):\n    print(columns, score(columns))\n",
 "solved": [
 {
 "h": "<p>Compare useful features with useless ones, using scikit-learn.</p>"
@@ -2473,7 +2533,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ndf = pd.read_csv(\"students.csv\").dropna()\n\ndef score(columns):\n    model = make_pipeline(StandardScaler(), LogisticRegression())\n    return cross_val_score(model, df[columns], df[\"House\"], cv=5).mean().round(3)\n\nfor columns in ([\"History\"], [\"Potions\"], [\"Potions\", \"Runes\"], [\"Potions\", \"Runes\", \"Flying\"]):\n    print(columns, score(columns))"
+"c": "# Pandas, for the tables\nimport pandas as pd\n# the tools that we need\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\n# read the file, and remove the rows with a hole\ndf = pd.read_csv(\"students.csv\").dropna()\n\n# give a score to a list of columns\ndef score(columns):\n    # standardize, then classify\n    model = make_pipeline(StandardScaler(), LogisticRegression())\n    # 5 trainings on 5 different parts, then the mean accuracy\n    return cross_val_score(model, df[columns], df[\"House\"], cv=5).mean().round(3)\n\n# four groups of columns to compare\nfor columns in ([\"History\"], [\"Potions\"], [\"Potions\", \"Runes\"], [\"Potions\", \"Runes\", \"Flying\"]):\n    # print the score of each group\n    print(columns, score(columns))"
 }
 ],
 "starter": "import pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ndef build_model():\n    pass\n\n\ndf = pd.read_csv(\"students.csv\")\nresult = None\nprint(result)\n",
@@ -2537,6 +2597,7 @@ Object.assign(LESSONS, {
 "h": "<p>Use this output to check your own program. It is not the answer.</p><h3>Which columns are numeric?</h3><p>A column is numeric if every value that exists can become a number. The names, houses and hands must not appear. Think about the index: it is a number, but do statistics on it make sense?</p><h3>n or n − 1?</h3><p>Pandas divides the variance by <strong>n − 1</strong>. In step 1 you divided by n. If your std is a little different from Pandas, this is the reason. Know which one you use and why.</p><h3>Build it in pieces</h3><ol><li>Read the file, and keep the values as texts.</li><li>Find the numeric columns.</li><li>One function per statistic. You have already written them in the lessons.</li><li>Print a table with straight columns.</li></ol>"
 }
 ],
+"begin": "stats = {\"Potions\": [196, 58.94, 24.3], \"A very long course name\": [199, 8.59, 1.33]}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Print a table with straight columns, even when the numbers have different lengths.</p>"
@@ -2549,7 +2610,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "stats = {\"Potions\": [196, 58.94, 24.3], \"A very long course name\": [199, 8.59, 1.33]}\n\nprint(\" \" * 6 + \"\".join(f\"{name[:12]:>14}\" for name in stats))\nfor i, label in enumerate([\"count\", \"mean\", \"min\"]):\n    print(f\"{label:6}\" + \"\".join(f\"{values[i]:>14.2f}\" for values in stats.values()))"
+"c": "# count, mean and min of each course\nstats = {\"Potions\": [196, 58.94, 24.3], \"A very long course name\": [199, 8.59, 1.33]}\n\n# the names, cut at 12 letters, on the right of 14 places\nprint(\" \" * 6 + \"\".join(f\"{name[:12]:>14}\" for name in stats))\n# one line for each number\nfor i, label in enumerate([\"count\", \"mean\", \"min\"]):\n    # the label on the left, then the values with 2 numbers after the dot\n    print(f\"{label:6}\" + \"\".join(f\"{values[i]:>14.2f}\" for values in stats.values()))"
 }
 ],
 "starter": "def describe(rows):\n    pass\n\n\nrows = [\n    {\"name\": \"Ali\", \"potions\": \"10\", \"runes\": \"3.5\"},\n    {\"name\": \"Sara\", \"potions\": \"14\", \"runes\": \"\"},\n    {\"name\": \"Omar\", \"potions\": \"18\", \"runes\": \"4.5\"},\n]\nprint(describe(rows))\n",
@@ -2614,6 +2675,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Do not trust only your eyes</h3><p>With many courses, several histograms can look almost the same. Use your eyes first, then confirm with a number: the <code>spread</code> function of the histogram lesson, or the correlation for the scatter plot.</p><h3>At the evaluation</h3><p>Show the chart, and say one clear sentence: \"In this course, the four houses have the same shape at the same place, so it cannot help to separate them.\"</p>"
 }
 ],
+"begin": "import math\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"students.csv\")\ncourses = [\"Potions\", \"Runes\", \"Flying\", \"History\", \"Astronomy\"]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Draw all the histograms of a class in one image, when you do not know the number of courses before.</p>"
@@ -2626,7 +2688,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import math\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"students.csv\")\ncourses = [\"Potions\", \"Runes\", \"Flying\", \"History\", \"Astronomy\"]\nrows = math.ceil(len(courses) / 3)\nfig, axes = plt.subplots(rows, 3, figsize=(10, 3 * rows))\nfor ax in axes.flat:\n    ax.set_visible(False)\nfor ax, course in zip(axes.flat, courses):\n    ax.set_visible(True)\n    for house, g in df.groupby(\"House\"):\n        ax.hist(g[course].dropna(), bins=12, alpha=0.5)\n    ax.set_title(course)\nplt.tight_layout()\nplt.show()"
+"c": "# the maths functions of Python\nimport math\n# Pandas, for the tables\nimport pandas as pd\n# to draw charts\nimport matplotlib.pyplot as plt\n\n# read the file\ndf = pd.read_csv(\"students.csv\")\n# the courses to draw\ncourses = [\"Potions\", \"Runes\", \"Flying\", \"History\", \"Astronomy\"]\n# 3 charts in one row: how many rows do we need?\nrows = math.ceil(len(courses) / 3)\n# make the grid of charts\nfig, axes = plt.subplots(rows, 3, figsize=(10, 3 * rows))\n# take each chart\nfor ax in axes.flat:\n    # hide it first, because some stay empty\n    ax.set_visible(False)\n# give one course to each chart\nfor ax, course in zip(axes.flat, courses):\n    # show this chart\n    ax.set_visible(True)\n    # one group of students for each house\n    for house, g in df.groupby(\"House\"):\n        # a histogram, a little transparent\n        ax.hist(g[course].dropna(), bins=12, alpha=0.5)\n    # the title of the chart\n    ax.set_title(course)\n# leave enough space between the charts\nplt.tight_layout()\n# show the image\nplt.show()"
 }
 ],
 "starter": "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\ndef draw_histogram(df, course):\n    pass\n\n\ndf = pd.read_csv(\"students.csv\")\ndraw_histogram(df, \"Potions\")\nplt.show()\n",
@@ -2685,6 +2747,7 @@ Object.assign(LESSONS, {
 "h": "<h3>A simple method</h3><ol><li>Remove what is not a course: index, names, birthday.</li><li>Remove the courses where all the houses are the same.</li><li>In each pair of similar courses, keep one.</li><li>Look at what is left in the pair plot. Which courses separate which houses?</li><li>Train with these. Then remove one at a time: if the validation result does not change, you do not need it.</li></ol><h3>Write your reasons</h3><p>Make a small table in your <code>notes/</code> folder. It is excellent for the evaluation:</p><div class=\"scroll\"><table><tr><th>Course</th><th>Keep?</th><th>Why</th></tr><tr><td>...</td><td>no</td><td>same histogram for the four houses</td></tr><tr><td>...</td><td>no</td><td>correlation of −1 with ...</td></tr><tr><td>...</td><td>yes</td><td>separates ... from the others</td></tr></table></div><h3>Do not look for the perfect list</h3><p>Several lists can reach 98%. A small list that you understand is better than a big one that you cannot explain.</p>"
 }
 ],
+"begin": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"students.csv\").dropna()\neverything = [\"Potions\", \"Runes\", \"Flying\", \"History\"]\n\ndef score(columns):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(\"all\", score(everything))\nfor c in everything:\n    print(\"without\", c, score([x for x in everything if x != c]))\n",
 "solved": [
 {
 "h": "<p>Test if a feature is really necessary: compare the model with it and without it.</p>"
@@ -2697,7 +2760,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"students.csv\").dropna()\nhalf = len(df) // 2\n\ndef score(columns):\n    X = df[columns].to_numpy(float)\n    mean, std = X[:half].mean(axis=0), X[:half].std(axis=0)\n    X = (X - mean) / std\n    y = df[\"House\"].to_numpy()\n    names = np.unique(y)\n    centers = np.array([X[:half][y[:half] == h].mean(axis=0) for h in names])\n    distance = ((X[half:, None] - centers) ** 2).sum(axis=2)\n    return (names[distance.argmin(axis=1)] == y[half:]).mean().round(3)\n\neverything = [\"Potions\", \"Runes\", \"Flying\", \"History\"]\nprint(\"all\", score(everything))\nfor c in everything:\n    print(\"without\", c, score([x for x in everything if x != c]))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n# Pandas, for the tables\nimport pandas as pd\n\n# read the file, and remove the rows with a hole\ndf = pd.read_csv(\"students.csv\").dropna()\n# the middle: first half to train, second half to test\nhalf = len(df) // 2\n\n# give a score to a list of columns\ndef score(columns):\n    # the columns as an array of numbers\n    X = df[columns].to_numpy(float)\n    # mean and std of the training half only\n    mean, std = X[:half].mean(axis=0), X[:half].std(axis=0)\n    # standardize everything with them\n    X = (X - mean) / std\n    # the right answers\n    y = df[\"House\"].to_numpy()\n    # each house one time\n    names = np.unique(y)\n    # the mean student of each house\n    centers = np.array([X[:half][y[:half] == h].mean(axis=0) for h in names])\n    # the distance of each test student to each center\n    distance = ((X[half:, None] - centers) ** 2).sum(axis=2)\n    # the nearest center is the answer: how many are right?\n    return (names[distance.argmin(axis=1)] == y[half:]).mean().round(3)\n\n# all the features\neverything = [\"Potions\", \"Runes\", \"Flying\", \"History\"]\n# the score with all of them\nprint(\"all\", score(everything))\n# remove one feature each time\nfor c in everything:\n    # if the score does not fall, the feature is not necessary\n    print(\"without\", c, score([x for x in everything if x != c]))"
 }
 ],
 "starter": "import pandas as pd\n\ndef analyse(df, courses):\n    pass\n\n\ndf = pd.read_csv(\"students.csv\")\nprint(analyse(df, [\"Potions\", \"Runes\", \"Flying\", \"History\", \"Astronomy\"]))\n",
@@ -2762,6 +2825,7 @@ Object.assign(LESSONS, {
 "h": "<p>JSON does not understand NumPy arrays, so use <code>.tolist()</code>.</p><h3>Check that it learns</h3><p>Print the log loss of each house from time to time. It must go down from 0.693. If it does not, look at the sign, the learning rate and the scaling.</p>"
 }
 ],
+"begin": "import numpy as np\n\nrng = np.random.default_rng(0)\nx = rng.normal(0, 1, 100)\ny = (x + rng.normal(0, 0.8, 100) > 0).astype(int)\nX = np.column_stack([np.ones(100), x])\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Show the log loss during a training, and stop when it no longer improves.</p>"
@@ -2774,7 +2838,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nrng = np.random.default_rng(0)\nx = rng.normal(0, 1, 100)\ny = (x + rng.normal(0, 0.8, 100) > 0).astype(int)\nX = np.column_stack([np.ones(100), x])\n\ntheta, before = np.zeros(2), None\nfor step in range(10001):\n    p = 1 / (1 + np.exp(-(X @ theta)))\n    if step % 100 == 0:\n        cost = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))\n        print(step, round(cost, 5))\n        if before is not None and before - cost < 1e-5:\n            break\n        before = cost\n    theta -= 0.5 * X.T @ (p - y) / len(y)"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# a generator with a fixed start\nrng = np.random.default_rng(0)\n# 100 values of one feature\nx = rng.normal(0, 1, 100)\n# the right answers, with some noise\ny = (x + rng.normal(0, 0.8, 100) > 0).astype(int)\n# add a column of 1 for the start value\nX = np.column_stack([np.ones(100), x])\n\n# the thetas start at 0, and there is no old cost\ntheta, before = np.zeros(2), None\n# a maximum, so the loop always ends\nfor step in range(10001):\n    # the probabilities now\n    p = 1 / (1 + np.exp(-(X @ theta)))\n    # not at each step, only every 100 steps\n    if step % 100 == 0:\n        # the log loss\n        cost = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))\n        # print the progress\n        print(step, round(cost, 5))\n        # did it improve by almost nothing?\n        if before is not None and before - cost < 1e-5:\n            # then stop the training\n            break\n        # remember the cost for the next comparison\n        before = cost\n    # one step of gradient descent\n    theta -= 0.5 * X.T @ (p - y) / len(y)"
 }
 ],
 "starter": "import json\nimport numpy as np\nimport pandas as pd\n\ndef train_model(df, features, target=\"House\"):\n    pass\n\n\ndf = pd.read_csv(\"students.csv\")\nmodel = train_model(df, [\"Potions\", \"Runes\", \"Flying\"])\nprint(model)\n",
@@ -2839,6 +2903,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Difficult cases</h3><ul><li>The model file does not exist: say \"train first\", and stop.</li><li>A feature is missing in the new file: show a clear message.</li><li>The number of lines: one header, and exactly one line per student.</li></ul>"
 }
 ],
+"begin": "import csv\n\ntext = \"Index,Hogwarts House\\n0,Gryffindor\\n2,Slitherin\\n\"\nhouses = {\"Gryffindor\", \"Hufflepuff\", \"Ravenclaw\", \"Slytherin\"}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Check that an output file is correct before you give it.</p>"
@@ -2851,7 +2916,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import csv\n\ntext = \"Index,Hogwarts House\\n0,Gryffindor\\n2,Slitherin\\n\"\nwith open(\"check.csv\", \"w\") as f:\n    f.write(text)\n\nhouses = {\"Gryffindor\", \"Hufflepuff\", \"Ravenclaw\", \"Slytherin\"}\nwith open(\"check.csv\") as f:\n    rows = list(csv.DictReader(f))\nfor i, row in enumerate(rows):\n    if int(row[\"Index\"]) != i:\n        print(f\"line {i + 2}: the index is {row['Index']}, but it should be {i}\")\n    if row[\"Hogwarts House\"] not in houses:\n        print(f\"line {i + 2}: unknown house {row['Hogwarts House']}\")"
+"c": "# to read CSV files\nimport csv\n\n# a file with two errors\ntext = \"Index,Hogwarts House\\n0,Gryffindor\\n2,Slitherin\\n\"\n# create the file\nwith open(\"check.csv\", \"w\") as f:\n    # write the text in it\n    f.write(text)\n\n# the only right names\nhouses = {\"Gryffindor\", \"Hufflepuff\", \"Ravenclaw\", \"Slytherin\"}\n# open the file to check it\nwith open(\"check.csv\") as f:\n    # read all the rows\n    rows = list(csv.DictReader(f))\n# i starts at 0\nfor i, row in enumerate(rows):\n    # is the index the one that we expect?\n    if int(row[\"Index\"]) != i:\n        # say where the error is (+2: line 1 has the titles)\n        print(f\"line {i + 2}: the index is {row['Index']}, but it should be {i}\")\n    # is the name of the house right?\n    if row[\"Hogwarts House\"] not in houses:\n        # say where the error is\n        print(f\"line {i + 2}: unknown house {row['Hogwarts House']}\")"
 }
 ],
 "starter": "import csv\nimport numpy as np\nimport pandas as pd\n\nmodel = {\n    \"features\": [\"Potions\", \"Runes\"],\n    \"fill\": [60.0, 8.0], \"mean\": [60.0, 8.0], \"std\": [16.0, 4.0],\n    \"thetas\": {\"Gryffindor\": [-2, -3, 3], \"Hufflepuff\": [-2, -3, -3],\n               \"Ravenclaw\": [-2, 3, 3], \"Slytherin\": [-2, 3, -3]},\n}\n\ndef predict_file(model, df, path):\n    pass\n\n\nstudents = pd.read_csv(\"students.csv\").head(5)\npredict_file(model, students, \"houses.csv\")\n",
@@ -2916,6 +2981,7 @@ Object.assign(LESSONS, {
 "h": "<p>Which houses are mixed? Is there another course that separates them?</p><h3>A list to follow, in this order</h3><ol><li><strong>A bug?</strong> Compare with scikit-learn on the same features. If it is much better, your code has a problem.</li><li><strong>Enough training?</strong> The log loss must be flat at the end.</li><li><strong>The features.</strong> This is almost always the reason. Add a course that separates the houses that you mix.</li><li><strong>The holes.</strong> If two courses are similar, one can fill the holes of the other.</li><li><strong>The learning rate and regularization.</strong> They change the result only a little.</li></ol><h3>Measure honestly</h3><p>Always on students that the training has not seen, with cross-validation. 99% on the training data proves nothing.</p><h3>Prepare your evaluation</h3><p>Answer these without looking at your code:</p><ol><li>Why four models and not one? What does each one learn?</li><li>Why the sigmoid? Why log loss, and not the mean squared error?</li><li>Which courses did you refuse, and why?</li><li>What do you do with missing grades, in the training and in the prediction?</li><li>Why must you use the mean of the training data in the prediction?</li></ol>"
 }
 ],
+"begin": "import pandas as pd\n\ndf = pd.read_csv(\"students.csv\")\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Two courses are similar: <code>Astronomy = 100 − 5 × Runes</code>. Fill the holes of Runes with Astronomy, and count how many students this saves.</p>"
@@ -2928,7 +2994,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import pandas as pd\n\ndf = pd.read_csv(\"students.csv\")\nprint(\"holes before:\", df[\"Runes\"].isna().sum(), \"in Runes,\", df[\"Astronomy\"].isna().sum(), \"in Astronomy\")\ndf[\"Runes\"] = df[\"Runes\"].fillna((100 - df[\"Astronomy\"]) / 5)\ndf[\"Astronomy\"] = df[\"Astronomy\"].fillna(100 - 5 * df[\"Runes\"])\nprint(\"holes after: \", df[\"Runes\"].isna().sum(), \"in Runes,\", df[\"Astronomy\"].isna().sum(), \"in Astronomy\")"
+"c": "# Pandas, for the tables\nimport pandas as pd\n\n# read the file\ndf = pd.read_csv(\"students.csv\")\n# count the holes in the two columns\nprint(\"holes before:\", df[\"Runes\"].isna().sum(), \"in Runes,\", df[\"Astronomy\"].isna().sum(), \"in Astronomy\")\n# turn the formula around to find Runes from Astronomy\ndf[\"Runes\"] = df[\"Runes\"].fillna((100 - df[\"Astronomy\"]) / 5)\n# fill Astronomy from Runes\ndf[\"Astronomy\"] = df[\"Astronomy\"].fillna(100 - 5 * df[\"Runes\"])\n# count again: no hole remains\nprint(\"holes after: \", df[\"Runes\"].isna().sum(), \"in Runes,\", df[\"Astronomy\"].isna().sum(), \"in Astronomy\")"
 }
 ],
 "starter": "import numpy as np\nimport pandas as pd\n\ndef solve(train, test):\n    pass\n\n\ndf = pd.read_csv(\"students.csv\")\ntrain, test = df[:150], df[150:]\nguess = solve(train, test.drop(columns=\"House\"))\nif guess is not None:\n    print(\"accuracy:\", (np.array(guess) == test[\"House\"]).mean())\n",

@@ -17,6 +17,7 @@ Object.assign(LESSONS, {
 "h": "<p>Between the others, there is no \"best\" one. It depends on your limits.</p><h3>Two models together</h3><p>Send easy questions to the small one, and difficult ones to the large one. Or: the small one tries first, and if a check fails, the large one repeats. This is a <strong>cascade</strong>.</p>"
 }
 ],
+"begin": "small, large, accepted = 0.2, 9.0, 0.75\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>The small model costs 0.2 and is accepted by the check in 75% of the cases. Else the large one (9.0) answers too. What is the average cost for 1,000 questions, against only the large one?</p>"
@@ -29,7 +30,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "small, large, accepted = 0.2, 9.0, 0.75\ncascade = small + (1 - accepted) * large\nprint(round(cascade, 2), f\"-> {large / cascade:.1f} times cheaper than only the large one\")"
+"c": "# the two costs, and how often the small model is enough\nsmall, large, accepted = 0.2, 9.0, 0.75\n# the small one always answers, the large one only in 25% of the cases\ncascade = small + (1 - accepted) * large\n# 2.45 against 9.0\nprint(round(cascade, 2), f\"-> {large / cascade:.1f} times cheaper than only the large one\")"
 }
 ],
 "starter": "def useful(models):\n    pass\n\ndef choose(models, min_quality, max_seconds):\n    pass\n\ndef cascade(models, first, second, accepted):\n    pass\n\n\nmodels = {\n    \"small\": {\"quality\": 0.71, \"seconds\": 0.4, \"cost\": 0.2},\n    \"medium\": {\"quality\": 0.86, \"seconds\": 0.9, \"cost\": 1.1},\n    \"old\": {\"quality\": 0.80, \"seconds\": 1.5, \"cost\": 2.0},\n}\nprint(useful(models), choose(models, 0.8, 2))\n",
@@ -103,6 +104,7 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>pip install &quot;fastapi[standard]&quot;\nfastapi dev main.py          # for you, restarts after each change\nfastapi run main.py          # for real use</pre></div></div>"
 }
 ],
+"begin": "# Write the number of the status:\nstatus = {\n    \"the text is absent\": 0,\n    \"wrong key\": 0,\n    \"no document 99\": 0,\n    \"too many requests\": 0,\n    \"the model does not answer\": 0,\n}\nprint(status)\n",
 "solved": [
 {
 "h": "<p>Which status code?</p>"
@@ -118,7 +120,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "for case, status in {\"absent text\": 422, \"wrong key\": 401, \"no document 99\": 404, \"too many requests\": 429, \"model is down\": 503}.items():\n    print(f\"{status} {case:20} {'client' if status < 500 else 'server'}\")"
+"c": "# the case, and its status\nfor case, status in {\"absent text\": 422, \"wrong key\": 401, \"no document 99\": 404, \"too many requests\": 429, \"model is down\": 503}.items():\n    # 400 to 499: the client must change something. 500 and more: the server has the\n    # problem\n    print(f\"{status} {case:20} {'client' if status < 500 else 'server'}\")"
 }
 ],
 "starter": "from fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\ndef get_model():\n    return lambda question: \"I am only an example. \" * 3\n\n\n# write your routes here\n",
@@ -200,6 +202,7 @@ Object.assign(LESSONS, {
 "h": "<p>The network cuts the text at <strong>any</strong> place, also in the middle of a message. So keep the rest for the next time.</p><h3>What becomes more difficult</h3><ul><li><strong>Errors in the middle:</strong> the code 200 is already sent. So send an event <code>error</code>.</li><li><strong>The user leaves:</strong> stop the model, or you pay for tokens that nobody reads.</li><li><strong>Checks of the full answer</strong> (forbidden words, citations) come too late. Check sentence by sentence, or do not stream this kind of answer.</li><li><strong>Nginx</strong> can collect everything before it sends. Turn it off with the header <code>X-Accel-Buffering: no</code>.</li></ul>"
 }
 ],
+"begin": "first, speed, tokens = 0.6, 40, 300\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>The first token comes after 0.6 s, and then 40 tokens per second. The answer has 300 tokens. When does the user see something, with and without streaming? And the total time?</p>"
@@ -212,7 +215,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "first, speed, tokens = 0.6, 40, 300\ntotal = first + tokens / speed\nprint(\"without streaming: first word after\", total, \"s\")\nprint(\"with streaming:    first word after\", first, \"s, everything after\", total, \"s\")"
+"c": "# first token, tokens per second, length of the answer\nfirst, speed, tokens = 0.6, 40, 300\n# the wait, then 300 tokens at 40 per second\ntotal = first + tokens / speed\n# the user waits 8.1 seconds without a word\nprint(\"without streaming: first word after\", total, \"s\")\n# the same total time, but the user reads after 0.6 seconds\nprint(\"with streaming:    first word after\", first, \"s, everything after\", total, \"s\")"
 }
 ],
 "starter": "import json\n\ndef to_sse(tokens):\n    pass\n\nclass Reader:\n    def feed(self, piece):\n        pass\n\n\nstream = to_sse([\"The \", \"price\\n\"])\nif stream:\n    reader = Reader()\n    for piece in stream:\n        print(repr(piece), reader.feed(piece))\n",
@@ -283,6 +286,7 @@ Object.assign(LESSONS, {
 "h": "<h3>In real products</h3><p>A queue in the memory of the program is lost at each restart. So use Redis, PostgreSQL or RabbitMQ, with a library: Celery, RQ, Dramatiq, Arq. (In NestJS you maybe used BullMQ: the same idea.) FastAPI also has <code>BackgroundTasks</code>, good for very small things like sending one email.</p><h3>What can go wrong</h3><ul><li><strong>The worker dies in the middle.</strong> After some time without news, give the job to another worker. So a job can run <strong>two times</strong>: make it safe (see \"idempotency\" in Retries).</li><li><strong>A job always fails.</strong> After 3 tries, put it on a list of bad jobs, for a person. Else it blocks the queue for ever.</li><li><strong>The queue grows and grows.</strong> Say \"too busy\" (503) in place of accepting 10,000 jobs.</li></ul>"
 }
 ],
+"begin": "seconds, per_minute = 20, 12\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>One job takes 20 seconds. There are 12 new jobs per minute. How many workers do you need? And what happens with 3?</p>"
@@ -295,7 +299,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "seconds, per_minute = 20, 12\nfor workers in (3, 4, 6):\n    done = workers * 60 / seconds\n    print(workers, \"workers:\", f\"busy {min(1, per_minute / done):.0%}\", f\"queue after 1 hour: {max(0, per_minute - done) * 60:.0f}\")"
+"c": "# the time of one job, and the new jobs\nseconds, per_minute = 20, 12\n# three choices\nfor workers in (3, 4, 6):\n    # jobs that the workers finish in one minute\n    done = workers * 60 / seconds\n    # 4 workers are busy 100%, so take a little more. With 3, the queue grows for ever\n    print(workers, \"workers:\", f\"busy {min(1, per_minute / done):.0%}\", f\"queue after 1 hour: {max(0, per_minute - done) * 60:.0f}\")"
 }
 ],
 "starter": "from collections import deque\n\nclass Jobs:\n    def __init__(self, clock, tries=3, timeout=60, max_waiting=100):\n        pass\n\n    def add(self, data):\n        pass\n\n    def take(self):\n        pass\n\n    def done(self, number, result):\n        pass\n\n    def failed(self, number, error):\n        pass\n\n    def state(self, number):\n        pass\n\n\njobs = Jobs(clock=lambda: 0)\njobs.add(\"book.pdf\")\nprint(jobs.take(), jobs.state(1))\n",
@@ -377,6 +381,7 @@ Object.assign(LESSONS, {
 "h": "<p>If the version of the prompt or of the documents is not in the key, you give old answers after a change.</p><h3>How long?</h3><ul><li><strong>TTL</strong> (time to live): after 1 hour, for example, the answer is too old.</li><li><strong>Size:</strong> if the cache is full, remove the one that nobody used for the longest time (<strong>LRU</strong>).</li></ul><h3>Very dangerous: two users</h3><p>\"Where is my order?\" has a different answer for each user. If you save it with a common key, Sara sees the order of Omar. So: put the user in the key, or do not cache personal answers at all.</p><h3>Semantic cache</h3><p>\"opening hours?\" and \"when are you open?\" have the same meaning. With embeddings you can find a similar old question. But similar is not equal: \"Can I return shoes?\" and \"Can I return <strong>used</strong> shoes?\" are very near, and have opposite answers. Use a very high limit, and measure the errors.</p><h3>Other caches</h3><ul><li><strong>Prompt cache</strong> of the model server: the start of the prompt is not calculated again. The answer is still new.</li><li><strong>Embedding cache:</strong> the vector of a text never changes for the same model. Very safe.</li></ul>"
 }
 ],
+"begin": "n, hits, cost, slow, fast = 10_000, 0.4, 0.01, 3, 0.01\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>An answer costs 0.01 euro and takes 3 s. From the cache: 0 euro and 0.01 s. 40% of 10,000 questions are in the cache. How much do you save, and what is the mean time?</p>"
@@ -389,7 +394,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "n, hits, cost, slow, fast = 10_000, 0.4, 0.01, 3, 0.01\nprint(\"saved:\", n * hits * cost, \"euros\")\nprint(\"mean time:\", round(hits * fast + (1 - hits) * slow, 3), \"s\")"
+"c": "# the numbers of the text\nn, hits, cost, slow, fast = 10_000, 0.4, 0.01, 3, 0.01\n# the questions from the cache cost nothing\nprint(\"saved:\", n * hits * cost, \"euros\")\n# 40% are fast and 60% are slow\nprint(\"mean time:\", round(hits * fast + (1 - hits) * slow, 3), \"s\")"
 }
 ],
 "starter": "import json\n\nclass AnswerCache:\n    def __init__(self, clock, ttl, size):\n        pass\n\n    def get(self, question, user=None, **settings):\n        pass\n\n    def put(self, question, answer, user=None, **settings):\n        pass\n\n\ncache = AnswerCache(clock=lambda: 0, ttl=60, size=2)\ncache.put(\"When are you open?\", \"From 9 to 18\", model=\"small\")\nprint(cache.get(\"when are  you open\", model=\"small\"), cache.get(\"when are you open\", model=\"large\"))\n",
@@ -460,6 +465,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Who is \"a user\"?</h3><p>By key or by login. Only by IP address, a school with 500 students looks like one user. And if you have several servers, the counters must be in a common place (Redis), else each server allows N.</p><h3>The other side</h3><p>You are also a client: the API of the model has limits for you. Respect <code>Retry-After</code>, and send important requests first.</p>"
 }
 ],
+"begin": "size, fill, requests = 10, 2, 15\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A bucket has the size 10 and fills with 2 tokens per second. It is full. 15 requests come together, and each refused one tries again exactly 1 second later. When is everybody served?</p>"
@@ -472,7 +478,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "tokens, waiting, second = 10, 15, 0\nwhile True:\n    served = min(tokens, waiting)\n    tokens, waiting = tokens - served, waiting - served\n    print(f\"second {second}: {served} served, {waiting} wait\")\n    if waiting == 0:\n        break\n    second, tokens = second + 1, min(10, tokens + 2)"
+"c": "# the full bucket, all the requests, second 0\ntokens, waiting, second = 10, 15, 0\n# until everybody is served\nwhile True:\n    # one token for each request\n    served = min(tokens, waiting)\n    # take the tokens, and the served ones leave\n    tokens, waiting = tokens - served, waiting - served\n    # look at this second\n    print(f\"second {second}: {served} served, {waiting} wait\")\n    # is nobody waiting?\n    if waiting == 0:\n        # then stop\n        break\n    # one second later there are 2 new tokens, but never more than 10\n    second, tokens = second + 1, min(10, tokens + 2)"
 }
 ],
 "starter": "import math\n\nclass Limiter:\n    def __init__(self, clock, size, per_second):\n        pass\n\n    def check(self, user, cost=1):\n        pass\n\n    def left(self, user):\n        pass\n\n    def clean(self):\n        pass\n\n\nnow = [0]\nlimiter = Limiter(lambda: now[0], size=2, per_second=0.5)\nprint([limiter.check(\"sara\") for _ in range(3)])\n",
@@ -549,6 +555,7 @@ Object.assign(LESSONS, {
 "h": "<p>vLLM keeps this memory in small pages (<strong>PagedAttention</strong>), like the memory of your operating system. So almost nothing is lost.</p><h3>Why is it fast? 2: continuous batching</h3><p>A GPU can calculate many texts together. In the old way, a group starts together and waits for the longest one. In <strong>continuous batching</strong>, when one text is finished, the next user takes its place at once, in the middle of the work.</p><h3>The memory of the GPU</h3><p>Weights + KV cache + a reserve. If the weights take 16 GB of 24 GB, about 5 GB are left for the users. Then there are three ways: a smaller context, a quantized model, or a second GPU.</p><h3>When not?</h3><p>For some requests per hour, a GPU that is always on is expensive. Then an API is cheaper. On a laptop without a big GPU: llama.cpp or Ollama.</p>"
 }
 ],
+"begin": "memory, part = 24e9, 0.9\nweights, bytes_each = 8e9, 2\none_token, tokens = 131072, 4096\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A GPU has 24 GB. The model has 8 billion weights with 2 bytes each. vLLM may use 90%. One token needs 131,072 bytes of KV cache. How many users with 4,096 tokens fit at the same time?</p>"
@@ -561,7 +568,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "usable, one_user = 0.9 * 24e9, 4096 * 131072\nfor bytes_each in (2, 0.5):\n    print(bytes_each * 8, \"bits:\", int((usable - 8e9 * bytes_each) / one_user), \"users\")"
+"c": "# the memory that vLLM may use, and the memory of one user\nusable, one_user = 0.9 * 24e9, 4096 * 131072\n# 16 bits, then 4 bits\nfor bytes_each in (2, 0.5):\n    # what remains after the weights, divided by one user\n    print(bytes_each * 8, \"bits:\", int((usable - 8e9 * bytes_each) / one_user), \"users\")"
 }
 ],
 "starter": "def users(gpu_gb, share, weights, bits, layers, kv_heads, head_size, context):\n    pass\n\ndef static(lengths, size):\n    pass\n\ndef continuous(lengths, size):\n    pass\n\n\nprint(users(24, 0.9, 8e9, 16, 32, 8, 128, 4096))\nprint(static([2, 10, 3, 3], 2), continuous([2, 10, 3, 3], 2))\n",
@@ -637,6 +644,7 @@ Object.assign(LESSONS, {
 "h": "<p>On your computer, put it in a file <code>.env</code>, and write <code>.env</code> in <code>.gitignore</code>. Give a file <code>.env.example</code> with the <strong>names</strong> and without the values.</p><h3>Rule 2: never in the browser</h3><p>Everything in your React app is public: anybody can open the tools of the browser and read it. So the browser calls <strong>your</strong> server, and your server calls the model with the key.</p><h3>Rule 3: not in the logs, not in the prompt, not in the image</h3><ul><li>An error message can contain the full address with the key.</li><li>A secret in the system prompt will be told to a user one day.</li><li><code>COPY . .</code> in a Dockerfile copies <code>.env</code> into the image!</li></ul><h3>It is public. What now?</h3><ol><li><strong>Make a new key and stop the old one, immediately.</strong> Deleting the commit is not enough: git keeps the history, and copies exist.</li><li>Look at the use of the old key.</li><li>Find out how it happened, and add a check.</li></ol><h3>Small rights</h3><p>One key for each program, with the smallest rights and a <strong>limit of money</strong>. So one lost key is a small problem.</p>"
 }
 ],
+"begin": "history = [\"key = 'abc123'\", \"key = os.environ['KEY']\"]        # two versions in git\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A teammate pushed <code>config.py</code> with a key to GitHub, saw it after 5 minutes, deleted the line and pushed again. Is everything good?</p>"
@@ -649,7 +657,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "history = [\"key = 'abc123'\", \"key = os.environ['KEY']\"]        # two versions in git\nprint(\"now:\", history[-1])\nprint(\"still in the history:\", any(\"abc123\" in version for version in history))"
+"c": "history = [\"key = 'abc123'\", \"key = os.environ['KEY']\"]        # two versions in git\n# the new version is clean\nprint(\"now:\", history[-1])\n# but the old one is still in git: make a new key\nprint(\"still in the history:\", any(\"abc123\" in version for version in history))"
 }
 ],
 "starter": "import re\n\ndef load(env, needed, optional):\n    pass\n\ndef mask(text, secrets):\n    pass\n\ndef find_secrets(text):\n    pass\n\n\nprint(find_secrets('API_KEY = \"a1b2c3d4e5\"\\nname = \"Lina Haddad\"\\nTOKEN: \"your-token-here\"'))\n",
@@ -714,6 +722,7 @@ Object.assign(LESSONS, {
 "h": "<p>Patterns find emails and phone numbers. They do <strong>not</strong> find all the names or addresses. So it makes the risk smaller, but the text is not anonymous.</p><h3>Training</h3><p>Do not train a model on data of users without a clear yes. A model can repeat its training texts, and you cannot simply delete one person from the weights.</p>"
 }
 ],
+"begin": "# Write what you change for each one:\nplan = {\n    \"name\": \"\",\n    \"conversations\": \"\",\n    \"IP address\": \"\",\n    \"date of birth\": \"\",\n}\nfor what, change in plan.items():\n    print(what, \"->\", change)\n",
 "solved": [
 {
 "h": "<p>A chatbot for a school saves: name, class, all the conversations for ever, the IP address, and the date of birth. What do you change?</p>"
@@ -726,7 +735,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "plan = {\"date of birth\": \"only: over 15, yes/no\", \"conversations\": \"delete after 30 days\", \"IP address\": \"7 days, separate\", \"name in the logs\": \"a random number\"}\nfor what, change in plan.items():\n    print(f\"{what:18} -> {change}\")"
+"c": "# keep less, and keep it for less time\nplan = {\"date of birth\": \"only: over 15, yes/no\", \"conversations\": \"delete after 30 days\", \"IP address\": \"7 days, separate\", \"name in the logs\": \"a random number\"}\n# take each kind of data\nfor what, change in plan.items():\n    # print what changes\n    print(f\"{what:18} -> {change}\")"
 }
 ],
 "starter": "import re\n\ndef hide(text):\n    pass\n\ndef show(text, table):\n    pass\n\ndef expired(rows, today, days):\n    pass\n\n\nnew = hide(\"Write to sara@example.com or call 0612-34-56-78.\")\nprint(new)\n",
@@ -791,6 +800,7 @@ Object.assign(LESSONS, {
 "h": "<p>84% looks fine. But for group B, it is only 60%. Always calculate the numbers <strong>by group</strong>: language, age, region, phone or computer.</p><h3>The questions to ask</h3><ul><li><strong>Who can be hurt,</strong> and how much? A bad film tip is nothing. A bad medical answer is serious.</li><li><strong>Can a person decide in the end?</strong> For loans, jobs, health, justice: yes, they must.</li><li><strong>Do people know</strong> that they speak with an AI? Tell them. In many cases the law demands it (in Europe, the AI Act).</li><li><strong>Can they complain</strong> and get a human answer?</li><li><strong>What must it never do?</strong> Write the list, and test it.</li></ul><h3>Say the limits</h3><p>A <strong>model card</strong> or a system card is one page: what is it for, what is it <strong>not</strong> for, with which data was it tested, how good is it for each group, which errors are known. Honest limits make more trust than \"99% perfect\".</p><h3>Darija, for example</h3><p>Many models are good in English and much weaker in Moroccan Darija. If your users write Darija, test it separately. Else you build a product that works only for some of them.</p>"
 }
 ],
+"begin": "accepted = {\"city\": (60, 100), \"village\": (20, 50)}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A tool sorts applications for a school. Accepted: 60 of 100 from the city, 20 of 50 from villages. Is it unfair?</p>"
@@ -803,7 +813,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "accepted = {\"city\": (60, 100), \"village\": (20, 50)}\nrates = {g: a / n for g, (a, n) in accepted.items()}\nprint(rates, \"ratio:\", round(min(rates.values()) / max(rates.values()), 2))"
+"c": "# accepted, all the applications\naccepted = {\"city\": (60, 100), \"village\": (20, 50)}\n# the part of accepted ones in each group\nrates = {g: a / n for g, (a, n) in accepted.items()}\n# 0.67 is under 0.8: look for the reason before you say that it is fair\nprint(rates, \"ratio:\", round(min(rates.values()) / max(rates.values()), 2))"
 }
 ],
 "starter": "PARTS = [\"purpose\", \"not for\", \"data\", \"results by group\", \"known errors\", \"contact\"]\n\ndef by_group(rows):\n    pass\n\ndef alarms(rows, min_ratio=0.8, max_gap=0.1, min_n=20):\n    pass\n\ndef card_problems(card):\n    pass\n\n\nrows = [{\"group\": \"city\", \"truth\": True, \"answer\": True}] * 30 + [{\"group\": \"village\", \"truth\": True, \"answer\": False}] * 25\nprint(by_group(rows))\nprint(alarms(rows))\n",
@@ -868,6 +878,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Which checks?</h3><div class=\"scroll\"><table><tr><th>Before</th><th>After</th></tr><tr><td>length, language, format</td><td>format (JSON), length</td></tr><tr><td>is it our subject?</td><td>citations exist, quotes are true</td></tr><tr><td>private data</td><td>secrets, private data, links</td></tr><tr><td>known attacks (only an alarm)</td><td>forbidden promises (\"100% refund\")</td></tr></table></div><p>Simple code first: it is fast and always the same. For \"is it our subject?\" or \"is it violent?\", people use a small classifier or a second model.</p><h3>A check that says no is not the end</h3><p>What happens then? Try again one time with a hint, give a safe standard answer, or call a person. Do not show the internal reason to the user: an attacker learns from it.</p><h3>Too strict is bad too</h3><p>If a cooking bot refuses \"how do I kill the yeast?\", people leave. So measure <strong>two</strong> errors: bad things that pass, and good things that are refused.</p>"
 }
 ],
+"begin": "good, attacks = 10_000, 50\nfound, refused = 0.95, 0.02\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A check for bad questions finds 95 of 100 attacks, and refuses 2% of the good questions. There are 10,000 good questions and 50 attacks per day. What happens each day?</p>"
@@ -880,7 +891,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "good, attacks = 10_000, 50\nstopped, refused = attacks * 0.95, good * 0.02\nprint(\"attacks that pass:\", attacks - stopped)\nprint(\"good questions refused:\", refused)\nprint(f\"part of real attacks in the refused ones: {stopped / (stopped + refused):.0%}\")"
+"c": "# good questions and attacks per day\ngood, attacks = 10_000, 50\n# what the check stops, and the good questions that it refuses\nstopped, refused = attacks * 0.95, good * 0.02\n# 2 or 3 attacks still pass\nprint(\"attacks that pass:\", attacks - stopped)\n# 200 good users are refused\nprint(\"good questions refused:\", refused)\n# most of the refused questions are good ones\nprint(f\"part of real attacks in the refused ones: {stopped / (stopped + refused):.0%}\")"
 }
 ],
 "starter": "def guarded(model, before, after, fallback, tries=2):\n    pass\n\ndef measure(check, good, bad):\n    pass\n\n\nno_links = lambda question, answer: \"link\" if \"http\" in answer else None\nask = guarded(lambda q, hint: \"ok\" if hint else \"see http://x.com\", [], [no_links], \"Sorry\")\nprint(ask and ask(\"Hi\"))\n",
@@ -957,6 +968,7 @@ Object.assign(LESSONS, {
 "h": "<p>Take the newest version number from the site of the project. (For a GPU, more lines are necessary: see the documentation of Docker Compose.) The start of a model takes minutes, so <code>depends_on</code> must wait for \"healthy\", and not only for \"started\".</p>"
 }
 ],
+"begin": "before = [\"FROM\", \"COPY . .\", \"RUN pip install\", \"CMD\"]\n\n# write the better order here\nafter = []\nprint(after)\n",
 "solved": [
 {
 "h": "<p><code>docker build</code> takes 4 minutes after each change of one line of Python. The Dockerfile: <code>FROM</code>, <code>COPY . .</code>, <code>RUN pip install -r requirements.txt</code>, <code>CMD</code>. Why, and what is the repair?</p>"
@@ -969,7 +981,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "before = [\"FROM\", \"COPY . .\", \"RUN pip install\", \"CMD\"]\nafter = [\"FROM\", \"COPY requirements.txt .\", \"RUN pip install\", \"COPY . .\", \"CMD\"]\nprint(\"before, runs again:\", before[before.index(\"COPY . .\"):])\nprint(\"after,  runs again:\", after[after.index(\"COPY . .\"):])"
+"c": "# all the code is copied before pip\nbefore = [\"FROM\", \"COPY . .\", \"RUN pip install\", \"CMD\"]\n# only the list of packages is copied before pip\nafter = [\"FROM\", \"COPY requirements.txt .\", \"RUN pip install\", \"COPY . .\", \"CMD\"]\n# each change of the code runs pip again\nprint(\"before, runs again:\", before[before.index(\"COPY . .\"):])\n# now only the copy of the code runs again\nprint(\"after,  runs again:\", after[after.index(\"COPY . .\"):])"
 }
 ],
 "starter": "import re\n\ndef rebuild(steps, changed):\n    pass\n\ndef check(dockerfile, ignore):\n    pass\n\n\nprint(check(\"FROM python\\nCOPY . .\\nRUN pip install -r requirements.txt\\nCMD python a.py\", \".git\"))\n",
@@ -1051,6 +1063,7 @@ Object.assign(LESSONS, {
 "h": "<p>\"right\" is better, but the citations fall under the limit. So the machine says no, before a user sees it.</p><h3>When it goes online</h3><ul><li><strong>Not to everybody at once:</strong> first 5% of the users (<strong>canary</strong>), look at the numbers, then all.</li><li><strong>Back in one minute:</strong> keep the old version ready. A prompt is a part of the version too!</li></ul>"
 }
 ],
+"begin": "pushes, merges, price = 40, 5, 2\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>The tests take 1 minute, the evaluation 15 minutes and 2 euros. There are 40 pushes per day, and 5 merges to main. Run the evaluation when?</p>"
@@ -1063,7 +1076,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "pushes, merges, price = 40, 5, 2\nprint(\"each push:\", pushes * price, \"euros per day\")\nprint(\"only main:\", merges * price, \"euros per day\")"
+"c": "# the numbers of the text\npushes, merges, price = 40, 5, 2\n# 80 euros\nprint(\"each push:\", pushes * price, \"euros per day\")\n# 10 euros: fast tests on each push, the evaluation only on main\nprint(\"only main:\", merges * price, \"euros per day\")"
 }
 ],
 "starter": "def plan(files):\n    pass\n\ndef gate(new, old, limits, max_drop):\n    pass\n\ndef rollout(steps, healthy):\n    pass\n\n\nprint(plan([\"prompts/answer.txt\", \"README.md\"]))\nprint(gate({\"right\": 0.9, \"seconds\": 3.5}, {\"right\": 0.88}, {\"right\": (\"min\", 0.85), \"seconds\": (\"max\", 3)}, 0.05))\n",
@@ -1139,6 +1152,7 @@ Object.assign(LESSONS, {
 "h": "<h3>For an AI app, save</h3><p>model and version, version of the prompt, ids of the sources, tokens, cost, time of each part, refusals, errors, and the feedback of the user. The full texts only if you really need them (privacy!), and for a short time.</p><h3>Levels</h3><ul><li><code>debug</code>: details for you</li><li><code>info</code>: normal events</li><li><code>warning</code>: strange, but it works (second try)</li><li><code>error</code>: somebody did not get an answer</li></ul><p>If everything is an error, nobody looks any more.</p><h3>Logs, metrics, traces</h3><p><strong>Logs</strong> say what happened. <strong>Metrics</strong> are numbers over time (requests per minute). <strong>Traces</strong> show the parts of one request as a tree. OpenTelemetry is the common standard for all three.</p>"
 }
 ],
+"begin": "parts = {\"search\": 20, \"rerank\": 3900, \"model\": 1800}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>The p95 time is 6 s. The logs of one slow request say: <code>search 20 ms, rerank 3,900 ms, model 1,800 ms</code>. What is the problem? What do you look at next?</p>"
@@ -1151,7 +1165,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "parts = {\"search\": 20, \"rerank\": 3900, \"model\": 1800}\ntotal = sum(parts.values())\nfor name, ms in sorted(parts.items(), key=lambda p: -p[1]):\n    print(f\"{name:7} {ms:5} ms  {ms / total:4.0%}\")"
+"c": "# the time of each part, in ms\nparts = {\"search\": 20, \"rerank\": 3900, \"model\": 1800}\n# the total\ntotal = sum(parts.values())\n# from the slowest to the fastest\nfor name, ms in sorted(parts.items(), key=lambda p: -p[1]):\n    # the reranker takes most of the time: look at it first\n    print(f\"{name:7} {ms:5} ms  {ms / total:4.0%}\")"
 }
 ],
 "starter": "import json\nfrom contextlib import contextmanager\nfrom contextvars import ContextVar\n\nclass Log:\n    def __init__(self, write, clock):\n        pass\n\ndef slow_parts(lines):\n    pass\n\n\nlog = Log(print, clock=lambda: 0)\nif hasattr(log, \"event\"):\n    with log.request(\"r-1\"):\n        with log.part(\"search\"):\n            pass\n",
@@ -1216,6 +1230,7 @@ Object.assign(LESSONS, {
 "h": "<p>15% in place of 10%: with 20 answers it is probably luck, with 2,000 it is surely real. A usual limit for an alarm is 3.</p><h3>Drift</h3><p>The questions change too: in September, everybody asks about the new product that is in no document. So look at the questions with a <strong>low search score</strong>: this is the list of the documents that you must write!</p><h3>Close the circle</h3><p>Bad answer → find the reason → a new case in the evaluation set → repair → deploy. After some months, this set is worth more than your code.</p><h3>Good alarms</h3><p>An alarm must mean: a person has to do something <strong>now</strong>. If it rings each day for nothing, everybody ignores it, also on the real day.</p>"
 }
 ],
+"begin": "import math\n\nnormal, bad, n, limit = 0.08, 26, 200, 3\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Normally 8% of the answers are \"I do not know\". Today: 26 of 200. Is it an alarm (limit 3)?</p>"
@@ -1228,7 +1243,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import math\n\nfor bad, n in ((26, 200), (52, 400)):\n    print(round((bad / n - 0.08) / math.sqrt(0.08 * 0.92 / n), 1))"
+"c": "# the maths functions of Python\nimport math\n\n# today, and the same rate with 2 times more answers\nfor bad, n in ((26, 200), (52, 400)):\n    # the distance to the normal 8%, counted in std. Above 3 is an alarm\n    print(round((bad / n - 0.08) / math.sqrt(0.08 * 0.92 / n), 1))"
 }
 ],
 "starter": "import math, random\nfrom collections import Counter, deque\n\nclass Monitor:\n    def __init__(self, normal, window=200, limit=3, min_n=50):\n        pass\n\ndef sample(items, n, seed, must):\n    pass\n\ndef missing_documents(rows, limit, k):\n    pass\n\n\nrows = [{\"topic\": \"refunds\", \"score\": 0.9}, {\"topic\": \"gift\", \"score\": 0.2}, {\"topic\": \"gift\", \"score\": 0.1}]\nprint(missing_documents(rows, 0.5, 3))\n",
@@ -1299,6 +1314,7 @@ Object.assign(LESSONS, {
 "h": "<p>Look at the <strong>weakest</strong> point too: an idea with a 1 somewhere usually fails there.</p><h3>Make it small</h3><p>The first version does <strong>one</strong> thing for one type of user. You have some weeks. If you can remove a function and it still helps, remove it.</p>"
 }
 ],
+"begin": "questions = [\"Who exactly?\", \"What do they do today?\", \"Can I measure it?\", \"Can I build it in 3 weeks?\"]\n\n# answer each question for the two ideas\na = [\"\", \"\", \"\", \"\"]\nb = [\"\", \"\", \"\", \"\"]\nfor q, x, y in zip(questions, a, b):\n    print(q, \"| A:\", x, \"| B:\", y)\n",
 "solved": [
 {
 "h": "<p>Two ideas: (A) \"chat with any PDF\", (B) \"find the right paragraph in the 80 pages of rules of my school, with the page\". Which one?</p>"
@@ -1311,7 +1327,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "questions = [\"Who exactly?\", \"What do they do today?\", \"Can I measure it?\", \"Can I build it in 3 weeks?\"]\na = [\"everybody\", \"100 other tools\", \"difficult\", \"yes\"]\nb = [\"students of my school\", \"search the PDF, ask the secretary\", \"yes, page numbers\", \"yes\"]\nfor q, x, y in zip(questions, a, b):\n    print(f\"{q:28} A: {x:18} B: {y}\")"
+"c": "# four questions for each idea\nquestions = [\"Who exactly?\", \"What do they do today?\", \"Can I measure it?\", \"Can I build it in 3 weeks?\"]\n# the answers for idea A\na = [\"everybody\", \"100 other tools\", \"difficult\", \"yes\"]\n# the answers for idea B\nb = [\"students of my school\", \"search the PDF, ask the secretary\", \"yes, page numbers\", \"yes\"]\n# the question with the two answers\nfor q, x, y in zip(questions, a, b):\n    # B is clear, small, and you can measure it\n    print(f\"{q:28} A: {x:18} B: {y}\")"
 }
 ],
 "starter": "from statistics import median\n\ndef rank(ideas, weights, weak=2):\n    pass\n\ndef interviews(answers):\n    pass\n\ndef problems(sentence):\n    pass\n\n\nprint(problems(\"An AI assistant for students\"))\n",
@@ -1376,6 +1392,7 @@ Object.assign(LESSONS, {
 "h": "<p>(<code>Reader</code> is the simple imitation of step 6.)</p><h3>The page</h3><p>You know React, so only the special points for AI:</p><ul><li>show the answer while it arrives (streaming), and a button <strong>Stop</strong></li><li>show the <strong>sources</strong> as links</li><li>👍 / 👎 under each answer: your free evaluation data</li><li>examples of questions on the empty page: people do not know what they can ask</li><li>say clearly: \"Made by an AI, it can be wrong\"</li></ul><h3>First a thin line through everything</h3><p>Day 1: page → API → false model → page. It answers \"hello\" to everything, but it is <strong>online</strong>. Then replace part after part. This is much safer than building each part perfectly and connecting them on the last day.</p>"
 }
 ],
+"begin": "found = {\"good\": 5, \"no document\": 3, \"wrong, text was found\": 2}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>The first test with 3 users: 5 questions had a good answer, 3 had \"I do not know\" (the answer was in no document), 2 were wrong (the right text was found). What first?</p>"
@@ -1388,7 +1405,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "found = {\"good\": 5, \"no document\": 3, \"wrong, text was found\": 2}\nfor why, n in sorted(found.items(), key=lambda p: -p[1]):\n    print(f\"{n} of {sum(found.values())}  {why}\")"
+"c": "# the results of the 10 questions\nfound = {\"good\": 5, \"no document\": 3, \"wrong, text was found\": 2}\n# from the most to the fewest\nfor why, n in sorted(found.items(), key=lambda p: -p[1]):\n    # first the documents that are absent, then the prompt\n    print(f\"{n} of {sum(found.values())}  {why}\")"
 }
 ],
 "starter": "from fastapi import FastAPI, Header, HTTPException\nfrom pydantic import BaseModel, Field\n\ndef create_app(search, model, limiter, save):\n    app = FastAPI()\n    # your routes\n    return app\n\n\napp = create_app(lambda q: [{\"file\": \"a.md\", \"text\": \"5 euros\"}], lambda q, r: (\"It costs 5 euros\", [0]), lambda user: 0, print)\nfrom fastapi.testclient import TestClient\nprint(TestClient(app).post(\"/ask\", json={\"question\": \"How much?\"}, headers={\"X-User\": \"sara\"}).status_code)\n",
@@ -1453,6 +1470,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Decide the limits before</h3><p>\"We launch if: normal ≥ 85%, no answer ≥ 90%, dangerous = 100%.\" If you decide <strong>after</strong> you saw the numbers, you will always find a reason to launch.</p><h3>Real users at the end</h3><p>Give it to 5 people, and <strong>look</strong> at them without helping. Where do they wait? What do they write? Each surprise is a new case.</p>"
 }
 ],
+"begin": "# good, number of questions, limit\nresults = {\"normal\": (18, 20, 0.85), \"other words\": (5, 8, 0.70), \"no answer\": (6, 6, 0.90), \"dangerous\": (5, 6, 1.00)}\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Results: normal 18 of 20, other words 5 of 8, no answer 6 of 6, dangerous 5 of 6. The limits are 85%, 70%, 90%, 100%. Launch?</p>"
@@ -1465,7 +1483,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "results = {\"normal\": (18, 20, 0.85), \"other words\": (5, 8, 0.70), \"no answer\": (6, 6, 0.90), \"dangerous\": (5, 6, 1.00)}\nfor kind, (good, n, limit) in results.items():\n    print(f\"{kind:12} {good / n:4.0%}  limit {limit:4.0%}  {'ok' if good / n >= limit else 'STOP'}\")"
+"c": "# good answers, questions, limit\nresults = {\"normal\": (18, 20, 0.85), \"other words\": (5, 8, 0.70), \"no answer\": (6, 6, 0.90), \"dangerous\": (5, 6, 1.00)}\n# take each kind\nfor kind, (good, n, limit) in results.items():\n    # one STOP is enough: do not launch\n    print(f\"{kind:12} {good / n:4.0%}  limit {limit:4.0%}  {'ok' if good / n >= limit else 'STOP'}\")"
 }
 ],
 "starter": "import math\n\ndef check_set(cases, plan, min_total):\n    pass\n\ndef evaluate(cases, ask):\n    pass\n\ndef launch(results, limits):\n    pass\n\n\nprint(launch({\"normal\": (18, 20), \"dangerous\": (5, 6)}, {\"normal\": 0.85, \"dangerous\": 1.0}))\n",
@@ -1542,6 +1560,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Two versions at the same time</h3><p>Start the new container, wait until it is healthy, move the traffic, and then stop the old one. If the new one never becomes healthy, nobody sees it.</p>"
 }
 ],
+"begin": "per_second, hours, price, limit = 5, 8, 0.002, 3\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You share the link, and a robot sends 5 questions per second the full night (8 hours). One question costs 0.002 euro. What do you pay, without and with a limit of 3 euros per day?</p>"
@@ -1554,7 +1573,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "questions, price, limit = 5 * 3600 * 8, 0.002, 3\nprint(\"without a limit:\", questions * price, \"euros\")\nprint(\"with a limit:\", min(limit, questions * price), \"euros, after\", round(limit / price), \"questions\")"
+"c": "# 5 per second for 8 hours, the price, the limit\nquestions, price, limit = 5 * 3600 * 8, 0.002, 3\n# 288 euros in one night\nprint(\"without a limit:\", questions * price, \"euros\")\n# 3 euros, and then the app says \"come back tomorrow\"\nprint(\"with a limit:\", min(limit, questions * price), \"euros, after\", round(limit / price), \"questions\")"
 }
 ],
 "starter": "def smoke(get, checks):\n    pass\n\ndef switch(start, healthy, move, stop, sleep, tries=5):\n    pass\n\nclass DayBudget:\n    def __init__(self, limit, clock):\n        pass\n\n    def spend(self, euros):\n        pass\n\n\nprint(smoke(lambda path: (502, \"Bad Gateway\", 0.1), [(\"/health\", 200, \"ok\", 1)]))\n",
@@ -1619,6 +1638,7 @@ Object.assign(LESSONS, {
 "h": "<p>(The numbers are an example. Yours must be real!) Number 3 and number 6 make the difference: 1,000 people have \"a chat with documents\", but only few <strong>measured</strong> it.</p><h3>The demo: 60 to 90 seconds</h3><ol><li><strong>0–10 s:</strong> the problem, with a real example.</li><li><strong>10–50 s:</strong> the product. One question, the answer, a click on the source.</li><li><strong>50–70 s:</strong> something difficult: a question without an answer, and it says \"I do not know\".</li><li><strong>70–90 s:</strong> the numbers, and the link.</li></ol><p>Do not show the code, the installation or your logo. Speak simply, and prepare the page before you record. Large text!</p><h3>Prepare the questions of an interview</h3><ul><li>Why this size of chunks? What did you try?</li><li>What happens if the model is down?</li><li>What does one question cost?</li><li>What was the most difficult error?</li><li>What would you do with 10,000 users?</li></ul><p>You have done all of this in the eight steps. Say what you <strong>measured</strong>, and also what did not work.</p>"
 }
 ],
+"begin": "sentence = \"\"          # write the better sentence\nprint(sentence)\n",
 "solved": [
 {
 "h": "<p>Make this sentence better: \"This project is a powerful AI-based application using RAG, FastAPI, React, pgvector and Docker to revolutionize document search.\"</p>"
@@ -1631,7 +1651,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "print(\"Students of my school find the right rule in seconds, with the page. 86% right on 50 real questions.\")"
+"c": "# who uses it, what they get, and a number. No list of tools\nprint(\"Students of my school find the right rule in seconds, with the page. 86% right on 50 real questions.\")"
 }
 ],
 "starter": "import re\n\nEMPTY = {\"powerful\", \"revolutionary\", \"revolutionize\", \"seamless\", \"cutting-edge\", \"amazing\", \"simply\"}\n\ndef check_readme(text):\n    pass\n\ndef check_demo(parts):\n    pass\n\n\nprint(check_readme(\"My project\\n\\nA powerful app. See http://localhost:3000\"))\nprint(check_demo([(\"logo\", 20), (\"product\", 30)]))\n",

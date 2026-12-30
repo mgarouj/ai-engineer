@@ -39,6 +39,12 @@ Your project is **supervised**. The answer is a number, so it is called **regres
 Three different models guess the price of two cars. Which one is the best? The real prices are 9000 and 5000.
 
 Model A guesses 8000 and 6000. Model B guesses 9100 and 4900. Model C guesses 9000 and 9000.
+```begin
+real = [9000, 5000]
+models = {"A": [8000, 6000], "B": [9100, 4900], "C": [9000, 9000]}
+
+# write your code here
+```
 ### plan
 1. **I need one number per model** to compare them. "It looks better" is not enough.
 2. **How far is each guess?** Take the distance without the sign, then the average.
@@ -46,13 +52,22 @@ Model A guesses 8000 and 6000. Model B guesses 9100 and 4900. Model C guesses 90
 4. **B is the best.** Model C has one perfect guess, but it is the worst model.
 ### solution
 ```python
+# the real prices
 real = [9000, 5000]
+# the guesses of each model
 models = {"A": [8000, 6000], "B": [9100, 4900], "C": [9000, 9000]}
 
+# take each model with its guesses
 for name, guesses in models.items():
+    # how far each guess is, without the sign
     distance = [abs(g - r) for g, r in zip(guesses, real)]
+    # the average distance: the smallest is the best model
     print(name, sum(distance) / len(distance))
 ```
+**New syntax**
+
+- `models.items()` gives the pairs of a dict: the key and the value. So `name` is `"A"`, and `guesses` is `[8000, 6000]`.
+- `[abs(g - r) for g, r in zip(guesses, real)]`: `zip` gives one guess with one real value, and `abs` removes the minus sign.
 ### practice
 For each problem, write the kind: `"regression"`, `"classification"` or `"unsupervised"`.
 ```starter
@@ -112,6 +127,7 @@ X = df[["km", "age"]].to_numpy()     # two brackets: a table
 y = df["price"].to_numpy()           # one bracket: a column
 print(X.shape, y.shape)
 ```
+**New syntax:** `df["price"]` takes **one** column. `df[["km", "age"]]` takes **several**: the inside brackets make a list of names, and the outside brackets take these columns. `.to_numpy()` changes the result to a NumPy array.
 The first number of both shapes must be the same: one target for each example.
 #### A good feature
 - It is **connected** to the target. The mileage says something about the price. The color of the seller's shirt does not.
@@ -128,6 +144,14 @@ print(df.corr())
 ```
 ### solved
 You want to guess the exam grade of a student **before** the exam. You have these columns: hours of study, student number, final grade, exam room, grade of the last exam, time when the exam was finished. Which ones are features?
+```begin
+columns = ["hours of study", "student number", "final grade", "exam room",
+           "grade of the last exam", "time when the exam was finished"]
+target = ""
+features = []
+
+# write your code here
+```
 ### plan
 1. **Target:** the final grade. So it cannot be a feature.
 2. **Remove what I do not know before the exam:** the time when it was finished.
@@ -135,9 +159,13 @@ You want to guess the exam grade of a student **before** the exam. You have thes
 4. **What is left:** hours of study and the grade of the last exam.
 ### solution
 ```python
+# what we want to guess
 target = "final grade"
+# the columns that we know before the exam
 features = ["hours of study", "grade of the last exam"]
+# X is the usual name of the features
 print("X:", features)
+# y is the usual name of the target
 print("y:", target)
 ```
 ### practice
@@ -223,6 +251,21 @@ Before the training, both thetas are 0, so every guess is 0. The subject asks fo
 The guess is written **ŷ** ("y hat") in books, and `y_pred` in code. The real value is **y**, or `y_true`. The same formula also appears as `y = wx + b`: w (weight) is theta1, and b (bias) is theta0.
 ### solved
 Two hypotheses for the same data: H1 is `10 + 2x` and H2 is `5 + 3x`. The data is (1, 8), (2, 11), (4, 17). Which one fits?
+```begin
+data = [(1, 8), (2, 11), (4, 17)]
+
+def h1(x):
+    pass          # write your code here, in place of pass
+
+
+def h2(x):
+    pass          # write your code here, in place of pass
+
+
+# try it
+for name, h in [("H1", h1), ("H2", h2)]:
+    print(name, [h(x) - y for x, y in data])
+```
 ### plan
 1. **Try each point in each formula.**
 2. **H1:** 12, 14, 18. The real values are 8, 11, 17. Wrong everywhere.
@@ -230,14 +273,22 @@ Two hypotheses for the same data: H1 is `10 + 2x` and H2 is `5 + 3x`. The data i
 4. **In real life** no formula is perfect, so I will need a number that says "how wrong". That is the cost function, in two lessons.
 ### solution
 ```python
+# pairs (x, y)
 data = [(1, 8), (2, 11), (4, 17)]
 
+# the first hypothesis
 def h1(x): return 10 + 2 * x
+# the second hypothesis
 def h2(x): return 5 + 3 * x
 
+# take each hypothesis with its name
 for name, h in [("H1", h1), ("H2", h2)]:
+    # guess − real for each point: 0 everywhere means a perfect line
     print(name, [h(x) - y for x, y in data])
 ```
+**New syntax:** a function is a value, like a number. Here the list keeps the functions `h1` and `h2`. Without parentheses, `h1` is the function itself; with parentheses, `h1(3)` runs it. It is the same idea as a pointer to a function in C.
+
+A very short function can be on one line: `def h1(x): return 10 + 2 * x`.
 ### practice
 Write `estimate_price(mileage, theta0, theta1)`. It must work with one number **and** with a NumPy array of mileages.
 
@@ -312,8 +363,14 @@ with open("theta.json") as f:
     data = json.load(f)
 print(data["theta0"] + data["theta1"] * 60000)
 ```
+**New syntax:** `json.dump(data, f)` writes a dict in the file `f`. `json.load(f)` reads the file and gives the dict back. The numbers stay numbers, so you do not need `float()`.
 ### solved
 Somebody gives you theta0 = 12000 and theta1 = −0.05. What do they mean? At which mileage does the model say that a car is worth nothing?
+```begin
+theta0, theta1 = 12000, -0.05
+
+# write your code here
+```
 ### plan
 1. **theta0:** a car with 0 km costs 12000.
 2. **theta1:** each km removes 0.05. That is 500 for every 10000 km.
@@ -321,10 +378,14 @@ Somebody gives you theta0 = 12000 and theta1 = −0.05. What do they mean? At wh
 4. **What about after that?** The model gives a negative price, which is nonsense. A model is only good near the data it has seen.
 ### solution
 ```python
+# the price at 0 km, and the change for one km
 theta0, theta1 = 12000, -0.05
 
+# what 10000 km cost
 print("for 10000 km:", theta1 * 10000)
+# the place where theta0 + theta1 × km is 0
 print("zero at:", -theta0 / theta1)
+# after this place the price is negative, and that makes no sense
 print("at 300000 km:", theta0 + theta1 * 300000)
 ```
 ### practice
@@ -441,21 +502,41 @@ The cost depends on the question that the model answers:
 | one class from many | cross-entropy (step 3) | which disease? which next word? |
 
 Do not confuse the cost with the score that you show to people. The **cost** is for the training: it must be smooth. The **score** is for you: R², or the percentage of right answers.
+### value
+- **You learn to:** Give one number that says how wrong a model is.
+- **Why it is important:** A computer cannot improve "a bad model". It can only make a number smaller. This number is the cost.
+- **Where you use it:** In your first project it is the number that the training makes smaller. Other models only change the formula of the cost.
 ### solved
 The real values are [3, 5]. Model A guesses [4, 4] and model B guesses [3, 7]. Which one has the smaller MSE?
+```begin
+def mse(guess, real):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print("A", mse([4, 4], [3, 5]))
+print("B", mse([3, 7], [3, 5]))
+```
 ### plan
 1. **Model A:** errors 1 and −1. Squares 1 and 1. The mean is 1.
 2. **Model B:** errors 0 and 2. Squares 0 and 4. The mean is 2.
 3. **A wins,** even though B has one perfect guess. The square punishes the big error.
 ### solution
 ```python
+# a function that receives the guesses and the real values
 def mse(guess, real):
+    # the sum starts at 0
     total = 0
+    # take each guess with its real value
     for g, r in zip(guess, real):
+        # the error, squared, goes into the sum
         total += (g - r) ** 2
+    # divide by the number of values
     return total / len(real)
 
+# the errors are 1 and −1
 print("A", mse([4, 4], [3, 5]))
+# the errors are 0 and 2: one big error costs more
 print("B", mse([3, 7], [3, 5]))
 ```
 ### practice
@@ -554,6 +635,10 @@ for step in range(200):
         print(step, round(t0, 3), round(t1, 3), "cost", round((error ** 2).mean(), 5))
 print("result:", round(t0, 2), round(t1, 2))
 ```
+**New syntax**
+
+- `t0 -= rate * d0` means `t0 = t0 - rate * d0`.
+- `step % 40 == 0` is True for 0, 40, 80... The sign `%` gives what is left after the division. So the program prints one time every 40 steps.
 Nobody told the program "1 + 2x". It found it from four examples.
 #### Update both at the same time
 Compute both derivatives **first**, then change both thetas. If you change theta0 and then use the new value to compute the step of theta1, you have a bug. It is hard to see, because the result is only a little wrong. This is why the subject uses tmp0 and tmp1.
@@ -588,8 +673,18 @@ One step is not enough, but the direction is right. The program only does this a
 | decision trees, random forests | no, they learn by asking questions about the features |
 
 You need three things: parameters that are numbers, a cost, and the slope of this cost. If you have them, gradient descent can work.
+### value
+- **You learn to:** Do one training step by hand: guess, measure the error, correct.
+- **Why it is important:** This is how almost every model learns, from your line of prices to ChatGPT. Only the size changes.
+- **Where you use it:** In your first project you write this loop. Later PyTorch does it for you, and you know what happens inside.
 ### solved
 Do one step by hand. The data is one point: x = 2, y = 10. Start with t0 = 0 and t1 = 0, and a learning rate of 0.1.
+```begin
+x, y = 2, 10
+rate = 0.1
+
+# write your code here
+```
 ### plan
 1. **Guess:** 0 + 0 × 2 = 0.
 2. **Error:** 0 − 10 = −10. The guess is too low.
@@ -598,17 +693,27 @@ Do one step by hand. The data is one point: x = 2, y = 10. Start with t0 = 0 and
 5. **Check:** the new guess is 1 + 2 × 2 = 5. It was 0, and the goal is 10. We are closer.
 ### solution
 ```python
+# the only point of the data
 x, y = 2, 10
+# the two parameters start at 0
 t0 = t1 = 0
+# the learning rate
 rate = 0.1
 
+# four steps
 for step in range(4):
+    # the guess of the model now
     guess = t0 + t1 * x
+    # how wrong it is
     error = guess - y
+    # look at the progress
     print(f"step {step}: guess {guess:.2f}, error {error:.2f}")
+    # the two slopes: the second one is multiplied by x
     d0, d1 = error, error * x
+    # move the two parameters in the opposite direction
     t0, t1 = t0 - rate * d0, t1 - rate * d1
 ```
+**New syntax:** `t0, t1 = new0, new1` changes both at the same time. Python first calculates **everything on the right**, with the old values. Then it saves the two results. So you do not need tmp0 and tmp1.
 The error is divided by 2 at each step.
 ### practice
 Write `train(x, y, rate, steps)`. Start both thetas at 0, do gradient descent, and return `(theta0, theta1)`.
@@ -680,6 +785,7 @@ print("small 0.01", descend(0.01))
 print("good  0.3 ", descend(0.3))
 print("big   1.1 ", descend(1.1))
 ```
+**New syntax:** in `for _ in range(steps)`, the name `_` says: "I do not use this value, I only want to repeat". `path[-1]` would be the last value of the list.
 With 1.1, the value changes sign at each step and moves further away.
 #### How to recognize the problem
 | What you see | Reason | What to do |
@@ -702,8 +808,26 @@ for step in range(4):
     print(step, "cost", (error ** 2).mean())
     t0, t1 = t0 - 0.01 * error.mean(), t1 - 0.01 * (error * km).mean()
 ```
+### value
+- **You learn to:** Choose a learning rate with a test, and not with luck.
+- **Why it is important:** It is often the first number to check when a training fails. Too small: it learns nothing. Too big: the cost explodes.
+- **Where you use it:** In every training that you start, also when you adapt a big model to your data.
 ### solved
 Test several learning rates on the same data, and keep the one with the smallest cost after 50 steps.
+```begin
+import numpy as np
+
+x = np.array([0.0, 1.0, 2.0, 3.0])
+y = np.array([5.0, 4.0, 3.0, 2.0])
+
+def final_cost(rate, steps=50):
+    pass          # write your code here, in place of pass
+
+
+# try it
+for rate in [0.001, 0.01, 0.1, 0.3, 0.6]:
+    print(rate, final_cost(rate))
+```
 ### plan
 1. **Make the training a function** of the rate, so I can call it many times.
 2. **Return the final cost,** because this is what I compare.
@@ -711,19 +835,30 @@ Test several learning rates on the same data, and keep the one with the smallest
 4. **Use the same number of steps** for all of them, or the comparison is not fair.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the inputs
 x = np.array([0.0, 1.0, 2.0, 3.0])
+# the right answers
 y = np.array([5.0, 4.0, 3.0, 2.0])
 
+# train with this rate, and return the cost at the end
 def final_cost(rate, steps=50):
+    # start again from 0 for each rate
     t0 = t1 = 0.0
+    # repeat the training step
     for _ in range(steps):
+        # the errors of all the points
         e = t0 + t1 * x - y
+        # move the two parameters
         t0, t1 = t0 - rate * e.mean(), t1 - rate * (e * x).mean()
+    # the mean squared error after the training
     return ((t0 + t1 * x - y) ** 2).mean()
 
+# the rates to compare
 for rate in [0.001, 0.01, 0.1, 0.3, 0.6]:
+    # the best rate gives the smallest cost
     print(rate, final_cost(rate))
 ```
 ### practice
@@ -813,8 +948,19 @@ for i in range(1, len(costs)):
         print("converged at", i)
         break
 ```
+**New syntax**
+
+- `range(1, len(costs))` starts at 1, because the first cost has nothing before it.
+- `costs[i - 1]` is the value just before `costs[i]`.
+- `1e-4` is 0.0001.
+- `break` stops the loop immediately, like in C.
 ### solved
 A training starts with a cost of 1000 and each epoch divides it by 2. How many epochs do you need to go below 1?
+```begin
+cost = 1000
+
+# write your code here
+```
 ### plan
 1. **Follow it:** 1000, 500, 250... I could count by hand.
 2. **I do not know the number of turns before,** so I need a `while`, not a `for`.
@@ -822,11 +968,17 @@ A training starts with a cost of 1000 and each epoch divides it by 2. How many e
 4. **Check:** 2¹⁰ = 1024, so 10 divisions are enough. The answer must be 10.
 ### solution
 ```python
+# the cost at the start
 cost = 1000
+# no epoch yet
 epochs = 0
+# continue while the cost is not below 1
 while cost >= 1:
+    # one epoch divides the cost by 2
     cost = cost / 2
+    # count it
     epochs += 1
+# how many epochs, and the last cost
 print(epochs, cost)
 ```
 ### practice
@@ -961,21 +1113,42 @@ print("price at 90000 km:", theta0 + theta1 * 90000)
 **Which one of the two?** Take standardization if you do not know. Take min-max when the limits are clear, like pixels from 0 to 255.
 #### The rule that people forget
 Calculate the mean and the std on the **training data** only, and save them. For a new car, use the **same** two numbers. Do not calculate new ones: with one car, the std is 0.
+### value
+- **You learn to:** Put numbers of very different sizes on the same scale, and use the same rule for new data.
+- **Why it is important:** With mileage in thousands and a small number next to it, gradient descent becomes very slow or fails.
+- **Where you use it:** In your first project, before the training. A classic mistake is to scale the new data in another way.
 ### solved
 Scale [10, 20, 40] with min-max. Then scale a new value, 30, in the same way.
+```begin
+data = [10, 20, 40]
+
+def scale(v):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print([round(scale(v), 2) for v in data])
+print(round(scale(30), 2))
+```
 ### plan
 1. **min = 10, max = 40,** so the size is 30.
 2. **Formula:** (10−10)/30 = 0, (20−10)/30 = 0.33, (40−10)/30 = 1.
 3. **For the new value,** use the **same** min and max: (30−10)/30 = 0.67. Never compute them again with the new data, or the model receives numbers that have another meaning.
 ### solution
 ```python
+# the training data
 data = [10, 20, 40]
+# the smallest and the biggest value of the training data
 low, high = min(data), max(data)
 
+# scale one value
 def scale(v):
+    # how far it is from low, compared with the full distance
     return (v - low) / (high - low)
 
+# the smallest gives 0, the biggest gives 1
 print([round(scale(v), 2) for v in data])
+# a new value uses the same low and high
 print(round(scale(30), 2))
 ```
 ### practice
@@ -1067,6 +1240,12 @@ An MSE of 50000: is it good? You cannot know without the unit and the size of th
 - A low R² is not always your fault. Maybe the price depends on things that are not in the data, like the age or the brand.
 ### solved
 The real values are [1, 2, 3]. A model guesses [1, 2, 6]. Compute R² and explain it.
+```begin
+real = [1, 2, 3]
+guess = [1, 2, 6]
+
+# write your code here
+```
 ### plan
 1. **My errors:** 0, 0, 3. The sum of the squares is 9.
 2. **The lazy model** answers the average, 2. Its errors: −1, 0, 1. The sum of the squares is 2.
@@ -1074,12 +1253,18 @@ The real values are [1, 2, 3]. A model guesses [1, 2, 6]. Compute R² and explai
 4. **Meaning:** negative, so this model is worse than always answering 2. One very bad guess is enough.
 ### solution
 ```python
+# the real values
 real = [1, 2, 3]
+# the guesses
 guess = [1, 2, 6]
 
+# the average of the real values
 average = sum(real) / len(real)
+# the squared errors of the model
 mine = sum((r - g) ** 2 for r, g in zip(real, guess))
+# the squared errors if we always guess the average
 lazy = sum((r - average) ** 2 for r in real)
+# 1 is perfect, 0 is like the average, below 0 is worse
 print(1 - mine / lazy)
 ```
 ### practice

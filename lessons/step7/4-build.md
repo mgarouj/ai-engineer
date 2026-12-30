@@ -42,6 +42,12 @@ A tool `finish` is clearer than guessing from the text that the model is done. A
 Keep it short and exact: who are you, what are your tools for, how do you work (look first, change little, test after each change), when do you finish. Then improve it with your **traces**, and not with ideas.
 ### solved
 The model calls `finish`, but the tests fail. What does the loop do, and how many times?
+```begin
+# the results of the tests after each "finish"
+checks = [(False, "test_total: expected 5, got 4"), (True, "")]
+
+# write your code here
+```
 ### plan
 1. **Do not believe it.** Run the check after `finish`.
 2. **If it fails,** the result of the tool `finish` is: "Not finished: test_total fails: expected 5, got 4". The loop continues.
@@ -49,14 +55,23 @@ The model calls `finish`, but the tests fail. What does the loop do, and how man
 4. **The report** then says `failed`, and not `finished`.
 ### solution
 ```python
+# the results of the tests, one for each "finish"
 checks = iter([(False, "test_total: expected 5, got 4"), (True, "")])
+# how many times we refused
 refused = 0
+# at most 3 tries
 for attempt in range(1, 4):
+    # run the tests
     good, why = next(checks)
+    # do they pass?
     if good:
+        # then the work is really finished
         print("attempt", attempt, "finished")
+        # leave the loop
         break
+    # count one refusal
     refused += 1
+    # give the reason back to the model, and it works again
     print("attempt", attempt, "refused:", why)
 ```
 ### practice
@@ -158,6 +173,16 @@ The model repairs it in the next step, and not five steps later.
 Work in a copy of the project (`git worktree`, or a simple copy of the folder). At the end, the difference (`git diff`) is your result, and if something goes wrong, you throw the copy away.
 ### solved
 The file has `x = 1` on the lines 3 and 9. The agent wants to change line 9 to `x = 2`. How does it write the edit?
+```begin
+text = "def start():\n    x = 1\n\ndef reset():\n    x = 1\n"
+print(text)
+
+# only the x in reset must change. Write the old text and the new text:
+old = ""
+new = ""
+print(text.count(old), "place(s)")
+print(text.replace(old, new))
+```
 ### plan
 1. **`x = 1` alone** is there 2 times: error.
 2. **Add the line before:** if line 8 is `def reset():`, then the old text is `def reset():\n    x = 1`.
@@ -165,9 +190,13 @@ The file has `x = 1` on the lines 3 and 9. The agent wants to change line 9 to `
 4. **The new text** must contain the line `def reset():` again, else it disappears!
 ### solution
 ```python
+# the file, with the same line two times
 text = "def start():\n    x = 1\n\ndef reset():\n    x = 1\n"
+# take the line above too, so the text is there only one time
 old, new = "def reset():\n    x = 1", "def reset():\n    x = 2"
+# 2 places for the short text, 1 for the long one
 print(text.count("x = 1"), text.count(old))
+# only the second function changed
 print(text.replace(old, new))
 ```
 ### practice
@@ -281,6 +310,14 @@ What is the status?
 ```text
 1. end code 1, "AssertionError"      2. TimeoutExpired      3. end code 137      4. end code 125, "Cannot connect to the Docker daemon"
 ```
+```begin
+def status(code):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print([status(c) for c in (0, 1, 137, 125)])
+```
 ### plan
 1. **1:** Python ended with an exception: `error`. For the model.
 2. **Timeout:** `too slow`, and kill the container. For the model: "maybe an endless loop".
@@ -288,9 +325,13 @@ What is the status?
 4. **125:** `sandbox error`. For the person.
 ### solution
 ```python
+# code is the end code of the program
 def status(code):
+    # 0 is good, 137 was killed, 125 to 127 are errors of Docker, everything else is
+    # an error of the code
     return {0: "ok", 137: "killed", 125: "sandbox error", 126: "sandbox error", 127: "sandbox error"}.get(code, "error")
 
+# check the four cases
 print([status(c) for c in (0, 1, 137, 125)])
 ```
 ### practice
@@ -419,6 +460,11 @@ The model sees the public tests. A bad program can pass them by accident, or eve
 - one endless loop blocks everything (time limit!)
 ### solved
 100 problems. At the first attempt 60 are solved. Each next attempt solves 30% of the rest. What is the score after 1, 2, 3, 4 attempts, and what do you choose?
+```begin
+problems, first, next_rate = 100, 0.60, 0.30
+
+# write your code here
+```
 ### plan
 1. **1:** 60.
 2. **2:** 60 + 0.3 × 40 = 72.
@@ -427,9 +473,13 @@ The model sees the public tests. A bad program can pass them by accident, or eve
 5. **Each attempt gives less** and costs the same. In reality, the difficult problems stay difficult, so the gain falls faster. Usually 3 to 5.
 ### solution
 ```python
+# nothing solved yet
 solved = 0
+# 60% first, then 30% three times
 for attempt, rate in enumerate([0.6, 0.3, 0.3, 0.3], 1):
+    # each attempt works only on what remains
     solved += rate * (100 - solved)
+    # each new attempt helps less and costs the same
     print(attempt, round(solved, 1))
 ```
 ### practice
@@ -571,6 +621,11 @@ In your project, `git diff` writes it for you. A line with `-` disappears, a lin
 One task needs a large image and many minutes. Begin with 3 to 5 easy tasks, read every trace, repair your tools, and only then run more.
 ### solved
 The patch changes `src/cart.py` (3 lines), `tests/test_cart.py` (2 lines) and adds `reproduce.py`. Is it good to send?
+```begin
+changed = {"src/cart.py": "changed", "tests/test_cart.py": "changed", "reproduce.py": "new"}
+
+# write your code here
+```
 ### plan
 1. **src/cart.py:** good, small.
 2. **tests/test_cart.py:** suspicious. New tests are good, but a changed old test can hide the bug. The judge uses its own tests anyway. Remove it from the patch.
@@ -578,8 +633,11 @@ The patch changes `src/cart.py` (3 lines), `tests/test_cart.py` (2 lines) and ad
 4. **Send** only src/cart.py, after one more run of the tests.
 ### solution
 ```python
+# the files, and what happened to them
 changed = {"src/cart.py": "changed", "tests/test_cart.py": "changed", "reproduce.py": "new"}
+# no new file for the reproduction, and no change of the tests
 keep = [f for f, how in changed.items() if how == "changed" and not f.startswith("tests/")]
+# only the repair is sent
 print(keep)
 ```
 ### practice
@@ -692,6 +750,12 @@ Model and version, prompt version, date, limits (steps, tries, tokens), number o
 - Give the interval, and not only 71.4%.
 ### solved
 Version 1: 50 tasks, 30 solved, cost 1.50. Version 2: 34 solved, cost 3.40. Is version 2 better?
+```begin
+tasks = 50
+versions = {"v1": (30, 1.50), "v2": (34, 3.40)}          # solved, cost
+
+# write your code here
+```
 ### plan
 1. **Rate:** 60% → 68%.
 2. **Cost per solved task:** 0.05 → 0.10. Double.
@@ -699,7 +763,9 @@ Version 1: 50 tasks, 30 solved, cost 1.50. Version 2: 34 solved, cost 3.40. Is v
 4. **Answer:** maybe better, and surely more expensive. Compare task by task, and run more tasks.
 ### solution
 ```python
+# name, solved tasks, cost
 for name, solved, cost in (("v1", 30, 1.50), ("v2", 34, 3.40)):
+    # the success rate, and the total cost divided by the solved tasks
     print(name, f"{solved / 50:.0%}", f"{cost / solved:.2f} for each solved task")
 ```
 ### practice

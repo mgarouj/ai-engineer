@@ -30,23 +30,43 @@ If the file is sorted by house and you do not shuffle, the test part could conta
 `default_rng(0)` always gives the same "random" order. The number 0 is the **seed**. With a fixed seed you can run your program again and get the same result. This is important to compare two versions.
 #### In dslr
 The subject gives you a file for the training, and another one for the final prediction, without the houses. You cannot measure your quality on that one. So cut the **training** file to test yourself.
+### value
+- **You learn to:** Cut the data so that the test is honest, also when one group is small.
+- **Why it is important:** A model that you test on its own training data always looks good. Then it fails with real users.
+- **Where you use it:** In every project, before any training. In an interview, it is one of the most frequent questions.
 ### solved
 You have 100 patients and 10 of them are sick. You take 20 for the test at random. What can go wrong?
+```begin
+import numpy as np
+
+rng = np.random.default_rng(0)
+y = np.array([1] * 10 + [0] * 90)          # 1 is a sick patient
+
+# write your code here
+```
 ### plan
 1. **On average** there will be 2 sick people in the test.
 2. **By bad luck** there can be 0. Then I cannot know if the model finds sick people.
 3. **Solution:** cut each group separately. 20% of the sick and 20% of the healthy. This is called a **stratified** split.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# a generator with a fixed start, so the result is always the same
 rng = np.random.default_rng(0)
+# 10 sick patients (1) and 90 healthy ones (0)
 y = np.array([1] * 10 + [0] * 90)
 
+# the positions of the test patients
 test = []
+# do the same for each group
 for label in (0, 1):
+    # mix the positions of this group
     positions = rng.permutation(np.where(y == label)[0])
+    # take one fifth of them for the test
     test.extend(positions[:len(positions) // 5])
+# 20 patients, and exactly 2 are sick
 print("in the test:", len(test), "| sick:", y[test].sum())
 ```
 ### practice
@@ -145,8 +165,18 @@ print("features chosen with the train part:", accuracy(np.arange(40)))
 The first number is a lie. The test students helped to choose the features.
 #### A good reflex
 If your result is too beautiful, for example 100% on the first try, do not celebrate. Look for a leak.
+### value
+- **You learn to:** Find the information that the model must not see.
+- **Why it is important:** A leak gives a wonderful score in the test, and a useless model in real life. No error message warns you.
+- **Where you use it:** Each time you choose features, and each time a score looks too good to be true.
 ### solved
 A hospital model guesses if a patient has cancer, with 99.9% accuracy. One of the features is the name of the hospital department. Where is the leak?
+```begin
+# When do you know each column: "before" or "after" the diagnosis?
+features = {"age": "", "blood test": "", "department": ""}
+
+# write your code here
+```
 ### plan
 1. **Ask for each feature: when do we know it?**
 2. **The department** is known after the diagnosis: patients with cancer go to the cancer department.
@@ -154,7 +184,9 @@ A hospital model guesses if a patient has cancer, with 99.9% accuracy. One of th
 4. **Remove it,** and expect a lower but honest result.
 ### solution
 ```python
+# when do we know each column?
 features = {"age": "before", "blood test": "before", "department": "after"}
+# keep only what we know before the answer
 print([name for name, when in features.items() if when == "before"])
 ```
 ### practice
@@ -242,15 +274,24 @@ The lazy model always answers the most common category. If it has 95%, your 96% 
 With 10 test students, one mistake changes the accuracy by 10%. With 1000 students, by 0.1%.
 ### solved
 You need 98% accuracy on 400 students. How many mistakes can you make?
+```begin
+n = 400
+
+# write your code here
+```
 ### plan
 1. **Right answers needed:** 400 × 0.98 = 392.
 2. **Mistakes allowed:** 400 − 392 = 8.
 3. **So it is strict:** the ninth mistake is one too many. Look at each wrong student, one by one.
 ### solution
 ```python
+# the number of students
 n = 400
+# try 8 and 9 mistakes
 for mistakes in (8, 9):
+    # the part of right answers
     accuracy = (n - mistakes) / n
+    # is it at least 98%?
     print(mistakes, "mistakes:", accuracy, accuracy >= 0.98)
 ```
 ### practice
@@ -334,6 +375,14 @@ It depends on the problem. For a disease, a false negative is terrible: a sick p
 Look for the biggest number outside of the diagonal. It tells you which two houses your model mixes. Then look in the pair plot for a course that separates these two.
 ### solved
 real = [1, 1, 1, 0, 0, 0, 0], guess = [1, 0, 1, 0, 1, 0, 0]. Find TP, FN, FP and TN.
+```begin
+from collections import Counter
+
+real = [1, 1, 1, 0, 0, 0, 0]
+guess = [1, 0, 1, 0, 1, 0, 0]
+
+# write your code here
+```
 ### plan
 1. **Look at each pair** (real, guess).
 2. **(1, 1)** appears 2 times: TP = 2. **(1, 0)** 1 time: FN = 1.
@@ -341,11 +390,16 @@ real = [1, 1, 1, 0, 0, 0, 0], guess = [1, 0, 1, 0, 1, 0, 0]. Find TP, FN, FP and
 4. **Check:** 2 + 1 + 1 + 3 = 7, the number of cases.
 ### solution
 ```python
+# the tools that we need
 from collections import Counter
 
+# the real answers
 real = [1, 1, 1, 0, 0, 0, 0]
+# the answers of the model
 guess = [1, 0, 1, 0, 1, 0, 0]
+# count each pair (real, guess)
 pairs = Counter(zip(real, guess))
+# read the four counters
 print("TP", pairs[1, 1], "FN", pairs[1, 0], "FP", pairs[0, 1], "TN", pairs[0, 0])
 ```
 ### practice
@@ -458,8 +512,17 @@ Ask one question: **which mistake costs more?**
 | both mistakes are bad | | F1, the next lesson |
 
 Never show only one of the two. It is easy to have 100% recall: say "yes" to everything. So a good recall means nothing if you do not see the precision next to it.
+### value
+- **You learn to:** Measure two kinds of mistakes, and not only "how many are right".
+- **Why it is important:** If 1 person of 100 is sick, a model that always says "healthy" is right 99 times, and it is useless.
+- **Where you use it:** For spam, illness and fraud. Later you measure a search in the same way: did it find the right texts?
 ### solved
 A spam filter receives 100 emails. 20 are spam. It puts 15 in the spam folder, and 12 of these are really spam. Find the precision and the recall.
+```begin
+spam, called_spam, both = 20, 15, 12
+
+# write your code here
+```
 ### plan
 1. **TP = 12:** spam, and called spam.
 2. **FP = 15 − 12 = 3:** good emails in the spam folder.
@@ -467,8 +530,11 @@ A spam filter receives 100 emails. 20 are spam. It puts 15 in the spam folder, a
 4. **Precision** = 12 / 15 = 0.8. **Recall** = 12 / 20 = 0.6.
 ### solution
 ```python
+# the three numbers of the text
 spam, called_spam, both = 20, 15, 12
+# the right ones among the emails that the filter called spam
 print("precision", both / called_spam)
+# the right ones among the real spam emails
 print("recall   ", both / spam)
 ```
 ### practice
@@ -547,16 +613,29 @@ Compute F1 for each house, then take the average. This is the **macro F1**. Each
 | A false alarm is terrible | precision |
 ### solved
 Model A: precision 0.9 and recall 0.5. Model B: precision 0.7 and recall 0.7. Which one has the better F1?
+```begin
+def f1(p, r):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print("A", round(f1(0.9, 0.5), 3))
+print("B", round(f1(0.7, 0.7), 3))
+```
 ### plan
 1. **A:** 2 × 0.9 × 0.5 / 1.4 = 0.643.
 2. **B:** 2 × 0.7 × 0.7 / 1.4 = 0.7.
 3. **B wins,** although both have the same normal average, 0.7. F1 likes balance.
 ### solution
 ```python
+# p is the precision, r is the recall
 def f1(p, r):
+    # the formula of F1: a low value pulls it down
     return 2 * p * r / (p + r)
 
+# model A
 print("A", round(f1(0.9, 0.5), 3))
+# model B
 print("B", round(f1(0.7, 0.7), 3))
 ```
 ### practice
@@ -662,8 +741,17 @@ Compare the error on the train part and on the validation part.
 After **every** training, in every project. The first thing to look at is the space between the two scores.
 
 It comes most often when you have few examples and a big model. This is why networks for images need so many photos, and why the next steps give you so many tools against it: early stopping, dropout, data augmentation.
+### value
+- **You learn to:** Look at two numbers, and say what is wrong with a model.
+- **Why it is important:** The two problems need opposite repairs. With the wrong diagnosis, you can work for days and make the model worse.
+- **Where you use it:** After every training. It says what to do next: more data, a bigger model, or a smaller one.
 ### solved
 Three models have these accuracies (train, validation). A: 0.62, 0.61. B: 0.99, 0.72. C: 0.93, 0.92. Give a diagnosis for each one.
+```begin
+models = {"A": (0.62, 0.61), "B": (0.99, 0.72), "C": (0.93, 0.92)}
+
+# write your code here
+```
 ### plan
 1. **First look at the train result.** Is it bad? Then it is underfitting: A.
 2. **Then look at the gap.** B loses 27 points on new data: overfitting.
@@ -671,9 +759,13 @@ Three models have these accuracies (train, validation). A: 0.62, 0.61. B: 0.99, 
 4. **Note:** B has the best train result, and it is not the best model.
 ### solution
 ```python
+# training accuracy, validation accuracy
 models = {"A": (0.62, 0.61), "B": (0.99, 0.72), "C": (0.93, 0.92)}
+# take each model
 for name, (train, val) in models.items():
+    # a big gap means overfitting
     print(name, "gap", round(train - val, 2))
+# the validation accuracy decides, not the training
 print("best on new data:", max(models, key=lambda m: models[m][1]))
 ```
 ### practice
@@ -774,6 +866,14 @@ Without regularization, theta1 never stops growing here: the data is perfectly s
 Try 0, 0.01, 0.1, 1, 10. Take the best on the **validation** part. Always standardize first, or the price is not fair between the columns.
 ### solved
 theta = [5, 3, −4], m = 10 and lambda = 2. Compute what L2 adds to the cost and to the gradient.
+```begin
+import numpy as np
+
+theta = np.array([5.0, 3.0, -4.0])
+m, lam = 10, 2
+
+# write your code here
+```
 ### plan
 1. **Skip theta0,** the 5.
 2. **Sum of the squares:** 9 + 16 = 25.
@@ -781,13 +881,20 @@ theta = [5, 3, −4], m = 10 and lambda = 2. Compute what L2 adds to the cost an
 4. **Gradient:** 2 / 10 × theta = [0, 0.6, −0.8]. The first one is 0, because theta0 is free.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the thetas, the first one is the start value
 theta = np.array([5.0, 3.0, -4.0])
+# number of examples, and lambda
 m, lam = 10, 2
+# theta[1:] jumps over the start value
 print("cost +", lam / (2 * m) * (theta[1:] ** 2).sum())
+# the formula for the gradient
 extra = lam / m * theta
+# the start value gets nothing
 extra[0] = 0
+# print what we add
 print("gradient +", extra)
 ```
 ### practice
@@ -869,14 +976,22 @@ Give the mean **and** the std of the k results. `0.98 ± 0.01` is a solid model.
 - You train k models, so it takes k times longer. After that, train the final model on all the data.
 ### solved
 You have 150 students and k = 5. How big are the parts? How many models do you train to compare 4 values of lambda?
+```begin
+n, k, lambdas = 150, 5, 4
+
+# write your code here
+```
 ### plan
 1. **One part:** 150 / 5 = 30 for the test, so 120 for the training.
 2. **For one lambda:** 5 models.
 3. **For 4 values:** 20 models. Then 1 more for the final one, with the best lambda and all the data.
 ### solution
 ```python
+# students, parts, values to test
 n, k, lambdas = 150, 5, 4
+# one part is the test, the others are the training
 print("test", n // k, "train", n - n // k)
+# k models for each value, then one final model
 print("models", k * lambdas, "+ 1 final")
 ```
 ### practice
@@ -992,12 +1107,7 @@ print(confusion_matrix(y, cross_val_predict(model, X, y, cv=5)))
 If your logistic regression has 60% and scikit-learn has 98% with the same features, you have a bug. If both have 60%, the problem is in your features.
 ### solved
 Compare useful features with useless ones, using scikit-learn.
-### plan
-1. **One function** that takes a list of columns and returns the score, so I can call it many times.
-2. **Cross-validation,** because one split can be lucky.
-3. **I expect** a very bad score for History alone, near the 25 to 30% of the lazy model.
-### solution
-```python
+```begin
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score
@@ -1007,10 +1117,40 @@ from sklearn.preprocessing import StandardScaler
 df = pd.read_csv("students.csv").dropna()
 
 def score(columns):
+    pass          # write your code here, in place of pass
+
+
+# try it
+for columns in (["History"], ["Potions"], ["Potions", "Runes"], ["Potions", "Runes", "Flying"]):
+    print(columns, score(columns))
+```
+### plan
+1. **One function** that takes a list of columns and returns the score, so I can call it many times.
+2. **Cross-validation,** because one split can be lucky.
+3. **I expect** a very bad score for History alone, near the 25 to 30% of the lazy model.
+### solution
+```python
+# Pandas, for the tables
+import pandas as pd
+# the tools that we need
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+# read the file, and remove the rows with a hole
+df = pd.read_csv("students.csv").dropna()
+
+# give a score to a list of columns
+def score(columns):
+    # standardize, then classify
     model = make_pipeline(StandardScaler(), LogisticRegression())
+    # 5 trainings on 5 different parts, then the mean accuracy
     return cross_val_score(model, df[columns], df["House"], cv=5).mean().round(3)
 
+# four groups of columns to compare
 for columns in (["History"], ["Potions"], ["Potions", "Runes"], ["Potions", "Runes", "Flying"]):
+    # print the score of each group
     print(columns, score(columns))
 ```
 ### practice

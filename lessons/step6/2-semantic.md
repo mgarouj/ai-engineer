@@ -47,6 +47,13 @@ A very simple text embedding: the mean of the vectors of its words. Calculate it
 ```text
 good (0.9, 0.1)   nice (0.8, 0.2)   food (0.1, 0.9)   meal (0.2, 0.9)   car (-0.8, 0.1)
 ```
+```begin
+import numpy as np
+
+words = {"good": (0.9, 0.1), "nice": (0.8, 0.2), "food": (0.1, 0.9), "meal": (0.2, 0.9), "car": (-0.8, 0.1)}
+
+# write your code here
+```
 ### plan
 1. **good food:** the mean of (0.9, 0.1) and (0.1, 0.9) = (0.5, 0.5).
 2. **nice meal:** (0.5, 0.55).
@@ -54,11 +61,16 @@ good (0.9, 0.1)   nice (0.8, 0.2)   food (0.1, 0.9)   meal (0.2, 0.9)   car (-0.
 4. **Weak point:** a mean forgets the order: "dog bites man" = "man bites dog". Real models use a transformer, so they see the order.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the vector of each word
 words = {"good": (0.9, 0.1), "nice": (0.8, 0.2), "food": (0.1, 0.9), "meal": (0.2, 0.9), "car": (-0.8, 0.1)}
+# the mean of the vectors of the words
 embed = lambda text: np.mean([words[w] for w in text.split()], axis=0)
+# the cosine: dot product divided by the two lengths
 cosine = lambda a, b: a @ b / np.linalg.norm(a) / np.linalg.norm(b)
+# near 1 for the same meaning, lower for the other text
 print(round(cosine(embed("good food"), embed("nice meal")), 3), round(cosine(embed("good food"), embed("good car")), 3))
 ```
 ### practice
@@ -211,8 +223,20 @@ There is no general limit. With some models, two unrelated texts have 0.7, with 
 | to recommend a product that looks like another one | to compare vectors from two different models: their numbers have no relation |
 
 The second line on the right is important. "Shipping is free" and "Shipping is not free" are very near. The cosine does not see the contradiction.
+### value
+- **You learn to:** Understand the link between two ways to compare vectors.
+- **Why it is important:** A search by meaning needs a number that says "these two texts are near". Different tools use different numbers, and you must not mix them.
+- **Where you use it:** In vector databases, where you choose a distance, and in every RAG.
 ### solved
 Two vectors with a length of 1 have a cosine of 0.8. What is the distance between them?
+```begin
+import numpy as np
+
+a = np.array([1.0, 0.0])
+b = np.array([0.8, 0.6])          # both have a length of 1, and their cosine is 0.8
+
+# write your code here
+```
 ### plan
 1. **Start:** |a − b|² = |a|² + |b|² − 2 a·b.
 2. **Lengths of 1:** = 1 + 1 − 2 × 0.8 = 0.4.
@@ -220,10 +244,14 @@ Two vectors with a length of 1 have a cosine of 0.8. What is the distance betwee
 4. **So:** if the cosine grows, the distance becomes smaller. The order of the results is the same.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the first vector, with length 1
 a = np.array([1.0, 0.0])
+# the second vector, also with length 1
 b = np.array([0.8, 0.6])
+# the cosine, the real distance, and the distance from the formula √(2 − 2 × cosine)
 print(a @ b, np.linalg.norm(a - b), np.sqrt(2 - 2 * 0.8))
 ```
 ### practice
@@ -336,6 +364,11 @@ The quality is the **recall**: how many of the real 10 best did it find? 95 to 9
 Up to about 100,000 vectors, the exact search with NumPy often takes only some milliseconds. For your project, start with the exact search.
 ### solved
 The exact 5 nearest are 4, 8, 15, 16, 23. The approximate search gives 8, 4, 42, 15, 7. What is the recall? Does the order count?
+```begin
+exact, found = [4, 8, 15, 16, 23], [8, 4, 42, 15, 7]
+
+# write your code here
+```
 ### plan
 1. **Common:** 4, 8 and 15. So 3.
 2. **Recall:** 3 of 5 = 0.6.
@@ -343,7 +376,9 @@ The exact 5 nearest are 4, 8, 15, 16, 23. The approximate search gives 8, 4, 42,
 4. **For many questions,** take the mean of the recalls.
 ### solution
 ```python
+# the exact result, and the fast result
 exact, found = [4, 8, 15, 16, 23], [8, 4, 42, 15, 7]
+# 3 of the 5 are found. A set has no order, so the order does not count
 print(len(set(exact) & set(found)) / len(exact))
 ```
 ### practice
@@ -464,6 +499,20 @@ Give each chunk an id that does not change, for example `file:number`. When a fi
 For some thousands of chunks, a NumPy file and a JSON file are enough. For your 42 project, look at what the subject asks.
 ### solved
 A file had 5 chunks, `a:0` to `a:4`. The new version has 3 chunks. You do an upsert of `a:0`, `a:1`, `a:2`. What is wrong?
+```begin
+import hashlib
+
+rows = {f"a:{i}": ("a", f"old {i}") for i in range(5)}          # id -> (file, text)
+hashes = {"a": "x"}
+
+def update(file, chunks):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(update("a", ["new 0", "new 1", "new 2"]), sorted(rows))
+print(update("a", ["new 0", "new 1", "new 2"]))
+```
 ### plan
 1. **After the upsert:** `a:0` to `a:2` are new, and `a:3` and `a:4` are still the old ones.
 2. **Problem:** the search can find a text that is not in the file any more.
@@ -471,22 +520,36 @@ A file had 5 chunks, `a:0` to `a:4`. The new version has 3 chunks. You do an ups
 4. **Even better:** do nothing if the file did not change. Save a **hash** of its content, and compare.
 ### solution
 ```python
+# to calculate a fingerprint of a text
 import hashlib
 
+# five old chunks: id → (file, text)
 rows = {f"a:{i}": ("a", f"old {i}") for i in range(5)}
+# the fingerprint of the file, from the last time
 hashes = {"a": "x"}
 
+# file is the name, chunks are the new texts
 def update(file, chunks):
+    # the fingerprint of the new content
     new = hashlib.sha256("\n".join(chunks).encode()).hexdigest()
+    # is it the same as before?
     if hashes.get(file) == new:
+        # then there is no work
         return "no change"
+    # all the ids of this file
     for id in [i for i, (f, _) in rows.items() if f == file]:
+        # delete the old chunks, also a:3 and a:4
         del rows[id]
+    # write the new ones
     rows.update({f"{file}:{i}": (file, c) for i, c in enumerate(chunks)})
+    # remember the new fingerprint
     hashes[file] = new
+    # say what we did
     return f"{len(chunks)} chunks"
 
+# the first time: 3 chunks, and no old ones
 print(update("a", ["new 0", "new 1", "new 2"]), sorted(rows))
+# the second time: no change
 print(update("a", ["new 0", "new 1", "new 2"]))
 ```
 ### practice
@@ -629,6 +692,19 @@ The operator of the index must be the operator of your query. An index `vector_c
 Give the values as **parameters** (`$1`, `%s` or `?`). If you put the text of a user in the SQL yourself, the user can write SQL too. This is called SQL injection.
 ### solved
 A colleague wrote `ORDER BY 1 - (embedding <=> $1) DESC LIMIT 5`. The results are right, but it is slow, even with the index. Why?
+```begin
+slow = """
+SELECT file, 1 - (embedding <=> $1) AS similarity
+FROM chunks
+ORDER BY 1 - (embedding <=> $1) DESC
+LIMIT 5
+"""
+
+# write the better query here
+good = """
+"""
+print(good)
+```
 ### plan
 1. **The results are right:** the similarity from big to small is the same order as the distance from small to big.
 2. **The index knows only one form:** `ORDER BY embedding <=> $1`, from small to big. With a calculation around it, PostgreSQL cannot use the index and reads all the rows.
@@ -636,12 +712,14 @@ A colleague wrote `ORDER BY 1 - (embedding <=> $1) DESC LIMIT 5`. The results ar
 4. **Check** with `EXPLAIN ANALYZE`: you want to see "Index Scan" and not "Seq Scan".
 ### solution
 ```python
+# ORDER BY with the distance alone, small to big: only this form uses the index
 good = """
 SELECT file, 1 - (embedding <=> $1) AS similarity
 FROM chunks
 ORDER BY embedding <=> $1
 LIMIT 5
 """
+# look at it
 print(good)
 ```
 ### practice
@@ -801,6 +879,11 @@ These numbers are for this small invented project, with an imitation of an embed
 Put each list of scores between 0 and 1 (min-max), then `0.5 × a + 0.5 × b`. You can change the weights, but one strange score can spoil the scale. RRF is a safer start.
 ### solved
 List 1: A, B, C. List 2: C, A, D. Calculate RRF with k = 60. What is the order?
+```begin
+lists = [["A", "B", "C"], ["C", "A", "D"]]
+
+# write your code here
+```
 ### plan
 1. **A:** 1/61 + 1/62 = 0.03252.
 2. **C:** 1/63 + 1/61 = 0.03227.
@@ -808,11 +891,17 @@ List 1: A, B, C. List 2: C, A, D. Calculate RRF with k = 60. What is the order?
 4. **Order:** A, C, B, D. The two that are in both lists are first.
 ### solution
 ```python
+# the two result lists
 lists = [["A", "B", "C"], ["C", "A", "D"]]
+# the points of each text
 score = {}
+# take each list
 for ranking in lists:
+    # place starts at 1
     for place, x in enumerate(ranking, 1):
+        # a good place gives more points, and the points of the two lists are added
         score[x] = score.get(x, 0) + 1 / (60 + place)
+# from the most to the fewest points
 print({x: round(s, 5) for x, s in sorted(score.items(), key=lambda p: -p[1])})
 ```
 ### practice
@@ -925,6 +1014,11 @@ The two texts contain the same words, so BM25 almost cannot choose. The second i
 The 5 best texts can say the same thing 5 times. **MMR** chooses one after the other: near the question, but far from the texts already chosen.
 ### solved
 The first step finds the right text in the first 5 for 60% of the questions, and in the first 50 for 92%. What can a perfect reranker on 50 candidates reach for the first 5? And on 5 candidates?
+```begin
+found_at = {5: 0.60, 50: 0.92}
+
+# write your code here
+```
 ### plan
 1. **On 50:** in 92% of the cases, the text is there, and a perfect reranker puts it first. So at most 92%.
 2. **On 5:** it only changes the order inside the 5. The recall@5 stays 60%.
@@ -932,8 +1026,11 @@ The first step finds the right text in the first 5 for 60% of the questions, and
 4. **The 8% that are left** need a better first step: chunks, hybrid search, better questions.
 ### solution
 ```python
+# candidates → how often the right text is among them
 found_at = {5: 0.60, 50: 0.92}
+# take the two cases
 for candidates, recall in found_at.items():
+    # a reranker can only change the order: it cannot find an absent text
     print(f"{candidates:2} candidates: at most {recall:.0%} in the first 5 after reranking")
 ```
 ### practice

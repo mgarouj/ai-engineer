@@ -43,6 +43,11 @@ Between the others, there is no "best" one. It depends on your limits.
 Send easy questions to the small one, and difficult ones to the large one. Or: the small one tries first, and if a check fails, the large one repeats. This is a **cascade**.
 ### solved
 The small model costs 0.2 and is accepted by the check in 75% of the cases. Else the large one (9.0) answers too. What is the average cost for 1,000 questions, against only the large one?
+```begin
+small, large, accepted = 0.2, 9.0, 0.75
+
+# write your code here
+```
 ### plan
 1. **Everybody pays the small one:** 0.2.
 2. **25% pay the large one too:** 0.25 × 9.0 = 2.25.
@@ -50,8 +55,11 @@ The small model costs 0.2 and is accepted by the check in 75% of the cases. Else
 4. **Condition:** the check must be good. If it accepts bad answers, you save money and lose users.
 ### solution
 ```python
+# the two costs, and how often the small model is enough
 small, large, accepted = 0.2, 9.0, 0.75
+# the small one always answers, the large one only in 25% of the cases
 cascade = small + (1 - accepted) * large
+# 2.45 against 9.0
 print(round(cascade, 2), f"-> {large / cascade:.1f} times cheaper than only the large one")
 ```
 ### practice
@@ -191,6 +199,17 @@ Which status code?
 1. the text is absent in the body      2. the key of the user is wrong      3. the document 99 does not exist
 4. the user asked 100 times in a minute      5. the server of the model does not answer
 ```
+```begin
+# Write the number of the status:
+status = {
+    "the text is absent": 0,
+    "wrong key": 0,
+    "no document 99": 0,
+    "too many requests": 0,
+    "the model does not answer": 0,
+}
+print(status)
+```
 ### plan
 1. **4xx = the error of the client,** 5xx = the error of the server.
 2. **1:** 422, automatically. **2:** 401. **3:** 404. **4:** 429.
@@ -198,7 +217,10 @@ Which status code?
 4. **Why is it important?** The client tries again after 429 and 503, but not after 422.
 ### solution
 ```python
+# the case, and its status
 for case, status in {"absent text": 422, "wrong key": 401, "no document 99": 404, "too many requests": 429, "model is down": 503}.items():
+    # 400 to 499: the client must change something. 500 and more: the server has the
+    # problem
     print(f"{status} {case:20} {'client' if status < 500 else 'server'}")
 ```
 ### practice
@@ -336,15 +358,24 @@ The network cuts the text at **any** place, also in the middle of a message. So 
 - **Nginx** can collect everything before it sends. Turn it off with the header `X-Accel-Buffering: no`.
 ### solved
 The first token comes after 0.6 s, and then 40 tokens per second. The answer has 300 tokens. When does the user see something, with and without streaming? And the total time?
+```begin
+first, speed, tokens = 0.6, 40, 300
+
+# write your code here
+```
 ### plan
 1. **Total:** 0.6 + 300 / 40 = 8.1 s, the same in both cases.
 2. **Without streaming:** the user sees nothing for 8.1 s.
 3. **With streaming:** the first word after 0.6 s. A person reads about 4 to 5 words per second, so the text is always faster than the reader.
 ### solution
 ```python
+# first token, tokens per second, length of the answer
 first, speed, tokens = 0.6, 40, 300
+# the wait, then 300 tokens at 40 per second
 total = first + tokens / speed
+# the user waits 8.1 seconds without a word
 print("without streaming: first word after", total, "s")
+# the same total time, but the user reads after 0.6 seconds
 print("with streaming:    first word after", first, "s, everything after", total, "s")
 ```
 ### practice
@@ -452,6 +483,11 @@ A queue in the memory of the program is lost at each restart. So use Redis, Post
 - **The queue grows and grows.** Say "too busy" (503) in place of accepting 10,000 jobs.
 ### solved
 One job takes 20 seconds. There are 12 new jobs per minute. How many workers do you need? And what happens with 3?
+```begin
+seconds, per_minute = 20, 12
+
+# write your code here
+```
 ### plan
 1. **One worker:** 60 / 20 = 3 jobs per minute.
 2. **Needed:** 12 / 3 = 4 workers, and they are busy 100% of the time.
@@ -459,9 +495,13 @@ One job takes 20 seconds. There are 12 new jobs per minute. How many workers do 
 4. **In practice, take 5 or 6:** jobs do not arrive regularly.
 ### solution
 ```python
+# the time of one job, and the new jobs
 seconds, per_minute = 20, 12
+# three choices
 for workers in (3, 4, 6):
+    # jobs that the workers finish in one minute
     done = workers * 60 / seconds
+    # 4 workers are busy 100%, so take a little more. With 3, the queue grows for ever
     print(workers, "workers:", f"busy {min(1, per_minute / done):.0%}", f"queue after 1 hour: {max(0, per_minute - done) * 60:.0f}")
 ```
 ### practice
@@ -601,14 +641,22 @@ If the version of the prompt or of the documents is not in the key, you give old
 - **Embedding cache:** the vector of a text never changes for the same model. Very safe.
 ### solved
 An answer costs 0.01 euro and takes 3 s. From the cache: 0 euro and 0.01 s. 40% of 10,000 questions are in the cache. How much do you save, and what is the mean time?
+```begin
+n, hits, cost, slow, fast = 10_000, 0.4, 0.01, 3, 0.01
+
+# write your code here
+```
 ### plan
 1. **From the cache:** 4,000 questions. Saved: 40 euros of 100.
 2. **Mean time:** 0.4 × 0.01 + 0.6 × 3 = 1.8 s.
 3. **But p95 is still 3 s:** the slow questions stay slow.
 ### solution
 ```python
+# the numbers of the text
 n, hits, cost, slow, fast = 10_000, 0.4, 0.01, 3, 0.01
+# the questions from the cache cost nothing
 print("saved:", n * hits * cost, "euros")
+# 40% are fast and 60% are slow
 print("mean time:", round(hits * fast + (1 - hits) * slow, 3), "s")
 ```
 ### practice
@@ -717,6 +765,11 @@ By key or by login. Only by IP address, a school with 500 students looks like on
 You are also a client: the API of the model has limits for you. Respect `Retry-After`, and send important requests first.
 ### solved
 A bucket has the size 10 and fills with 2 tokens per second. It is full. 15 requests come together, and each refused one tries again exactly 1 second later. When is everybody served?
+```begin
+size, fill, requests = 10, 2, 15
+
+# write your code here
+```
 ### plan
 1. **Second 0:** 10 are served, 5 wait. The bucket has 0.
 2. **Second 1:** 2 new tokens. 2 are served, 3 wait.
@@ -724,13 +777,21 @@ A bucket has the size 10 and fills with 2 tokens per second. It is full. 15 requ
 4. **Second 3:** the last one. So after 3 seconds.
 ### solution
 ```python
+# the full bucket, all the requests, second 0
 tokens, waiting, second = 10, 15, 0
+# until everybody is served
 while True:
+    # one token for each request
     served = min(tokens, waiting)
+    # take the tokens, and the served ones leave
     tokens, waiting = tokens - served, waiting - served
+    # look at this second
     print(f"second {second}: {served} served, {waiting} wait")
+    # is nobody waiting?
     if waiting == 0:
+        # then stop
         break
+    # one second later there are 2 new tokens, but never more than 10
     second, tokens = second + 1, min(10, tokens + 2)
 ```
 ### practice
@@ -846,6 +907,13 @@ Weights + KV cache + a reserve. If the weights take 16 GB of 24 GB, about 5 GB a
 For some requests per hour, a GPU that is always on is expensive. Then an API is cheaper. On a laptop without a big GPU: llama.cpp or Ollama.
 ### solved
 A GPU has 24 GB. The model has 8 billion weights with 2 bytes each. vLLM may use 90%. One token needs 131,072 bytes of KV cache. How many users with 4,096 tokens fit at the same time?
+```begin
+memory, part = 24e9, 0.9
+weights, bytes_each = 8e9, 2
+one_token, tokens = 131072, 4096
+
+# write your code here
+```
 ### plan
 1. **Usable:** 0.9 × 24 = 21.6 GB.
 2. **Weights:** 8 × 2 = 16 GB. Left: 5.6 GB.
@@ -853,8 +921,11 @@ A GPU has 24 GB. The model has 8 billion weights with 2 bytes each. vLLM may use
 4. **Users:** 5.6 / 0.537 = 10.4, so 10. With weights of 4 bits (4 GB), it would be 32.
 ### solution
 ```python
+# the memory that vLLM may use, and the memory of one user
 usable, one_user = 0.9 * 24e9, 4096 * 131072
+# 16 bits, then 4 bits
 for bytes_each in (2, 0.5):
+    # what remains after the weights, divided by one user
     print(bytes_each * 8, "bits:", int((usable - 8e9 * bytes_each) / one_user), "users")
 ```
 ### practice

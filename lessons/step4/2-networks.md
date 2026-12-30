@@ -79,12 +79,25 @@ The result is 0 where nothing changes, 5 where the light starts, and −5 where 
 | text | rarely today | attention does it better (step 5) |
 
 The rule: use it when **neighbours matter**, and when the same pattern can appear in different places.
+### value
+- **You learn to:** Do a convolution by hand on a very small image.
+- **Why it is important:** It is how a computer finds lines, corners and spots in a photo, with only a few weights.
+- **Where you use it:** In your plant project, and in most models that work with images.
 ### solved
 Calculate by hand the convolution of this image with this filter. Then check with code.
 ```text
 image:   1 2 0        filter:   1 0
          0 1 3                  0 1
          2 1 1
+```
+```begin
+import torch
+import torch.nn.functional as F
+
+image = torch.tensor([[1., 2, 0], [0, 1, 3], [2, 1, 1]])
+kernel = torch.tensor([[1., 0], [0, 1]])
+
+# write your code here
 ```
 ### plan
 1. **How many places?** The filter has 2 × 2 and the image 3 × 3: it can take 2 positions in each direction. The result is 2 × 2.
@@ -93,12 +106,16 @@ image:   1 2 0        filter:   1 0
 4. **Bottom left:** 0 1 / 2 1, so 0 + 1 = 1. **Bottom right:** 1 3 / 1 1, so 1 + 1 = 2.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
 import torch.nn.functional as F
 
+# the image
 image = torch.tensor([[1., 2, 0], [0, 1, 3], [2, 1, 1]])
+# the filter
 kernel = torch.tensor([[1., 0], [0, 1]])
 # conv2d wants (batch, channels, height, width), so add two axes of size 1
+# put the filter on each place, multiply and add
 print(F.conv2d(image.reshape(1, 1, 3, 3), kernel.reshape(1, 1, 2, 2)).reshape(2, 2))
 ```
 ### practice
@@ -204,6 +221,14 @@ The last line is the first layer of ResNet.
 With a stride of 1 and an odd filter, use `padding = kernel // 2`: 1 for a 3 × 3 filter, 2 for 5 × 5. This is one reason why the filters almost always have an odd size.
 ### solved
 An image of 64 × 64 goes through three layers: a 5 × 5 filter with padding 2 and stride 1, then 3 × 3 with padding 1 and stride 2, then 3 × 3 without padding and stride 1. What is the size at the end?
+```begin
+import torch
+from torch import nn
+
+x = torch.rand(1, 1, 64, 64)
+
+# write your code here
+```
 ### plan
 1. **Layer 1:** (64 + 4 − 5) // 1 + 1 = 64. The size stays.
 2. **Layer 2:** (64 + 2 − 3) // 2 + 1 = 63 // 2 + 1 = 31 + 1 = 32.
@@ -211,12 +236,18 @@ An image of 64 × 64 goes through three layers: a 5 × 5 filter with padding 2 a
 4. **Check with PyTorch.** A wrong size is the most common error when you build a network.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
+# the tools that we need
 from torch import nn
 
+# 1 photo, 1 channel, 64 × 64
 x = torch.rand(1, 1, 64, 64)
+# the three layers
 for layer in [nn.Conv2d(1, 1, 5, padding=2), nn.Conv2d(1, 1, 3, padding=1, stride=2), nn.Conv2d(1, 1, 3)]:
+    # go through the layer
     x = layer(x)
+    # look at the size: 64, then 32, then 30
     print(tuple(x.shape))
 ```
 ### practice
@@ -335,6 +366,11 @@ A pixel in the first maps comes from 3 × 3 pixels of the photo. A pixel in the 
 This is why the first layers find borders, and the last layers can find a full spot.
 ### solved
 A network has `Conv2d(3, 16, 3)`, then `Conv2d(16, 32, 3)`, then `Conv2d(32, 64, 3)`. How many parameters does it have? Which layer has the most?
+```begin
+from torch import nn
+
+# write your code here
+```
 ### plan
 1. **Layer 1:** 16 × (3 × 9 + 1) = 448.
 2. **Layer 2:** 32 × (16 × 9 + 1) = 4640.
@@ -342,11 +378,16 @@ A network has `Conv2d(3, 16, 3)`, then `Conv2d(16, 32, 3)`, then `Conv2d(32, 64,
 4. **Total:** 23,584. The last one has the most, because it has many channels on both sides.
 ### solution
 ```python
+# the tools that we need
 from torch import nn
 
+# the three layers
 model = nn.Sequential(nn.Conv2d(3, 16, 3), nn.Conv2d(16, 32, 3), nn.Conv2d(32, 64, 3))
+# take each layer
 for layer in model:
+    # inputs × outputs × 3 × 3, plus one bias for each output
     print(sum(p.numel() for p in layer.parameters()))
+# the sum of all of them
 print("total:", sum(p.numel() for p in model.parameters()))
 ```
 ### practice
@@ -449,19 +490,34 @@ The advantage: the last Linear layer is small, and the network accepts photos of
 In the backward pass, only the pixel that was the maximum receives the gradient. The three others get 0, because changing them a little changes nothing.
 ### solved
 A map of 32 × 32 goes through a max pooling of 2, three times. What is the size? How many numbers stay from the start?
+```begin
+import torch
+from torch import nn
+
+x = torch.rand(1, 1, 32, 32)
+
+# write your code here
+```
 ### plan
 1. **Each pooling divides** the height and the width by 2: 32 → 16 → 8 → 4.
 2. **Count:** from 1024 numbers to 16. This is 64 times fewer.
 3. **What if the size is odd?** 5 // 2 = 2: the last row and the last column are lost.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
+# the tools that we need
 from torch import nn
 
+# 1 photo, 1 channel, 32 × 32
 x = torch.rand(1, 1, 32, 32)
+# three times
 for _ in range(3):
+    # keep the biggest of each 2 × 2 square
     x = nn.MaxPool2d(2)(x)
+    # the size, and how many numbers stay
     print(tuple(x.shape), x.numel(), "numbers")
+# with an odd size, the last row and column are lost
 print("odd size:", tuple(nn.MaxPool2d(2)(torch.rand(1, 1, 5, 5)).shape))
 ```
 ### practice
@@ -610,6 +666,11 @@ print("validation accuracy:", round(accuracy(model, X[validation], y[validation]
 | EfficientNet | 2019 | a good balance between depth, width and size |
 ### solved
 You have photos of 128 × 128. You want 5 blocks that divide the size by 2, and the channels 16, 32, 64, 128, 128. How many inputs does the last Linear layer have, with a flatten? And with a global average?
+```begin
+size, channels = 128, [16, 32, 64, 128, 128]
+
+# write your code here
+```
 ### plan
 1. **The size:** 128 → 64 → 32 → 16 → 8 → 4.
 2. **Flatten:** 128 channels × 4 × 4 = 2048 inputs.
@@ -617,10 +678,15 @@ You have photos of 128 × 128. You want 5 blocks that divide the size by 2, and 
 4. **For 8 classes:** 2048 × 8 + 8 = 16,392 parameters, or 128 × 8 + 8 = 1032.
 ### solution
 ```python
+# the start size, and the maps of each block
 size, channels = 128, [16, 32, 64, 128, 128]
+# take each block
 for c in channels:
+    # each block divides the size by 2
     size //= 2
+    # look at the size
     print(f"{c} maps of {size} x {size}")
+# flatten keeps all the places, the average keeps one number for each map
 print("flatten:", channels[-1] * size * size, " global average:", channels[-1])
 ```
 ### practice
@@ -762,6 +828,14 @@ In training mode, the photo is compared with itself: the result is always 0, and
 - Very small batches (1 to 4) give bad means. Use 16 or more if you can.
 ### solved
 One channel of a batch contains the four numbers 2, 4, 4, 6. Calculate the output of the batch norm, with the starting weight and bias.
+```begin
+import torch
+from torch import nn
+
+x = torch.tensor([2., 4., 4., 6.]).reshape(4, 1, 1, 1)
+
+# write your code here
+```
 ### plan
 1. **Mean:** (2 + 4 + 4 + 6) / 4 = 4.
 2. **Variance:** (4 + 0 + 0 + 4) / 4 = 2, so the std is 1.414.
@@ -769,10 +843,14 @@ One channel of a batch contains the four numbers 2, 4, 4, 6. Calculate the outpu
 4. **Weight 1 and bias 0** change nothing.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
+# the tools that we need
 from torch import nn
 
+# 4 photos, 1 channel, 1 × 1 pixel
 x = torch.tensor([2., 4., 4., 6.]).reshape(4, 1, 1, 1)
+# subtract the mean 4, divide by the std: the weight is 1 and the bias is 0
 print(nn.BatchNorm2d(1)(x).reshape(4))
 ```
 ### practice
@@ -897,6 +975,14 @@ print(tuple(nn.Conv2d(16, 32, kernel_size=1, stride=2)(x).shape))
 The famous small version: one first layer, then 8 blocks of 2 convolutions, then a global average and one Linear layer. 1 + 16 + 1 = 18 layers with weights, 11.7 million parameters. You will reuse it in the lesson about transfer learning.
 ### solved
 Show that a residual block can "do nothing" very easily: put all the weights of F at 0 and look at the output.
+```begin
+import torch
+from torch import nn
+
+x = torch.tensor([[1., 2., 3.]])
+
+# write your code here
+```
 ### plan
 1. **F(x) = 0** when all the weights and biases are 0.
 2. **Normal block:** the output is 0. All the information is lost.
@@ -904,15 +990,24 @@ Show that a residual block can "do nothing" very easily: put all the weights of 
 4. **So** a useless block is not dangerous. You can add layers without a big risk.
 ### solution
 ```python
+# PyTorch, for the tensors and the networks
 import torch
+# the tools that we need
 from torch import nn
 
+# the input
 x = torch.tensor([[1., 2., 3.]])
+# the function F of the block
 f = nn.Linear(3, 3)
+# no gradient is needed here
 with torch.no_grad():
+    # all the weights at 0
     f.weight.zero_()
+    # the bias at 0
     f.bias.zero_()
+    # without the shortcut, everything is lost
     print("normal:  ", f(x))
+    # with the shortcut, the input comes out unchanged
     print("residual:", f(x) + x)
 ```
 ### practice

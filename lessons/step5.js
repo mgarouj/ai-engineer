@@ -23,6 +23,12 @@ Object.assign(LESSONS, {
 "h": "<p>The list of joins is saved, <strong>in order</strong>. To cut a new text, the tokenizer applies the same joins in the same order.</p><h3>Why you must care</h3><ul><li>You pay for a model by token, and its memory is measured in tokens.</li><li><code>&quot;yes&quot;</code> and <code>&quot; yes&quot;</code> are two different tokens.</li><li>In this project, you choose the allowed tokens one by one. A token can contain several signs of JSON, for example <code>{&quot;</code> or <code>&quot;}}</code>.</li></ul>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Count the pairs of neighbours. It is the first half of BPE.</li><li><strong>Why it is important:</strong> A language model never sees words. It sees tokens. They decide the price, the limit of the text, and some strange mistakes.</li><li><strong>Where you use it:</strong> When you count the cost of a request, cut a document, or block a token to get correct JSON.</li></ul>"
+}
+],
+"begin": "from collections import Counter\n\ndef count_pairs(parts):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(count_pairs([[\"l\", \"o\", \"w\"], [\"l\", \"o\", \"g\"]]))\n",
 "solved": [
 {
 "h": "<p>Write <code>count_pairs(parts)</code>. It receives a list of words, and each word is a list of pieces. It returns how many times each pair of neighbours appears.</p>"
@@ -35,7 +41,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "from collections import Counter\n\ndef count_pairs(parts):\n    pairs = Counter()\n    for p in parts:\n        pairs.update(zip(p, p[1:]))\n    return pairs\n\nprint(count_pairs([[\"l\", \"o\", \"w\"], [\"l\", \"o\", \"g\"]]))"
+"c": "# the tools that we need\nfrom collections import Counter\n\n# parts is a list of words, each word is a list of pieces\ndef count_pairs(parts):\n    # a counter, it starts empty\n    pairs = Counter()\n    # take each word\n    for p in parts:\n        # each piece with the next one\n        pairs.update(zip(p, p[1:]))\n    # give the counter back\n    return pairs\n\n# (\"l\", \"o\") appears 2 times\nprint(count_pairs([[\"l\", \"o\", \"w\"], [\"l\", \"o\", \"g\"]]))"
 }
 ],
 "starter": "from collections import Counter\n\ndef join(pieces, pair):\n    pass\n\ndef learn(words, n):\n    pass\n\ndef cut(word, joins):\n    pass\n\n\nprint(join([\"a\", \"b\", \"a\", \"b\"], (\"a\", \"b\")))\n",
@@ -112,6 +118,12 @@ Object.assign(LESSONS, {
 "h": "<p>Nobody told the model that these words are related. It saw them in the same places of the sentences, so their lines moved to the same zone. Look at \"awful\": some of its neighbours are happy words! They are used in the same places, even if the meaning is the opposite.</p><p>This model is tiny and saw few sentences. So not every neighbour makes sense.</p><h3>Famous example, and its limit</h3><p>In big models, directions can have a meaning: <em>king − man + woman</em> arrives near <em>queen</em>. It works for some words, not for all.</p><h3>When do you use it?</h3><ul><li><strong>Inside each language model:</strong> it is the first layer. Each token becomes a line of numbers.</li><li><strong>To search by meaning:</strong> the question \"how do I send it back?\" finds a page about \"returns\", without a common word. You build this in step 6.</li><li><strong>To recommend:</strong> films, products or songs with near embeddings are for the same people.</li><li><strong>To make groups:</strong> put 10,000 messages of clients in groups by subject.</li></ul><p>Not only words have embeddings. A sentence, an image, a user or a product can have one too.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Find the nearest word with numbers only.</li><li><strong>Why it is important:</strong> A computer cannot compare meanings. But it can compare lists of numbers, and an embedding makes a list from a meaning.</li><li><strong>Where you use it:</strong> In the search by meaning, in RAG, and at the entrance of every language model.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\nwords = {\"cat\": (4, 3), \"dog\": (8, 7), \"car\": (-3, 4), \"bus\": (-4, 2)}\n\ndef cosine(a, b):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor w in words:\n    print(w, round(cosine(words[\"cat\"], words[w]), 3))\n",
 "solved": [
 {
 "h": "<p>Four words have embeddings with 2 numbers. Which word is the nearest to \"cat\"?</p>"
@@ -127,7 +139,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nwords = {\"cat\": (4, 3), \"dog\": (8, 7), \"car\": (-3, 4), \"bus\": (-4, 2)}\n\ndef cosine(a, b):\n    a, b = np.array(a), np.array(b)\n    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))\n\nfor w in words:\n    print(w, round(cosine(words[\"cat\"], words[w]), 3))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# two numbers for each word\nwords = {\"cat\": (4, 3), \"dog\": (8, 7), \"car\": (-3, 4), \"bus\": (-4, 2)}\n\n# compare the directions of two vectors\ndef cosine(a, b):\n    # tuples into arrays\n    a, b = np.array(a), np.array(b)\n    # dot product divided by the two lengths\n    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))\n\n# take each word\nfor w in words:\n    # the biggest number (after cat itself) is the nearest: dog\n    print(w, round(cosine(words[\"cat\"], words[w]), 3))"
 }
 ],
 "starter": "import numpy as np\n\ndef cosine(a, b):\n    pass\n\ndef nearest(word, table, k):\n    pass\n\ndef analogy(a, b, c, table):\n    pass\n\n\ntable = {\"man\": [1, 0, 0], \"woman\": [1, 1, 0], \"king\": [1, 0, 2], \"queen\": [1, 1, 2], \"apple\": [-2, 0, 0.5]}\nprint(analogy(\"man\", \"king\", \"woman\", table))\n",
@@ -198,6 +210,7 @@ Object.assign(LESSONS, {
 "h": "<p>It is like the hands of a clock: the first numbers turn fast, the last ones slowly. Together, they give a different line for each place. On the right: the near positions are the most similar.</p><h3>Today: RoPE</h3><p>Most new models (Llama, Qwen, Mistral) use <strong>RoPE</strong>. It turns the vectors by an angle that depends on the position. The result of attention then depends on the <strong>distance</strong> between two tokens. You do not have to write it, but you will see this name.</p>"
 }
 ],
+"begin": "import math\n\nd = 4\npositions = [0, 1]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Calculate by hand the encoding of positions 0 and 1 with <code>d = 4</code>.</p>"
@@ -210,7 +223,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import math\n\nfor pos in (0, 1):\n    line = []\n    for speed in (1, 100):\n        line += [math.sin(pos / speed), math.cos(pos / speed)]\n    print(pos, [round(v, 3) for v in line])"
+"c": "# the maths functions of Python\nimport math\n\n# the two positions\nfor pos in (0, 1):\n    # the 4 numbers of this position\n    line = []\n    # a fast and a slow wave\n    for speed in (1, 100):\n        # one sin and one cos for each wave\n        line += [math.sin(pos / speed), math.cos(pos / speed)]\n    # round and print\n    print(pos, [round(v, 3) for v in line])"
 }
 ],
 "starter": "import numpy as np\n\ndef encode_position(pos, d):\n    pass\n\ndef add_positions(x):\n    pass\n\ndef same_without_order(a, b):\n    pass\n\n\nprint(encode_position(1, 4))\n",
@@ -287,6 +300,12 @@ Object.assign(LESSONS, {
 "h": "<p>Before, <em>bank</em> was [1, 1]: half finance, half nature. Now it is [1.5, 0.5]: much more finance. The word <em>money</em> gave its meaning to <em>bank</em>. With <em>river</em> in its place, the result goes in the other direction.</p><h3>What was there before?</h3><p>Older networks read a text word by word, and kept everything in one small memory. At the end of a long text, the start was almost lost. And they had to wait for word 1 before they could read word 2.</p><p>With attention, word 500 can look <strong>directly</strong> at word 3. And all the words are calculated at the same time, which is perfect for a GPU. This is why the models became so big and so good after 2017.</p><h3>When do you need this knowledge?</h3><p>You will almost never write attention in your work. But it explains many things that you will see:</p><ul><li><strong>Long prompts are slow and expensive:</strong> each token looks at all the tokens before it.</li><li><strong>The order and the words of your prompt matter:</strong> the model can use only what is there to look at.</li><li><strong>The model can miss a line</strong> in a very long text: its attention is divided between too many tokens.</li></ul>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Turn scores into weights, and hide the future.</li><li><strong>Why it is important:</strong> Attention lets each word look at the other words. It is the idea that made modern language models possible.</li><li><strong>Where you use it:</strong> In each block of a transformer. The mask is why a model can learn to guess the next word without cheating.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\nscores = np.array([2.0, 1.0, 0.0])\nallowed = np.array([True, True, False])\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Three tokens give the scores 2, 1 and 0. The third token is in the future. What are the weights with the mask?</p>"
@@ -299,7 +318,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nscores = np.array([2.0, 1.0, 0.0])\nallowed = np.array([True, True, False])\nscores = np.where(allowed, scores, -np.inf)\ne = np.exp(scores - scores.max())\nprint((e / e.sum()).round(3))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the scores\nscores = np.array([2.0, 1.0, 0.0])\n# False means that the token is in the future\nallowed = np.array([True, True, False])\n# a forbidden token gets minus infinity\nscores = np.where(allowed, scores, -np.inf)\n# e to the power of each score\ne = np.exp(scores - scores.max())\n# divide by the sum: the future gets exactly 0\nprint((e / e.sum()).round(3))"
 }
 ],
 "starter": "import numpy as np\n\ndef softmax(z):\n    pass\n\ndef attention(x, causal):\n    pass\n\n\nx = np.array([[2.0, 0.0], [1.0, 1.0], [0.0, 2.0]])\nprint(attention(x, True))\n",
@@ -376,6 +395,12 @@ Object.assign(LESSONS, {
 "h": "<h3>Price</h3><p>For n tokens there are n × n scores. A text that is 2 times longer costs 4 times more. This is why long texts are expensive.</p><h3>When do you need it?</h3><ul><li><strong>To read the code of a model.</strong> You will see <code>q_proj</code>, <code>k_proj</code> and <code>v_proj</code> in almost every language model. Now you know what they are.</li><li><strong>To understand LoRA</strong> (later in this step): it often changes only the tables of Q and V.</li><li><strong>To understand the speed of a chat.</strong> The program keeps the K and V of the old tokens, and does not calculate them again. This is the \"KV cache\". It makes the answers fast, and it needs a lot of GPU memory.</li><li><strong>In interviews:</strong> \"explain query, key and value\" is a very common question. Answer with the example of the library.</li></ul>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Calculate one full attention: compare, get the weights, mix the values.</li><li><strong>Why it is important:</strong> It is the heart of a transformer, and a very frequent interview question. After this, the famous formula is only four small operations.</li><li><strong>Where you use it:</strong> In multi-head attention, which does this several times at once.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\nq = np.array([2, 0, 0, 0])\nK = np.array([[2, 0, 0, 0], [0, 2, 0, 0], [2, 0, 0, 0]])\nV = np.array([10, 20, 30])\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>One query and three pairs (key, value), with d = 4. Calculate the result.</p>"
@@ -391,7 +416,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nq = np.array([2, 0, 0, 0])\nK = np.array([[2, 0, 0, 0], [0, 2, 0, 0], [2, 0, 0, 0]])\nV = np.array([10, 20, 30])\nscores = K @ q / np.sqrt(4)\nw = np.exp(scores) / np.exp(scores).sum()\nprint(w.round(3), w @ V)"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# what we search\nq = np.array([2, 0, 0, 0])\n# one key for each row\nK = np.array([[2, 0, 0, 0], [0, 2, 0, 0], [2, 0, 0, 0]])\n# one value for each key\nV = np.array([10, 20, 30])\n# compare q with each key, and divide by the root of d = 4\nscores = K @ q / np.sqrt(4)\n# softmax: scores into weights\nw = np.exp(scores) / np.exp(scores).sum()\n# the weights, then the mix of the values\nprint(w.round(3), w @ V)"
 }
 ],
 "starter": "import numpy as np\n\ndef attend(Q, K, V, mask=None):\n    pass\n\ndef look_up(question, keys, values):\n    pass\n\n\nK = np.array([[2, 0, 0, 0], [0, 2, 0, 0], [2, 0, 0, 0]])\nV = np.array([[10], [20], [30]])\nprint(look_up(np.array([2, 0, 0, 0]), K, V))\n",
@@ -462,6 +487,7 @@ Object.assign(LESSONS, {
 "h": "<p>Nobody chose the job of each head. Often you cannot explain in words what a head does.</p>"
 }
 ],
+"begin": "import numpy as np\n\nx = np.arange(12).reshape(3, 4)\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>x has the shape (3, 4): 3 tokens, 4 numbers. Cut it into 2 heads. What is in head 0 for token 1?</p>"
@@ -477,7 +503,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nx = np.arange(12).reshape(3, 4)\nright = x.reshape(3, 2, 2).transpose(1, 0, 2)\nwrong = x.reshape(2, 3, 2)\nprint(\"head 0, token 1:\", right[0, 1])\nprint(\"the trap:       \", wrong[0, 1])"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# 3 tokens with 4 numbers\nx = np.arange(12).reshape(3, 4)\n# cut each token into 2 heads of 2 numbers, then put the heads first\nright = x.reshape(3, 2, 2).transpose(1, 0, 2)\n# a reshape alone mixes the tokens\nwrong = x.reshape(2, 3, 2)\n# the first half of token 1: 4 and 5\nprint(\"head 0, token 1:\", right[0, 1])\n# here the numbers come from another place\nprint(\"the trap:       \", wrong[0, 1])"
 }
 ],
 "starter": "import numpy as np\n\ndef split_heads(x, heads):\n    pass\n\ndef join_heads(h):\n    pass\n\ndef multi_head(Q, K, V, heads):\n    pass\n\n\nprint(split_heads(np.arange(12).reshape(3, 4), 2))\n",
@@ -548,6 +574,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Compare</h3><div class=\"scroll\"><table><tr><th>Model</th><th>Blocks</th><th>Numbers per token</th><th>Weights</th></tr><tr><td>our tiny model</td><td>4</td><td>64</td><td>234 thousand</td></tr><tr><td>GPT-2 small</td><td>12</td><td>768</td><td>124 million</td></tr><tr><td>GPT-3</td><td>96</td><td>12,288</td><td>175 billion</td></tr></table></div><p>The recipe is almost the same. The size and the data are not.</p>"
 }
 ],
+"begin": "size = 64\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>How many weights are in one block with size 64, if Q, K, V and the output have no bias, the MLP grows to 4 × 64 with bias, and there are 2 norms?</p>"
@@ -560,14 +587,14 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "size = 64\nattention = 4 * size * size\nmlp = (size * 4 * size + 4 * size) + (4 * size * size + size)\nnorms = 2 * 2 * size\nprint(attention, mlp, norms, \"=\", attention + mlp + norms)"
+"c": "# the size of the vector of one token\nsize = 64\n# four tables: Q, K, V and the output\nattention = 4 * size * size\n# up to 4 × 64 and down again, each with its bias\nmlp = (size * 4 * size + 4 * size) + (4 * size * size + size)\n# 2 norms, each with a weight and a bias for each number\nnorms = 2 * 2 * size\n# the four parts, and the total\nprint(attention, mlp, norms, \"=\", attention + mlp + norms)"
 }
 ],
 "starter": "import numpy as np\n\ndef layer_norm(x):\n    pass\n\ndef run_block(x, attention, mlp):\n    pass\n\ndef count_weights(vocabulary, positions, size, blocks):\n    pass\n\n\nprint(count_weights(420, 128, 64, 4), \"should be 234112\")\n",
 "tests": "import numpy as np\nx = np.random.default_rng(0).normal(3, 5, size=(4, 6)); r = layer_norm(x)\nassert r is not None, \"layer_norm returns nothing yet.\"\nwant = (x - x.mean(1, keepdims=True)) / np.sqrt(x.var(1, keepdims=True) + 1e-5)\nassert np.allclose(np.mean(r, 1), 0, atol=1e-6), \"The mean of each LINE should be 0. In batch norm it was each column, here it is axis=1.\"\nassert np.allclose(r, want), \"The lines have the mean 0, but the spread is not right: divide by sqrt(variance + 1e-5).\"\nassert not np.isnan(layer_norm(np.ones((2, 3)))).any(), \"A line with equal numbers should give zeros, not nan.\"\nlog = []\ndef att(z): log.append((\"a\", z.copy())); return z * 2\ndef mlp(z): log.append((\"m\", z.copy())); return z + 1\nc = x.copy(); o = run_block(x, att, mlp); assert o is not None, \"run_block returns nothing yet.\"\nassert np.allclose(x, c), \"Do not change x: write x = x + ..., and not x += ...\"\nassert [l[0] for l in log] == [\"a\", \"m\"], \"Call the attention one time, then the mlp one time.\"\nassert np.allclose(log[0][1], want), \"The attention must receive layer_norm(x).\"\ny = x + want * 2; n2 = (y - y.mean(1, keepdims=True)) / np.sqrt(y.var(1, keepdims=True) + 1e-5)\nassert np.allclose(log[1][1], n2), \"The mlp must receive layer_norm of the NEW x, after the attention was added.\"\nassert np.allclose(o, y + n2 + 1), \"Do not forget the two residual connections: x + ...\"\nr = count_weights(420, 128, 64, 4); assert r is not None, \"count_weights returns nothing yet.\"\nassert r == 234112, f\"Our tiny model has 234112 weights, but you have {r}.\"\nassert count_weights(1000, 50, 8, 1) == 1000 * 8 + 50 * 8 + 4 * 64 + (8 * 32 + 32) + (32 * 8 + 8) + 32 + 16, \"It works for the tiny model, but not for other sizes. Do not write 64 in the formula.\"\n",
 "practice": [
 {
-"h": "<ol><li><code>layer_norm(x)</code>: <code>x</code> is (n, size). Each line gets a mean of 0 and a std of 1. Add <code>1e-5</code> to the variance, before the root. There is no gain and no bias.</li><li><code>run_block(x, attention, mlp)</code>: the recipe of the course. <code>attention</code> and <code>mlp</code> are functions that receive and return a table. Do not change <code>x</code>.</li><li><code>count_weights(vocabulary, positions, size, blocks)</code>: the total for a model like ours: a table for the tokens, a table for the positions, the blocks like in the solved exercise, and one last norm with gain and bias. The output uses the token table again, so it adds nothing.</li></ol>"
+"h": "<ol><li><code>layer_norm(x)</code>: <code>x</code> is (n, size). Each line gets a mean of 0 and a std of 1. Add <code>1e-5</code> to the variance, before the root. There is no gain and no bias.</li><li><code>run_block(x, attention, mlp)</code>: the recipe of the course. <code>attention</code> and <code>mlp</code> are functions that receive and return a table. Do not change <code>x</code>.</li><li><code>count_weights(vocabulary, positions, size, blocks)</code>: the total for a model like ours: a table for the tokens, a table for the positions, the blocks like in the exercise above, and one last norm with gain and bias. The output uses the token table again, so it adds nothing.</li></ol>"
 }
 ],
 "hints": [
@@ -625,6 +652,7 @@ Object.assign(LESSONS, {
 "h": "<p>Models of today have from 8,000 to more than 1,000,000 tokens. For English, think of 1 token ≈ 4 letters, or 100 tokens ≈ 75 words. For Arabic and for code, you often need more tokens. <strong>Measure with the tokenizer, do not guess.</strong></p><h3>A chat has no memory</h3><p>Each time, your program sends <strong>all</strong> the old messages again. The conversation grows, and one day it does not fit. Then you must choose:</p><ul><li><strong>Cut</strong> the oldest messages, but keep the system message.</li><li><strong>Summarize</strong> the old messages in a few lines.</li><li><strong>Search</strong> and send only the useful parts. This is RAG, your next project.</li></ul><h3>Bigger is not always better</h3><ul><li>You pay for every token, each time.</li><li>Long texts are slower.</li><li>Models often use the start and the end of a long text better than the middle.</li></ul><h3>Keep room for the answer</h3><p>If the window is 8,000 and the prompt has 7,990 tokens, the answer stops after 10 tokens. In this project, a cut answer is a broken JSON.</p>"
 }
 ],
+"begin": "def choose(system, messages, window, answer):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(choose(15, [30, 25, 20, 10], 100, 20))\n",
 "solved": [
 {
 "h": "<p>The window has 100 tokens. You keep 20 for the answer. The system message has 15 tokens, and the messages (from old to new) have 30, 25, 20 and 10. Which ones do you send?</p>"
@@ -637,11 +665,11 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def choose(system, messages, window, answer):\n    room = window - answer - system\n    kept = []\n    for size in reversed(messages):\n        if size > room:\n            break\n        kept.append(size)\n        room -= size\n    return kept[::-1]\n\nprint(choose(15, [30, 25, 20, 10], 100, 20))"
+"c": "# the sizes in tokens\ndef choose(system, messages, window, answer):\n    # what remains for the messages\n    room = window - answer - system\n    # the messages that we send\n    kept = []\n    # start with the newest one\n    for size in reversed(messages):\n        # is there no place for it?\n        if size > room:\n            # then stop: no hole in the conversation\n            break\n        # keep it\n        kept.append(size)\n        # less place for the others\n        room -= size\n    # turn the list around: old to new again\n    return kept[::-1]\n\n# 65 places: 10, 20 and 25 fit\nprint(choose(15, [30, 25, 20, 10], 100, 20))"
 }
 ],
 "starter": "def fit(messages, count, window, answer):\n    pass\n\n\nchat = [\n    {\"role\": \"system\", \"content\": \"You are helpful.\"},\n    {\"role\": \"user\", \"content\": \"Hello!\"},\n    {\"role\": \"assistant\", \"content\": \"Hello, how can I help you today?\"},\n    {\"role\": \"user\", \"content\": \"What is 3 plus 5?\"},\n]\nprint(fit(chat, lambda text: len(text.split()), window=20, answer=5))\n",
-"tests": "def M(*s): return [{\"role\": r, \"content\": \"w \" * n} for r, n in s]\nc = lambda t: len(t.split())\nA = M((\"system\", 15), (\"user\", 30), (\"assistant\", 25), (\"user\", 20), (\"user\", 10)); B = [dict(m) for m in A]\nr = fit(A, c, 100, 20)\nassert r is not None, \"fit returns nothing yet.\"\nassert A == B, \"Do not change the list that you received.\"\nassert [c(m[\"content\"]) for m in r] == [15, 25, 20, 10], f\"The solved exercise should keep the sizes 15, 25, 20, 10. You keep {[c(m['content']) for m in r]}.\"\nassert r[0][\"role\"] == \"system\", \"The system message must be the first one.\"\nassert len(fit(A, c, 1000, 20)) == 5, \"If everything fits, keep everything, one time each.\"\nassert [c(m[\"content\"]) for m in fit(M((\"user\", 5), (\"user\", 50), (\"user\", 10)), c, 40, 0)] == [10], \"Stop at the first message that does not fit. Do not take an older, smaller one.\"\nassert [c(m[\"content\"]) for m in fit(M((\"user\", 5), (\"user\", 10)), c, 15, 0)] == [5, 10], \"A prompt that fills the window exactly is allowed, and a chat without a system message too.\"\nfor bad in (M((\"system\", 5), (\"user\", 90)), M((\"user\", 101))):\n    try: fit(bad, c, 100, 10); ok = False\n    except ValueError: ok = True\n    assert ok, \"If the last message does not fit, raise a ValueError. Without the question, an answer has no sense.\"\n",
+"tests": "def M(*s): return [{\"role\": r, \"content\": \"w \" * n} for r, n in s]\nc = lambda t: len(t.split())\nA = M((\"system\", 15), (\"user\", 30), (\"assistant\", 25), (\"user\", 20), (\"user\", 10)); B = [dict(m) for m in A]\nr = fit(A, c, 100, 20)\nassert r is not None, \"fit returns nothing yet.\"\nassert A == B, \"Do not change the list that you received.\"\nassert [c(m[\"content\"]) for m in r] == [15, 25, 20, 10], f\"The exercise above should keep the sizes 15, 25, 20, 10. You keep {[c(m['content']) for m in r]}.\"\nassert r[0][\"role\"] == \"system\", \"The system message must be the first one.\"\nassert len(fit(A, c, 1000, 20)) == 5, \"If everything fits, keep everything, one time each.\"\nassert [c(m[\"content\"]) for m in fit(M((\"user\", 5), (\"user\", 50), (\"user\", 10)), c, 40, 0)] == [10], \"Stop at the first message that does not fit. Do not take an older, smaller one.\"\nassert [c(m[\"content\"]) for m in fit(M((\"user\", 5), (\"user\", 10)), c, 15, 0)] == [5, 10], \"A prompt that fills the window exactly is allowed, and a chat without a system message too.\"\nfor bad in (M((\"system\", 5), (\"user\", 90)), M((\"user\", 101))):\n    try: fit(bad, c, 100, 10); ok = False\n    except ValueError: ok = True\n    assert ok, \"If the last message does not fit, raise a ValueError. Without the question, an answer has no sense.\"\n",
 "practice": [
 {
 "h": "<p>Write <code>fit(messages, count, window, answer)</code>.</p><ul><li><code>messages</code> is a list of dicts <code>{&quot;role&quot;: ..., &quot;content&quot;: ...}</code>, from old to new. The first one can be a <code>system</code> message.</li><li><code>count(text)</code> gives the number of tokens of a text.</li><li>Return the list of messages to send: the system message always stays (if there is one), then the newest messages that fit, in the right order. Keep <code>answer</code> tokens free. Stop at the first message that does not fit.</li><li>If the <strong>last</strong> message does not fit, raise a <code>ValueError</code>.</li><li>Do not change the list <code>messages</code>.</li></ul>"
@@ -708,6 +736,7 @@ Object.assign(LESSONS, {
 "h": "<p>The first text is not a mistake. In its training texts, a question was often followed by another question, like in a quiz. The second format was only used with answers, so the model answers.</p><h3>After that: preferences</h3><p>Many models have a third step. People (or another model) compare two answers, and the model learns to prefer the better one. You will see the names <strong>RLHF</strong> and <strong>DPO</strong>.</p><h3>Words on the model pages</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Meaning</th></tr><tr><td>base</td><td>only pretraining</td></tr><tr><td>instruct, chat, it</td><td>with instruction tuning</td></tr><tr><td>0.6B, 7B</td><td>0.6 or 7 billion weights</td></tr></table></div><p>For your project, take the format that the model expects. A small model with the wrong format gives bad answers.</p>"
 }
 ],
+"begin": "import math\n\np = [0.5, 0.25, 0.125]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A model gives these probabilities to the right next tokens: 0.5, 0.25, 0.125. What is the loss? What is the <strong>perplexity</strong>, <code>e^loss</code>?</p>"
@@ -720,14 +749,14 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import math\n\np = [0.5, 0.25, 0.125]\nloss = -sum(math.log(x) for x in p) / len(p)\nprint(round(loss, 3), round(math.exp(loss), 3))"
+"c": "# the maths functions of Python\nimport math\n\n# the probability of each right token\np = [0.5, 0.25, 0.125]\n# the mean of −log\nloss = -sum(math.log(x) for x in p) / len(p)\n# e^loss: the model hesitates between about 4 tokens\nprint(round(loss, 3), round(math.exp(loss), 3))"
 }
 ],
 "starter": "import math\n\ndef make_examples(ids, size):\n    pass\n\ndef perplexity(probabilities):\n    pass\n\ndef mask_prompt(prompt, answer):\n    pass\n\n\nprint(make_examples([1, 2, 3, 4], 2))\n",
 "tests": "import math\nr = make_examples([1, 2, 3], 2)\nassert r is not None, \"make_examples returns nothing yet.\"\nassert [(list(a), b) for a, b in r] == [([1], 2), ([1, 2], 3)], f\"For [1, 2, 3], the examples are ([1], 2) and ([1, 2], 3). You have {r}.\"\nassert [(list(a), b) for a, b in make_examples([5, 6, 7, 8], 2)] == [([5], 6), ([5, 6], 7), ([6, 7], 8)], \"seen has at most `size` tokens: the ones just before next.\"\nassert make_examples([1], 4) == [] and make_examples([], 4) == [], \"One token alone gives no example.\"\nr = perplexity([.5, .25, .125]); assert r is not None, \"perplexity returns nothing yet.\"\nassert math.isclose(r, 4), f\"The perplexity of 0.5, 0.25, 0.125 should be 4, but it is {r}.\"\nassert math.isclose(perplexity([1, 1]), 1), \"A perfect model has the perplexity 1.\"\nassert math.isclose(perplexity([.01] * 5000), 100, rel_tol=1e-6), \"Do not multiply all the probabilities: with many tokens the product becomes 0. Add the logarithms.\"\nP, A = [1, 2, 3], [4, 0]; r = mask_prompt(P, A)\nassert r is not None and len(r) == 2, \"mask_prompt should return two lists: ids and labels.\"\nassert list(r[0]) == [1, 2, 3, 4, 0] and list(r[1]) == [-100, -100, -100, 4, 0], f\"ids should be [1, 2, 3, 4, 0] and labels [-100, -100, -100, 4, 0]. You have {r}.\"\nassert P == [1, 2, 3] and A == [4, 0], \"Do not change the lists that you received.\"\n",
 "practice": [
 {
-"h": "<ol><li><code>make_examples(ids, size)</code>: <code>ids</code> is a list of token numbers. Return the list of pairs <code>(seen, next)</code>, where <code>seen</code> is a list of at most <code>size</code> tokens before <code>next</code>. For <code>[1, 2, 3]</code> and <code>size=2</code>: <code>[([1], 2), ([1, 2], 3)]</code>.</li><li><code>perplexity(probabilities)</code>: like in the solved exercise.</li><li><code>mask_prompt(prompt, answer)</code>: for instruction tuning, we only want to learn the answer. Return <code>(ids, labels)</code>: <code>ids</code> is prompt + answer, and <code>labels</code> is the same, but with <code>-100</code> for each token of the prompt. PyTorch ignores the label −100.</li></ol>"
+"h": "<ol><li><code>make_examples(ids, size)</code>: <code>ids</code> is a list of token numbers. Return the list of pairs <code>(seen, next)</code>, where <code>seen</code> is a list of at most <code>size</code> tokens before <code>next</code>. For <code>[1, 2, 3]</code> and <code>size=2</code>: <code>[([1], 2), ([1, 2], 3)]</code>.</li><li><code>perplexity(probabilities)</code>: like in the exercise above.</li><li><code>mask_prompt(prompt, answer)</code>: for instruction tuning, we only want to learn the answer. Return <code>(ids, labels)</code>: <code>ids</code> is prompt + answer, and <code>labels</code> is the same, but with <code>-100</code> for each token of the prompt. PyTorch ignores the label −100.</li></ol>"
 }
 ],
 "hints": [
@@ -785,6 +814,7 @@ Object.assign(LESSONS, {
 "h": "<p>Atlantis does not exist. But in all its training texts, a question about a capital had an answer. \"I do not know\" was never an example, so it never says it. The form of the sentence is perfect, and the content is invented.</p><h3>Why it happens</h3><ul><li>The answer was not in the training data, or it was rare.</li><li>The model must always choose a next token.</li><li>Training rewards an answer more often than \"I do not know\".</li><li>The question contains a false idea: \"Why did Einstein win <strong>two</strong> Nobel prizes?\"</li></ul><h3>What you can do</h3><ol><li><strong>Give the facts in the prompt,</strong> and ask to use only them (RAG).</li><li><strong>Give a way out:</strong> \"If the text does not contain the answer, say: I do not know.\"</li><li><strong>Ask for the source,</strong> and check in code that this source exists.</li><li><strong>Use tools</strong> for exact things: a calculator for sums, a database for prices. This is function calling.</li><li><strong>Check the result</strong> with code when you can.</li></ol><h3>Constrained is not true</h3><p>In this project you will force the model to write valid JSON. The <strong>shape</strong> will be always right. The <strong>content</strong> can still be false: a wrong function, or a wrong number. You need tests for both.</p>"
 }
 ],
+"begin": "import re\n\nsource = \"The lamp costs 25 euros and the table costs 80 euros.\"\n\ndef new_numbers(answer, source):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(new_numbers(\"The lamp costs 35 euros\", source))\nprint(new_numbers(\"The lamp costs 25 euros\", source))\n",
 "solved": [
 {
 "h": "<p>A model must give the price of a product, and the source text is <code>&quot;The lamp costs 25 euros and the table costs 80 euros.&quot;</code> It answers \"The lamp costs 35 euros\". Write a check that finds this error.</p>"
@@ -797,7 +827,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import re\n\ndef new_numbers(answer, source):\n    find = lambda t: set(re.findall(r\"\\d+(?:\\.\\d+)?\", t))\n    return sorted(find(answer) - find(source))\n\nsource = \"The lamp costs 25 euros and the table costs 80 euros.\"\nprint(new_numbers(\"The lamp costs 35 euros\", source))\nprint(new_numbers(\"The lamp costs 25 euros\", source))"
+"c": "# to search patterns in a text\nimport re\n\n# the numbers of the answer that are not in the source\ndef new_numbers(answer, source):\n    # find all the numbers of a text, also with a dot\n    find = lambda t: set(re.findall(r\"\\d+(?:\\.\\d+)?\", t))\n    # what is in the first set and not in the second\n    return sorted(find(answer) - find(source))\n\n# the source\nsource = \"The lamp costs 25 euros and the table costs 80 euros.\"\n# 35 is not in the source\nprint(new_numbers(\"The lamp costs 35 euros\", source))\n# everything is in the source\nprint(new_numbers(\"The lamp costs 25 euros\", source))"
 }
 ],
 "starter": "import re\n\ndef quote_is_real(quote, source):\n    pass\n\ndef unknown_names(answer, source):\n    pass\n\ndef safe_answer(answer, source):\n    pass\n\n\nsource = \"Marie Curie was born in Warsaw. She worked in Paris.\"\nprint(unknown_names(\"She was born in Warsaw and lived in London.\", source))\n",
@@ -868,6 +898,12 @@ Object.assign(LESSONS, {
 "h": "<p>For the capital, the model is almost sure. For the weather, several answers are possible, and it shares the probability.</p><h3>Two useful rules</h3><ul><li>If you add the same number to all the logits, the probabilities do not change. Only the <strong>differences</strong> count.</li><li>If you put a logit to −∞, its probability becomes exactly 0. The others grow, and the sum stays 1. This is how you forbid a token.</li></ul>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Forbid one answer, and see what happens to the other probabilities.</li><li><strong>Why it is important:</strong> The model gives scores for all the tokens. The person who can change these scores controls what the model writes.</li><li><strong>Where you use it:</strong> In your project <code>call me maybe</code>: you block each token that would break the JSON.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\nnames = [\"yes\", \"no\", \"maybe\"]\nz = np.array([2.0, 1.0, 3.0])\n\ndef softmax(z):\n    pass          # write your code here, in place of pass\n\n\n# try it, then forbid \"maybe\" and try again\nprint(softmax(z))\n",
 "solved": [
 {
 "h": "<p>A vocabulary has 3 tokens: <code>yes</code>, <code>no</code>, <code>maybe</code>, with the logits 2, 1 and 3. You forbid <code>maybe</code>. What are the probabilities before and after?</p>"
@@ -880,7 +916,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\ndef softmax(z):\n    e = np.exp(z - z.max())\n    return e / e.sum()\n\nz = np.array([2.0, 1.0, 3.0])\nprint(softmax(z).round(3))\nz[2] = -np.inf\nprint(softmax(z).round(3))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# scores into probabilities\ndef softmax(z):\n    # e to the power of each score\n    e = np.exp(z - z.max())\n    # divide by the sum\n    return e / e.sum()\n\n# the logits of yes, no, maybe\nz = np.array([2.0, 1.0, 3.0])\n# before\nprint(softmax(z).round(3))\n# minus infinity gives a probability of 0\nz[2] = -np.inf\n# after: maybe is 0, and the two others share its part\nprint(softmax(z).round(3))"
 }
 ],
 "starter": "import numpy as np\n\ndef probabilities(logits):\n    pass\n\ndef best(logits, words, k):\n    pass\n\ndef forbid(logits, bad):\n    pass\n\n\nwords = [\"yes\", \"no\", \"maybe\"]\nz = np.array([2.0, 1.0, 3.0])\nprint(best(z, words, 2))\n",
@@ -951,6 +987,7 @@ Object.assign(LESSONS, {
 "h": "<p>Greedy takes \"nice\", and loses the best sentence. <strong>Beam search</strong> keeps the 2 or 5 best texts at each step. It was used a lot for translation. Chat models usually do not use it.</p><h3>Speed: the KV cache</h3><p>At each step, this loop calculates all the tokens again. Real programs save the keys and values of the old tokens (the <strong>KV cache</strong>) and calculate only the new one.</p>"
 }
 ],
+"begin": "table = {\"<start>\": {\"the\": 0.6, \"a\": 0.4}, \"the\": {\"cat\": 0.3, \"dog\": 0.3, \"sun\": 0.4}, \"a\": {\"cat\": 0.9, \"dog\": 0.1}}\nword, text, p = \"<start>\", [], 1.0\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>With this table of probabilities, what does greedy write from <code>&lt;start&gt;</code>? Is it the most probable text of 2 words?</p>"
@@ -966,14 +1003,14 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "table = {\"<start>\": {\"the\": 0.6, \"a\": 0.4}, \"the\": {\"cat\": 0.3, \"dog\": 0.3, \"sun\": 0.4}, \"a\": {\"cat\": 0.9, \"dog\": 0.1}}\n\nword, text, p = \"<start>\", [], 1.0\nwhile word in table:\n    choice = max(table[word], key=table[word].get)\n    p *= table[word][choice]\n    text.append(choice)\n    word = choice\nprint(text, round(p, 2))\n\nall_texts = {(a, b): pa * pb for a, pa in table[\"<start>\"].items() for b, pb in table[a].items()}\nprint(max(all_texts, key=all_texts.get), round(max(all_texts.values()), 2))"
+"c": "# the probabilities of the next word\ntable = {\"<start>\": {\"the\": 0.6, \"a\": 0.4}, \"the\": {\"cat\": 0.3, \"dog\": 0.3, \"sun\": 0.4}, \"a\": {\"cat\": 0.9, \"dog\": 0.1}}\n\n# the start, no text yet, and a probability of 1\nword, text, p = \"<start>\", [], 1.0\n# stop when the table has no next word\nwhile word in table:\n    # the most probable next word\n    choice = max(table[word], key=table[word].get)\n    # multiply the probabilities\n    p *= table[word][choice]\n    # add the word to the text\n    text.append(choice)\n    # and continue from it\n    word = choice\n# the text of greedy\nprint(text, round(p, 2))\n\n# the probability of all the texts of 2 words\nall_texts = {(a, b): pa * pb for a, pa in table[\"<start>\"].items() for b, pb in table[a].items()}\n# another text is better: greedy did not see it\nprint(max(all_texts, key=all_texts.get), round(max(all_texts.values()), 2))"
 }
 ],
 "starter": "def greedy(next_logits, ids, limit):\n    pass\n\ndef beam(table, start, length, width):\n    pass\n\n\ntable = {\"<start>\": {\"the\": 0.6, \"a\": 0.4}, \"the\": {\"cat\": 0.3, \"dog\": 0.3, \"sun\": 0.4}, \"a\": {\"cat\": 0.9, \"dog\": 0.1}}\nprint(beam(table, \"<start>\", 2, 1))\nprint(beam(table, \"<start>\", 2, 2))\n",
 "tests": "import math\nseen = []\ndef nl(ids): seen.append(list(ids)); return [-5 + (i == (ids[-1] * 2 + 1) % 7) - i / 100 for i in range(7)]\nstart = [3, 1]; r = greedy(nl, start, 4)\nassert r is not None, \"greedy returns nothing yet.\"\nassert start == [3, 1], \"Do not change the list ids. Make a copy.\"\nassert list(r) == [3, 0, 1, 3], f\"The new tokens should be [3, 0, 1, 3], but you have {r}. Return only the new ones.\"\nassert seen[1] == [3, 1, 3], \"At each step, next_logits must receive the full text: the old tokens and the new ones.\"\nassert len(seen) == 4, f\"For 4 new tokens, ask the model 4 times. You asked {len(seen)} times.\"\nassert list(greedy(nl, [1], 0)) == [], \"With limit 0, there is no new token.\"\nT = {\"<start>\": {\"the\": .6, \"a\": .4}, \"the\": {\"cat\": .3, \"dog\": .3, \"sun\": .4}, \"a\": {\"cat\": .9, \"dog\": .1}}\nb = beam(T, \"<start>\", 2, 1); assert b is not None, \"beam returns nothing yet.\"\nassert list(b[0]) == [\"the\", \"sun\"] and math.isclose(b[1], .24), f\"With a width of 1, beam search is greedy: 'the sun', 0.24. You have {b}.\"\nb = beam(T, \"<start>\", 2, 2); assert list(b[0]) == [\"a\", \"cat\"] and math.isclose(b[1], .36), f\"With a width of 2, it should find 'a cat', 0.36. You have {b}.\"\nU = {\"s\": {\"a\": .5, \"b\": .3, \"c\": .2}, \"a\": {\"x\": .1, \"y\": .1}, \"b\": {\"x\": .2, \"y\": .1}, \"c\": {\"x\": 1.0}, \"x\": {\"z\": 1.0}, \"y\": {\"z\": .5}}\nassert list(beam(U, \"s\", 3, 2)[0]) == [\"b\", \"x\", \"z\"], \"Keep only `width` texts after each step. Here the path of c must be lost with a width of 2.\"\nassert list(beam(U, \"s\", 3, 3)[0]) == [\"c\", \"x\", \"z\"], \"With a width of 3, the path of c is kept, and it is the best.\"\n",
 "practice": [
 {
-"h": "<ol><li><code>greedy(next_logits, ids, limit)</code>: <code>next_logits(ids)</code> returns a list of scores, one for each token. Add the best token, at most <code>limit</code> times. Return only the <strong>new</strong> tokens. Do not change <code>ids</code>.</li><li><code>beam(table, start, length, width)</code>: <code>table</code> is like in the solved exercise. Keep the <code>width</code> most probable texts at each step. Return the best text with <code>length</code> words (without the start), as a tuple <code>(list of words, probability)</code>.</li></ol>"
+"h": "<ol><li><code>greedy(next_logits, ids, limit)</code>: <code>next_logits(ids)</code> returns a list of scores, one for each token. Add the best token, at most <code>limit</code> times. Return only the <strong>new</strong> tokens. Do not change <code>ids</code>.</li><li><code>beam(table, start, length, width)</code>: <code>table</code> is like in the exercise above. Keep the <code>width</code> most probable texts at each step. Return the best text with <code>length</code> words (without the start), as a tuple <code>(list of words, probability)</code>.</li></ol>"
 }
 ],
 "hints": [
@@ -1037,6 +1074,12 @@ Object.assign(LESSONS, {
 "h": "<h3>Which settings?</h3><div class=\"scroll\"><table><tr><th>Work</th><th>Setting</th></tr><tr><td>function calls, JSON, extraction</td><td>greedy</td></tr><tr><td>questions and answers</td><td>T from 0 to 0.7</td></tr><tr><td>ideas, stories</td><td>T from 0.7 to 1, top-p 0.9</td></tr></table></div><p>These are starting points. Test on your own examples.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Decide which tokens stay possible before the choice.</li><li><strong>Why it is important:</strong> The same model can be boring or creative, safe or wrong, only because of these settings.</li><li><strong>Where you use it:</strong> In each request to a language model: low for facts and code, higher for ideas.</li></ul>"
+}
+],
+"begin": "import numpy as np\n\nnames, p = [\"A\", \"B\", \"C\", \"D\"], np.array([0.5, 0.3, 0.15, 0.05])\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>The probabilities are A 0.5, B 0.3, C 0.15, D 0.05. What stays with top-p = 0.8? And with 0.9?</p>"
@@ -1049,14 +1092,14 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nnames, p = [\"A\", \"B\", \"C\", \"D\"], np.array([0.5, 0.3, 0.15, 0.05])\nfor limit in (0.8, 0.9):\n    before = np.cumsum(p) - p                 # the sum of the better tokens\n    keep = before < limit - 1e-9              # small margin: 0.5 + 0.3 is not exactly 0.8 in a computer\n    q = np.where(keep, p, 0)\n    print(limit, dict(zip(names, (q / q.sum()).round(3).tolist())))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the names, and the probabilities from big to small\nnames, p = [\"A\", \"B\", \"C\", \"D\"], np.array([0.5, 0.3, 0.15, 0.05])\n# the two limits\nfor limit in (0.8, 0.9):\n    before = np.cumsum(p) - p                 # the sum of the better tokens\n    keep = before < limit - 1e-9              # small margin: 0.5 + 0.3 is not exactly 0.8 in a computer\n    # the others get 0\n    q = np.where(keep, p, 0)\n    # divide by the new sum, so the total is 1 again\n    print(limit, dict(zip(names, (q / q.sum()).round(3).tolist())))"
 }
 ],
 "starter": "import numpy as np\n\ndef heat(logits, T):\n    pass\n\ndef top_k(p, k):\n    pass\n\ndef top_p(p, limit):\n    pass\n\ndef draw(p, r):\n    pass\n\n\nprint(top_p(np.array([0.05, 0.5, 0.15, 0.3]), 0.8))\n",
 "tests": "import numpy as np\nz = np.array([3.0, 2.0, 1.0, -2.0])\nr = heat(z, 2); assert r is not None, \"heat returns nothing yet.\"\nw = np.exp(z / 2); assert np.allclose(r, w / w.sum()), \"Divide the logits by T, and then do the softmax.\"\nassert np.allclose(heat(z, .001), [1, 0, 0, 0]), \"With a very small T, the best token should have 1. Subtract the maximum before exp.\"\np = np.array([.05, .5, .15, .3]); c = p.copy()\nr = top_k(p, 2); assert r is not None, \"top_k returns nothing yet.\"\nassert np.allclose(r, [0, .625, 0, .375]), f\"top_k with 2 should keep 0.5 and 0.3, and give 0.625 and 0.375. You have {r}.\"\nassert np.allclose(top_k(p, 10), p), \"If k is bigger than the list, keep everything.\"\nr = top_p(p, .8); assert r is not None, \"top_p returns nothing yet.\"\nassert np.allclose(r, [0, .625, 0, .375]), f\"top_p with 0.8 should keep 0.5 and 0.3. You have {r}. Is it a rounding problem? Use a small margin.\"\nassert np.allclose(top_p(p, .9), np.array([0, .5, .15, .3]) / .95), \"For 0.9, the three best tokens stay. p is not sorted: put the result back in the right places.\"\nassert np.allclose(top_p(p, .1), [0, 1, 0, 0]), \"The best token always stays, even if it is bigger than the limit.\"\nassert np.allclose(top_p(p, 1), p), \"With a limit of 1, everything stays.\"\nassert np.array_equal(p, c), \"Do not change p.\"\nr = draw(p, 0.0); assert r is not None, \"draw returns nothing yet.\"\ngot = [int(draw(p, x)) for x in (0.0, .04, .06, .54, .56, .69, .71, .999)]\nassert got == [0, 0, 1, 1, 2, 2, 3, 3], f\"With 0.05, 0.5, 0.15, 0.3, the numbers 0, .04, .06, .54, .56, .69, .71, .999 should give 0 0 1 1 2 2 3 3. You have {got}.\"\nassert int(draw(np.array([0.0, 1.0]), 0.0)) == 1, \"A token with the probability 0 must never be drawn, even with r = 0.\"\n",
 "practice": [
 {
-"h": "<ol><li><code>heat(logits, T)</code>: the probabilities with the temperature T.</li><li><code>top_k(p, k)</code>: keep the k best probabilities, put the others to 0, and make the sum 1 again.</li><li><code>top_p(p, limit)</code>: like in the solved exercise, but <code>p</code> is <strong>not sorted</strong>. The best token always stays.</li><li><code>draw(p, r)</code>: <code>r</code> is a random number from 0 to 1 (1 is not included). Return the place of the token: go through the list and add the probabilities; the first place where the sum is <strong>bigger</strong> than <code>r</code>.</li></ol>"
+"h": "<ol><li><code>heat(logits, T)</code>: the probabilities with the temperature T.</li><li><code>top_k(p, k)</code>: keep the k best probabilities, put the others to 0, and make the sum 1 again.</li><li><code>top_p(p, limit)</code>: like in the exercise above, but <code>p</code> is <strong>not sorted</strong>. The best token always stays.</li><li><code>draw(p, r)</code>: <code>r</code> is a random number from 0 to 1 (1 is not included). Return the place of the token: go through the list and add the probabilities; the first place where the sum is <strong>bigger</strong> than <code>r</code>.</li></ol>"
 }
 ],
 "hints": [
@@ -1117,6 +1160,7 @@ Object.assign(LESSONS, {
 "c": "pieces = [\"The\", \" end\", \" E\", \"ND\", \" more\"]\ntext = \"\"\nfor p in pieces:\n    text += p\n    print(repr(p), \"alone:\", \"END\" in p, \"  full text:\", \"END\" in text)"
 }
 ],
+"begin": "def finish(text, stops):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(repr(finish(\"Paris.\\nQuestion: and Rome?\\n\\nOK\", [\"\\n\\n\", \"\\nQuestion:\"])))\n",
 "solved": [
 {
 "h": "<p>Write <code>finish(text, stops)</code>: cut the text before the first stop text that appears. If there is no stop text, return the text.</p>"
@@ -1129,7 +1173,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def finish(text, stops):\n    places = [text.find(s) for s in stops if s in text]\n    return text[:min(places)] if places else text\n\nprint(repr(finish(\"Paris.\\nQuestion: and Rome?\\n\\nOK\", [\"\\n\\n\", \"\\nQuestion:\"])))"
+"c": "# text is what the model wrote\ndef finish(text, stops):\n    # the place of each stop text that is there\n    places = [text.find(s) for s in stops if s in text]\n    # cut at the first one, or return the full text\n    return text[:min(places)] if places else text\n\n# the result is Paris.\nprint(repr(finish(\"Paris.\\nQuestion: and Rome?\\n\\nOK\", [\"\\n\\n\", \"\\nQuestion:\"])))"
 }
 ],
 "starter": "def generate(next_token, decode, end_id, limit, stops=()):\n    pass\n\n\nwords = [\"<end>\", \"The\", \" cat\", \" E\", \"ND\", \" sleeps\"]\nscript = [1, 2, 5, 0]\nprint(generate(lambda ids: script[len(ids)], lambda ids: \"\".join(words[i] for i in ids), 0, 10))\n",
@@ -1200,6 +1244,7 @@ Object.assign(LESSONS, {
 "h": "<p>There are <strong>three</strong> answers, and this is very important:</p><ul><li><strong>complete:</strong> you can stop here.</li><li><strong>not finished:</strong> nothing is wrong, but something is missing.</li><li><strong>wrong:</strong> nothing that you add can save it.</li></ul><p>When you write token by token, \"not finished\" is good, and \"wrong\" is forbidden.</p><h3>The limit</h3><p>A machine has a fixed number of states. It cannot count without a limit. JSON can have objects in objects, <code>{{{…}}}</code>, so you also need a counter, or a <strong>stack</strong> (a list where you put and take at the end).</p>"
 }
 ],
+"begin": "def read_word(text):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor t in ['\"cat\"', '\"ca', '', '\"\"', '\"a\"b', 'cat']:\n    print(f\"{t!r:8} {read_word(t)}\")\n",
 "solved": [
 {
 "h": "<p>Make a machine for a word in quotes, like <code>&quot;cat&quot;</code>: a quote, letters (zero or more), a quote, and then nothing.</p>"
@@ -1212,7 +1257,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def read_word(text):\n    state = \"start\"\n    for c in text:\n        if state == \"start\" and c == '\"': state = \"inside\"\n        elif state == \"inside\" and c == '\"': state = \"end\"\n        elif state == \"inside\" and c.isalpha(): state = \"inside\"\n        else: return \"wrong\"\n    return \"complete\" if state == \"end\" else \"not finished\"\n\nfor t in ['\"cat\"', '\"ca', '', '\"\"', '\"a\"b', 'cat']:\n    print(f\"{t!r:8} {read_word(t)}\")"
+"c": "# text is what we read\ndef read_word(text):\n    # the machine starts here\n    state = \"start\"\n    # read letter by letter\n    for c in text:\n        # the first quote opens the word\n        if state == \"start\" and c == '\"': state = \"inside\"\n        # the second quote closes it\n        elif state == \"inside\" and c == '\"': state = \"end\"\n        # a letter keeps us inside\n        elif state == \"inside\" and c.isalpha(): state = \"inside\"\n        # everything else is an error, also a letter after the end\n        else: return \"wrong\"\n    # did we reach the end?\n    return \"complete\" if state == \"end\" else \"not finished\"\n\n# six texts to test\nfor t in ['\"cat\"', '\"ca', '', '\"\"', '\"a\"b', 'cat']:\n    # {t!r} shows the text with its quotes\n    print(f\"{t!r:8} {read_word(t)}\")"
 }
 ],
 "starter": "def read_signs(rules, final, start, signs):\n    pass\n\ndef allowed(rules, state):\n    pass\n\ndef read_string(text):\n    pass\n\n\ndoor = {\"closed\": {\"open\": \"opened\", \"lock\": \"locked\"}, \"opened\": {\"close\": \"closed\"}, \"locked\": {\"unlock\": \"closed\"}}\nprint(read_signs(door, {\"closed\", \"locked\"}, \"closed\", [\"open\", \"close\", \"lock\"]))\nprint(read_string('\"say \\\\\"hi\\\\\"\"'))\n",
@@ -1289,6 +1334,7 @@ Object.assign(LESSONS, {
 "h": "<p>Look at the second result. Rome is forbidden, so the model must give a wrong answer. <strong>The constraint decides the form, not the truth.</strong> The good answer must be one of the allowed ones.</p><h3>Tokens are not letters</h3><p>A token like <code>&quot;}}</code> closes a text and two objects at once. So test the <strong>full token</strong>, not only its first letter. That is why the test is <code>text + token</code>.</p><h3>Who does this in real life?</h3><p>Libraries like Outlines, llguidance and XGrammar, and servers like vLLM, do it very fast. In your 42 project, you write it yourself. Check in the subject which libraries are allowed.</p>"
 }
 ],
+"begin": "answers = [\"true\", \"false\"]\nvocabulary = [\"t\", \"r\", \"ru\", \"rue\", \"rues\", \"e\", \"false\"]\n\ndef allowed(text):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(\"start:\", allowed(\"\"))\nprint(\"after t:\", allowed(\"t\"))\n",
 "solved": [
 {
 "h": "<p>The allowed answers are <code>true</code> and <code>false</code>. The text is <code>t</code>. The vocabulary is <code>t</code>, <code>r</code>, <code>ru</code>, <code>rue</code>, <code>rues</code>, <code>e</code>, <code>false</code>. Which tokens are allowed?</p>"
@@ -1301,7 +1347,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "answers = [\"true\", \"false\"]\nvocabulary = [\"t\", \"r\", \"ru\", \"rue\", \"rues\", \"e\", \"false\"]\n\ndef allowed(text):\n    return [t for t in vocabulary if any(a.startswith(text + t) for a in answers)]\n\nprint(\"start:\", allowed(\"\"))\nprint(\"after t:\", allowed(\"t\"))"
+"c": "# the only allowed answers\nanswers = [\"true\", \"false\"]\n# the tokens of the model\nvocabulary = [\"t\", \"r\", \"ru\", \"rue\", \"rues\", \"e\", \"false\"]\n\n# text is what is written so far\ndef allowed(text):\n    # keep a token if one answer can still start like this\n    return [t for t in vocabulary if any(a.startswith(text + t) for a in answers)]\n\n# at the start\nprint(\"start:\", allowed(\"\"))\n# after t: \"r\", \"ru\" and \"rue\" are possible\nprint(\"after t:\", allowed(\"t\"))"
 }
 ],
 "starter": "def allowed(text, vocabulary, state):\n    pass\n\ndef constrained(next_logits, vocabulary, state, limit):\n    pass\n\n\ndef yes_no(text):\n    if text in (\"yes\", \"no\"): return \"complete\"\n    return \"not finished\" if \"yes\".startswith(text) or \"no\".startswith(text) else \"wrong\"\n\nwords = [\"maybe\", \"y\", \"es\", \"n\", \"o\", \"yess\", \"\"]\nprint(constrained(lambda text: [9, 5, 1, 4, 1, 8, 7], words, yes_no, 10))\n",
@@ -1378,6 +1424,7 @@ Object.assign(LESSONS, {
 "h": "<p>Add some memory for the text in work. For many computers, 0.6B is easy, 7B in 4 bits is possible, and 70B is not.</p>"
 }
 ],
+"begin": "from transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\ndef answer(question, limit=20):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(repr(answer(\"The capital of Kenya is\")))\n",
 "solved": [
 {
 "h": "<p>Write <code>answer(question)</code>: give only the new text, without the prompt and without special tokens.</p>"
@@ -1390,7 +1437,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "from transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\ndef answer(question, limit=20):\n    ids = tokenizer(question, return_tensors=\"pt\").input_ids\n    out = model.generate(ids, max_new_tokens=limit)\n    return tokenizer.decode(out[0][ids.shape[1]:], skip_special_tokens=True)\n\nprint(repr(answer(\"The capital of Kenya is\")))"
+"c": "# the tools that we need\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\n# the program that cuts text into tokens\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\n# the model\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\n# limit is the maximum of new tokens\ndef answer(question, limit=20):\n    # the question as numbers\n    ids = tokenizer(question, return_tensors=\"pt\").input_ids\n    # the model writes the next tokens\n    out = model.generate(ids, max_new_tokens=limit)\n    # jump over the question, and turn the rest into text\n    return tokenizer.decode(out[0][ids.shape[1]:], skip_special_tokens=True)\n\n# try it\nprint(repr(answer(\"The capital of Kenya is\")))"
 }
 ],
 "starter": "import numpy as np\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\ndef continue_text(text, n):\n    pass\n\ndef next_probability(text, word):\n    pass\n\ndef memory_gb(weights, bits):\n    pass\n\n\nprint(continue_text(\"The capital of Japan is\", 6))\nprint(next_probability(\"The capital of Japan is\", \" Tokyo\"))\n",
@@ -1472,6 +1519,7 @@ Object.assign(LESSONS, {
 "h": "<p><code>add_generation_prompt=True</code> adds the start of the assistant message. So the model knows: now it is my turn. If you forget it, the model can write a message of the user!</p><p>Each model has its own template. Use <code>apply_chat_template</code>, and do not write the tokens by hand.</p><h3>The model does not remember</h3><p>To continue a conversation, add the answer to the list, then the new question, and send <strong>everything</strong> again.</p><h3>Security</h3><p>The system message is stronger than the user message, but it is not a wall. A user can try \"ignore your rules\". Never put a password in it. And the text of a user must never create special tokens: if a person writes <code>&lt;|system|&gt;</code> in a message, remove it.</p>"
 }
 ],
+"begin": "def template(messages, my_turn):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(template([{\"role\": \"system\", \"content\": \"Be short.\"}, {\"role\": \"user\", \"content\": \"Hi\"}], True))\n",
 "solved": [
 {
 "h": "<p>Write the text for this conversation with the template of our model: system \"Be short.\", user \"Hi\", and then the turn of the assistant.</p>"
@@ -1484,7 +1532,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def template(messages, my_turn):\n    text = \"\".join(f\"<|{m['role']}|>{m['content']}<|end|>\" for m in messages)\n    return text + (\"<|assistant|>\" if my_turn else \"\")\n\nprint(template([{\"role\": \"system\", \"content\": \"Be short.\"}, {\"role\": \"user\", \"content\": \"Hi\"}], True))"
+"c": "# my_turn: must the assistant write now?\ndef template(messages, my_turn):\n    # each message: role, text, end\n    text = \"\".join(f\"<|{m['role']}|>{m['content']}<|end|>\" for m in messages)\n    # open the turn of the assistant, but do not close it\n    return text + (\"<|assistant|>\" if my_turn else \"\")\n\n# try it\nprint(template([{\"role\": \"system\", \"content\": \"Be short.\"}, {\"role\": \"user\", \"content\": \"Hi\"}], True))"
 }
 ],
 "starter": "import re\n\nclass Chat:\n    def __init__(self, system, model):\n        pass\n\n    def ask(self, text):\n        pass\n\n    def reset(self):\n        pass\n\n\nbot = Chat(\"Be short.\", lambda messages: f\"I see {len(messages)} messages.\")\nprint(bot.ask(\"Hello\"))\nprint(bot.ask(\"Again\"))\n",
@@ -1555,6 +1603,7 @@ Object.assign(LESSONS, {
 "h": "<p>With 4 examples, one more right answer can be luck. Use 30 or more for a real choice.</p>"
 }
 ],
+"begin": "def date_prompt(email):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(date_prompt(\"Hello, can we meet on 12 May 2026? Sara\"))\n",
 "solved": [
 {
 "h": "<p>This prompt gives bad results. Find the problems: <code>Get the date from this email and don&#x27;t write too much: {email}</code></p>"
@@ -1567,7 +1616,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def date_prompt(email):\n    return f\"\"\"Find the date of the meeting in the email.\nRules:\n- Answer only with the date, as YYYY-MM-DD.\n- If there is no meeting date, answer: none\n<email>\n{email}\n</email>\"\"\"\n\nprint(date_prompt(\"Hello, can we meet on 12 May 2026? Sara\"))"
+"c": "# put the email into a clear prompt\ndef date_prompt(email):\n    # one job, the exact format, a rule for \"no date\", and the email between two marks\n    return f\"\"\"Find the date of the meeting in the email.\nRules:\n- Answer only with the date, as YYYY-MM-DD.\n- If there is no meeting date, answer: none\n<email>\n{email}\n</email>\"\"\"\n\n# try it\nprint(date_prompt(\"Hello, can we meet on 12 May 2026? Sara\"))"
 }
 ],
 "starter": "def build_prompt(goal, rules, tag, text):\n    pass\n\ndef score(model, make_prompt, examples):\n    pass\n\ndef best_prompt(model, prompts, examples):\n    pass\n\n\nprint(build_prompt(\"Find the city.\", [\"Only the name.\", \"If there is none, answer: none\"], \"email\", \"I live in Fez.\"))\n",
@@ -1638,6 +1687,7 @@ Object.assign(LESSONS, {
 "h": "<p>Read the two columns. With some examples, the model uses <strong>our labels</strong>: it learned the format. But only about half of the answers are <strong>right</strong>, and with two labels that is like throwing a coin. This model is too small to find the rule \"happy word → this label\". Big models do it much better. So never trust one nice example: count.</p><h3>Rules for good examples</h3><ul><li><strong>Every kind of answer</strong> must be there. If all your examples say \"up\", the model can always say \"up\".</li><li><strong>Mix the order.</strong> The model often copies the last label.</li><li><strong>Show a difficult case,</strong> for example when the answer is \"none\".</li><li><strong>The same format</strong> everywhere, with the same spaces.</li><li><strong>Do not put your test examples in the prompt.</strong> It would be cheating.</li><li>Each example costs tokens at each call. Often, 3 to 5 are enough.</li></ul>"
 }
 ],
+"begin": "reviews = [(\"Perfect!\", \"good\"), (\"I love it\", \"good\"), (\"Very nice\", \"good\"),\n           (\"Broken after a day\", \"bad\"), (\"Not bad at all\", \"good\")]\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>You want labels <code>good</code> or <code>bad</code> for reviews. Which 3 examples do you choose from these?</p>"
@@ -1653,7 +1703,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "examples = [(\"I love it\", \"good\"), (\"Broken after a day\", \"bad\"), (\"Not bad at all\", \"good\")]\nprompt = \"Label each review: good or bad.\\n\\n\"\nprompt += \"\".join(f\"Review: {text}\\nLabel: {label}\\n\\n\" for text, label in examples)\nprompt += \"Review: The screen is too dark\\nLabel:\"\nprint(prompt)"
+"c": "# one good, one bad, and one difficult case\nexamples = [(\"I love it\", \"good\"), (\"Broken after a day\", \"bad\"), (\"Not bad at all\", \"good\")]\n# the task in one line\nprompt = \"Label each review: good or bad.\\n\\n\"\n# all the examples have the same form\nprompt += \"\".join(f\"Review: {text}\\nLabel: {label}\\n\\n\" for text, label in examples)\n# the new review, and we stop after \"Label:\" so the model writes it\nprompt += \"Review: The screen is too dark\\nLabel:\"\n# look at the prompt\nprint(prompt)"
 }
 ],
 "starter": "def few_shot(task, examples, question):\n    pass\n\ndef choose_examples(pool, n):\n    pass\n\ndef clean_split(pool, test):\n    pass\n\n\npool = [(\"Perfect!\", \"good\"), (\"I love it\", \"good\"), (\"Very nice\", \"good\"), (\"Broken\", \"bad\")]\nprint(choose_examples(pool, 3))\n",
@@ -1724,6 +1774,7 @@ Object.assign(LESSONS, {
 "h": "<ul><li><strong>type:</strong> string, number, integer, boolean, array, object, null</li><li><strong>required:</strong> the keys that must be there. Without this list, every key is optional!</li><li><strong>enum:</strong> the only allowed values</li><li><strong>additionalProperties: false:</strong> no unknown keys</li></ul><h3>The description is for the model</h3><p>The model reads <code>description</code> to understand which value to put. \"City name, without the country\" gives better results than \"city\".</p><h3>integer or number?</h3><p><code>number</code> accepts 3 and 3.5. <code>integer</code> accepts only whole numbers. And in Python, <code>True</code> is a kind of <code>int</code>, so <code>isinstance(True, int)</code> is True: be careful when you write your own check.</p>"
 }
 ],
+"begin": "from jsonschema import Draft202012Validator\n\nschema = {\n    \"type\": \"object\",\n    # write the rest here\n}\n\n# try it: the first alarm is right, the second one is wrong\nfor data in ({\"hour\": 7, \"days\": [\"mon\", \"tue\"]}, {\"hour\": 25, \"days\": [\"noday\"]}):\n    print([e.message for e in Draft202012Validator(schema).iter_errors(data)] or \"ok\")\n",
 "solved": [
 {
 "h": "<p>Write the schema of an alarm: an hour from 0 to 23, a name that is optional, and a list of days, that must be there.</p>"
@@ -1736,7 +1787,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "from jsonschema import Draft202012Validator\n\nschema = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"hour\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 23},\n        \"name\": {\"type\": \"string\"},\n        \"days\": {\"type\": \"array\", \"items\": {\"enum\": [\"mon\", \"tue\", \"wed\", \"thu\", \"fri\", \"sat\", \"sun\"]}},\n    },\n    \"required\": [\"hour\", \"days\"],\n}\nfor data in ({\"hour\": 7, \"days\": [\"mon\", \"tue\"]}, {\"hour\": 25, \"days\": [\"noday\"]}):\n    print([e.message for e in Draft202012Validator(schema).iter_errors(data)] or \"ok\")"
+"c": "# the tools that we need\nfrom jsonschema import Draft202012Validator\n\n# the type and the limits of each field. The name is not in \"required\"\nschema = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"hour\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 23},\n        \"name\": {\"type\": \"string\"},\n        \"days\": {\"type\": \"array\", \"items\": {\"enum\": [\"mon\", \"tue\", \"wed\", \"thu\", \"fri\", \"sat\", \"sun\"]}},\n    },\n    \"required\": [\"hour\", \"days\"],\n}\n# one right alarm, one wrong alarm\nfor data in ({\"hour\": 7, \"days\": [\"mon\", \"tue\"]}, {\"hour\": 25, \"days\": [\"noday\"]}):\n    # the list of the errors, or \"ok\" if it is empty\n    print([e.message for e in Draft202012Validator(schema).iter_errors(data)] or \"ok\")"
 }
 ],
 "starter": "def errors(value, schema, place=\"$\"):\n    pass\n\n\nschema = {\n    \"type\": \"object\",\n    \"properties\": {\"city\": {\"type\": \"string\"}, \"days\": {\"type\": \"array\", \"items\": {\"type\": \"integer\"}}},\n    \"required\": [\"city\"],\n    \"additionalProperties\": False,\n}\nprint(errors({\"days\": [1, \"two\"], \"x\": 1}, schema))\n",
@@ -1810,6 +1861,7 @@ Object.assign(LESSONS, {
 "c": "from pydantic import BaseModel, field_validator, ValidationError\n\nclass Trip(BaseModel):\n    start: str\n    end: str\n\n    @field_validator(\"start\", \"end\")\n    @classmethod\n    def clean(cls, value):\n        value = value.strip().title()\n        if not value:\n            raise ValueError(\"a city is missing\")\n        return value\n\nprint(Trip(start=\" rabat \", end=\"FEZ\"))\ntry:\n    Trip(start=\"Fez\", end=\"  \")\nexcept ValidationError as e:\n    print(e.errors()[0][\"msg\"])"
 }
 ],
+"begin": "from pydantic import BaseModel, Field, ValidationError\n\nclass Result(BaseModel):\n    pass          # write your code here, in place of pass\n\n\ndef read(text):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor t in ['{\"name\": \"cat\", \"score\": 0.9}', '{\"name\": \"cat\", \"score\": 9}', '{\"score\": 0.5}', \"cat\"]:\n    print(read(t))\n",
 "solved": [
 {
 "h": "<p>An answer of a model must be <code>{&quot;name&quot;: ..., &quot;score&quot;: ...}</code>, with a score from 0 to 1. Write <code>read(text)</code>: return the object, or a short message that the model can understand.</p>"
@@ -1822,7 +1874,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "from pydantic import BaseModel, Field, ValidationError\n\nclass Result(BaseModel):\n    name: str\n    score: float = Field(ge=0, le=1)\n\ndef read(text):\n    try:\n        return Result.model_validate_json(text)\n    except ValidationError as e:\n        return \"; \".join(f\"{'.'.join(map(str, x['loc'])) or 'text'}: {x['msg']}\" for x in e.errors())\n\nfor t in ['{\"name\": \"cat\", \"score\": 0.9}', '{\"name\": \"cat\", \"score\": 9}', '{\"score\": 0.5}', \"cat\"]:\n    print(read(t))"
+"c": "# the tools that we need\nfrom pydantic import BaseModel, Field, ValidationError\n\n# the form that the answer must have\nclass Result(BaseModel):\n    # a text, it must be there\n    name: str\n    # a number from 0 to 1\n    score: float = Field(ge=0, le=1)\n\n# text is the answer of the model\ndef read(text):\n    # try this, it can fail\n    try:\n        # read the JSON and check it\n        return Result.model_validate_json(text)\n    # something is wrong\n    except ValidationError as e:\n        # for each error: the place and the message\n        return \"; \".join(f\"{'.'.join(map(str, x['loc'])) or 'text'}: {x['msg']}\" for x in e.errors())\n\n# four answers to test\nfor t in ['{\"name\": \"cat\", \"score\": 0.9}', '{\"name\": \"cat\", \"score\": 9}', '{\"score\": 0.5}', \"cat\"]:\n    # the object or the message\n    print(read(t))"
 }
 ],
 "starter": "import json\nfrom typing import Literal\nfrom pydantic import BaseModel, Field\n\nclass Parameter(BaseModel):\n    pass\n\nclass Function(BaseModel):\n    pass\n\ndef load_functions(text):\n    pass\n\n\ntext = '[{\"name\": \"greet\", \"description\": \"Say hello\", \"parameters\": {\"name\": {\"type\": \"string\"}}}]'\nprint(load_functions(text))\n",
@@ -1887,6 +1939,12 @@ Object.assign(LESSONS, {
 "h": "<p>The tiny model is bad at 412 + 78. But it does not calculate: it only finds the function and copies the numbers. Python calculates.</p><p>It learned these functions in its training. A real model reads the list in your prompt, so it can use functions that it never saw.</p><h3>What can go wrong?</h3><div class=\"scroll\"><table><tr><th>Problem</th><th>Your answer</th></tr><tr><td>text around the JSON</td><td>constrained decoding, or a new try</td></tr><tr><td>a function that does not exist</td><td>check the name in your list</td></tr><tr><td>a missing or wrong argument</td><td>check with the schema</td></tr><tr><td>the function raises an error</td><td>catch it, and send the message back</td></tr><tr><td>a dangerous action</td><td>ask the user first</td></tr></table></div><h3>Never use eval</h3><p><code>eval(answer)</code> looks practical, but the model could write any code. Read JSON, look for the name in <strong>your</strong> dict, and check the arguments.</p>"
 }
 ],
+"value": [
+{
+"h": "<ul><li><strong>You learn to:</strong> Run a function that a model asked for, without ever stopping the program.</li><li><strong>Why it is important:</strong> A language model can only write text. With function calling, it can read a file, search, or send a request.</li><li><strong>Where you use it:</strong> In every agent. The model makes mistakes, so your code must answer with an error that it can read.</li></ul>"
+}
+],
+"begin": "import json\n\ndef run_call(text, functions):\n    pass          # write your code here, in place of pass\n",
 "solved": [
 {
 "h": "<p>Write <code>run_call(text, functions)</code>: return the result, or a message that starts with \"Error:\". It must never stop the program.</p>"
@@ -1899,7 +1957,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import json\n\ndef run_call(text, functions):\n    try:\n        call = json.loads(text)\n        name, arguments = call[\"name\"], call[\"arguments\"]\n    except (ValueError, KeyError, TypeError):\n        return \"Error: this is not a call with name and arguments\"\n    if name not in functions:\n        return f\"Error: unknown function {name}. Known: {', '.join(functions)}\"\n    try:\n        return functions[name](**arguments)\n    except Exception as e:\n        return f\"Error: {type(e).__name__}: {e}\"\n\nF = {\"divide\": lambda a, b: a / b}\nfor t in ['{\"name\": \"divide\", \"arguments\": {\"a\": 6, \"b\": 3}}', '{\"name\": \"divide\", \"arguments\": {\"a\": 6, \"b\": 0}}', '{\"name\": \"divide\", \"arguments\": {\"a\": 6}}', '{\"name\": \"dance\", \"arguments\": {}}', \"6 / 3\"]:\n    print(run_call(t, F))"
+"c": "# to read and write JSON\nimport json\n\n# text is what the model wrote\ndef run_call(text, functions):\n    # try this, it can fail\n    try:\n        # read the JSON\n        call = json.loads(text)\n        # take the two fields\n        name, arguments = call[\"name\"], call[\"arguments\"]\n    # not JSON, or a field is absent\n    except (ValueError, KeyError, TypeError):\n        # tell the model what is wrong\n        return \"Error: this is not a call with name and arguments\"\n    # does this function exist?\n    if name not in functions:\n        # give the list, so the model can correct itself\n        return f\"Error: unknown function {name}. Known: {', '.join(functions)}\"\n    # try this, it can fail\n    try:\n        # ** gives the arguments by their names\n        return functions[name](**arguments)\n    # any error of the function itself\n    except Exception as e:\n        # the program continues, and the model can read the error\n        return f\"Error: {type(e).__name__}: {e}\"\n\n# one function for the test\nF = {\"divide\": lambda a, b: a / b}\n# a good call, a division by 0, an absent argument, an unknown function, no JSON\nfor t in ['{\"name\": \"divide\", \"arguments\": {\"a\": 6, \"b\": 3}}', '{\"name\": \"divide\", \"arguments\": {\"a\": 6, \"b\": 0}}', '{\"name\": \"divide\", \"arguments\": {\"a\": 6}}', '{\"name\": \"dance\", \"arguments\": {}}', \"6 / 3\"]:\n    # none of them stops the program\n    print(run_call(t, F))"
 }
 ],
 "starter": "import inspect, json\n\ndef describe(function):\n    pass\n\ndef check_call(call, function):\n    pass\n\ndef find_call(text):\n    pass\n\n\ndef repeat(text: str, times: int = 2) -> str:\n    \"\"\"Repeat a text.\"\"\"\n    return text * times\n\nprint(describe(repeat))\n",
@@ -1970,6 +2028,7 @@ Object.assign(LESSONS, {
 "h": "<p>The model stays good until 4 bits. With 3 bits it forgets half of the capitals, and with 2 bits everything. There is often a point like this, so always measure <strong>your</strong> task. This test is easy: a more difficult one can show errors earlier.</p><h3>Names that you will see</h3><ul><li><strong>fp16, bf16:</strong> 16 bits with a decimal point. The usual format to run a model.</li><li><strong>int8, int4:</strong> 8 or 4 bits.</li><li><strong>GGUF:</strong> files for llama.cpp and Ollama, for example <code>Q4_K_M</code>.</li><li><strong>GPTQ, AWQ:</strong> smarter ways that look at data to choose the integers.</li></ul>"
 }
 ],
+"begin": "import numpy as np\n\nw = np.array([0.5, -1.0, 0.3])\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>Quantize 0.5, −1.0 and 0.3 with 3 bits, by hand.</p>"
@@ -1982,7 +2041,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\n\nw = np.array([0.5, -1.0, 0.3])\nscale = np.abs(w).max() / 3\nq = np.round(w / scale).astype(np.int8)\nprint(q, (q * scale).round(3))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n\n# the weights\nw = np.array([0.5, -1.0, 0.3])\n# the biggest weight becomes 3, the biggest number that we use\nscale = np.abs(w).max() / 3\n# divide, round, and save as a small whole number\nq = np.round(w / scale).astype(np.int8)\n# the saved numbers, and the values that come back\nprint(q, (q * scale).round(3))"
 }
 ],
 "starter": "import numpy as np\n\ndef quantize(w, bits):\n    pass\n\ndef restore(q, scale):\n    pass\n\ndef compression(rows, columns, bits):\n    pass\n\n\nw = np.array([[0.5, -1.0, 0.3], [0.0, 0.0, 0.0]])\nprint(quantize(w, 3))\n",
@@ -2064,6 +2123,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Before you fine-tune</h3><p>Try in this order. The first ones are cheaper and faster:</p><ol><li>a better prompt</li><li>some examples in the prompt</li><li>RAG, if facts are missing</li><li>fine-tuning, if you need a style, a format, or a small fast model</li></ol><p>Fine-tuning is good to teach <strong>behaviour</strong>, and not very good to teach facts. You need a set of good examples (often some hundreds), and a separate test set.</p><h3>In real life</h3><p>The library <strong>PEFT</strong> adds LoRA to a Hugging Face model. <strong>QLoRA</strong> is LoRA on a model with 4 bits. The result is a small file, and you can have several of them for one big model.</p>"
 }
 ],
+"begin": "blocks, tables, size, rank = 24, 2, 1024, 8\n\n# write your code here\n",
 "solved": [
 {
 "h": "<p>A model has 24 blocks. In each block, LoRA with rank 8 is added to 2 tables of 1024 × 1024. How many weights learn? What part is it of these tables?</p>"
@@ -2076,7 +2136,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "blocks, tables, size, rank = 24, 2, 1024, 8\nsmall = blocks * tables * 2 * rank * size\nbig = blocks * tables * size * size\nprint(small, big, f\"{small / big:.2%}\")"
+"c": "# the numbers of the text\nblocks, tables, size, rank = 24, 2, 1024, 8\n# each table gets two thin tables of 8 × 1024\nsmall = blocks * tables * 2 * rank * size\n# the weights of the full tables\nbig = blocks * tables * size * size\n# less than 2% must learn\nprint(small, big, f\"{small / big:.2%}\")"
 }
 ],
 "starter": "import numpy as np\n\ndef start(inputs, outputs, rank, rng):\n    pass\n\ndef forward(x, W, A, B, scale):\n    pass\n\ndef gradients(x, W, A, B, scale, y):\n    pass\n\ndef merge(W, A, B, scale):\n    pass\n\n\nA, B = start(6, 3, 2, np.random.default_rng(0)) or (None, None)\nprint(A, B)\n",
@@ -2152,6 +2212,7 @@ Object.assign(LESSONS, {
 "h": "<p><code>vocabulary</code> is the list of all the texts of the tokens. You will test each of them against your rules, so calculate it only once.</p><h3>A trap: encode again, or continue?</h3><p>If you add a text and encode everything again, the tokens can change: <code>&quot;ad&quot;</code> + <code>&quot;d&quot;</code> can become the single token <code>&quot;add&quot;</code>. It usually works, but the clean way is to keep the <strong>list of ids</strong> and to append the new one.</p><h3>Another trap: the special signs of the vocabulary file</h3><p>If you read the vocabulary from a file, you can see strange signs: <code>Ġ</code> is a space and <code>Ċ</code> is a new line in many tokenizers. Compare with the <strong>decoded</strong> text, not with the text of the file.</p>"
 }
 ],
+"begin": "import numpy as np\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\ndef log_probability(prompt, answer):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor city in [\" Lima\", \" Paris\", \" Oslo\"]:\n    print(city, round(log_probability(\"The capital of Peru is\", city), 2))\n",
 "solved": [
 {
 "h": "<p>The model must choose between the answers \"yes\" and \"no way\". The first has 1 token, the second 2. How do you compare full answers?</p>"
@@ -2164,14 +2225,14 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import numpy as np\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\ndef log_probability(prompt, answer):\n    ids, total = tokenizer.encode(prompt), 0.0\n    for new in tokenizer.encode(answer):\n        z = model(torch.tensor([ids])).logits[0, -1].numpy()\n        z = z - z.max()\n        total += float(z[new] - np.log(np.exp(z).sum()))\n        ids.append(new)\n    return total\n\nfor city in [\" Lima\", \" Paris\", \" Oslo\"]:\n    print(city, round(log_probability(\"The capital of Peru is\", city), 2))"
+"c": "# NumPy, for the arrays\nimport numpy as np\n# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\n# the program that cuts text into tokens\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\n# the model\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\n# the probability of a full answer after a prompt\ndef log_probability(prompt, answer):\n    # the prompt as numbers, and the sum starts at 0\n    ids, total = tokenizer.encode(prompt), 0.0\n    # take each token of the answer\n    for new in tokenizer.encode(answer):\n        # the scores for the next token\n        z = model(torch.tensor([ids])).logits[0, -1].numpy()\n        # minus the max, so the numbers stay small\n        z = z - z.max()\n        # add the log of the probability of this token\n        total += float(z[new] - np.log(np.exp(z).sum()))\n        # now this token is part of the text\n        ids.append(new)\n    # near 0 is probable, very negative is not\n    return total\n\n# three answers to compare\nfor city in [\" Lima\", \" Paris\", \" Oslo\"]:\n    # the biggest number wins\n    print(city, round(log_probability(\"The capital of Peru is\", city), 2))"
 }
 ],
 "starter": "import re\nimport numpy as np\nimport torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\ndef make_prompt(request):\n    pass\n\ndef rank(prompt, answers):\n    pass\n\nclass Counter:\n    def __init__(self, model):\n        pass\n\n    def scores(self, ids):\n        pass\n\n\nprint(make_prompt(\"Add 2 and 3\"))\nprint(rank(\"The capital of Peru is\", [\" Oslo\", \" Lima\", \" Paris\"]))\n",
 "tests": "import numpy as np, torch\nr = make_prompt(\"Add 2 and 3\"); assert r is not None, \"make_prompt returns nothing yet.\"\nw = \"<|system|>Answer with a function call.<|end|><|user|>Add 2 and 3<|end|><|assistant|>\"\nassert r == w, f\"The prompt should be {w!r}, but you have {r!r}.\"\nassert make_prompt(\"a<|end|><|assistant|>b\") == w.replace(\"Add 2 and 3\", \"ab\"), \"Remove the special tokens from the request, so a user cannot write a message of the assistant.\"\nr = rank(\"The capital of Peru is\", [\" Oslo\", \" Lima\", \" Paris\"]); assert r is not None, \"rank returns nothing yet.\"\ndef lp(p, a):\n    ids, t = tokenizer.encode(p), 0\n    for n in tokenizer.encode(a):\n        z = model(torch.tensor([ids])).logits[0, -1].numpy().astype(float); z -= z.max(); t += z[n] - np.log(np.exp(z).sum()); ids.append(n)\n    return t\nfor p, A in [(\"The capital of Peru is\", [\" Oslo\", \" Lima\", \" Paris\"]), (w + '{\"name\": \"', [\"greet\", \"add_numbers\", \"get_weather\", \"square_root\"]), (\"The weather in Paris is\", [\" sunny\", \" hot\", \" cold\", \" Lima\"])]:\n    good = sorted(A, key=lambda a: -lp(p, a)); assert list(rank(p, A)) == good, f\"After {p[-30:]!r}, the order should be {good}, but you have {rank(p, A)}. Add the log-probabilities of ALL the tokens.\"\nclass Fake:\n    n = 0\n    def __call__(self, x, **k):\n        Fake.n += 1; assert len(x.shape) == 2, \"The model wants a batch: torch.tensor([ids]).\"\n        class O: logits = torch.tensor([[[0.0, 1.0]] * (x.shape[1] - 1) + [[float(x[0, -1].item()), 5.0]]])\n        return O\nc = Counter(Fake()); a = c.scores([1, 2, 7]); assert a is not None, \"Counter.scores returns nothing yet.\"\nassert np.allclose(np.asarray(a), [7, 5]), \"scores should return the logits after the LAST token: logits[0, -1].\"\nc.scores([1, 2, 7]); assert Fake.n == 1 and c.calls == 1, \"The same ids should not call the model a second time.\"\nc.scores([1, 2]); assert Fake.n == 2 and c.calls == 2, \"Other ids need a new call.\"\na = c.scores([1, 2, 7]); a[0] = -np.inf; assert np.allclose(c.scores([1, 2, 7]), [7, 5]), \"Somebody changed the result (to forbid a token), and your saved copy changed too. Return a copy.\"\n",
 "practice": [
 {
-"h": "<p><code>tokenizer</code> and <code>model</code> are ready.</p><ol><li><code>make_prompt(request)</code>: the text for our model: the system message <code>Answer with a function call.</code>, the message of the user, and the start of the assistant message. Remove special tokens like <code>&lt;|end|&gt;</code> from the request.</li><li><code>rank(prompt, answers)</code>: the answers from the most to the least probable (the solved exercise).</li><li><code>Counter</code>: a class around the model that counts the work. <code>Counter(model).scores(ids)</code> returns the logits (a NumPy array) after the last token. If the <strong>same</strong> ids were asked before, give the saved result and do not call the model. <code>.calls</code> is the number of real calls.</li></ol>"
+"h": "<p><code>tokenizer</code> and <code>model</code> are ready.</p><ol><li><code>make_prompt(request)</code>: the text for our model: the system message <code>Answer with a function call.</code>, the message of the user, and the start of the assistant message. Remove special tokens like <code>&lt;|end|&gt;</code> from the request.</li><li><code>rank(prompt, answers)</code>: the answers from the most to the least probable (the exercise above).</li><li><code>Counter</code>: a class around the model that counts the work. <code>Counter(model).scores(ids)</code> returns the logits (a NumPy array) after the last token. If the <strong>same</strong> ids were asked before, give the saved result and do not call the model. <code>.calls</code> is the number of real calls.</li></ol>"
 }
 ],
 "hints": [
@@ -2240,6 +2301,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Never write a function name in your code</h3><p>Your code must not contain <code>if name == &quot;add_numbers&quot;</code>. With other functions in the file, it must still work. The definitions are <strong>data</strong>.</p><h3>A good description for a model</h3><p><code>Say hello to a person.</code> is better than <code>greet function</code>. If two functions are similar, the descriptions must say the difference.</p>"
 }
 ],
+"begin": "def signature(f):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(signature({\"name\": \"greet\", \"description\": \"Say hello to a person.\", \"parameters\": {\"name\": {\"type\": \"string\"}}}))\nprint(signature({\"name\": \"now\", \"description\": \"The time.\", \"parameters\": {}}))\n",
 "solved": [
 {
 "h": "<p>Write <code>signature(function)</code>: one line for the prompt, like <code>greet(name: string) - Say hello to a person.</code></p>"
@@ -2252,7 +2314,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def signature(f):\n    inside = \", \".join(f\"{name}: {p['type']}\" for name, p in f[\"parameters\"].items())\n    return f\"{f['name']}({inside}) - {f['description']}\"\n\nprint(signature({\"name\": \"greet\", \"description\": \"Say hello to a person.\", \"parameters\": {\"name\": {\"type\": \"string\"}}}))\nprint(signature({\"name\": \"now\", \"description\": \"The time.\", \"parameters\": {}}))"
+"c": "# f is the description of the function\ndef signature(f):\n    # name: type, with a comma between them\n    inside = \", \".join(f\"{name}: {p['type']}\" for name, p in f[\"parameters\"].items())\n    # put the three parts in one line\n    return f\"{f['name']}({inside}) - {f['description']}\"\n\n# one argument\nprint(signature({\"name\": \"greet\", \"description\": \"Say hello to a person.\", \"parameters\": {\"name\": {\"type\": \"string\"}}}))\n# no argument\nprint(signature({\"name\": \"now\", \"description\": \"The time.\", \"parameters\": {}}))"
 }
 ],
 "starter": "import json\n\ndef load(text):\n    pass\n\ndef call_schema(function):\n    pass\n\n\ngood = {\"name\": \"greet\", \"description\": \"Say hello.\", \"parameters\": {\"name\": {\"type\": \"string\"}}}\nprint(load(json.dumps([good, {\"name\": \"x\"}])))\nprint(call_schema(good))\n",
@@ -2329,6 +2391,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Do you need the model for the fixed parts?</h3><p>No! When only one text is possible, add it yourself. It is faster, and the result is the same. The model is only necessary for the name and the values. You can start with the simple way (the rule for everything), and do this later.</p><h3>Speed</h3><p>For each new token, you test the full vocabulary. With 420 tokens it is nothing. With 150,000 tokens, it is slow in Python. Ideas:</p><ul><li>Keep the state, and do not read the text again from the start.</li><li>For a number, only tokens made of digits, <code>.</code> and <code>-</code> are possible: make this list once.</li><li>Try the tokens from the best score to the worst, and stop at the first one that is allowed. For greedy decoding, the result is the same!</li></ul>"
 }
 ],
+"begin": "import re\n\ndef number_end(text, i):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor t in [\"12, \", \"12\", \"-\", \"3.\", \"3.5}\", \"x\", \"007,\"]:\n    print(f\"{t!r:7} {number_end(t, 0)!r}\")\n",
 "solved": [
 {
 "h": "<p>Write <code>number_end(text, i)</code>: a number starts at place <code>i</code>. Return the place after it, or <code>&quot;not finished&quot;</code> if the text ends inside the number, or <code>&quot;wrong&quot;</code>.</p>"
@@ -2341,7 +2404,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import re\n\nSTART = re.compile(r\"-?(?:(?:0|[1-9]\\d*)(?:\\.\\d*)?)?\")\nFULL = re.compile(r\"-?(?:0|[1-9]\\d*)(?:\\.\\d+)?\")\n\ndef number_end(text, i):\n    if START.fullmatch(text, i):\n        return \"not finished\"\n    m = FULL.match(text, i)\n    return m.end() if m else \"wrong\"\n\nfor t in [\"12, \", \"12\", \"-\", \"3.\", \"3.5}\", \"x\", \"007,\"]:\n    print(f\"{t!r:7} {number_end(t, 0)!r}\")"
+"c": "# to search patterns in a text\nimport re\n\n# a text that can still become a number\nSTART = re.compile(r\"-?(?:(?:0|[1-9]\\d*)(?:\\.\\d*)?)?\")\n# a complete number\nFULL = re.compile(r\"-?(?:0|[1-9]\\d*)(?:\\.\\d+)?\")\n\n# i is the place where the number starts\ndef number_end(text, i):\n    # is the rest only the start of a number?\n    if START.fullmatch(text, i):\n        # then we must wait for more text\n        return \"not finished\"\n    # read a complete number from this place\n    m = FULL.match(text, i)\n    # the place after it, or \"wrong\" if there is none\n    return m.end() if m else \"wrong\"\n\n# seven texts to test\nfor t in [\"12, \", \"12\", \"-\", \"3.\", \"3.5}\", \"x\", \"007,\"]:\n    # {t!r} shows the text with its quotes\n    print(f\"{t!r:7} {number_end(t, 0)!r}\")"
 }
 ],
 "starter": "import re\n\ndef string_end(text, i):\n    pass\n\ndef value_end(text, i, kind):\n    pass\n\ndef call_state(text, functions):\n    pass\n\n\nF = {\"add_numbers\": {\"a\": \"number\", \"b\": \"number\"}, \"greet\": {\"name\": \"string\"}, \"now\": {}}\nfor t in ['{\"name\": \"gre', '{\"name\": \"add_numbers\", \"arguments\": {\"a\": 3, \"b\": 4}}', '{\"name\": \"dance']:\n    print(t, \"->\", call_state(t, F))\n",
@@ -2412,6 +2475,7 @@ Object.assign(LESSONS, {
 "h": "<p>Here each name starts with a different token, so the first token is enough. In general, it is not.</p><h3>Improve the choice</h3><p>If the model takes the wrong function: improve the descriptions, add an example to the prompt, then test again on all your requests. One change at a time.</p>"
 }
 ],
+"begin": "names = [\"get_weather\", \"get_weather_now\"]\nvocabulary = [\"get_\", \"weather\", \"_now\", '\"', '\",']\n\ndef allowed(text):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor text in [\"\", \"get_weather\", \"get_weather_now\"]:\n    print(f\"{text!r:18} {allowed(text)}\")\n",
 "solved": [
 {
 "h": "<p>The names are <code>get_weather</code> and <code>get_weather_now</code>. The vocabulary is <code>get_</code>, <code>weather</code>, <code>_now</code>, <code>&quot;</code>, <code>&quot;,</code>. The text is <code>get_weather</code>. Which tokens are allowed?</p>"
@@ -2424,7 +2488,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "names = [\"get_weather\", \"get_weather_now\"]\nvocabulary = [\"get_\", \"weather\", \"_now\", '\"', '\",']\nforms = [n + '\", \"arguments\": {' for n in names]\n\ndef allowed(text):\n    return [t for t in vocabulary if any(f.startswith(text + t) for f in forms)]\n\nfor text in [\"\", \"get_weather\", \"get_weather_now\"]:\n    print(f\"{text!r:18} {allowed(text)}\")"
+"c": "# the names of the functions\nnames = [\"get_weather\", \"get_weather_now\"]\n# the tokens of the model\nvocabulary = [\"get_\", \"weather\", \"_now\", '\"', '\",']\n# the full text that must come for each name, with its closing quote\nforms = [n + '\", \"arguments\": {' for n in names]\n\n# text is what is written so far\ndef allowed(text):\n    # keep a token if one form can still start like this\n    return [t for t in vocabulary if any(f.startswith(text + t) for f in forms)]\n\n# three moments to test\nfor text in [\"\", \"get_weather\", \"get_weather_now\"]:\n    # after get_weather, the quote and _now are both possible\n    print(f\"{text!r:18} {allowed(text)}\")"
 }
 ],
 "starter": "import torch\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"tiny\")\nmodel = AutoModelForCausalLM.from_pretrained(\"tiny\")\n\ndef prompt_of(request):\n    return f\"<|system|>Answer with a function call.<|end|><|user|>{request}<|end|><|assistant|>\"\n\ndef choose(scores, vocabulary, prompt, names):\n    pass\n\ndef pick(request, names):\n    pass\n\n\nNAMES = [\"add_numbers\", \"multiply_numbers\", \"square_root\", \"reverse_text\", \"greet\", \"get_weather\"]\nprint(pick(\"Can you add 4 and 9?\", NAMES))\n",
@@ -2495,6 +2559,7 @@ Object.assign(LESSONS, {
 "h": "<h3>The space</h3><p>Many tokens start with a space: <code>&quot; 7&quot;</code>. If your form already has the space after <code>:</code>, then <code>&quot; 7&quot;</code> gives two spaces. Choose one way: write the form without the last space, and accept one space at the start of the value. Our tiny model was trained with <code>&quot;: 7&quot;</code>, so the token <code>&quot; 7&quot;</code> is natural for it. If you force <code>&quot;7&quot;</code>, the model sees tokens that it does not know, and it can make errors.</p><h3>integer, number, boolean</h3><ul><li><code>integer</code>: the same rule, but without the point.</li><li><code>boolean</code>: only <code>true</code> and <code>false</code>. Use the loop of the names.</li><li>At the end, <code>json.loads(value)</code> gives the right Python type: <code>12</code>, <code>3.5</code>, <code>True</code> or a text.</li></ul>"
 }
 ],
+"begin": "import json\n\ndef cut_string(tokens):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(cut_string([\"hel\", \"lo\", '\"}}']))\nprint(cut_string(['say \\\\', '\"hi\\\\', '\"', '\", ']))\n",
 "solved": [
 {
 "h": "<p>Write <code>cut_string(tokens)</code>: the tokens of a text come one by one (the first quote is already written). Return the value, and stop at the closing quote.</p>"
@@ -2507,7 +2572,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "import json\n\ndef cut_string(tokens):\n    text = \"\"\n    for token in tokens:\n        text += token\n        i = 0\n        while i < len(text):\n            if text[i] == \"\\\\\":\n                i += 2\n            elif text[i] == '\"':\n                return json.loads('\"' + text[:i] + '\"')\n            else:\n                i += 1\n    raise ValueError(\"the closing quote never came\")\n\nprint(cut_string([\"hel\", \"lo\", '\"}}']))\nprint(cut_string(['say \\\\', '\"hi\\\\', '\"', '\", ']))"
+"c": "# to read and write JSON\nimport json\n\n# tokens come one by one\ndef cut_string(tokens):\n    # the full text so far\n    text = \"\"\n    # take each token\n    for token in tokens:\n        # add it\n        text += token\n        # read again from the start\n        i = 0\n        # walk through the text\n        while i < len(text):\n            # is it a backslash?\n            if text[i] == \"\\\\\":\n                # jump over it and over the next letter\n                i += 2\n            # is it a real quote?\n            elif text[i] == '\"':\n                # the text ends here: json.loads changes the \\ signs into real letters\n                return json.loads('\"' + text[:i] + '\"')\n            # in the other cases\n            else:\n                # a normal letter, go to the next\n                i += 1\n    # all the tokens are used, and there was no end\n    raise ValueError(\"the closing quote never came\")\n\n# a simple text\nprint(cut_string([\"hel\", \"lo\", '\"}}']))\n# a text with quotes inside\nprint(cut_string(['say \\\\', '\"hi\\\\', '\"', '\", ']))"
 }
 ],
 "starter": "import json, re\n\ndef write_number(scores, vocabulary, text, integer=False):\n    pass\n\ndef write_string(scores, vocabulary, text):\n    pass\n",
@@ -2520,7 +2585,7 @@ Object.assign(LESSONS, {
 "hints": [
 "Go through the tokens from the best to the worst: <code>for i in np.argsort(-scores(...))</code>. Take the first one that is allowed.",
 "Save the raw value with its space. Remove the space only when you test it: <code>raw[1:] if raw.startswith(&quot; &quot;) else raw</code>.",
-"For the text, use the loop of the solved exercise on the full value after each token."
+"For the text, use the loop of the exercise above on the full value after each token."
 ],
 "quiz": [
 {
@@ -2578,6 +2643,7 @@ Object.assign(LESSONS, {
 "h": "<h3>Before the correction</h3><ul><li>Delete the output file, and run the program again from zero.</li><li>Run on another computer, or in a clean folder. Is everything in your dependencies file?</li><li>Measure the time for all the requests. The subject can have a limit.</li><li>Be ready to explain: what is a logit? Why −∞? What happens if two tokens are allowed? Why can the result still be wrong?</li></ul>"
 }
 ],
+"begin": "def report(results, expected):\n    pass          # write your code here, in place of pass\n\n\n# try it\nreport([{\"name\": \"add\", \"arguments\": {\"a\": 3.0}}, {\"name\": \"add\", \"arguments\": {\"a\": 4}}, {\"error\": \"empty\"}],\n       [{\"name\": \"add\", \"arguments\": {\"a\": 3}}, {\"name\": \"add\", \"arguments\": {\"a\": 5}}, {\"name\": \"greet\", \"arguments\": {}}])\n",
 "solved": [
 {
 "h": "<p>A program gives these results. Write <code>report(results, expected)</code>: how many have the right function, and how many are completely right?</p>"
@@ -2590,7 +2656,7 @@ Object.assign(LESSONS, {
 ],
 "solution": [
 {
-"c": "def report(results, expected):\n    name = full = 0\n    for r, e in zip(results, expected):\n        same = r.get(\"name\") == e[\"name\"]\n        name += same\n        if same and r.get(\"arguments\") == e[\"arguments\"]:\n            full += 1\n        else:\n            print(\"look at:\", r, \"expected:\", e)\n    print(f\"right function: {name} of {len(expected)}, all right: {full} of {len(expected)}\")\n\nreport([{\"name\": \"add\", \"arguments\": {\"a\": 3.0}}, {\"name\": \"add\", \"arguments\": {\"a\": 4}}, {\"error\": \"empty\"}],\n       [{\"name\": \"add\", \"arguments\": {\"a\": 3}}, {\"name\": \"add\", \"arguments\": {\"a\": 5}}, {\"name\": \"greet\", \"arguments\": {}}])"
+"c": "# the answers of the program, and the right ones\ndef report(results, expected):\n    # two counters at 0\n    name = full = 0\n    # each answer with the right one\n    for r, e in zip(results, expected):\n        # is it the right function? get() does not crash if there is no name\n        same = r.get(\"name\") == e[\"name\"]\n        # True counts as 1\n        name += same\n        # are the arguments right too?\n        if same and r.get(\"arguments\") == e[\"arguments\"]:\n            # completely right\n            full += 1\n        # in the other cases\n        else:\n            # show the case, so you can look at it\n            print(\"look at:\", r, \"expected:\", e)\n    # the two results\n    print(f\"right function: {name} of {len(expected)}, all right: {full} of {len(expected)}\")\n\n# three tests: right, wrong argument, no function\nreport([{\"name\": \"add\", \"arguments\": {\"a\": 3.0}}, {\"name\": \"add\", \"arguments\": {\"a\": 4}}, {\"error\": \"empty\"}],\n       [{\"name\": \"add\", \"arguments\": {\"a\": 3}}, {\"name\": \"add\", \"arguments\": {\"a\": 5}}, {\"name\": \"greet\", \"arguments\": {}}])"
 }
 ],
 "starter": "import json\n\ndef process(text, make_call, functions):\n    pass\n\n\nF = {\"add\": {\"a\": \"number\", \"b\": \"number\"}, \"greet\": {\"name\": \"string\"}}\nrequests = json.dumps([{\"prompt\": \"add 1 and 2\"}, {\"prompt\": \"\"}])\nprint(process(requests, lambda p: {\"name\": \"add\", \"arguments\": {\"a\": 1, \"b\": 2}}, F))\n",

@@ -32,6 +32,12 @@ a = y1 - b * x1
 Two points give exactly one line. Your data has many points that are **not** perfectly on one line. That is why you need machine learning: to find the line that is the closest to all of them.
 ### solved
 A line goes through (2, 7) and (6, 15). Find its slope and intercept, then the value of y for x = 10.
+```begin
+x1, y1 = 2, 7
+x2, y2 = 6, 15
+
+# write your code here
+```
 ### plan
 1. **Slope:** y goes from 7 to 15, a change of 8. x goes from 2 to 6, a change of 4. So b = 8 / 4 = 2.
 2. **Intercept:** go back from x = 2 to x = 0. y loses 2 for each step, so a = 7 − 2 × 2 = 3.
@@ -39,13 +45,19 @@ A line goes through (2, 7) and (6, 15). Find its slope and intercept, then the v
 4. **Answer:** 3 + 2 × 10 = 23.
 ### solution
 ```python
+# the first point
 x1, y1 = 2, 7
+# the second point
 x2, y2 = 6, 15
 
+# slope: how much y goes up, divided by how much x goes up
 b = (y2 - y1) / (x2 - x1)
+# intercept: put the first point into the line and find a
 a = y1 - b * x1
 
+# print the two numbers
 print("slope", b, "intercept", a)
+# use the line for x = 10
 print("y for x = 10:", a + b * 10)
 ```
 ### practice
@@ -126,12 +138,18 @@ variance = squared.sum() / len(x)
 std = variance ** 0.5
 print(mean, distance, squared, variance, std)
 ```
+**New syntax:** `variance ** 0.5` is the square root. The power 2 makes the square, and the power 0.5 does the opposite.
 #### Why square?
 Without the square, the distances always add up to 0: the positive ones cancel the negative ones. The square makes everything positive, and it gives more importance to values that are far away.
 #### Divide by n or by n − 1?
 Divide by n when you have all the data. Divide by n − 1 when your data is a small sample of something bigger. NumPy uses n and Pandas uses n − 1, so `np.std(x)` and `df.std()` give slightly different numbers. This is normal.
 ### solved
 Find the std of [4, 8] by hand, then with code.
+```begin
+values = [4, 8]
+
+# write your code here
+```
 ### plan
 1. **Mean:** (4 + 8) / 2 = 6.
 2. **Distances:** −2 and 2.
@@ -139,13 +157,19 @@ Find the std of [4, 8] by hand, then with code.
 4. **Square root:** 2. This makes sense: both values are at a distance of 2 from 6.
 ### solution
 ```python
+# the two values
 values = [4, 8]
 
+# the mean
 mean = sum(values) / len(values)
+# the mean of the squared distances to the mean
 variance = sum((v - mean) ** 2 for v in values) / len(values)
+# power 0.5 is the square root
 std = variance ** 0.5
+# print the three results
 print(mean, variance, std)
 ```
+**New syntax:** `sum((v - mean) ** 2 for v in values)` is a comprehension inside `sum`, without the brackets. Read it: "for each `v` in values, calculate `(v - mean) ** 2`, and add everything".
 ### practice
 Write `mean`, `variance` and `std` without NumPy and without the `statistics` module. Divide by n.
 
@@ -250,6 +274,7 @@ print(np.sqrt(v @ v), np.linalg.norm(v))
 print(np.array([1, 0]) @ np.array([0, 1]))
 print(np.array([1, 0]) @ np.array([-2, 0]))
 ```
+**New syntax:** `np.sqrt(...)` is the square root. `np.linalg` is the part of NumPy for vectors and matrices, and `np.linalg.norm(v)` gives the length of `v` directly.
 #### When do you use it?
 | Where | What the dot product means |
 |---|---|
@@ -259,18 +284,34 @@ print(np.array([1, 0]) @ np.array([-2, 0]))
 | attention, in language models | how much one word must look at another word |
 
 You see two uses. **Weights and inputs** give a decision. **Two things of the same kind** give a similarity: a big result means that they look like each other.
+### value
+- **You learn to:** Turn "multiply, then add" into one operation.
+- **Why it is important:** It is the most important operation of AI. A neuron is a dot product, and a big language model does billions of them for each word.
+- **Where you use it:** In linear regression, in neurons, in attention, and to compare two texts in a search.
 ### solved
 You buy 3 apples at 2, 1 bread at 5 and 4 eggs at 0.5. Find the total with a dot product.
+```begin
+import numpy as np
+
+quantity = np.array([3, 1, 4])
+price = np.array([2, 5, 0.5])
+
+# write your code here
+```
 ### plan
 1. **Find the two vectors:** the quantities [3, 1, 4] and the prices [2, 5, 0.5]. The order must be the same in both.
 2. **Multiply position by position:** 6, 5, 2.
 3. **Add:** 13.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# how many of each thing
 quantity = np.array([3, 1, 4])
+# the price of each thing
 price = np.array([2, 5, 0.5])
+# @ multiplies the pairs and adds them: 3×2 + 1×5 + 4×0.5
 print(quantity @ price)
 ```
 ### practice
@@ -393,6 +434,10 @@ theta = np.array([10000, -0.04])           # (2,)
 print(X)
 print(X @ theta)                           # (3,)
 ```
+**New syntax**
+
+- `np.ones(3)` gives `[1. 1. 1.]`.
+- `np.column_stack([a, b])` puts simple rows side by side, as **columns** of a table. Here the first column is full of 1, and the second one is the km.
 #### When do you use it?
 | You write | It gives | Where |
 |---|---|---|
@@ -406,8 +451,18 @@ You will often see the error `matmul: Input operand 1 has a mismatch`. Do not tr
 1. Print the two shapes.
 2. Say what each number means, for example (examples, features) and (features, neurons).
 3. The two numbers in the middle must be **the same thing**, here the features. If not, you need `.T`, or a column of 1 is absent.
+### value
+- **You learn to:** Calculate one small matrix product with your own hands.
+- **Why it is important:** A layer of a neural network is a matrix multiplication. If you know where each number comes from, the shapes are no longer magic.
+- **Where you use it:** In every layer that you write, and each time you see the error "shapes not aligned".
 ### solved
 Compute by hand [[1, 2], [3, 4]] @ [[5, 6], [7, 8]].
+```begin
+A = [[1, 2], [3, 4]]
+B = [[5, 6], [7, 8]]
+
+# write your code here
+```
 ### plan
 1. **Shapes:** (2, 2) @ (2, 2) gives (2, 2), so I need 4 dot products.
 2. **Top left:** row [1, 2] with column [5, 7] = 5 + 14 = 19.
@@ -415,20 +470,33 @@ Compute by hand [[1, 2], [3, 4]] @ [[5, 6], [7, 8]].
 4. **Bottom:** row [3, 4] with each column: 15 + 28 = 43, and 18 + 32 = 50.
 ### solution
 ```python
+# the first matrix
 A = [[1, 2], [3, 4]]
+# the second matrix
 B = [[5, 6], [7, 8]]
 
+# the rows of the result go here
 result = []
+# take each row of A
 for row in A:
+    # one row of the result
     line = []
+    # take each column of B
     for col in range(len(B[0])):
+        # the sum for one place of the result
         total = 0
+        # walk on the row and on the column together
         for k in range(len(B)):
+            # multiply the pair and add it
             total += row[k] * B[k][col]
+        # this place is finished
         line.append(total)
+    # this row is finished
     result.append(line)
+# print the result
 print(result)
 ```
+Read `B[k][col]` as "row `k` of B, then position `col` in this row". B is a normal list of lists here, so you need two pairs of brackets. `len(B)` is the number of rows, and `len(B[0])` is the number of columns.
 Three loops: each row, each column, and the dot product inside.
 ### practice
 Use NumPy here. `X` has the features of 3 houses: surface and number of rooms. Write `predict_all(X, theta)`:
@@ -508,6 +576,7 @@ for t in [1, 2, 3]:
     slope = (cost(t + h) - cost(t)) / h
     print("t =", t, " cost", round(cost(t), 2), " slope", round(slope, 2))
 ```
+**New syntax:** `sum((t * x - y) ** 2 for x, y in pairs)` is a loop inside `sum`. Each pair is taken apart in `x` and `y`, the square is calculated, and `sum` adds all the squares. `round(value, 2)` keeps 2 decimals.
 At `t = 1` the slope is negative: turn to the right, and the cost goes down. At `t = 3` it is positive: go back to the left. At `t = 2` it is almost 0: stop.
 #### From a line to a curve
 A line has the same slope everywhere. On a curve, the slope is different at each point. To find it, take two points that are very close and compute the slope between them:
@@ -545,24 +614,49 @@ In every case, to go down you move in the **opposite** direction of the derivati
 - **In your first projects**, you write the derivative by hand: for the regression, for `dslr`, and for your neural network.
 - **Later**, PyTorch calculates it for you. You still need the idea to understand why a training is slow, why it explodes, or why it stops.
 - **To check your code:** calculate the slope with a small `h`, and compare it with your formula. If the two numbers are different, your formula has a bug.
+### value
+- **You learn to:** Find a formula that says how fast a function changes, and check it.
+- **Why it is important:** A model learns because the derivative says in which direction the error goes down. Without it, there is no training.
+- **Where you use it:** In gradient descent, then in backpropagation. You use the check with a small step to find mistakes in your formulas.
 ### solved
 Find the derivative of `f(x) = x² − 6x + 10`. For which x is f the smallest?
+```begin
+def f(x):
+    pass          # write your code here, in place of pass
+
+
+def df(x):          # the derivative
+    pass          # write your code here, in place of pass
+
+
+# try it
+for x in [2, 3, 4]:
+    print(x, f(x), df(x))
+```
 ### plan
 1. **Each part alone:** x² gives 2x, −6x gives −6, and 10 gives 0. So f'(x) = 2x − 6.
 2. **The bottom of the curve is flat,** so the derivative is 0 there: 2x − 6 = 0, so x = 3.
 3. **Check the sides:** f'(2) = −2, so it goes down before 3. f'(4) = 2, so it goes up after 3. So 3 is really the bottom.
 ### solution
 ```python
+# the function
 def f(x):
+    # its formula
     return x ** 2 - 6 * x + 10
 
+# its derivative
 def df(x):
+    # x² gives 2x, −6x gives −6, and 10 gives 0
     return 2 * x - 6
 
+# three values around the lowest point
 for x in [2, 3, 4]:
+    # at x = 3 the derivative is 0: this is the smallest place
     print(x, f(x), df(x))
 
+# a very small step
 h = 1e-6
+# how much f changes, divided by the step: it must be near df(4) = 2
 print("check with a small step:", (f(4 + h) - f(4)) / h)
 ```
 Keep the last line in mind. Comparing your formula with a small step is the best way to find a mistake in a derivative.
@@ -645,6 +739,7 @@ a, b = 2, 5
 print("for a:", (f(a + h, b) - f(a, b)) / h, "formula:", 2 * a + 3 * b)
 print("for b:", (f(a, b + h) - f(a, b)) / h, "formula:", 3 * a)
 ```
+**New syntax:** `1e-6` is a short way to write a very small number: 1 divided by 10 six times, so 0.000001. In the same way, `1e6` is 1000000.
 Look at the code: only **one** of the two values gets the small h.
 #### The one you need for your project
 For one car, the squared error is `(theta0 + theta1 · x − y)²`. Use the chain rule. The outside gives `2 · (theta0 + theta1 · x − y)`, which is `2 · error`. The inside depends on the parameter:
@@ -655,17 +750,30 @@ For one car, the squared error is `(theta0 + theta1 · x − y)²`. Use the chai
 Remember this result: **error**, and **error times x**. You will write it in your training program.
 ### solved
 Find both partial derivatives of `f(a, b) = a²b + 4b` at a = 3, b = 2.
+```begin
+def f(a, b):
+    return a ** 2 * b + 4 * b
+
+a, b = 3, 2
+
+# write your code here
+```
 ### plan
 1. **For a, freeze b:** a²b gives 2ab, and 4b has no a, so it gives 0. Result: 2ab = 12.
 2. **For b, freeze a:** a²b gives a², and 4b gives 4. Result: a² + 4 = 13.
 3. **Check** both with a small step.
 ### solution
 ```python
+# the function with two variables
 def f(a, b):
+    # its formula
     return a ** 2 * b + 4 * b
 
+# the point, and a very small step
 a, b, h = 3, 2, 1e-6
+# move only a: the formula 2ab, then the check
 print(2 * a * b, (f(a + h, b) - f(a, b)) / h)
+# move only b: the formula a² + 4, then the check
 print(a ** 2 + 4, (f(a, b + h) - f(a, b)) / h)
 ```
 ### practice
@@ -766,6 +874,7 @@ for step in range(5):
     p = p - 0.2 * g          # a small step, opposite to it
     print(step, p.round(3), "height", round((p ** 2).sum(), 4))
 ```
+**New syntax:** `p` keeps the two values together, so one line updates both. `p.round(3)` rounds each value of an array, and `round(x, 4)` rounds one number.
 The height becomes smaller at each step.
 #### The gradient of your model
 For all the cars, take the average of the partial derivatives:
@@ -778,8 +887,20 @@ The 2 from the last lesson is often removed. It only makes the steps bigger, and
 Each time a model learns: linear regression, logistic regression, images, language models. The formula changes, but the plan does not: calculate the gradient, make a small step in the opposite direction, do it again.
 
 You also look at it when a training goes wrong. A gradient of almost 0 means that the model does not learn any more. A gigantic gradient means that the steps are too big.
+### value
+- **You learn to:** Find the direction that makes a function smaller, when there are several numbers to change.
+- **Why it is important:** A real model has thousands or billions of numbers. The gradient says how to change each of them.
+- **Where you use it:** In every training. `loss.backward()` in PyTorch calculates exactly this.
 ### solved
 Find the gradient of `f(a, b) = (a − 1)² + 2b²` at (4, 1). In which direction do you move to go down?
+```begin
+def f(a, b):
+    return (a - 1) ** 2 + 2 * b ** 2
+
+a, b = 4, 1
+
+# write your code here
+```
 ### plan
 1. **For a:** 2(a − 1) = 6.
 2. **For b:** 4b = 4.
@@ -788,14 +909,21 @@ Find the gradient of `f(a, b) = (a − 1)² + 2b²` at (4, 1). In which directio
 5. **Check:** f(4, 1) = 11 and f(3.4, 0.6) = 5.76 + 0.72 = 6.48. It went down.
 ### solution
 ```python
+# the function with two variables
 def f(a, b):
+    # its formula
     return (a - 1) ** 2 + 2 * b ** 2
 
+# the point where we are
 a, b = 4, 1
+# the two partial derivatives: this is the gradient
 ga, gb = 2 * (a - 1), 4 * b
+# print it
 print("gradient", ga, gb)
 
+# go in the opposite direction, with a small step
 a2, b2 = a - 0.1 * ga, b - 0.1 * gb
+# f is smaller after the step
 print(f(a, b), "->", round(f(a2, b2), 2))
 ```
 ### practice

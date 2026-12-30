@@ -5,7 +5,9 @@ Edit a .md file, then run:  python3 lessons/build.py
 
 File:    first line "# project :: group", then lessons.
 Lesson:  "## Concept name" exactly as on the roadmap, then parts:
-         ### overview, ### course, ### solved, ### plan, ### solution,
+         ### overview, ### course,
+         ### value (only for the very important ideas: what the exercise is worth),
+         ### solved (the exercise, with ```begin: the code at the start, without the answer), ### plan, ### solution (both are hidden at first),
          ### steps (only before a hard practice), ### practice (with ```starter and ```tests), ### hints (a list),
          ### real (only when the page uses an imitation), ### quiz
 Steps:   small exercises. Each one is "#### title", text, then ```starter, ```tests and ```answer.
@@ -24,7 +26,7 @@ from itertools import groupby
 from pathlib import Path
 
 HERE = Path(__file__).parent
-PARTS = ["overview", "course", "solved", "plan", "solution", "steps", "practice", "hints", "real", "quiz"]
+PARTS = ["overview", "course", "value", "solved", "plan", "solution", "steps", "practice", "hints", "real", "quiz"]
 
 def inline(t):
     codes = []
@@ -84,7 +86,7 @@ def blocks(text, lesson):
         if kind == 0 and bit.strip(): out.append({"h": prose(bit)})
         elif kind == 1: lang = bit
         elif kind == 2:
-            if lang in ("starter", "tests", "answer"): lesson[lang] = bit.rstrip("\n") + "\n"
+            if lang in ("begin", "starter", "tests", "answer"): lesson[lang] = bit.rstrip("\n") + "\n"
             elif lang == "picture": out.append({"h": picture(bit)})
             elif lang == "text": out.append({"h": f'<div class="code"><div class="out" style="border:0"><pre>{html.escape(bit.rstrip())}</pre></div></div>'})
             else: out.append({"c": bit.rstrip("\n")})
@@ -126,6 +128,7 @@ def build(step):
                 if part == "quiz": lesson[part] = quiz(content, lesson, f"{f.name}, {name}")
                 elif part == "steps": lesson[part] = steps(content, f"{f.name}, {name}")
                 else: lesson[part] = [inline(l[2:]) for l in content.strip().split("\n")] if part == "hints" else blocks(content, lesson)
+            if "solved" in lesson and not {"begin", "plan", "solution"} <= lesson.keys(): sys.exit(f"{f.name}, {name}: the exercise needs begin, plan and solution")
             if "practice" in lesson and not ("starter" in lesson and "tests" in lesson): sys.exit(f"{f.name}, {name}: practice needs starter and tests")
             lessons[f"{project}::{group}::{name.strip()}"] = lesson
     (HERE / f"{step}.js").write_text(f"// Made by build.py from {step}/*.md. Edit those files, not this one.\nObject.assign(LESSONS, " + json.dumps(lessons, ensure_ascii=False, indent=0) + ");\n")

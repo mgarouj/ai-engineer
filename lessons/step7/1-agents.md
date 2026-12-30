@@ -43,6 +43,16 @@ Agent or workflow?
 1. Translate 500 product texts      2. Find why the tests of a project fail, and repair it
 3. Read an invoice, and put the total in a table      4. Search the web until you find the best price
 ```
+```begin
+# Write "agent" or "workflow" for each task:
+tasks = {
+    "translate texts": "",
+    "repair the tests": "",
+    "read an invoice": "",
+    "find the best price": "",
+}
+print(tasks)
+```
 ### plan
 1. **Do I know the steps before I start?**
 2. **Translate:** yes, the same step 500 times. Workflow.
@@ -51,8 +61,11 @@ Agent or workflow?
 5. **Best price:** no, the number of searches is unknown. Agent, with a limit.
 ### solution
 ```python
+# do we know all the steps before the start?
 tasks = {"translate texts": True, "repair the tests": False, "read an invoice": True, "find the best price": False}
+# take each task
 for name, steps_known in tasks.items():
+    # known steps: workflow. Unknown steps: agent
     print(f"{name:20} -> {'workflow' if steps_known else 'agent'}")
 ```
 ### practice
@@ -178,8 +191,20 @@ Do not stop the program. Give the error to the model as a normal result: `Error:
 | the number of steps depends on what it finds: repair code, search in many files | an agent |
 
 Take the simplest one that works. Each round needs money and time, and each round can go wrong. If one step is right 95% of the time, 10 steps in a row are all right only about 60% of the time (0.95 multiplied 10 times).
+### value
+- **You learn to:** Calculate how many tokens an agent reads.
+- **Why it is important:** An agent reads its full history again at each step. This is why a long task becomes slow and expensive.
+- **Where you use it:** When you write your own agent, and when you choose its limits of steps and money.
 ### solved
 The task has 500 tokens. Each reply has 100 tokens, and each result 400. How many tokens does the model read in total, in 5 calls?
+```begin
+def tokens(calls, start=500, step=500):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(tokens(5), tokens(10), tokens(20))
+```
 ### plan
 1. **Call 1:** 500.
 2. **Each next call** reads everything before, plus 100 + 400 = 500 more: 1,000, then 1,500, 2,000, 2,500.
@@ -187,9 +212,12 @@ The task has 500 tokens. Each reply has 100 tokens, and each result 400. How man
 4. **So:** the total grows with the **square** of the number of steps. 10 calls are not 15,000 but 27,500.
 ### solution
 ```python
+# start: the tokens of the task. step: 100 for the reply + 400 for the result
 def tokens(calls, start=500, step=500):
+    # at call i, the model reads the task and all the old steps again
     return sum(start + i * step for i in range(calls))
 
+# 2 times more calls cost almost 4 times more
 print(tokens(5), tokens(10), tokens(20))
 ```
 ### practice
@@ -327,6 +355,13 @@ Thought: The test fails because of a wrong type.
 Action: read
 Input: tests/test_cart.py
 ```
+```begin
+import re
+
+reply = "Thought: The test fails because of a wrong type.\nAction: read\nInput: tests/test_cart.py"
+
+# write your code here
+```
 ### plan
 1. **Thought:** save it in the trace, and in the history.
 2. **Action:** `read`. Is it in the list of tools? Yes.
@@ -334,10 +369,14 @@ Input: tests/test_cart.py
 4. **Next:** run the tool, and add `Observation: …` to the text. Then call the model again.
 ### solution
 ```python
+# to search patterns in a text
 import re
 
+# the reply of the model
 reply = "Thought: The test fails because of a wrong type.\nAction: read\nInput: tests/test_cart.py"
+# find each line "Name: value", and make a dict
 parts = dict(re.findall(r"^(Thought|Action|Input|Answer): (.*)$", reply, re.M))
+# the code needs Action and Input: it runs read with this path
 print(parts)
 ```
 ### practice
@@ -447,6 +486,17 @@ print(json.dumps({
 Look at the traces: which tool is called with wrong arguments? Change the description, not only the code. It is often the cheapest way to make an agent better.
 ### solved
 The tool `edit(file, line, text)` replaces a line by its number. The agent often changes the wrong line. Why, and what is better?
+```begin
+code_text = "a = 1\nb = 1\n"
+
+def replace(text, old, new):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(replace(code_text, "1", "2"))
+print(replace(code_text, "b = 1", "b = 2"))
+```
 ### plan
 1. **Why:** after one edit, the numbers of the next lines change. The model uses the old numbers. And models count lines badly.
 2. **Better:** `replace(file, old, new)`: the model gives the exact old text.
@@ -454,14 +504,22 @@ The tool `edit(file, line, text)` replaces a line by its number. The agent often
 4. **So** the error is found at once, and not three steps later.
 ### solution
 ```python
+# change an old text into a new text
 def replace(text, old, new):
+    # how many times is the old text there?
     n = text.count(old)
+    # it must be exactly one time
     if n != 1:
+        # change nothing, and explain what to do
         return text, f"Error: the old text is there {n} times. It must be there exactly 1 time. Give more lines around it."
+    # the normal case
     return text.replace(old, new), "ok"
 
+# a small file
 code_text = "a = 1\nb = 1\n"
+# "1" is there two times: refused
 print(replace(code_text, "1", "2"))
+# "b = 1" is there one time: ok
 print(replace(code_text, "b = 1", "b = 2"))
 ```
 ### practice
@@ -579,6 +637,11 @@ Return the **reason** (`finished`, `too many steps`, `circle`…). An answer and
 The model can say "all the tests pass" without running them. So your code must check: run the tests one last time, and decide with the **result**.
 ### solved
 The agent has a maximum of 20 steps and 50,000 tokens. Each step reads all the history: step n costs 1,000 + 500 × n tokens. Which limit comes first?
+```begin
+most_steps, most_tokens = 20, 50_000
+
+# write your code here
+```
 ### plan
 1. **Sum after n steps:** 1,000 n + 500 × n (n + 1) / 2.
 2. **n = 10:** 10,000 + 27,500 = 37,500. Good.
@@ -586,12 +649,19 @@ The agent has a maximum of 20 steps and 50,000 tokens. Each step reads all the h
 4. **n = 11:** 11,000 + 33,000 = 44,000. So the budget stops it at step 12, before the 20 steps.
 ### solution
 ```python
+# no token and no step yet
 total, step = 0, 0
+# the limit of steps
 while step < 20:
+    # one step more
     step += 1
+    # this step reads all the history
     total += 1000 + 500 * step
+    # the limit of tokens
     if total > 50_000:
+        # leave the loop
         break
+# the limit of tokens comes first
 print("stopped at step", step, "with", total, "tokens")
 ```
 ### practice
@@ -712,15 +782,26 @@ In version 1 of the library, the class had the name `FastMCP`.
 A server from the internet is a program from a stranger. It can read what your agent sends, and its descriptions and results go in your prompt. Install only what you trust.
 ### solved
 The client sends `tools/call` for `divide` with `a = 1, b = 0`. Then for `fly`, which does not exist. What are the two answers?
+```begin
+# Complete the two answers of the server:
+failed = {"jsonrpc": "2.0", "id": 1}
+unknown = {"jsonrpc": "2.0", "id": 2}
+
+# write your code here
+```
 ### plan
 1. **divide by zero:** the tool exists, but it fails. A `result` with `isError: true` and a useful text.
 2. **fly:** the request is wrong. An `error` with the code −32602 (wrong parameters).
 3. **Why two ways?** The first goes to the model, and it can try other numbers. The second is usually an error of the program.
 ### solution
 ```python
+# the tool ran and failed: a result with isError, so the model can read it
 failed = {"jsonrpc": "2.0", "id": 1, "result": {"resultType": "complete", "content": [{"type": "text", "text": "b must not be 0"}], "isError": True}}
+# the tool does not exist: an error of the protocol
 unknown = {"jsonrpc": "2.0", "id": 2, "error": {"code": -32602, "message": "Unknown tool: fly"}}
+# the first answer
 print(failed)
+# the second answer
 print(unknown)
 ```
 ### practice
@@ -826,6 +907,12 @@ The messages have these sizes. The limit is 1,000. The task and the last 2 pairs
 ```text
 task 100 | call 20, result 500 | call 20, result 300 | call 20, result 200 | call 20, result 100
 ```
+```begin
+limit, task = 1000, 100
+results = [500, 300, 200, 100]          # each one also has a call of 20
+
+# write your code here
+```
 ### plan
 1. **Total:** 100 + 520 + 320 + 220 + 120 = 1,280. Too much: 280 must go.
 2. **The oldest result first:** 500 becomes a note of 10. Now 790.
@@ -833,12 +920,19 @@ task 100 | call 20, result 500 | call 20, result 300 | call 20, result 200 | cal
 4. **The call stays:** the model still knows that it read this file.
 ### solution
 ```python
+# the size of the task, and of each result
 task, results = 100, [500, 300, 200, 100]
+# the task, and for each pair 20 for the call and its result
 total = lambda: task + sum(20 + r for r in results)
+# start with the oldest result
 i = 0
+# too big, and not one of the last 2 pairs
 while total() > 1000 and i < len(results) - 2:
+    # write a short note in place of the result
     results[i] = 10
+    # go to the next one
     i += 1
+# two results are now notes, and it fits
 print(results, total())
 ```
 ### practice
@@ -941,20 +1035,37 @@ Good: facts that stay true, decisions **and their reason**, preferences, errors 
 - **Privacy:** a user must be able to see and delete what you know about them. And never mix two users.
 ### solved
 The memory says `city = Fez` (January). In March the user says "I live in Rabat now", and in April "My sister lives in Fez". What is in the memory at the end?
+```begin
+memory = {}
+
+def remember(key, value, date):
+    pass          # write your code here, in place of pass
+
+
+# try it: call remember for January, March and April
+print(memory)
+```
 ### plan
 1. **March:** the same subject (`city` of the user), a new value. **Replace** Fez by Rabat, with the new date.
 2. **April:** it is about the sister, and not about the user. The key is different: `sister.city = Fez`.
 3. **If you only add,** the memory says Fez, Rabat, Fez, and the model must guess.
 ### solution
 ```python
+# the memory starts empty
 memory = {}
 
+# write one thing in the memory
 def remember(key, value, date):
+    # the same key: the new value takes the place of the old one
     memory[key] = {"value": value, "date": date}
 
+# January
 remember("city", "Fez", "January")
+# March: the city of the user changes
 remember("city", "Rabat", "March")
+# April: another key, because it is the city of the sister
 remember("sister.city", "Fez", "April")
+# look at the memory
 print(memory)
 ```
 ### practice
@@ -1053,6 +1164,12 @@ You did something similar in **Fly-in**: tasks that wait for other tasks.
 In a long task, put the plan (with what is done) again at the end of the messages. So the goal stays near, and the model does not lose it.
 ### solved
 The plan: A (nothing), B needs A, C needs A, D needs B and C. Each step takes 1 minute. How long does it take one after the other, and how long if independent steps run at the same time?
+```begin
+needs = {"A": [], "B": ["A"], "C": ["A"], "D": ["B", "C"]}
+done, waves = set(), []
+
+# write your code here
+```
 ### plan
 1. **One after the other:** 4 minutes.
 2. **Waves:** first A. Then B and C are ready together. Then D.
@@ -1060,14 +1177,23 @@ The plan: A (nothing), B needs A, C needs A, D needs B and C. Each step takes 1 
 4. **If D also needs E, and E needs D:** a circle. Nobody can ever start, so check it before.
 ### solution
 ```python
+# what each step needs before it
 needs = {"A": [], "B": ["A"], "C": ["A"], "D": ["B", "C"]}
+# the finished steps, and the groups
 done, waves = set(), []
+# until all the steps are finished
 while len(done) < len(needs):
+    # not done yet, and everything that it needs is done
     ready = [t for t in needs if t not in done and all(n in done for n in needs[t])]
+    # is nothing possible?
     if not ready:
+        # then two steps wait for each other
         raise ValueError("there is a circle")
+    # these steps can run at the same time
     waves.append(ready)
+    # now they are done
     done |= set(ready)
+# 3 groups: 3 minutes in place of 4
 print(waves)
 ```
 ### practice
@@ -1169,6 +1295,11 @@ So start with **one** agent. Add another one only when you can **measure** that 
 A worker knows only what you write. Give the goal, the limits, the files, and the form of the answer. "Look at the login" is not enough.
 ### solved
 One agent needs 40,000 tokens for a research. With 4 workers: the boss uses 10,000, and each worker 25,000. The workers run at the same time, with 1 minute per 10,000 tokens. Compare.
+```begin
+one, boss, worker, n = 40_000, 10_000, 25_000, 4
+
+# write your code here
+```
 ### plan
 1. **Tokens:** 10,000 + 4 × 25,000 = 110,000. That is 2.75 times more.
 2. **Time for one agent:** 4 minutes.
@@ -1176,8 +1307,11 @@ One agent needs 40,000 tokens for a research. With 4 workers: the boss uses 10,0
 4. **Decision:** almost no time is saved, and the price is almost triple. It is only good if the result is clearly better.
 ### solution
 ```python
+# the numbers of the text
 one, boss, worker, n = 40_000, 10_000, 25_000, 4
+# the workers are paid all together
 print("tokens:", one, "->", boss + n * worker, f"(x{(boss + n * worker) / one})")
+# but they run at the same time, so count only one of them
 print("minutes:", one / 10_000, "->", (boss + worker) / 10_000)
 ```
 ### practice
@@ -1312,6 +1446,11 @@ The reports come in the order of the call, and not in the order of the end.
 One subagent that stops must not destroy the others. Give the main agent a normal text: `Error: the worker "docs" stopped after 5 steps`. It can try again, or work without this part.
 ### solved
 The main agent must check 6 files. Each file has 5,000 tokens. Compare: it reads them itself, or 6 subagents read one file each and return 200 tokens. The main agent then makes 10 more calls. How many tokens of files does it read in these 10 calls?
+```begin
+files, size, report, calls = 6, 5_000, 200, 10
+
+# write your code here
+```
 ### plan
 1. **Alone:** the 6 files stay in the history: 30,000 tokens. Each later call reads them again.
 2. **10 calls:** 10 × 30,000 = 300,000 tokens.
@@ -1320,9 +1459,13 @@ The main agent must check 6 files. Each file has 5,000 tokens. Compare: it reads
 5. **So** it is good here, because the work continues after the reading. If the reading is the last step, there is almost no gain.
 ### solution
 ```python
+# the numbers of the text
 files, size, report, calls = 6, 5_000, 200, 10
+# the 6 files are in the history, and each call reads them again
 alone = calls * files * size
+# each call reads only the reports. The subagents read the files one time
 shared = calls * files * report + files * size
+# compare the two
 print(f"alone: {alone:,}   with subagents: {shared:,}")
 ```
 ### practice

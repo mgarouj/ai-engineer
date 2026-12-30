@@ -40,6 +40,12 @@ plt.show()
 Too few bins hide the shape. Too many bins show only noise. Start with 15 or 20, and try others.
 ### solved
 Count the values of [1, 2, 2, 5, 9, 10] in 3 bins of the same size, by hand.
+```begin
+values = [1, 2, 2, 5, 9, 10]
+bins = 3
+
+# write your code here
+```
 ### plan
 1. **The range** goes from 1 to 10, so its size is 9. Each bin has a size of 3.
 2. **The limits:** 1 to 4, 4 to 7, 7 to 10.
@@ -47,17 +53,27 @@ Count the values of [1, 2, 2, 5, 9, 10] in 3 bins of the same size, by hand.
 4. **The special case:** 10 is on the last limit. It goes into the last bin, or it would be lost.
 ### solution
 ```python
+# the values
 values = [1, 2, 2, 5, 9, 10]
+# the number of bins
 bins = 3
+# the two ends
 low, high = min(values), max(values)
+# the size of one bin
 size = (high - low) / bins
 
+# one counter for each bin, all at 0
 counts = [0] * bins
+# take the values one by one
 for v in values:
+    # in which bin does the value fall?
     i = int((v - low) / size)
     if i == bins:          # the maximum goes into the last bin
+        # one bin back
         i -= 1
+    # count it
     counts[i] += 1
+# print the counters
 print(counts)
 ```
 ### practice
@@ -152,18 +168,30 @@ plt.show()
 With only two courses, the four houses are almost completely separated. Now you can already guess the house of a new student with your eyes. Your program will do the same with numbers.
 ### solved
 You have 5 numeric courses. How many different pairs can you draw? Make the list.
+```begin
+courses = ["Potions", "Runes", "Flying", "History", "Astronomy"]
+
+# write your code here
+```
 ### plan
 1. **Each course with each other one:** 5 × 4 = 20.
 2. **But (A, B) and (B, A) are the same chart** turned around, so divide by 2: 10.
 3. **In code:** the second loop starts after the first course, so no pair comes twice.
 ### solution
 ```python
+# the five courses
 courses = ["Potions", "Runes", "Flying", "History", "Astronomy"]
+# the pairs go here
 pairs = []
+# the first course of the pair
 for i in range(len(courses)):
+    # the second starts after the first, so no pair comes twice
     for j in range(i + 1, len(courses)):
+        # keep the pair
         pairs.append((courses[i], courses[j]))
+# how many pairs
 print(len(pairs))
+# look at the first three
 print(pairs[:3])
 ```
 ### practice
@@ -191,7 +219,7 @@ assert tuple(most_similar(t, ["c", "b", "a"])) == ("c", "a"), "Keep the order of
 ```
 ### hints
 - `df[a].corr(df[b])` gives the correlation and ignores the missing values.
-- Use the two loops of the solved exercise, and remember the best pair so far.
+- Use the two loops of the exercise above, and remember the best pair so far.
 ### quiz
 ? Two courses make a clean line. What do you do?
 + keep only one of them
@@ -252,6 +280,11 @@ plt.show()
 Your project has more courses, so the image is large. Make it bigger with `figsize`, make the text smaller, and save it with `plt.savefig("pair_plot.png")`. The library `seaborn` can draw it in one line with `pairplot`. Even so, build it once yourself, because you will understand it better.
 ### solved
 How many charts are in a pair plot with 13 courses? How many are really different?
+```begin
+n = 13
+
+# write your code here
+```
 ### plan
 1. **All the cells:** 13 × 13 = 169.
 2. **Diagonal:** 13 histograms.
@@ -259,9 +292,13 @@ How many charts are in a pair plot with 13 courses? How many are really differen
 4. **So 91 different charts.** This is why you want one image, and not 91 windows.
 ### solution
 ```python
+# the number of courses
 n = 13
+# each course with each course
 print("cells", n * n)
+# on the diagonal, a course is with itself
 print("histograms", n)
+# A with B is the same as B with A, so divide by 2
 print("different pairs", n * (n - 1) // 2)
 ```
 ### practice
@@ -369,6 +406,12 @@ print(test["grade"].fillna(middle).tolist())
 Save this number with your model. The prediction program must use the same one.
 ### solved
 A table has 3 columns. In each one, 10% of the values are missing at random places. About how many rows remain after `dropna()`?
+```begin
+columns = 3
+missing = 0.10
+
+# write your code here
+```
 ### plan
 1. **One column is complete with a probability of 0.9.**
 2. **A row stays only if all three are complete.** The holes are independent, so multiply: 0.9 × 0.9 × 0.9 = 0.729.
@@ -376,7 +419,9 @@ A table has 3 columns. In each one, 10% of the values are missing at random plac
 4. **Lesson:** choose your features first, then remove rows. Do not throw away a student for a hole in a column that you never use.
 ### solution
 ```python
+# tables with 1, 3 and 13 columns
 for columns in (1, 3, 13):
+    # a row stays only if no column is empty: 0.9 × 0.9 × ...
     print(columns, "columns:", round(0.9 ** columns, 3), "of the rows remain")
 ```
 ### practice
@@ -472,6 +517,11 @@ print(y.head(8).tolist())
 ```
 ### solved
 Encode ["cat", "dog", "cat", "bird"] as one-hot, without Pandas.
+```begin
+values = ["cat", "dog", "cat", "bird"]
+
+# write your code here
+```
 ### plan
 1. **Find the categories,** each one once. Sort them, so the order is always the same: bird, cat, dog.
 2. **For each value, one row** with as many numbers as categories.
@@ -479,11 +529,17 @@ Encode ["cat", "dog", "cat", "bird"] as one-hot, without Pandas.
 4. **Check:** each row must have exactly one 1.
 ### solution
 ```python
+# the values
 values = ["cat", "dog", "cat", "bird"]
+# each category one time, in order
 categories = sorted(set(values))
+# one row for each value: 1 in its column, 0 in the others
 table = [[1 if c == v else 0 for c in categories] for v in values]
+# the names of the columns
 print(categories)
+# take each row
 for row in table:
+    # print it
     print(row)
 ```
 ### practice
@@ -569,6 +625,11 @@ Imagine that you must predict one single student. The mean of one student is the
 Its std is 0, and you divide by 0. This column brings no information. Replace the std by 1, or remove the column.
 ### solved
 The training data has a mean of 50 and a std of 10. Standardize the test grades 50, 65 and 20.
+```begin
+mean, std = 50, 10
+
+# write your code here
+```
 ### plan
 1. **Use the numbers of the training,** 50 and 10. I do not look at the mean of the test grades.
 2. (50 − 50) / 10 = 0. This student is exactly average.
@@ -576,8 +637,11 @@ The training data has a mean of 50 and a std of 10. Standardize the test grades 
 4. **−3 is rare.** I look at this student, but I keep them.
 ### solution
 ```python
+# the numbers of the training data
 mean, std = 50, 10
+# the three test grades
 for grade in (50, 65, 20):
+    # subtract the mean, divide by the std
     print(grade, (grade - mean) / std)
 ```
 ### practice
@@ -669,6 +733,14 @@ Potions alone gives two groups, not four. Runes alone also gives two. **Together
 At your evaluation, "I tried and it works" is a weak answer. A strong answer is: "I removed this one because its histogram is the same for all houses, and this one because its correlation with that one is −1. Here are the charts."
 ### solved
 You must choose between these columns to guess if a student passes an exam: hours of study, minutes of study, shoe size, student id.
+```begin
+hours = [1, 2, 3, 4]
+minutes = [60, 120, 180, 240]
+shoe_size = [42, 38, 44, 39]
+student_id = [101, 102, 103, 104]
+
+# write your code here
+```
 ### plan
 1. **Student id:** it is only a name made of digits. Remove it.
 2. **Shoe size:** no connection. Remove it.
@@ -676,10 +748,15 @@ You must choose between these columns to guess if a student passes an exam: hour
 4. **Result:** one column is enough here.
 ### solution
 ```python
+# one feature
 hours = [1, 2, 3, 4]
+# the same information in minutes
 minutes = [h * 60 for h in hours]
+# look at it
 print(minutes)
+# always 60, so the second column gives nothing new
 print("minutes / hours is always", {m / h for m, h in zip(minutes, hours)})
+# shoe size and student id do not help either
 print("keep:", ["hours of study"])
 ```
 ### practice

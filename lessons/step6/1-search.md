@@ -56,6 +56,12 @@ A language model can now answer "8 euros more", and we know from where. This sea
 
 ### solved
 A company has 3,000 pages, with 500 tokens each. One question needs 4 pages. Compare the tokens "everything" and "RAG", for 1,000 questions, with a price of 1 euro per million tokens.
+```begin
+pages, size, questions = 3000, 500, 1000
+price = 1 / 1_000_000          # euros for one token
+
+# write your code here
+```
 ### plan
 1. **Everything:** 3,000 × 500 = 1,500,000 tokens for **one** question. Most models cannot even read that.
 2. **RAG:** 4 × 500 = 2,000 tokens for one question.
@@ -63,8 +69,11 @@ A company has 3,000 pages, with 500 tokens each. One question needs 4 pages. Com
 4. **The condition:** the 4 pages must be the right ones. So the quality of the search decides everything.
 ### solution
 ```python
+# the numbers of the text, and the price of one token
 pages, size, questions, price = 3000, 500, 1000, 1 / 1_000_000
+# all the pages for each question
 print("everything:", pages * size * questions * price, "euros")
+# only 4 pages for each question
 print("RAG:       ", 4 * size * questions * price, "euros")
 ```
 ### practice
@@ -173,8 +182,19 @@ for start, end in cut(text, 130):
 ```
 #### Keep the place
 Save for each chunk: the **file**, the **start** and the **end**. You need them to show the source, and to measure the search. A good check: `text[start:end]` must give exactly the chunk.
+### value
+- **You learn to:** Calculate how a text is cut into pieces.
+- **Why it is important:** A search returns pieces, not books. If a piece is badly cut, even the best model cannot give the right answer.
+- **Where you use it:** At the start of every RAG project, and when you search why an answer is wrong.
 ### solved
 A text has 1,000 characters. The chunks have at most 300 characters, without overlap. How many chunks are there, and what is the size of the last one? And for a text of 900?
+```begin
+import math
+
+length, size = 1000, 300
+
+# write your code here
+```
 ### plan
 1. **Starts:** 0, 300, 600, 900. The next would be 1,200: outside.
 2. **1,000 characters:** 4 chunks, and the last has 100.
@@ -182,10 +202,14 @@ A text has 1,000 characters. The chunks have at most 300 characters, without ove
 4. **Formula:** divide and round **up**.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# four lengths, also the strange ones
 for length in (1000, 900, 1, 0):
+    # each chunk starts 300 after the last one, and min() stops at the end of the text
     chunks = [(i, min(i + 300, length)) for i in range(0, length, 300)]
+    # the number with the formula, then the real chunks
     print(length, math.ceil(length / 300), chunks)
 ```
 ### practice
@@ -288,6 +312,10 @@ print(joined)
 ```
 ### solved
 A text has 1,000 characters, the size is 300 and the overlap 60. Give all the chunks. How much text is saved twice?
+```begin
+def windows(length, size, overlap):
+    pass          # write your code here, in place of pass
+```
 ### plan
 1. **Step:** 300 − 60 = 240. The starts are 0, 240, 480, 720.
 2. **Ends:** 300, 540, 780, 1,000. The last chunk ends at 1,000, so stop.
@@ -295,16 +323,26 @@ A text has 1,000 characters, the size is 300 and the overlap 60. Give all the ch
 4. **Twice:** 3 borders × 60 = 180 characters. In total 1,180 in place of 1,000.
 ### solution
 ```python
+# length of the text, size of a chunk, overlap
 def windows(length, size, overlap):
+    # the chunks, and the first start
     out, start = [], 0
+    # repeat until the end
     while True:
+        # the end of the chunk, but not after the end of the text
         end = min(start + size, length)
+        # keep the chunk
         out.append((start, end))
+        # is the text finished?
         if end == length:
+            # then give the chunks back
             return out
+        # the next one starts a little before the end of this one
         start = end - overlap
 
+# the numbers of the exercise
 w = windows(1000, 300, 60)
+# the sum of the sizes minus the text = what is saved twice
 print(w, sum(b - a for a, b in w) - 1000)
 ```
 ### practice
@@ -407,6 +445,14 @@ for a, b in zip(starts, starts[1:]):
 - **Other languages:** the library tree-sitter does the same thing for many languages. LangChain has cutters by type of file.
 ### solved
 Get the text of the function `is_lost` of `shop/src/shipping.py`, with its place in characters.
+```begin
+import ast
+from pathlib import Path
+
+source = Path("shop/src/shipping.py").read_text()
+
+# write your code here
+```
 ### plan
 1. **Find the node:** in `ast.parse(source).body`, the one with this name.
 2. **From lines to characters:** `lineno` starts at 1. The start is the sum of the lengths of all the lines before.
@@ -414,15 +460,24 @@ Get the text of the function `is_lost` of `shop/src/shipping.py`, with its place
 4. **Check:** `source[start:end]` must start with `def is_lost`.
 ### solution
 ```python
+# to read Python code as a tree
 import ast
+# the tools that we need
 from pathlib import Path
 
+# read the file
 source = Path("shop/src/shipping.py").read_text()
+# its lines, with the line ends
 lines = source.splitlines(keepends=True)
+# read the code as a tree, and find the function by its name
 node = next(n for n in ast.parse(source).body if getattr(n, "name", "") == "is_lost")
+# the characters of all the lines before it
 start = sum(len(l) for l in lines[:node.lineno - 1])
+# the characters up to its last line
 end = sum(len(l) for l in lines[:node.end_lineno])
+# print the place
 print(start, end)
+# check: this is exactly the function
 print(source[start:end])
 ```
 ### practice
@@ -541,6 +596,13 @@ Which texts contain "retry" and "payment", but not "card"? Use an index.
 ```text
 0: retry the payment      1: payment by card, retry      2: retry later      3: the payment will retry
 ```
+```begin
+from collections import defaultdict
+
+texts = ["retry the payment", "payment by card, retry", "retry later", "the payment will retry"]
+
+# write your code here
+```
 ### plan
 1. **Three lines of the index:** retry = {0, 1, 2, 3}, payment = {0, 1, 3}, card = {1}.
 2. **AND** is the intersection: {0, 1, 3}.
@@ -548,13 +610,20 @@ Which texts contain "retry" and "payment", but not "card"? Use an index.
 4. **No text was read again.** Only sets.
 ### solution
 ```python
+# the tools that we need
 from collections import defaultdict
 
+# the four texts
 texts = ["retry the payment", "payment by card, retry", "retry later", "the payment will retry"]
+# a new word gets an empty set
 index = defaultdict(set)
+# each text with its number
 for i, t in enumerate(texts):
+    # without commas, word by word
     for w in t.replace(",", "").split():
+        # this word is in text number i
         index[w].add(i)
+# in retry AND in payment, but NOT in card
 print(sorted(index["retry"] & index["payment"] - index["card"]))
 ```
 ### practice
@@ -683,6 +752,12 @@ Calculate the score of the question "red car" for each text, with TF = count / l
 ```text
 A: red car red      B: the car      C: the blue sky
 ```
+```begin
+import math
+
+def score(question, name):
+    pass          # write your code here, in place of pass
+```
 ### plan
 1. **N = 3.** red is in 1 text: log(3) = 1.099. car is in 2 texts: log(1.5) = 0.405.
 2. **A:** red 2/3 × 1.099 = 0.732, car 1/3 × 0.405 = 0.135. Together 0.868.
@@ -690,19 +765,30 @@ A: red car red      B: the car      C: the blue sky
 4. **C:** no word: 0. The order is A, B, C.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# each text as a list of words
 texts = {"A": "red car red".split(), "B": "the car".split(), "C": "the blue sky".split()}
 
+# the score of one text for a question
 def score(question, name):
+    # the sum starts at 0
     total = 0
+    # take each word of the question
     for word in question.split():
+        # in how many texts is it?
         n = sum(word in t for t in texts.values())
+        # a word that is nowhere counts nothing
         if n:
+            # TF × IDF: often here, and rare in the others
             total += texts[name].count(word) / len(texts[name]) * math.log(len(texts) / n)
+    # give the score back
     return total
 
+# take each text
 for name in texts:
+    # the best score is the best text
     print(name, round(score("red car", name), 3))
 ```
 ### practice
@@ -819,6 +905,17 @@ The next lessons repair the weak side.
 On your computer: `pip install rank-bm25` or `bm25s` (much faster). Check which ones your subject allows.
 ### solved
 There are 10 texts with a mean of 100 words. The word "token" is in 2 of them. Text A has 50 words and "token" 1 time. Text B has 200 words and "token" 3 times. Which is better, with k1 = 1.5 and b = 0.75?
+```begin
+import math
+
+def score(count, length, mean, N, n, k1=1.5, b=0.75):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print("A", round(score(1, 50, 100, 10, 2), 3))
+print("B", round(score(3, 200, 100, 10, 2), 3))
+```
 ### plan
 1. **IDF:** log(1 + (10 − 2 + 0.5) / 2.5) = log(4.4) = 1.482. It is the same for the two.
 2. **A:** the length factor is 0.25 + 0.75 × 0.5 = 0.625. So 2.5 / (1 + 1.5 × 0.625) = 1.290.
@@ -826,13 +923,19 @@ There are 10 texts with a mean of 100 words. The word "token" is in 2 of them. T
 4. **Result:** A 1.912, B 1.975. B wins, but only just: 3 times more words, in a text that is 4 times longer.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# count: the word in the text. N: all the texts. n: the texts with the word
 def score(count, length, mean, N, n, k1=1.5, b=0.75):
+    # a rare word is worth more
     idf = math.log(1 + (N - n + 0.5) / (n + 0.5))
+    # more words help less and less, and a long text is punished
     return idf * count * (k1 + 1) / (count + k1 * (1 - b + b * length / mean))
 
+# the short text
 print("A", round(score(1, 50, 100, 10, 2), 3))
+# the long text wins only a little
 print("B", round(score(3, 200, 100, 10, 2), 3))
 ```
 ### practice

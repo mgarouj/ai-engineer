@@ -29,13 +29,21 @@ One column and normal letters. Some companies read the CV with a program first, 
 Your age, photo or family are not needed in many countries, and in some they are unusual. Look at what is normal where you apply. Never write a passport number or your full address.
 ### solved
 Your CV has 740 words and 6 projects. It should have about 400 words. What do you cut?
+```begin
+# words now. Write how many you keep in each part:
+now = {"intro": 60, "projects": 380, "work": 150, "school": 90, "tools": 60}
+after = {"intro": 0, "projects": 0, "work": 0, "school": 0, "tools": 0}
+print(sum(now.values()), "->", sum(after.values()))
+```
 ### plan
 1. **Projects:** the two that fit the offer get two lines each. Two others get one line. Two go out.
 2. **Tools:** remove those that you cannot explain for two minutes.
 3. **Old things:** one line for the school before.
 ### solution
 ```python
+# words before, words after
 parts = {"intro": (60, 30), "projects": (380, 200), "work": (150, 100), "school": (90, 40), "tools": (60, 30)}
+# the two totals
 print("before:", sum(a for a, _ in parts.values()), " after:", sum(b for _, b in parts.values()))
 ```
 ### practice
@@ -123,15 +131,21 @@ This page answers most of the "why" questions.
 Internet and models fail on the wrong day. Prepare a video of 60 seconds, and three questions that you tested this morning. Also show **one** case that does not work, and explain it. This builds trust.
 ### solved
 In the interview they ask: "Why pgvector and not a special vector database?" You took it because a tutorial used it. What do you say?
+```begin
+answer = ""          # write what you say
+print(answer)
+```
 ### plan
 1. **Honest start:** "At the beginning because I knew Postgres."
 2. **Then the reason that you know today:** 40,000 parts, one database to run, filters by user in the same query.
 3. **The border:** "With many millions of vectors or much writing, I would measure again."
 ### solution
 ```python
+# the truth, then a number, then the limit of your choice
 answer = ["At the beginning, because I already knew Postgres.",
           "For 40,000 parts it needs 20 ms, and I can filter by user in the same query.",
           "With many millions of vectors I would measure again."]
+# say it as one answer
 print(" ".join(answer))
 ```
 ### practice
@@ -219,15 +233,24 @@ for day in range(1, 15):
 Technology changes, and for many questions there are several good answers. Learn the **points**, and not the sentences. If you know a better reason, use yours.
 ### solved
 Your points: RAG 80%, agents 45%, evaluation 50%, deep learning 40%. The offer is for a RAG and agent team. What do you practice first?
+```begin
+known = {"RAG": 0.80, "agents": 0.45, "evaluation": 0.50, "deep learning": 0.40}
+
+# write your code here
+```
 ### plan
 1. **Not only the lowest:** deep learning has 40%, but this team asks little about it.
 2. **Weight:** how often will it be asked? Agents and evaluation: often.
 3. **So:** gap × weight. Agents first, then evaluation, then RAG or deep learning.
 ### solution
 ```python
+# how good you are, from 0 to 1
 known = {"RAG": 0.80, "agents": 0.45, "evaluation": 0.50, "deep learning": 0.40}
+# how important the topic is for this offer
 weight = {"RAG": 3, "agents": 3, "evaluation": 3, "deep learning": 1}
+# what is absent × how important it is, the biggest first
 for t in sorted(known, key=lambda t: -(1 - known[t]) * weight[t]):
+    # start at the top of the list
     print(f"{t:14} {(1 - known[t]) * weight[t]:.2f}")
 ```
 ### practice
@@ -311,14 +334,23 @@ Tomorrow:   I am looking for a team where I can put such systems in front of rea
 ```
 ### solved
 The feedback of three mock interviews: clear 2, 2, 3; correct 3, 3, 4; honest 4, 4, 4; questions back 1, 1, 1. What do you train?
+```begin
+marks = {"clear": [2, 2, 3], "correct": [3, 3, 4], "honest": [4, 4, 4], "questions back": [1, 1, 1]}
+
+# write your code here
+```
 ### plan
 1. **Means:** clear 2.3, correct 3.3, honest 4, questions 1.
 2. **Which one moves?** Clear and correct become better. Questions back does not move at all.
 3. **So:** train the questions back. Before each answer, ask one question or say one assumption. Only this, in the next mock interview.
 ### solution
 ```python
+# the marks of the three interviews
 marks = {"clear": [2, 2, 3], "correct": [3, 3, 4], "honest": [4, 4, 4], "questions back": [1, 1, 1]}
+# take each quality
 for name, m in marks.items():
+    # the mean, and the change from the first to the last. "Questions back" is the
+    # lowest, and it does not move
     print(f"{name:15} mean {sum(m) / len(m):.1f}   change {m[-1] - m[0]:+d}")
 ```
 ### practice
@@ -410,6 +442,12 @@ print(sum(week.values()), "hours per week")
 Tools change every month. The base stays: data, evaluation, clear thinking. You have it now.
 ### solved
 After 4 interviews your list shows: "How do you evaluate?" 4 times (weak 3 times), "Python generators" 1 time (weak), "Tell me about yourself" 4 times (good). What do you do this week?
+```begin
+# asked, weak
+log = {"evaluation": (4, 3), "generators": (1, 1), "about yourself": (4, 0)}
+
+# write your code here
+```
 ### plan
 1. **Often and weak:** evaluation. 3 weak answers.
 2. **Rare and weak:** generators, 15 minutes are enough.
@@ -417,8 +455,11 @@ After 4 interviews your list shows: "How do you evaluate?" 4 times (weak 3 times
 4. **So:** one evening for evaluation: write your own story with numbers, and say it 5 times.
 ### solution
 ```python
+# asked, weak
 log = {"evaluation": (4, 3), "generators": (1, 1), "about yourself": (4, 0)}
+# the most weak answers first
 for q, (asked, weak) in sorted(log.items(), key=lambda x: -x[1][1]):
+    # start with evaluation
     print(f"{q:16} asked {asked}, weak {weak}")
 ```
 ### practice

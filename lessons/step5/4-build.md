@@ -38,13 +38,7 @@ If you add a text and encode everything again, the tokens can change: `"ad"` + `
 If you read the vocabulary from a file, you can see strange signs: `Ġ` is a space and `Ċ` is a new line in many tokenizers. Compare with the **decoded** text, not with the text of the file.
 ### solved
 The model must choose between the answers "yes" and "no way". The first has 1 token, the second 2. How do you compare full answers?
-### plan
-1. **One token is not enough:** two answers can start with the same token.
-2. **Probability of a text:** the product of the probabilities of its tokens, each one after the tokens before.
-3. **Use logarithms:** the sum of the log-probabilities. The product becomes too small.
-4. **Careful:** a longer answer has more factors, so its score is often lower.
-### solution
-```python
+```begin
 import numpy as np
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -53,22 +47,59 @@ tokenizer = AutoTokenizer.from_pretrained("tiny")
 model = AutoModelForCausalLM.from_pretrained("tiny")
 
 def log_probability(prompt, answer):
+    pass          # write your code here, in place of pass
+
+
+# try it
+for city in [" Lima", " Paris", " Oslo"]:
+    print(city, round(log_probability("The capital of Peru is", city), 2))
+```
+### plan
+1. **One token is not enough:** two answers can start with the same token.
+2. **Probability of a text:** the product of the probabilities of its tokens, each one after the tokens before.
+3. **Use logarithms:** the sum of the log-probabilities. The product becomes too small.
+4. **Careful:** a longer answer has more factors, so its score is often lower.
+### solution
+```python
+# NumPy, for the arrays
+import numpy as np
+# PyTorch, for the tensors and the networks
+import torch
+# the tools that we need
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+# the program that cuts text into tokens
+tokenizer = AutoTokenizer.from_pretrained("tiny")
+# the model
+model = AutoModelForCausalLM.from_pretrained("tiny")
+
+# the probability of a full answer after a prompt
+def log_probability(prompt, answer):
+    # the prompt as numbers, and the sum starts at 0
     ids, total = tokenizer.encode(prompt), 0.0
+    # take each token of the answer
     for new in tokenizer.encode(answer):
+        # the scores for the next token
         z = model(torch.tensor([ids])).logits[0, -1].numpy()
+        # minus the max, so the numbers stay small
         z = z - z.max()
+        # add the log of the probability of this token
         total += float(z[new] - np.log(np.exp(z).sum()))
+        # now this token is part of the text
         ids.append(new)
+    # near 0 is probable, very negative is not
     return total
 
+# three answers to compare
 for city in [" Lima", " Paris", " Oslo"]:
+    # the biggest number wins
     print(city, round(log_probability("The capital of Peru is", city), 2))
 ```
 ### practice
 `tokenizer` and `model` are ready.
 
 1. `make_prompt(request)`: the text for our model: the system message `Answer with a function call.`, the message of the user, and the start of the assistant message. Remove special tokens like `<|end|>` from the request.
-2. `rank(prompt, answers)`: the answers from the most to the least probable (the solved exercise).
+2. `rank(prompt, answers)`: the answers from the most to the least probable (the exercise above).
 3. `Counter`: a class around the model that counts the work. `Counter(model).scores(ids)` returns the logits (a NumPy array) after the last token. If the **same** ids were asked before, give the saved result and do not call the model. `.calls` is the number of real calls.
 ```starter
 import re
@@ -202,17 +233,31 @@ Your code must not contain `if name == "add_numbers"`. With other functions in t
 `Say hello to a person.` is better than `greet function`. If two functions are similar, the descriptions must say the difference.
 ### solved
 Write `signature(function)`: one line for the prompt, like `greet(name: string) - Say hello to a person.`
+```begin
+def signature(f):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(signature({"name": "greet", "description": "Say hello to a person.", "parameters": {"name": {"type": "string"}}}))
+print(signature({"name": "now", "description": "The time.", "parameters": {}}))
+```
 ### plan
 1. **Parameters:** a list of `name: type`, joined with a comma and a space.
 2. **No parameter:** the result is `now() - The time.` `join` on an empty list gives an empty text, so there is no special case.
 3. **Use only the data,** never a known name.
 ### solution
 ```python
+# f is the description of the function
 def signature(f):
+    # name: type, with a comma between them
     inside = ", ".join(f"{name}: {p['type']}" for name, p in f["parameters"].items())
+    # put the three parts in one line
     return f"{f['name']}({inside}) - {f['description']}"
 
+# one argument
 print(signature({"name": "greet", "description": "Say hello to a person.", "parameters": {"name": {"type": "string"}}}))
+# no argument
 print(signature({"name": "now", "description": "The time.", "parameters": {}}))
 ```
 ### practice
@@ -321,6 +366,17 @@ For each new token, you test the full vocabulary. With 420 tokens it is nothing.
 - Try the tokens from the best score to the worst, and stop at the first one that is allowed. For greedy decoding, the result is the same!
 ### solved
 Write `number_end(text, i)`: a number starts at place `i`. Return the place after it, or `"not finished"` if the text ends inside the number, or `"wrong"`.
+```begin
+import re
+
+def number_end(text, i):
+    pass          # write your code here, in place of pass
+
+
+# try it
+for t in ["12, ", "12", "-", "3.", "3.5}", "x", "007,"]:
+    print(f"{t!r:7} {number_end(t, 0)!r}")
+```
 ### plan
 1. **Text ends inside:** the rest is a start of a number: `""`, `-`, `12`, `3.`, `3.5`. A regular expression can say it. Even `12` is "not finished": the next token can be another digit.
 2. **Something comes after:** take the longest full number. The next part of the rule will look at what comes after.
@@ -328,18 +384,28 @@ Write `number_end(text, i)`: a number starts at place `i`. Return the place afte
 4. **007:** the number is `0`, and `07` stays. The fixed part after it will say "wrong".
 ### solution
 ```python
+# to search patterns in a text
 import re
 
+# a text that can still become a number
 START = re.compile(r"-?(?:(?:0|[1-9]\d*)(?:\.\d*)?)?")
+# a complete number
 FULL = re.compile(r"-?(?:0|[1-9]\d*)(?:\.\d+)?")
 
+# i is the place where the number starts
 def number_end(text, i):
+    # is the rest only the start of a number?
     if START.fullmatch(text, i):
+        # then we must wait for more text
         return "not finished"
+    # read a complete number from this place
     m = FULL.match(text, i)
+    # the place after it, or "wrong" if there is none
     return m.end() if m else "wrong"
 
+# seven texts to test
 for t in ["12, ", "12", "-", "3.", "3.5}", "x", "007,"]:
+    # {t!r} shows the text with its quotes
     print(f"{t!r:7} {number_end(t, 0)!r}")
 ```
 ### practice
@@ -457,6 +523,18 @@ Here each name starts with a different token, so the first token is enough. In g
 If the model takes the wrong function: improve the descriptions, add an example to the prompt, then test again on all your requests. One change at a time.
 ### solved
 The names are `get_weather` and `get_weather_now`. The vocabulary is `get_`, `weather`, `_now`, `"`, `",`. The text is `get_weather`. Which tokens are allowed?
+```begin
+names = ["get_weather", "get_weather_now"]
+vocabulary = ["get_", "weather", "_now", '"', '",']
+
+def allowed(text):
+    pass          # write your code here, in place of pass
+
+
+# try it
+for text in ["", "get_weather", "get_weather_now"]:
+    print(f"{text!r:18} {allowed(text)}")
+```
 ### plan
 1. **The full texts:** `get_weather"` and `get_weather_now"`.
 2. **get_weather + `_now`** is the start of the second one: allowed.
@@ -464,14 +542,21 @@ The names are `get_weather` and `get_weather_now`. The vocabulary is `get_`, `we
 4. **get_weather + `",`** goes further than the quote. The token is good, because after the name the form continues with `", "arguments"`. So it is practical to compare with a longer text: `name + '", "arguments": {'`.
 ### solution
 ```python
+# the names of the functions
 names = ["get_weather", "get_weather_now"]
+# the tokens of the model
 vocabulary = ["get_", "weather", "_now", '"', '",']
+# the full text that must come for each name, with its closing quote
 forms = [n + '", "arguments": {' for n in names]
 
+# text is what is written so far
 def allowed(text):
+    # keep a token if one form can still start like this
     return [t for t in vocabulary if any(f.startswith(text + t) for f in forms)]
 
+# three moments to test
 for text in ["", "get_weather", "get_weather_now"]:
+    # after get_weather, the quote and _now are both possible
     print(f"{text!r:18} {allowed(text)}")
 ```
 ### practice
@@ -596,6 +681,17 @@ Many tokens start with a space: `" 7"`. If your form already has the space after
 - At the end, `json.loads(value)` gives the right Python type: `12`, `3.5`, `True` or a text.
 ### solved
 Write `cut_string(tokens)`: the tokens of a text come one by one (the first quote is already written). Return the value, and stop at the closing quote.
+```begin
+import json
+
+def cut_string(tokens):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(cut_string(["hel", "lo", '"}}']))
+print(cut_string(['say \\', '"hi\\', '"', '", ']))
+```
 ### plan
 1. **Put the tokens together,** and look for a quote that is not escaped.
 2. **Escaped quote:** a `\` before it. But in `\\"`, the `\` is itself escaped, and the quote is real! So go sign after sign, and jump over the sign that follows a `\`.
@@ -603,23 +699,39 @@ Write `cut_string(tokens)`: the tokens of a text come one by one (the first quot
 4. **Decode the escapes** at the end with `json.loads('"' + text + '"')`.
 ### solution
 ```python
+# to read and write JSON
 import json
 
+# tokens come one by one
 def cut_string(tokens):
+    # the full text so far
     text = ""
+    # take each token
     for token in tokens:
+        # add it
         text += token
+        # read again from the start
         i = 0
+        # walk through the text
         while i < len(text):
+            # is it a backslash?
             if text[i] == "\\":
+                # jump over it and over the next letter
                 i += 2
+            # is it a real quote?
             elif text[i] == '"':
+                # the text ends here: json.loads changes the \ signs into real letters
                 return json.loads('"' + text[:i] + '"')
+            # in the other cases
             else:
+                # a normal letter, go to the next
                 i += 1
+    # all the tokens are used, and there was no end
     raise ValueError("the closing quote never came")
 
+# a simple text
 print(cut_string(["hel", "lo", '"}}']))
+# a text with quotes inside
 print(cut_string(['say \\', '"hi\\', '"', '", ']))
 ```
 ### practice
@@ -680,7 +792,7 @@ s = write_string(sc, W, P.format("Reverse the word 'house'") + '{"name": "revers
 ### hints
 - Go through the tokens from the best to the worst: `for i in np.argsort(-scores(...))`. Take the first one that is allowed.
 - Save the raw value with its space. Remove the space only when you test it: `raw[1:] if raw.startswith(" ") else raw`.
-- For the text, use the loop of the solved exercise on the full value after each token.
+- For the text, use the loop of the exercise above on the full value after each token.
 ### quiz
 ? The type is number, but the model wants to write `"12"`. What stops it?
 + the rule forbids the quote
@@ -755,6 +867,15 @@ print(results)
 - Be ready to explain: what is a logit? Why −∞? What happens if two tokens are allowed? Why can the result still be wrong?
 ### solved
 A program gives these results. Write `report(results, expected)`: how many have the right function, and how many are completely right?
+```begin
+def report(results, expected):
+    pass          # write your code here, in place of pass
+
+
+# try it
+report([{"name": "add", "arguments": {"a": 3.0}}, {"name": "add", "arguments": {"a": 4}}, {"error": "empty"}],
+       [{"name": "add", "arguments": {"a": 3}}, {"name": "add", "arguments": {"a": 5}}, {"name": "greet", "arguments": {}}])
+```
 ### plan
 1. **Two different numbers:** a wrong function and a wrong argument are not the same problem. One needs better descriptions, the other a better rule.
 2. **Compare values, not texts:** `3` and `3.0` are equal in Python.
@@ -762,17 +883,28 @@ A program gives these results. Write `report(results, expected)`: how many have 
 4. **Show the failures,** not only the numbers. You repair what you see.
 ### solution
 ```python
+# the answers of the program, and the right ones
 def report(results, expected):
+    # two counters at 0
     name = full = 0
+    # each answer with the right one
     for r, e in zip(results, expected):
+        # is it the right function? get() does not crash if there is no name
         same = r.get("name") == e["name"]
+        # True counts as 1
         name += same
+        # are the arguments right too?
         if same and r.get("arguments") == e["arguments"]:
+            # completely right
             full += 1
+        # in the other cases
         else:
+            # show the case, so you can look at it
             print("look at:", r, "expected:", e)
+    # the two results
     print(f"right function: {name} of {len(expected)}, all right: {full} of {len(expected)}")
 
+# three tests: right, wrong argument, no function
 report([{"name": "add", "arguments": {"a": 3.0}}, {"name": "add", "arguments": {"a": 4}}, {"error": "empty"}],
        [{"name": "add", "arguments": {"a": 3}}, {"name": "add", "arguments": {"a": 5}}, {"name": "greet", "arguments": {}}])
 ```

@@ -35,15 +35,25 @@ A step contains smaller parts: model call 0.7 s, tool 0.1 s. A part with a start
 A trace contains everything: keys, emails, private files. Remove the secrets **before** you write them, and decide how many days you keep the file.
 ### solved
 Look at the three steps above. Which step takes the most time? Which one would you look at first?
+```begin
+# name, seconds, tokens, did it work?
+rows = [("read", 0.8, 900, True), ("test", 3.1, 1400, False), ("edit", 1.0, 2100, True)]
+
+# write your code here
+```
 ### plan
 1. **Time:** the test, with 3.1 of 4.9 seconds.
 2. **First look:** also the test, because it failed. What was the error text? Did the model see it?
 3. **Tokens:** they grow (900, 1,400, 2,100), because the history grows. Normal.
 ### solution
 ```python
+# name, seconds, tokens, did it work?
 rows = [("read", 0.8, 900, True), ("test", 3.1, 1400, False), ("edit", 1.0, 2100, True)]
+# the total time
 total = sum(r[1] for r in rows)
+# take each step
 for name, sec, tok, ok in rows:
+    # its part of the time, and a mark on the step that failed
     print(f"{name:5} {sec / total:4.0%} {'' if ok else '<- look here first'}")
 ```
 ### practice
@@ -151,6 +161,12 @@ The model can repair its own errors if the text is good: what was wrong, where, 
 After the last try, raise an error that says what happened. The worst solution is `except: pass`: the agent continues with nothing, and nobody knows it.
 ### solved
 A request fails with a probability of 10%, each time independently. What is the probability that 3 tries in a row fail? And with 1,000 requests, how many fail with 1 try and with 3?
+```begin
+fail = 0.10
+requests = 1000
+
+# write your code here
+```
 ### plan
 1. **One try:** 0.1.
 2. **Three tries:** 0.1 × 0.1 × 0.1 = 0.001.
@@ -158,7 +174,9 @@ A request fails with a probability of 10%, each time independently. What is the 
 4. **Be careful:** if the server is really down, the tries are not independent, and all of them fail.
 ### solution
 ```python
+# 1, 2 and 3 tries
 for tries in (1, 2, 3):
+    # all the tries must fail: 0.1 × 0.1 × 0.1
     print(tries, "tries:", round(1000 * 0.1 ** tries, 1), "of 1000 fail")
 ```
 ### practice
@@ -283,6 +301,11 @@ An agent with 80% is right 8 times one after the other only in 17% of the cases.
 The final **state**, checked by program: the tests pass, the file exists, the row is in the database. Not the sentence "I did it!" of the agent.
 ### solved
 Task 1: 3 of 3 good. Task 2: 1 of 3. Task 3: 0 of 3. Calculate the success rate, and the measured pass@3 and pass^3.
+```begin
+runs = {"task 1": [1, 1, 1], "task 2": [0, 1, 0], "task 3": [0, 0, 0]}
+
+# write your code here
+```
 ### plan
 1. **Rate:** 4 good of 9 tries = 44%.
 2. **pass@3:** tasks with at least one success: 1 and 2. So 2/3 = 67%.
@@ -290,8 +313,11 @@ Task 1: 3 of 3 good. Task 2: 1 of 3. Task 3: 0 of 3. Calculate the success rate,
 4. **The same agent** has 67%, 44% or 33%. So always say which number it is.
 ### solution
 ```python
+# 1 is good, 0 is bad
 runs = {"task 1": [1, 1, 1], "task 2": [0, 1, 0], "task 3": [0, 0, 0]}
+# all the tries in one list
 tries = [x for r in runs.values() for x in r]
+# the mean of all, then "at least one time good", then "always good"
 print(round(sum(tries) / len(tries), 2), round(sum(any(r) for r in runs.values()) / 3, 2), round(sum(all(r) for r in runs.values()) / 3, 2))
 ```
 ### practice
@@ -398,17 +424,33 @@ So use a benchmark to compare **your** versions, and make some private tasks of 
 The agent must not see the hidden tests or the solution. In a git project, the future commits must not be there either!
 ### solved
 After the patch: FAIL_TO_PASS is 2 of 2, PASS_TO_PASS is 48 of 49. Resolved? And if a test of PASS_TO_PASS did not run at all?
+```begin
+def resolved(results, fail_to_pass, pass_to_pass):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(resolved({"new": "passed", "old": "failed"}, ["new"], ["old"]))
+print(resolved({"new": "passed"}, ["new"], ["old"]))
+print(resolved({"new": "passed", "old": "passed"}, ["new"], ["old"]))
+```
 ### plan
 1. **The bug is repaired** (2 of 2), but one old test is broken.
 2. **Both must be 100%.** So: not resolved.
 3. **A test that did not run** is not a pass. Maybe the patch broke the import of the full file. Count it as failed.
 ### solution
 ```python
+# results: test → passed or failed
 def resolved(results, fail_to_pass, pass_to_pass):
+    # all the tests of both lists must say "passed". An absent test gives None, so it
+    # is not enough
     return all(results.get(t) == "passed" for t in fail_to_pass + pass_to_pass)
 
+# an old test is broken: no
 print(resolved({"new": "passed", "old": "failed"}, ["new"], ["old"]))
+# an old test did not run: no
 print(resolved({"new": "passed"}, ["new"], ["old"]))
+# everything passed: yes
 print(resolved({"new": "passed", "old": "passed"}, ["new"], ["old"]))
 ```
 ### practice
@@ -505,6 +547,11 @@ for name, cost, rate in (("A", 0.02, 0.40), ("B", 0.04, 0.90)):
 If the budget is empty in the middle, you have nothing. Keep a part (for example 10%) for a last message: "Stop now. Write what you found."
 ### solved
 The budget is 0.10 euro. The task has used 0.07 in 10 steps, and the last step cost 0.012. The reserve for the end is 0.015. Can you do one more step? Two more?
+```begin
+budget, used, last, reserve = 0.10, 0.07, 0.012, 0.015
+
+# write your code here
+```
 ### plan
 1. **Free:** 0.10 − 0.07 − 0.015 = 0.015.
 2. **Next step:** at least as expensive as the last one, because the history grows: about 0.012. It fits.
@@ -512,11 +559,17 @@ The budget is 0.10 euro. The task has used 0.07 in 10 steps, and the last step c
 4. **So:** one more step, and then the last message.
 ### solution
 ```python
+# the numbers of the text
 budget, used, last, reserve = 0.10, 0.07, 0.012, 0.015
+# no more step yet
 steps = 0
+# is there place for one step like the last one, without the reserve?
 while used + last <= budget - reserve:
+    # pay it
     used += last
+    # count it
     steps += 1
+# one step is possible, two are not
 print(steps, "more step, then finish. Used:", round(used, 3))
 ```
 ### practice
@@ -622,6 +675,11 @@ sum       5     5
 dates     1     5
 secrets   5     4      (must always be 5)
 ```
+```begin
+old, new, always = {"sum": 5, "dates": 1, "secrets": 5}, {"sum": 5, "dates": 5, "secrets": 4}, {"secrets"}
+
+# write your code here
+```
 ### plan
 1. **sum:** the same.
 2. **dates:** much better: that was the goal.
@@ -629,8 +687,11 @@ secrets   5     4      (must always be 5)
 4. **Decision:** no. Repair `secrets`, and then run everything again.
 ### solution
 ```python
+# the results of 5 tries, and the cases that must always be 5
 old, new, always = {"sum": 5, "dates": 1, "secrets": 5}, {"sum": 5, "dates": 5, "secrets": 4}, {"secrets"}
+# a case that must always work is broken, or a case lost 2 or more
 bad = [c for c in new if (c in always and new[c] < 5) or new[c] <= old[c] - 2]
+# one bad case is enough to refuse
 print("accept" if not bad else f"refuse, because of {bad}")
 ```
 ### practice

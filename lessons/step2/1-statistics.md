@@ -45,6 +45,11 @@ Start with the **first value**, never with 0. With 0, a list of positive numbers
 - One column goes from 0 to 1 and another from 0 to 100000: you will need scaling.
 ### solved
 Find the count, the min and the max of `[3, None, -2, 8, None]` in only one loop.
+```begin
+values = [3, None, -2, 8, None]
+
+# write your code here
+```
 ### plan
 1. **None is not a value,** so skip it first.
 2. **I cannot start with the first element,** because it could be None. So I start with `None`, which means "nothing seen yet".
@@ -52,18 +57,30 @@ Find the count, the min and the max of `[3, None, -2, 8, None]` in only one loop
 4. **Expected:** count 3, min −2, max 8.
 ### solution
 ```python
+# None means that the value is absent
 values = [3, None, -2, 8, None]
 
+# how many values we have
 count = 0
+# we do not know the min and the max yet
 low = high = None
+# look at each value
 for v in values:
+    # is the value absent?
     if v is None:
+        # go to the next one
         continue
+    # count it
     count += 1
+    # is it the first value, or a smaller one?
     if low is None or v < low:
+        # the new min
         low = v
+    # is it the first value, or a bigger one?
     if high is None or v > high:
+        # the new max
         high = v
+# print the three results
 print(count, low, high)
 ```
 ### practice
@@ -90,7 +107,7 @@ assert tuple(summary(["", ""])) == (0, None, None), "With no value, return (0, N
 ### hints
 - Skip the empty texts first, with `if t == "": continue`.
 - Use `float(t)` before you compare.
-- Start `low` and `high` with `None`, as in the solved exercise.
+- Start `low` and `high` with `None`, as in the exercise above.
 ### quiz
 ? A column has 200 rows, and 5 grades are missing. What is the count?
 + 195
@@ -152,15 +169,24 @@ print(pd.Series([10, 20, 30, 40]).quantile([0.25, 0.5, 0.75]))
 There are other ways to compute percentiles, with small differences. This one is the default of Pandas and NumPy, so you can compare your result with them.
 ### solved
 Find the 25%, 50% and 75% of [7, 1, 3, 9, 5].
+```begin
+values = [7, 1, 3, 9, 5]
+
+# write your code here
+```
 ### plan
 1. **Sort first:** [1, 3, 5, 7, 9]. Forgetting this is the most common mistake.
 2. **Positions,** with n − 1 = 4: 25% gives 1, 50% gives 2, 75% gives 3.
 3. **All are whole numbers,** so no interpolation: 3, 5 and 7.
 ### solution
 ```python
+# always sort first
 values = sorted([7, 1, 3, 9, 5])
+# the three quartiles
 for p in (25, 50, 75):
+    # the place of the value: (n − 1) × p / 100
     position = (len(values) - 1) * p / 100
+    # the places are whole numbers here, so take the value directly
     print(p, "position", position, "value", values[int(position)])
 ```
 ### practice
@@ -252,6 +278,13 @@ plt.show()
 Never remove points only because the result looks better. That is cheating with yourself.
 ### solved
 The ages in a class are [20, 21, 22, 22, 23, 210]. Find the outlier and explain it.
+```begin
+import numpy as np
+
+ages = np.array([20, 21, 22, 22, 23, 210], dtype=float)
+
+# write your code here
+```
 ### plan
 1. **Quartiles:** Q1 is 21.25 and Q3 is 22.75. So the IQR is 1.5.
 2. **Limits:** 21.25 − 2.25 = 19, and 22.75 + 2.25 = 25.
@@ -259,13 +292,20 @@ The ages in a class are [20, 21, 22, 22, 23, 210]. Find the outlier and explain 
 4. **Decision:** I am not sure of the real age, so I mark it as missing. I do not guess.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the ages
 ages = np.array([20, 21, 22, 22, 23, 210], dtype=float)
+# 25% and 75% of the sorted values
 q1, q3 = np.percentile(ages, [25, 75])
+# the rule: far above the quartiles is an outlier
 limit = q3 + 1.5 * (q3 - q1)
+# put "no value" in the place of the outlier
 ages[ages > limit] = np.nan
+# print the limit and the new list
 print(limit, ages)
+# nanmean is a mean that jumps over the empty values
 print("mean without it:", np.nanmean(ages))
 ```
 ### practice
@@ -353,6 +393,11 @@ The grade in Flying changes the probability a lot. This is exactly what a classi
 P(A | B) is not P(B | A). Almost all professional basketball players are tall. But almost all tall people are not professional basketball players.
 ### solved
 In a class of 20 students, 8 play football. 6 of these 8 also like maths. In total, 9 students like maths. Find P(football), P(maths | football) and P(football | maths).
+```begin
+total, football, maths, both = 20, 8, 9, 6
+
+# write your code here
+```
 ### plan
 1. **P(football):** 8 of 20 = 0.4.
 2. **P(maths | football):** look only at the 8 football players. 6 of them like maths: 0.75.
@@ -360,9 +405,13 @@ In a class of 20 students, 8 play football. 6 of these 8 also like maths. In tot
 4. **The same 6 students,** but divided by a different group. This is the whole idea.
 ### solution
 ```python
+# the four numbers of the text
 total, football, maths, both = 20, 8, 9, 6
+# the part of all the students
 print("P(football)        ", football / total)
+# only the students who play football count here
 print("P(maths | football)", both / football)
+# only the students who like maths count here
 print("P(football | maths)", round(both / maths, 2))
 ```
 ### practice
@@ -460,6 +509,15 @@ Two peaks are very interesting for you: they often mean that the feature **separ
 How strange is one value? Count how many std it is from the mean: `z = (x − mean) / std`. A z of 0 is normal, and a z of 3 is very rare.
 ### solved
 Maths: mean 12, std 2, and you have 15. English: mean 14, std 4, and you have 17. In which subject are you better, compared with the class?
+```begin
+def z(value, mean, std):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print("maths  ", z(15, 12, 2))
+print("english", z(17, 14, 4))
+```
 ### plan
 1. **Both grades are 3 points above the mean,** so the difference alone is not enough.
 2. **Maths:** z = 3 / 2 = 1.5.
@@ -467,10 +525,14 @@ Maths: mean 12, std 2, and you have 15. English: mean 14, std 4, and you have 17
 4. **Maths is better.** The grades there are closer together, so 3 points more is rarer.
 ### solution
 ```python
+# how many std a value is above the mean
 def z(value, mean, std):
+    # the distance to the mean, divided by the std
     return (value - mean) / std
 
+# your z in maths
 print("maths  ", z(15, 12, 2))
+# your z in English: the bigger z is the better result
 print("english", z(17, 14, 4))
 ```
 ### practice
@@ -567,17 +629,30 @@ print("y = x squared:", np.corrcoef(x, x ** 2)[0, 1])
 Here y depends completely on x, and the correlation is still 0.
 ### solved
 Two features have a correlation of −1. Do you need both in your model?
+```begin
+import numpy as np
+
+runes = np.array([13.0, 5.0, 11.0, 4.0])
+astronomy = 100 - 5 * runes
+
+# write your code here
+```
 ### plan
 1. **What does −1 mean?** All the points are on one line that goes down. If I know one, I can compute the other.
 2. **So the second one brings no new information.** I can keep only one.
 3. **A practical detail:** if one of them has missing values, I can compute them from the other one.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the first feature
 runes = np.array([13.0, 5.0, 11.0, 4.0])
+# the second one is calculated from the first
 astronomy = 100 - 5 * runes
+# the correlation is −1
 print("correlation:", np.corrcoef(runes, astronomy)[0, 1])
+# we can get one from the other, so one is enough
 print("runes from astronomy:", (100 - astronomy) / 5)
 ```
 ### practice

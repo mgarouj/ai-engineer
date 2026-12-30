@@ -41,6 +41,14 @@ for f in files("shop"):
 3. Parts that are very small: maybe join them with the neighbour. A chunk "# Shipping" alone helps nobody.
 ### solved
 The limit is 100. A document has parts of 12, 30, 45, 160 and 20 characters. Join small neighbours up to the limit, and cut what is too long (without overlap).
+```begin
+def pack(parts, limit):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(pack([12, 30, 45, 160, 20], 100))
+```
 ### plan
 1. **12 + 30 + 45 = 87:** one chunk. With 160 it would be too long, so close it.
 2. **160:** alone it is too long: 100 + 60.
@@ -48,18 +56,30 @@ The limit is 100. A document has parts of 12, 30, 45, 160 and 20 characters. Joi
 4. **Chunks:** 87, 100, 60, 20.
 ### solution
 ```python
+# parts are sizes, limit is the maximum
 def pack(parts, limit):
+    # the finished chunks, and the size of the open one
     chunks, open_size = [], 0
+    # take each part
     for size in parts:
+        # is it too much for the open chunk?
         if open_size and open_size + size > limit:
+            # close it
             chunks.append(open_size)
+            # start a new one
             open_size = 0
+        # is the part alone too long?
         if size > limit:
+            # cut it into full pieces, and add the rest
             chunks += [limit] * (size // limit) + ([size % limit] if size % limit else [])
+        # in the other cases
         else:
+            # join it to the open chunk
             open_size += size
+    # close the last one, if it is not empty
     return chunks + ([open_size] if open_size else [])
 
+# 12 + 30 + 45 = 87, then 160 is cut
 print(pack([12, 30, 45, 160, 20], 100))
 ```
 ### practice
@@ -171,6 +191,11 @@ print(open("index.json").read(), os.path.exists("index.json.tmp"))
 For thousands of files, show a bar (`tqdm`) and the time at the end. Your subject can give a maximum time.
 ### solved
 How big is the index of the words for a project of 2,000 chunks with 80 different words each, if one entry `[1234, 2], ` in JSON has about 11 characters?
+```begin
+chunks, words, characters = 2000, 80, 11
+
+# write your code here
+```
 ### plan
 1. **Entries:** each different word of each chunk gives one: 2,000 × 80 = 160,000.
 2. **Size:** 160,000 × 11 = 1.8 million characters, about 1.8 MB.
@@ -178,7 +203,9 @@ How big is the index of the words for a project of 2,000 chunks with 80 differen
 4. **Result:** no problem. JSON is enough for this project.
 ### solution
 ```python
+# chunks × different words in each
 entries = 2000 * 80
+# 11 characters for each entry, in millions of bytes
 print(entries, "entries,", entries * 11 / 1e6, "MB")
 ```
 ### practice
@@ -298,6 +325,11 @@ print(with_name({"file": "docs/refunds.md", "text": "We give the money back."}))
 With an overlap, two neighbours can say almost the same. For the k places, more **different** places give a better chance. A simple rule: skip a chunk if more than half of it is already covered by a better one.
 ### solved
 The best chunks are: A = faq 0–400, B = faq 300–700, C = faq 100–420, D = api 0–400. Which ones stay with the rule "skip if more than half is covered by one chosen chunk"?
+```begin
+chunks = {"A": ("faq", 0, 400), "B": ("faq", 300, 700), "C": ("faq", 100, 420), "D": ("api", 0, 400)}
+
+# write your code here
+```
 ### plan
 1. **A** is chosen.
 2. **B:** common with A = 100 of 400 = 25%. Chosen.
@@ -305,11 +337,17 @@ The best chunks are: A = faq 0–400, B = faq 300–700, C = faq 100–420, D = 
 4. **D:** another file. Chosen.
 ### solution
 ```python
+# file, start, end. The best first
 chunks = {"A": ("faq", 0, 400), "B": ("faq", 300, 700), "C": ("faq", 100, 420), "D": ("api", 0, 400)}
+# the names that stay
 chosen = []
+# f is the file, a the start, b the end
 for name, (f, a, b) in chunks.items():
+    # for each chosen one: another file, or at most half is covered
     if all(f != g or min(b, y) - max(a, x) <= (b - a) / 2 for g, x, y in (chunks[c] for c in chosen)):
+        # keep it
         chosen.append(name)
+# C is not there: A covers most of it
 print(chosen)
 ```
 ### practice
@@ -425,6 +463,13 @@ These four answers were wrong. Where is the error: in the search or in the model
 1. the good text is not in the 5 sources      2. the good text is number 3, the answer uses number 1
 3. the good text is number 1, but cut in the middle      4. there is no good text in the documents, the answer is invented
 ```
+```begin
+# Write for each answer 1 to 4: search, model or something else? You do not need code.
+# 
+# 2. 
+# 3. 
+# 4.
+```
 ### plan
 1. **Search:** the model had no chance.
 2. **Model:** the text was there. A better prompt, fewer sources, or a better model.
@@ -432,8 +477,11 @@ These four answers were wrong. Where is the error: in the search or in the model
 4. **Model** (it must refuse) and maybe the documents: write the missing page!
 ### solution
 ```python
+# the case, and the place of the error
 cases = [("not in the sources", "search"), ("there, but not used", "model"), ("cut in the middle", "chunks"), ("does not exist", "model must refuse")]
+# take each case
 for case, place in cases:
+    # print the two together
     print(f"{case:22} -> {place}")
 ```
 ### practice
@@ -553,6 +601,13 @@ Change the size **or** the overlap **or** the words. Measure after each change, 
 With 12 questions, one question is 8%. So 0.75 against 0.83 is **one** question: it can be luck. Take more questions before you decide.
 ### solved
 Your recall@5 is 0.92 on 12 documents questions, and 0.58 on 12 code questions. The target is 0.8 for both. How many code questions more must be found?
+```begin
+import math
+
+total, now, target = 12, 0.58, 0.8
+
+# write your code here
+```
 ### plan
 1. **Now:** 0.58 × 12 = 7 found.
 2. **Target:** 0.8 × 12 = 9.6, so 10 questions.
@@ -560,9 +615,12 @@ Your recall@5 is 0.92 on 12 documents questions, and 0.58 on 12 code questions. 
 4. **Where to look:** at the 5 missed code questions. The documents are already good, so do not touch their settings.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# number of questions, recall now, recall that we want
 total, now, target = 12, 0.58, 0.8
+# the questions that we need (rounded up), minus the questions that we have
 print(math.ceil(target * total) - round(now * total), "more questions")
 ```
 ### practice
@@ -681,6 +739,13 @@ A small p (often under 0.05) means: it is probably not luck. 5 to 1 looks good, 
 Hybrid needs an embedding model: more memory, some milliseconds, and a new part that can break. If the gain is very small, the simple search is the better engineering choice. Write your decision and the reason in the README. In the evaluation at 42, you will have to explain it.
 ### solved
 On 200 questions: BM25 finds 150, hybrid 162. They are different on 20 questions: hybrid wins 16 and loses 4. What do you decide?
+```begin
+from math import comb
+
+n, wins = 20, 16
+
+# write your code here
+```
 ### plan
 1. **Recall:** 0.75 → 0.81. A gain of 6 points.
 2. **Sign test** for 16 against 4: p = 0.012. Probably not luck.
@@ -688,10 +753,15 @@ On 200 questions: BM25 finds 150, hybrid 162. They are different on 20 questions
 4. **Decision:** take hybrid, if its time is acceptable.
 ### solution
 ```python
+# the tools that we need
 from math import comb
 
+# the questions with a difference, and the wins of hybrid
 n, wins = 20, 16
+# the two recalls
 print("recall:", 150 / 200, "->", 162 / 200)
+# the probability of 16 wins or more (or 16 losses or more) by luck alone. Under 0.05:
+# the difference is probably real
 print("p =", round(2 * sum(comb(n, i) for i in range(wins, n + 1)) / 2 ** n, 3))
 ```
 ### practice

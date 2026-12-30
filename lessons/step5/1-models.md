@@ -54,22 +54,43 @@ The list of joins is saved, **in order**. To cut a new text, the tokenizer appli
 - You pay for a model by token, and its memory is measured in tokens.
 - `"yes"` and `" yes"` are two different tokens.
 - In this project, you choose the allowed tokens one by one. A token can contain several signs of JSON, for example `{"` or `"}}`.
+### value
+- **You learn to:** Count the pairs of neighbours. It is the first half of BPE.
+- **Why it is important:** A language model never sees words. It sees tokens. They decide the price, the limit of the text, and some strange mistakes.
+- **Where you use it:** When you count the cost of a request, cut a document, or block a token to get correct JSON.
 ### solved
 Write `count_pairs(parts)`. It receives a list of words, and each word is a list of pieces. It returns how many times each pair of neighbours appears.
+```begin
+from collections import Counter
+
+def count_pairs(parts):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(count_pairs([["l", "o", "w"], ["l", "o", "g"]]))
+```
 ### plan
 1. **What is a pair?** Two pieces next to each other in the **same** word. The end of one word and the start of the next one are not neighbours.
 2. **How to get the neighbours?** `zip(p, p[1:])` puts each piece with the next one.
 3. **How to count?** A `Counter` starts at 0 for each new pair.
 ### solution
 ```python
+# the tools that we need
 from collections import Counter
 
+# parts is a list of words, each word is a list of pieces
 def count_pairs(parts):
+    # a counter, it starts empty
     pairs = Counter()
+    # take each word
     for p in parts:
+        # each piece with the next one
         pairs.update(zip(p, p[1:]))
+    # give the counter back
     return pairs
 
+# ("l", "o") appears 2 times
 print(count_pairs([["l", "o", "w"], ["l", "o", "g"]]))
 ```
 ### practice
@@ -198,10 +219,27 @@ In big models, directions can have a meaning: *king − man + woman* arrives nea
 - **To make groups:** put 10,000 messages of clients in groups by subject.
 
 Not only words have embeddings. A sentence, an image, a user or a product can have one too.
+### value
+- **You learn to:** Find the nearest word with numbers only.
+- **Why it is important:** A computer cannot compare meanings. But it can compare lists of numbers, and an embedding makes a list from a meaning.
+- **Where you use it:** In the search by meaning, in RAG, and at the entrance of every language model.
 ### solved
 Four words have embeddings with 2 numbers. Which word is the nearest to "cat"?
 ```text
 cat  (4, 3)      dog  (8, 7)      car  (-3, 4)      bus  (-4, 2)
+```
+```begin
+import numpy as np
+
+words = {"cat": (4, 3), "dog": (8, 7), "car": (-3, 4), "bus": (-4, 2)}
+
+def cosine(a, b):
+    pass          # write your code here, in place of pass
+
+
+# try it
+for w in words:
+    print(w, round(cosine(words["cat"], words[w]), 3))
 ```
 ### plan
 1. **Which distance?** The cosine: `a · b / (|a| |b|)`. The length of an arrow does not matter, only its direction.
@@ -210,15 +248,22 @@ cat  (4, 3)      dog  (8, 7)      car  (-3, 4)      bus  (-4, 2)
 4. **cat and bus:** −16 + 6 = −10, so it is negative. The answer is dog.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# two numbers for each word
 words = {"cat": (4, 3), "dog": (8, 7), "car": (-3, 4), "bus": (-4, 2)}
 
+# compare the directions of two vectors
 def cosine(a, b):
+    # tuples into arrays
     a, b = np.array(a), np.array(b)
+    # dot product divided by the two lengths
     return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
 
+# take each word
 for w in words:
+    # the biggest number (after cat itself) is the nearest: dog
     print(w, round(cosine(words["cat"], words[w]), 3))
 ```
 ### practice
@@ -330,6 +375,14 @@ It is like the hands of a clock: the first numbers turn fast, the last ones slow
 Most new models (Llama, Qwen, Mistral) use **RoPE**. It turns the vectors by an angle that depends on the position. The result of attention then depends on the **distance** between two tokens. You do not have to write it, but you will see this name.
 ### solved
 Calculate by hand the encoding of positions 0 and 1 with `d = 4`.
+```begin
+import math
+
+d = 4
+positions = [0, 1]
+
+# write your code here
+```
 ### plan
 1. **How many speeds?** One for each pair (sin, cos). With d = 4, there are 2 pairs.
 2. **The speeds:** for i = 0, 10000^0 = 1. For i = 1, 10000^(2/4) = 100.
@@ -337,12 +390,18 @@ Calculate by hand the encoding of positions 0 and 1 with `d = 4`.
 4. **Position 1:** sin(1) = 0.841, cos(1) = 0.540, sin(0.01) = 0.01, cos(0.01) ≈ 1.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# the two positions
 for pos in (0, 1):
+    # the 4 numbers of this position
     line = []
+    # a fast and a slow wave
     for speed in (1, 100):
+        # one sin and one cos for each wave
         line += [math.sin(pos / speed), math.cos(pos / speed)]
+    # round and print
     print(pos, [round(v, 3) for v in line])
 ```
 ### practice
@@ -478,8 +537,20 @@ You will almost never write attention in your work. But it explains many things 
 - **Long prompts are slow and expensive:** each token looks at all the tokens before it.
 - **The order and the words of your prompt matter:** the model can use only what is there to look at.
 - **The model can miss a line** in a very long text: its attention is divided between too many tokens.
+### value
+- **You learn to:** Turn scores into weights, and hide the future.
+- **Why it is important:** Attention lets each word look at the other words. It is the idea that made modern language models possible.
+- **Where you use it:** In each block of a transformer. The mask is why a model can learn to guess the next word without cheating.
 ### solved
 Three tokens give the scores 2, 1 and 0. The third token is in the future. What are the weights with the mask?
+```begin
+import numpy as np
+
+scores = np.array([2.0, 1.0, 0.0])
+allowed = np.array([True, True, False])
+
+# write your code here
+```
 ### plan
 1. **Mask first:** 2, 1, −∞.
 2. **Exponential:** e² = 7.389, e¹ = 2.718, e^(−∞) = 0.
@@ -487,12 +558,18 @@ Three tokens give the scores 2, 1 and 0. The third token is in the future. What 
 4. **Check:** the sum is 1, and the future has exactly 0. If you put 0 *after* the softmax, the sum would not be 1.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the scores
 scores = np.array([2.0, 1.0, 0.0])
+# False means that the token is in the future
 allowed = np.array([True, True, False])
+# a forbidden token gets minus infinity
 scores = np.where(allowed, scores, -np.inf)
+# e to the power of each score
 e = np.exp(scores - scores.max())
+# divide by the sum: the future gets exactly 0
 print((e / e.sum()).round(3))
 ```
 ### practice
@@ -618,10 +695,23 @@ For n tokens there are n × n scores. A text that is 2 times longer costs 4 time
 - **To understand LoRA** (later in this step): it often changes only the tables of Q and V.
 - **To understand the speed of a chat.** The program keeps the K and V of the old tokens, and does not calculate them again. This is the "KV cache". It makes the answers fast, and it needs a lot of GPU memory.
 - **In interviews:** "explain query, key and value" is a very common question. Answer with the example of the library.
+### value
+- **You learn to:** Calculate one full attention: compare, get the weights, mix the values.
+- **Why it is important:** It is the heart of a transformer, and a very frequent interview question. After this, the famous formula is only four small operations.
+- **Where you use it:** In multi-head attention, which does this several times at once.
 ### solved
 One query and three pairs (key, value), with d = 4. Calculate the result.
 ```text
 q = 2 0 0 0      k1 = 2 0 0 0  v1 = 10      k2 = 0 2 0 0  v2 = 20      k3 = 2 0 0 0  v3 = 30
+```
+```begin
+import numpy as np
+
+q = np.array([2, 0, 0, 0])
+K = np.array([[2, 0, 0, 0], [0, 2, 0, 0], [2, 0, 0, 0]])
+V = np.array([10, 20, 30])
+
+# write your code here
 ```
 ### plan
 1. **Scores:** q · k1 = 4, q · k2 = 0, q · k3 = 4.
@@ -630,13 +720,20 @@ q = 2 0 0 0      k1 = 2 0 0 0  v1 = 10      k2 = 0 2 0 0  v2 = 20      k3 = 2 0 
 4. **Mix the values:** 0.468 × 10 + 0.063 × 20 + 0.468 × 30 = 20. The keys choose, but only the values are in the answer.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# what we search
 q = np.array([2, 0, 0, 0])
+# one key for each row
 K = np.array([[2, 0, 0, 0], [0, 2, 0, 0], [2, 0, 0, 0]])
+# one value for each key
 V = np.array([10, 20, 30])
+# compare q with each key, and divide by the root of d = 4
 scores = K @ q / np.sqrt(4)
+# softmax: scores into weights
 w = np.exp(scores) / np.exp(scores).sum()
+# the weights, then the mix of the values
 print(w.round(3), w @ V)
 ```
 ### practice
@@ -771,6 +868,13 @@ x has the shape (3, 4): 3 tokens, 4 numbers. Cut it into 2 heads. What is in hea
 4  5  6  7
 8  9 10 11
 ```
+```begin
+import numpy as np
+
+x = np.arange(12).reshape(3, 4)
+
+# write your code here
+```
 ### plan
 1. **Size of a head:** 4 / 2 = 2 numbers.
 2. **Head 0** takes the columns 0 and 1. **Head 1** takes 2 and 3.
@@ -778,12 +882,18 @@ x has the shape (3, 4): 3 tokens, 4 numbers. Cut it into 2 heads. What is in hea
 4. **In code:** first `reshape(3, 2, 2)` (token, head, number), then move the heads to the front. A direct `reshape(2, 3, 2)` runs without an error, but it mixes the tokens!
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# 3 tokens with 4 numbers
 x = np.arange(12).reshape(3, 4)
+# cut each token into 2 heads of 2 numbers, then put the heads first
 right = x.reshape(3, 2, 2).transpose(1, 0, 2)
+# a reshape alone mixes the tokens
 wrong = x.reshape(2, 3, 2)
+# the first half of token 1: 4 and 5
 print("head 0, token 1:", right[0, 1])
+# here the numbers come from another place
 print("the trap:       ", wrong[0, 1])
 ```
 ### practice
@@ -928,6 +1038,11 @@ print("all weights:", model.num_parameters())
 The recipe is almost the same. The size and the data are not.
 ### solved
 How many weights are in one block with size 64, if Q, K, V and the output have no bias, the MLP grows to 4 × 64 with bias, and there are 2 norms?
+```begin
+size = 64
+
+# write your code here
+```
 ### plan
 1. **Attention:** 4 tables of 64 × 64 = 4 × 4,096 = 16,384.
 2. **MLP:** 64 × 256 + 256 = 16,640, then 256 × 64 + 64 = 16,448. Together 33,088.
@@ -935,16 +1050,21 @@ How many weights are in one block with size 64, if Q, K, V and the output have n
 4. **Sum:** 49,728. The MLP has two thirds of the weights!
 ### solution
 ```python
+# the size of the vector of one token
 size = 64
+# four tables: Q, K, V and the output
 attention = 4 * size * size
+# up to 4 × 64 and down again, each with its bias
 mlp = (size * 4 * size + 4 * size) + (4 * size * size + size)
+# 2 norms, each with a weight and a bias for each number
 norms = 2 * 2 * size
+# the four parts, and the total
 print(attention, mlp, norms, "=", attention + mlp + norms)
 ```
 ### practice
 1. `layer_norm(x)`: `x` is (n, size). Each line gets a mean of 0 and a std of 1. Add `1e-5` to the variance, before the root. There is no gain and no bias.
 2. `run_block(x, attention, mlp)`: the recipe of the course. `attention` and `mlp` are functions that receive and return a table. Do not change `x`.
-3. `count_weights(vocabulary, positions, size, blocks)`: the total for a model like ours: a table for the tokens, a table for the positions, the blocks like in the solved exercise, and one last norm with gain and bias. The output uses the token table again, so it adds nothing.
+3. `count_weights(vocabulary, positions, size, blocks)`: the total for a model like ours: a table for the tokens, a table for the positions, the blocks like in the exercise above, and one last norm with gain and bias. The output uses the token table again, so it adds nothing.
 ```starter
 import numpy as np
 
@@ -1042,6 +1162,14 @@ Each time, your program sends **all** the old messages again. The conversation g
 If the window is 8,000 and the prompt has 7,990 tokens, the answer stops after 10 tokens. In this project, a cut answer is a broken JSON.
 ### solved
 The window has 100 tokens. You keep 20 for the answer. The system message has 15 tokens, and the messages (from old to new) have 30, 25, 20 and 10. Which ones do you send?
+```begin
+def choose(system, messages, window, answer):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(choose(15, [30, 25, 20, 10], 100, 20))
+```
 ### plan
 1. **Room for the prompt:** 100 − 20 = 80.
 2. **The system message always stays:** 80 − 15 = 65.
@@ -1050,16 +1178,26 @@ The window has 100 tokens. You keep 20 for the answer. The system message has 15
 5. **Send in the right order:** system, 25, 20, 10.
 ### solution
 ```python
+# the sizes in tokens
 def choose(system, messages, window, answer):
+    # what remains for the messages
     room = window - answer - system
+    # the messages that we send
     kept = []
+    # start with the newest one
     for size in reversed(messages):
+        # is there no place for it?
         if size > room:
+            # then stop: no hole in the conversation
             break
+        # keep it
         kept.append(size)
+        # less place for the others
         room -= size
+    # turn the list around: old to new again
     return kept[::-1]
 
+# 65 places: 10, 20 and 25 fit
 print(choose(15, [30, 25, 20, 10], 100, 20))
 ```
 ### practice
@@ -1090,7 +1228,7 @@ A = M(("system", 15), ("user", 30), ("assistant", 25), ("user", 20), ("user", 10
 r = fit(A, c, 100, 20)
 assert r is not None, "fit returns nothing yet."
 assert A == B, "Do not change the list that you received."
-assert [c(m["content"]) for m in r] == [15, 25, 20, 10], f"The solved exercise should keep the sizes 15, 25, 20, 10. You keep {[c(m['content']) for m in r]}."
+assert [c(m["content"]) for m in r] == [15, 25, 20, 10], f"The exercise above should keep the sizes 15, 25, 20, 10. You keep {[c(m['content']) for m in r]}."
 assert r[0]["role"] == "system", "The system message must be the first one."
 assert len(fit(A, c, 1000, 20)) == 5, "If everything fits, keep everything, one time each."
 assert [c(m["content"]) for m in fit(M(("user", 5), ("user", 50), ("user", 10)), c, 40, 0)] == [10], "Stop at the first message that does not fit. Do not take an older, smaller one."
@@ -1172,6 +1310,13 @@ Many models have a third step. People (or another model) compare two answers, an
 For your project, take the format that the model expects. A small model with the wrong format gives bad answers.
 ### solved
 A model gives these probabilities to the right next tokens: 0.5, 0.25, 0.125. What is the loss? What is the **perplexity**, `e^loss`?
+```begin
+import math
+
+p = [0.5, 0.25, 0.125]
+
+# write your code here
+```
 ### plan
 1. **Loss of one token:** −ln(p). So 0.693, 1.386 and 2.079.
 2. **Loss of the text:** the mean, 1.386.
@@ -1179,15 +1324,19 @@ A model gives these probabilities to the right next tokens: 0.5, 0.25, 0.125. Wh
 4. **Check:** a perfect model has p = 1, a loss of 0 and a perplexity of 1.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# the probability of each right token
 p = [0.5, 0.25, 0.125]
+# the mean of −log
 loss = -sum(math.log(x) for x in p) / len(p)
+# e^loss: the model hesitates between about 4 tokens
 print(round(loss, 3), round(math.exp(loss), 3))
 ```
 ### practice
 1. `make_examples(ids, size)`: `ids` is a list of token numbers. Return the list of pairs `(seen, next)`, where `seen` is a list of at most `size` tokens before `next`. For `[1, 2, 3]` and `size=2`: `[([1], 2), ([1, 2], 3)]`.
-2. `perplexity(probabilities)`: like in the solved exercise.
+2. `perplexity(probabilities)`: like in the exercise above.
 3. `mask_prompt(prompt, answer)`: for instruction tuning, we only want to learn the answer. Return `(ids, labels)`: `ids` is prompt + answer, and `labels` is the same, but with `-100` for each token of the prompt. PyTorch ignores the label −100.
 ```starter
 import math
@@ -1281,6 +1430,19 @@ Atlantis does not exist. But in all its training texts, a question about a capit
 In this project you will force the model to write valid JSON. The **shape** will be always right. The **content** can still be false: a wrong function, or a wrong number. You need tests for both.
 ### solved
 A model must give the price of a product, and the source text is `"The lamp costs 25 euros and the table costs 80 euros."` It answers "The lamp costs 35 euros". Write a check that finds this error.
+```begin
+import re
+
+source = "The lamp costs 25 euros and the table costs 80 euros."
+
+def new_numbers(answer, source):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(new_numbers("The lamp costs 35 euros", source))
+print(new_numbers("The lamp costs 25 euros", source))
+```
 ### plan
 1. **What can code check?** Not the meaning. But each number of the answer should be in the source.
 2. **Find the numbers** with a regular expression: `\d+(?:\.\d+)?`.
@@ -1288,14 +1450,21 @@ A model must give the price of a product, and the source text is `"The lamp cost
 4. **Limit:** "The lamp costs 80 euros" passes, and it is false. A simple check finds some errors, not all.
 ### solution
 ```python
+# to search patterns in a text
 import re
 
+# the numbers of the answer that are not in the source
 def new_numbers(answer, source):
+    # find all the numbers of a text, also with a dot
     find = lambda t: set(re.findall(r"\d+(?:\.\d+)?", t))
+    # what is in the first set and not in the second
     return sorted(find(answer) - find(source))
 
+# the source
 source = "The lamp costs 25 euros and the table costs 80 euros."
+# 35 is not in the source
 print(new_numbers("The lamp costs 35 euros", source))
+# everything is in the source
 print(new_numbers("The lamp costs 25 euros", source))
 ```
 ### practice

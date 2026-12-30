@@ -37,18 +37,29 @@ print("guess for 5 h:", round(a + b * 5, 2), "| for 6 h:", round(a + b * 6, 2))
 Two problems. The line gives 3.3 for 20 hours, and this is not a probability. And one normal student, who studied 40 hours and passed, moved the line: the student with 6 hours, who passed, is now only at 0.5. We need another shape, and that is the next lesson.
 ### solved
 For each question, choose regression or classification: the age of a person in a photo, the language of a text, the number of clients tomorrow.
+```begin
+answers = {
+    "age in a photo": "",
+    "language of a text": "",
+    "clients tomorrow": "",
+}
+print(answers)
+```
 ### plan
 1. **Ask: does "between" make sense?** Between 20 and 30 years there is 25. So age is a number on a scale: regression.
 2. **Language:** there is nothing between French and Arabic. Classification.
 3. **Number of clients:** 100 is between 90 and 110. Regression.
 ### solution
 ```python
+# a number is regression, a category is classification
 answers = {
     "age in a photo": "regression",
     "language of a text": "classification",
     "clients tomorrow": "regression",
 }
+# take each question with its answer
 for question, kind in answers.items():
+    # print it
     print(question, "->", kind)
 ```
 ### practice
@@ -156,19 +167,37 @@ plt.show()
 | several "yes" are possible, for example a photo with a cat **and** a dog | one sigmoid for each label |
 | only one class from many | softmax (step 3) |
 | the layers in the middle of a network | ReLU (step 3), because the sigmoid is almost flat for big numbers and the learning becomes slow |
+### value
+- **You learn to:** Turn any number into a probability between 0 and 1.
+- **Why it is important:** People do not want "1.5" as an answer. They want to know how sure the model is.
+- **Where you use it:** In logistic regression, in neurons, and in every yes or no question: spam, sick, fraud.
 ### solved
 A model gives z = 1.5 for a student. What is the probability? What z would give the opposite probability?
+```begin
+import math
+
+def sigmoid(z):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print(round(sigmoid(1.5), 3), round(sigmoid(-1.5), 3))
+```
 ### plan
 1. **e^(−1.5)** is about 0.223.
 2. **1 / (1 + 0.223)** is about 0.818. So the model says 82%.
 3. **The opposite** is 1 − 0.818 = 0.182. The sigmoid is symmetric, so z is −1.5.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# a function that receives any number
 def sigmoid(z):
+    # the formula: the result is always between 0 and 1
     return 1 / (1 + math.exp(-z))
 
+# z and −z give two probabilities with a total of 1
 print(round(sigmoid(1.5), 3), round(sigmoid(-1.5), 3))
 ```
 ### practice
@@ -290,8 +319,19 @@ print("probabilities", (1 / (1 + np.exp(-(X @ theta)))).round(2))
 - **As the first model** for each yes/no question: will the client leave? is this mail spam? is this payment a fraud? It is fast, and it shows you if the problem is easy.
 - **When you must explain the answer.** You can show the parameters, and say which feature pushed to "yes".
 - **Not** when the border between the two groups is a complicated curve. Its border is always straight. Then use trees or a neural network.
+### value
+- **You learn to:** Do one training step of a model that answers yes or no.
+- **Why it is important:** Many real problems are a choice, not a number. This small model is also one neuron of a neural network.
+- **Where you use it:** In the project of the four houses, where you train one of these models for each house.
 ### solved
 Do one step by hand. One student: x = 2, y = 1. Start with both thetas at 0 and a rate of 1.
+```begin
+import math
+
+x, y = 2, 1
+
+# write your code here
+```
 ### plan
 1. **z** = 0 + 0 × 2 = 0, so p = 0.5. The model does not know yet.
 2. **Error** = 0.5 − 1 = −0.5. The probability is too low.
@@ -300,14 +340,22 @@ Do one step by hand. One student: x = 2, y = 1. Start with both thetas at 0 and 
 5. **Check:** the new z is 0.5 + 1 × 2 = 2.5, so p = 0.92. Much closer to 1.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# the two thetas start at 0
 t0 = t1 = 0
+# the student
 x, y = 2, 1
+# three steps, to see the progress
 for step in range(3):
+    # the probability that the model gives now
     p = 1 / (1 + math.exp(-(t0 + t1 * x)))
+    # how wrong it is
     error = p - y
+    # print the probability
     print(f"step {step}: p = {p:.3f}")
+    # move the thetas in the opposite direction, with a rate of 1
     t0, t1 = t0 - error, t1 - error * x
 ```
 ### practice
@@ -426,6 +474,13 @@ On one side of the line the answer is yes, and on the other side it is no.
 If one group is inside a circle of another group, no straight line can separate them. You then need new features, like x², or a neural network. That is your next project.
 ### solved
 A model has theta = [−3, 1, 1]. Where is the boundary? Which answer does it give for (1, 1) and (3, 2)?
+```begin
+import numpy as np
+
+theta = np.array([-3, 1, 1])
+
+# write your code here
+```
 ### plan
 1. **Boundary:** −3 + x1 + x2 = 0, so x1 + x2 = 3.
 2. **Point (1, 1):** z = −3 + 2 = −1. Negative, so p is less than 0.5: no.
@@ -433,11 +488,16 @@ A model has theta = [−3, 1, 1]. Where is the boundary? Which answer does it gi
 4. **I did not need the sigmoid.** For a limit of 0.5, the sign of z is enough.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the start value, then one weight for each feature
 theta = np.array([-3, 1, 1])
+# the points to test
 for x1, x2 in [(1, 1), (3, 2), (1, 2)]:
+    # the 1 is for the start value
     z = theta @ [1, x1, x2]
+    # above 0 is yes, below 0 is no, and 0 is the boundary
     print((x1, x2), "z =", z, "yes" if z > 0 else "no" if z < 0 else "exactly on the boundary")
 ```
 ### practice
@@ -537,16 +597,28 @@ print(np.clip(p, 1e-15, 1 - 1e-15))
 ```
 ### solved
 Two models look at two students with y = [1, 1]. Model A gives [0.6, 0.6]. Model B gives [0.99, 0.05]. Which one has the smaller log loss?
+```begin
+import math
+
+A = [0.6, 0.6]
+B = [0.99, 0.05]
+
+# write your code here
+```
 ### plan
 1. **Model A:** −log(0.6) = 0.51 for both. Average: 0.51.
 2. **Model B:** −log(0.99) = 0.01, and −log(0.05) = 3.0. Average: 1.5.
 3. **A wins.** B is excellent for one student, but it was sure and wrong for the other. This costs a lot.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# take each model with its probabilities
 for name, probabilities in [("A", [0.6, 0.6]), ("B", [0.99, 0.05])]:
+    # the cost of each student: −log of the probability of the right answer
     costs = [-math.log(p) for p in probabilities]
+    # one answer that is sure and wrong makes the average big
     print(name, [round(c, 2) for c in costs], "average", round(sum(costs) / 2, 2))
 ```
 ### practice
@@ -658,18 +730,31 @@ In 3 epochs, batch has done only 3 steps. Stochastic arrives fast, but its line 
 The dataset is small, so batch is fine. Check the bonus part of your subject: other versions of gradient descent can appear there.
 ### solved
 You have 1000 students, groups of 64, and 5 epochs. How many steps? How big is the last group?
+```begin
+import math
+
+n, size, epochs = 1000, 64, 5
+
+# write your code here
+```
 ### plan
 1. **One epoch:** 1000 / 64 = 15.6. The last group is not full but it counts, so round up: 16 steps.
 2. **5 epochs:** 80 steps.
 3. **The last group:** 1000 − 15 × 64 = 40 students.
 ### solution
 ```python
+# the maths functions of Python
 import math
 
+# the numbers of the text
 n, size, epochs = 1000, 64, 5
+# ceil rounds up, because the last group can be small
 steps = math.ceil(n / size)
+# steps for one epoch
 print("steps in one epoch:", steps)
+# steps for all the epochs
 print("total:", steps * epochs)
+# what remains after the full groups
 print("last group:", n - (steps - 1) * size)
 ```
 ### practice
@@ -765,18 +850,32 @@ Each model works alone and does not know the others. This is not a problem, beca
 For each house: its thetas. And for everybody: the names of the features, the mean, the std, and the values to fill the holes. Without these, the prediction program cannot do the same preparation.
 ### solved
 Three models have these thetas (start, x). Cat: [0, −2]. Dog: [−1, 0]. Bird: [0, 2]. What is the answer for x = 1 and for x = −0.2?
+```begin
+import numpy as np
+
+names = ["cat", "dog", "bird"]
+thetas = np.array([[0, -2], [-1, 0], [0, 2]])
+
+# write your code here
+```
 ### plan
 1. **The sigmoid always grows,** so the highest z also has the highest probability. I only need z.
 2. **x = 1:** cat −2, dog −1, bird 2. The answer is bird.
 3. **x = −0.2:** cat 0.4, dog −1, bird −0.4. The answer is cat.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the three answers
 names = ["cat", "dog", "bird"]
+# one row for each model: start, x
 thetas = np.array([[0, -2], [-1, 0], [0, 2]])
+# the two values to test
 for x in (1, -0.2):
+    # the three scores together
     z = thetas @ np.array([1, x])
+    # argmax gives the place of the biggest score
     print("x =", x, "z =", z, "->", names[z.argmax()])
 ```
 ### practice

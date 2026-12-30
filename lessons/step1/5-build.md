@@ -24,29 +24,54 @@ Create the venv, install `numpy` and `matplotlib`, and add a `.gitignore`.
 Your evaluator will try to break your program: no file, an empty file, a text in place of a number. Decide what happens in each case, and show a clear message, never a long error.
 ### solved
 Check a small dataset and count the bad rows, without crashing.
+```begin
+rows = [("60000", "7700"), ("abc", "5000"), ("20000", "-10"), ("90000", "6350")]
+good, bad = [], 0
+
+# write your code here
+```
 ### plan
 1. **What is a bad row?** A value that is not a number, or a negative one.
 2. **Test each row alone,** so one bad row does not stop the others.
 3. **Tell the user** how many rows were ignored. Never hide it.
 ### solution
 ```python
+# the rows, as text like in a file
 rows = [("60000", "7700"), ("abc", "5000"), ("20000", "-10"), ("90000", "6350")]
 
+# the good rows, and a counter of the bad ones
 good, bad = [], 0
+# take the rows one by one
 for km, price in rows:
+    # try this, it can fail
     try:
+        # text into numbers
         km, price = float(km), float(price)
+    # the text is not a number
     except ValueError:
+        # count a bad row
         bad += 1
+        # go to the next row
         continue
+    # is one of the numbers negative?
     if km < 0 or price < 0:
+        # count a bad row
         bad += 1
+        # go to the next row
         continue
+    # this row is good, keep it
     good.append((km, price))
 
+# the good rows
 print(good)
+# how many were bad
 print(f"{bad} rows ignored")
 ```
+**New syntax**
+
+- `good, bad = [], 0` creates two variables on one line: an empty list and the number 0.
+- `continue` leaves this row and goes to the next one, like in C.
+- `good.append((km, price))` has two pairs of parentheses. The inside pair makes a tuple, so the list gets **one** element with two values.
 ### practice
 Write `load_data(path)` for your project. It returns `(kms, prices)`, two lists of floats.
 
@@ -122,23 +147,41 @@ Print the cost every 100 epochs.
 - It goes down but the line is far from the points: look at the conversion back to km.
 ### solved
 Check that a gradient formula is right, by comparing it with small steps.
+```begin
+import numpy as np
+
+x = np.array([0.0, 1.0, 2.0])
+y = np.array([1.0, 3.0, 4.0])
+t0, t1, h = 0.7, -0.4, 1e-6
+
+# write your code here
+```
 ### plan
 1. **The formula says** a slope. A small step in the cost also gives a slope. Both must be almost equal.
 2. **The cost here** is half of the MSE, because the subject removes the 2 of the derivative.
 3. **Test at a random place,** not at the bottom, where everything is 0.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the inputs
 x = np.array([0.0, 1.0, 2.0])
+# the right answers
 y = np.array([1.0, 3.0, 4.0])
+# the cost for any pair of parameters
 cost = lambda t0, t1: ((t0 + t1 * x - y) ** 2).mean() / 2
 
+# a point to test, and a very small step
 t0, t1, h = 0.7, -0.4, 1e-6
+# the errors at this point
 e = t0 + t1 * x - y
+# the formula for theta0, then the same slope with a small step
 print("theta0:", e.mean(), (cost(t0 + h, t1) - cost(t0, t1)) / h)
+# the formula for theta1, then the same slope with a small step
 print("theta1:", (e * x).mean(), (cost(t0, t1 + h) - cost(t0, t1)) / h)
 ```
+**New syntax:** `cost = lambda t0, t1: ...` is a small function on one line, without `def` and without `return`. It is like the arrow function of TypeScript: `(t0, t1) => ...`.
 ### practice
 Write `train(kms, prices)`. It receives two **lists**, as they come from `load_data`, and returns `(theta0, theta1)` for normal km.
 
@@ -202,29 +245,57 @@ Only the two thetas for normal km. If you save the scaled ones, you must also sa
 import math
 print(math.isfinite(7680.5), math.isfinite(float("nan")), math.isfinite(float("inf")))
 ```
+`nan` means "not a number", for example the result of an impossible calculation. `inf` means a number without limit. `math.isfinite(x)` is True only for a normal number.
 ### solved
 Read a settings file that may be damaged.
+```begin
+import json
+
+def read_settings(path):
+    pass          # write your code here, in place of pass
+
+
+# try it
+with open("bad.json", "w") as f:
+    f.write("{oops")            # a damaged file
+print(read_settings("missing.json"))
+print(read_settings("bad.json"))
+```
 ### plan
 1. **Two different problems:** the file is missing, or its content is not valid JSON.
 2. **Missing** is normal, so use the default value.
 3. **Damaged** is not normal, so tell the user.
 ### solution
 ```python
+# to read and write JSON
 import json
 
+# path is the name of the file
 def read_settings(path):
+    # try this, it can fail
     try:
+        # open the file to read it
         with open(path) as f:
+            # JSON text becomes a Python dict
             return json.load(f)
+    # the file does not exist
     except FileNotFoundError:
+        # use the default settings
         return {"level": 1}
+    # the file exists, but it is not good JSON
     except json.JSONDecodeError:
+        # tell the user
         print(f"{path} is damaged. I use the default settings.")
+        # use the default settings too
         return {"level": 1}
 
+# make a damaged file for the test
 with open("bad.json", "w") as f:
+    # this is not JSON
     f.write("{oops")
+# a file that does not exist
 print(read_settings("missing.json"))
+# the damaged file
 print(read_settings("bad.json"))
 ```
 ### practice
@@ -310,6 +381,7 @@ while True:
         print("Please type a number.")
 print("Thank you:", km)
 ```
+**New syntax:** `while True` repeats without end. Only `break` can leave it. If `float(text)` fails, Python jumps to `except`, so it never reaches `break`, and the question comes again.
 Try it with two lines in the box: `abc`, then `60000`.
 #### Decide before you code
 - What if the mileage is negative?
@@ -318,25 +390,45 @@ Try it with two lines in the box: `abc`, then `60000`.
 - `float("nan")` and `float("inf")` work without an error! Refuse them.
 ### solved
 Ask for an age between 0 and 120, and ask again while the answer is wrong.
+```begin
+def ask_age():
+    pass          # write your code here, in place of pass
+
+
+# try it
+print("You are", ask_age())
+```
 ### plan
 1. **Two kinds of wrong answers:** not a number, and a number out of the limits.
 2. **A loop without a known number of turns:** `while True`, and `return` when it is good.
 3. **Put it in a function,** so the main program stays simple.
 ### solution
 ```python
+# a function that returns only a good age
 def ask_age():
+    # repeat until we return
     while True:
+        # try this, it can fail
         try:
+            # ask, and change the text into a whole number
             age = int(input("Age: "))
+        # the text was not a number
         except ValueError:
+            # explain what we want
             print("Please type a whole number.")
+            # ask again
             continue
+        # is it a possible age?
         if 0 <= age <= 120:
+            # yes: leave the loop and the function
             return age
+        # no: explain, and the loop asks again
         print("The age must be between 0 and 120.")
 
+# use the function
 print("You are", ask_age())
 ```
+**New syntax:** `0 <= age <= 120` checks two limits at once. In C you must write `0 <= age && age <= 120`. And here `return` leaves the loop and the function together.
 To run it, type for example `ten`, `200` and `25` in the box, one per line.
 ### practice
 Write the full program. Use `theta0 = 9900` and `theta1 = -0.037`.
@@ -412,21 +504,39 @@ plt.show()
 ```
 ### solved
 Draw a line that covers the whole chart, even when the points are not in order.
+```begin
+import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.array([3.0, 1.0, 4.0, 2.0])
+y = np.array([6.5, 2.5, 7.0, 3.5])
+t0, t1 = 0.7, 1.65          # the line is t0 + t1 * x
+
+# write your code here
+```
 ### plan
 1. **The problem:** `plt.plot` connects the points in the order it receives them. For a perfect line it still looks right, but it stops at the last point.
 2. **Better:** a line needs only two points. Take the smallest and the biggest x.
 3. **Compute y** for these two with the model.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
+# to draw charts
 import matplotlib.pyplot as plt
 
+# the inputs, not in order
 x = np.array([3.0, 1.0, 4.0, 2.0])
+# the values of the points
 y = np.array([6.5, 2.5, 7.0, 3.5])
 
+# only the two ends are needed for a line
 ends = np.array([x.min(), x.max()])
+# draw the points
 plt.scatter(x, y)
+# calculate the line at the two ends, and draw it
 plt.plot(ends, 0.7 + 1.65 * ends, color="red")
+# show the chart
 plt.show()
 ```
 ### practice
@@ -459,7 +569,7 @@ assert x.min() == 1 and x.max() == 3, "The line must go from the smallest to the
 assert ax.get_xlabel() and ax.get_ylabel() and ax.get_title(), "Add both axis names and a title."
 ```
 ### hints
-- Build the two ends as in the solved exercise.
+- Build the two ends as in the exercise above.
 - `plt.xlabel`, `plt.ylabel` and `plt.title`.
 ### quiz
 ? How do the data and the model look on a good chart?
@@ -496,6 +606,7 @@ error = np.array([100.0, -100.0, 100.0, 900.0])
 print("MAE ", np.abs(error).mean())
 print("RMSE", np.sqrt((error ** 2).mean()))
 ```
+Read `np.sqrt((error ** 2).mean())` from the inside to the outside: square each error, take the mean, then the square root. `np.abs(error)` removes the minus sign of each value.
 The RMSE is much bigger here because of the error of 900. When the two numbers are far apart, look for a strange point in your data.
 #### Prepare your evaluation
 Can you answer these without looking at your code?
@@ -509,6 +620,13 @@ Can you answer these without looking at your code?
 If one is difficult, open its lesson again. You can also explain it aloud to a friend: if they understand, you know it.
 ### solved
 Compare two models with MAE and RMSE. Model A has the errors [10, 10, 10, 10]. Model B has [0, 0, 0, 40].
+```begin
+import numpy as np
+
+errors = {"A": [10, 10, 10, 10], "B": [0, 0, 0, 40]}
+
+# write your code here
+```
 ### plan
 1. **MAE:** both have 40 / 4 = 10. The same!
 2. **RMSE of A:** the square root of 100 = 10.
@@ -516,10 +634,14 @@ Compare two models with MAE and RMSE. Model A has the errors [10, 10, 10, 10]. M
 4. **Conclusion:** the RMSE sees that B makes one big error. Which model is better depends on your problem.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# take each model with its errors
 for name, e in [("A", [10, 10, 10, 10]), ("B", [0, 0, 0, 40])]:
+    # a list becomes an array, for the maths
     e = np.array(e, dtype=float)
+    # MAE: mean without the signs. RMSE: root of the mean of the squares
     print(name, "MAE", np.abs(e).mean(), "RMSE", np.sqrt((e ** 2).mean()))
 ```
 ### practice

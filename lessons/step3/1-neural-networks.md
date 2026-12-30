@@ -29,19 +29,36 @@ Say that the neuron answers "yes" if z is more than 0. Then the weights and the 
 Take this rule, called **XOR**: "yes" if exactly one of the two inputs is 1. No straight line separates the yes from the no, so one neuron can never learn it. Two layers of neurons can. This is why we build networks.
 #### Many examples at once
 Put one example per row in a table X. Then `X @ w + b` gives one z per row, with no loop.
+### value
+- **You learn to:** Choose the numbers of one neuron, and see what each number does.
+- **Why it is important:** A big network is only many of these small pieces. If one neuron is clear, the rest is repetition.
+- **Where you use it:** In your multilayer perceptron. In a real training, gradient descent finds these numbers in your place.
 ### solved
 Choose by hand the weights and the bias of a neuron that says "yes" only if **both** inputs are 1 (the inputs are 0 or 1). This is called an AND gate.
+```begin
+import numpy as np
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+w, b = np.array([0, 0]), 0          # find the right numbers
+
+# write your code here
+```
 ### plan
 1. **The two inputs have the same importance**, so give them the same weight: 1 and 1.
 2. **Compute the sum** for the four cases: 0, 1, 1 and 2.
 3. **Only the 2 must be more than 0.** The bias must bring 1 below 0 and keep 2 above 0. So b is between −2 and −1: take −1.5.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# all the possible inputs
 X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+# each input adds 1, and the bias asks for more than 1.5
 w, b = np.array([1, 1]), -1.5
+# X @ w + b calculates the four z together
 for x, z in zip(X, X @ w + b):
+    # above 0 is yes: only for (1, 1)
     print(x, "z =", z, "yes" if z > 0 else "no")
 ```
 ### practice
@@ -131,8 +148,19 @@ To learn, the network needs the slope of these curves. All three are easy:
 When z is far from 0, the slope of the sigmoid and of the tanh is almost 0. The neuron almost stops learning. We say that it is **saturated**. The ReLU does not have this problem on the positive side, and it is very fast to compute.
 #### A dead ReLU
 If z is negative for every example, the output is always 0 and the slope is always 0. This neuron never learns again. A smaller learning rate usually avoids it.
+### value
+- **You learn to:** Build a new shape with a few very simple functions.
+- **Why it is important:** Without an activation function, 100 layers can only do what one line does. This is why networks can learn difficult things.
+- **Where you use it:** In each hidden layer that you write. ReLU is still one of the most used.
 ### solved
 Show with a few ReLU neurons that a sum of corners can make a new shape: build a "hat" that goes up from 0 to 1, then down from 1 to 2, and is 0 everywhere else.
+```begin
+import numpy as np
+
+x = np.array([-1, 0, 0.5, 1, 1.5, 2, 3])
+
+# write your code here
+```
 ### plan
 1. **Start to go up at 0:** `relu(x)` has the slope 1.
 2. **At 1, the slope must change from 1 to −1.** So remove 2: `- 2 * relu(x - 1)`.
@@ -140,10 +168,15 @@ Show with a few ReLU neurons that a sum of corners can make a new shape: build a
 4. **Conclusion:** three neurons made a shape that no line can make. With more neurons, you can follow any curve.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# a negative number becomes 0
 relu = lambda z: np.maximum(0, z)
+# the values to test
 x = np.array([-1, 0, 0.5, 1, 1.5, 2, 3])
+# the first one goes up from 0, the second turns down at 1, the third stops the fall
+# at 2
 print(relu(x) - 2 * relu(x - 1) + relu(x - 2))
 ```
 ### practice
@@ -253,18 +286,30 @@ A layer has `inputs × neurons` weights and `neurons` biases. For 4 → 16: 4 ×
 There is no formula. Start small, for example two layers of 16 to 32 neurons, and look at the validation. A network that is too big can learn the training data by heart.
 ### solved
 How many parameters are there in 30 → 24 → 24 → 2?
+```begin
+sizes = [30, 24, 24, 2]
+
+# write your code here
+```
 ### plan
 1. **Take the sizes two by two:** (30, 24), (24, 24), (24, 2).
 2. **For each pair:** `inputs * neurons + neurons`, which is `(inputs + 1) * neurons`.
 3. **Add them:** 744 + 600 + 50.
 ### solution
 ```python
+# the sizes of the layers
 sizes = [30, 24, 24, 2]
+# the sum starts at 0
 total = 0
+# each layer with the next one
 for n_in, n_out in zip(sizes, sizes[1:]):
+    # one weight for each connection, one bias for each output
     n = n_in * n_out + n_out
+    # print this layer
     print(f"{n_in} -> {n_out}: {n}")
+    # add it to the total
     total += n
+# all the parameters
 print("total:", total)
 ```
 ### practice
@@ -358,13 +403,7 @@ Too small: the signal disappears. Too big: it explodes. With the good size, it k
 The idea: a neuron adds many numbers. The more inputs it has, the smaller each weight must be, so the sum keeps a normal size. The 2 of He is there because ReLU deletes about half of the values.
 ### solved
 Show with an experiment that two neurons with the same first weights stay the same after a training step.
-### plan
-1. **One hidden layer with 2 neurons**, all the weights equal to 0.5.
-2. **Compute the correction** of each neuron. It depends on its input, its output and the weight that leaves it. Everything is equal.
-3. **Do one step** and print the weights: the two columns are still equal.
-4. **Do it again** with random weights: the columns are different.
-### solution
-```python
+```begin
 import numpy as np
 
 rng = np.random.default_rng(0)
@@ -372,12 +411,44 @@ X = rng.normal(size=(50, 3))
 y = X[:, 0] * X[:, 1]
 
 def one_step(W, v):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print("same start:\n", one_step(np.full((3, 2), 0.5), np.full(2, 0.5)).round(3))
+print("random start:\n", one_step(rng.normal(size=(3, 2)), rng.normal(size=2)).round(3))
+```
+### plan
+1. **One hidden layer with 2 neurons**, all the weights equal to 0.5.
+2. **Compute the correction** of each neuron. It depends on its input, its output and the weight that leaves it. Everything is equal.
+3. **Do one step** and print the weights: the two columns are still equal.
+4. **Do it again** with random weights: the columns are different.
+### solution
+```python
+# NumPy, for the arrays
+import numpy as np
+
+# a generator with a fixed start
+rng = np.random.default_rng(0)
+# 50 examples with 3 features
+X = rng.normal(size=(50, 3))
+# something to learn
+y = X[:, 0] * X[:, 1]
+
+# one training step for the weights W
+def one_step(W, v):
+    # the outputs of the hidden neurons
     H = np.tanh(X @ W)
+    # guess − right answer
     error = H @ v - y
+    # the gradient of W, with the chain rule
     correction = X.T @ (error[:, None] * v * (1 - H ** 2)) / len(y)
+    # go in the opposite direction
     return W - 0.1 * correction
 
+# the two columns stay the same: two neurons that do one job
 print("same start:\n", one_step(np.full((3, 2), 0.5), np.full(2, 0.5)).round(3))
+# the two columns are different
 print("random start:\n", one_step(rng.normal(size=(3, 2)), rng.normal(size=2)).round(3))
 ```
 ### practice
@@ -479,6 +550,17 @@ Never put a ReLU on the last layer: it would delete all the negative scores.
 To predict, you only need the last A. To **learn**, you need the A of every layer. So during the training, save them in a list.
 ### solved
 Build by hand a network with one hidden layer that solves XOR: "yes" if exactly one of the two inputs is 1. One neuron alone cannot do it.
+```begin
+import numpy as np
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+
+# find the right numbers
+W1, b1 = np.array([[0, 0], [0, 0]]), np.array([0, 0])
+W2, b2 = np.array([[0], [0]]), np.array([0])
+
+# write your code here
+```
 ### plan
 1. **Say it with simple pieces:** XOR is "at least one" but not "both".
 2. **First hidden neuron:** `relu(x1 + x2)` gives 0, 1, 1, 2.
@@ -486,14 +568,21 @@ Build by hand a network with one hidden layer that solves XOR: "yes" if exactly 
 4. **Output:** first − 2 × second gives 0, 1, 1, 0.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# all the possible inputs
 X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+# neuron 1 counts the inputs that are 1, neuron 2 says if both are 1
 W1, b1 = np.array([[1, 1], [1, 1]]), np.array([0, -1])
+# the count, minus 2 times "both"
 W2, b2 = np.array([[1], [-2]]), np.array([0])
 
+# the hidden layer, with ReLU
 hidden = np.maximum(0, X @ W1 + b1)
+# look at the hidden values
 print("hidden:\n", hidden)
+# the answer: 0, 1, 1, 0
 print("answer:", (hidden @ W2 + b2).ravel())
 ```
 ### practice
@@ -596,8 +685,19 @@ print(e / e.sum())
 With two classes, a softmax on the scores `[z0, z1]` gives for class 1 exactly `sigmoid(z1 - z0)`. The sigmoid is the small version for two classes.
 
 In dslr you had four separate sigmoids, and their sum was not 1. Here the classes share 100% between them.
+### value
+- **You learn to:** Turn a list of scores into probabilities.
+- **Why it is important:** A model gives scores. To choose, to compare and to learn, you need probabilities with a total of 1.
+- **Where you use it:** In every classifier, in attention, and each time a language model chooses the next word.
 ### solved
 The scores are `[3, 3]`, then `[3, 1]`, then `[30, 10]`. Guess the probabilities before you compute them. What does a multiplication of the scores do?
+```begin
+import numpy as np
+
+all_scores = [[3, 3], [3, 1], [30, 10]]
+
+# write your code here
+```
 ### plan
 1. **`[3, 3]`:** equal scores, so 0.5 and 0.5.
 2. **`[3, 1]`:** the difference is 2, and e² is about 7.4. So the first one is about 7.4 times more probable: 0.88 and 0.12.
@@ -605,11 +705,16 @@ The scores are `[3, 3]`, then `[3, 1]`, then `[30, 10]`. Guess the probabilities
 4. **Conclusion:** bigger scores mean a more confident network.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the three lists of scores
 for scores in ([3, 3], [3, 1], [30, 10]):
+    # an array, for the maths
     z = np.array(scores, dtype=float)
+    # e to the power of each score, and minus the max so that the numbers stay small
     e = np.exp(z - z.max())
+    # divide by the sum: the total is 1
     print(scores, (e / e.sum()).round(4))
 ```
 ### practice
@@ -712,8 +817,27 @@ P - Y        (Y is 1 for the right class, 0 for the others)
 Probability minus truth. It is the same shape as the "guess minus real" of your first project. You will use it in the backpropagation.
 #### A first check
 Before the training, a network knows nothing. With 2 classes the loss should be near `log(2) = 0.69`. With 10 classes, near `log(10) = 2.3`. If your first loss is very different, look for a bug, or for weights that are too big.
+### value
+- **You learn to:** Check that a formula of a slope is right.
+- **Why it is important:** Training a classifier and training a language model both use this loss. Its slope is very simple, and it is good to see it with your own eyes.
+- **Where you use it:** In your multilayer perceptron, where `P - Y` is the start of backpropagation.
 ### solved
 Check with small steps that the slope of the loss is really `P - Y`.
+```begin
+import numpy as np
+
+z, right = np.array([2.0, 1.0, -1.0]), 1
+h = 1e-6
+
+def softmax(z):
+    pass          # write your code here, in place of pass
+
+
+# try it
+print("P - Y:      ", (softmax(z) - np.eye(3)[right]).round(4))
+
+# now calculate the same slopes with small steps of h, and compare
+```
 ### plan
 1. **Take some scores** and compute the loss.
 2. **Add a very small h** to one score, and compute the loss again.
@@ -721,17 +845,27 @@ Check with small steps that the slope of the loss is really `P - Y`.
 4. **Compare** with `P - Y`.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# scores into probabilities
 def softmax(z):
+    # e to the power of each score
     e = np.exp(z - z.max())
+    # divide by the sum
     return e / e.sum()
 
+# the scores, and the place of the right answer
 z, right = np.array([2.0, 1.0, -1.0]), 1
+# −log of the probability of the right answer
 loss = lambda z: -np.log(softmax(z)[right])
+# a very small step
 h = 1e-6
+# move each score a little, and look how the loss changes
 slopes = [(loss(z + h * np.eye(3)[i]) - loss(z)) / h for i in range(3)]
+# the slopes with small steps
 print("small steps:", np.round(slopes, 4))
+# the formula: the two lines are the same
 print("P - Y:      ", (softmax(z) - np.eye(3)[right]).round(4))
 ```
 ### practice

@@ -78,6 +78,10 @@ If the notebook works after that, you can trust the result.
 A notebook has three cells. You run them in the order 1, 2, 3, 2. What is `x` at the end?
 
 Cell 1: `x = 10`. Cell 2: `x = x * 2`. Cell 3: `x = x + 1`.
+```begin
+# Guess x first. Then write the lines in the order of the runs.
+x = 10        # cell 1
+```
 ### plan
 1. **Follow the run order, not the page.** Write down the value after each run.
 2. After cell 1, `x` is 10. After cell 2, it is 20. After cell 3, it is 21.
@@ -88,6 +92,7 @@ x = 10        # cell 1
 x = x * 2     # cell 2
 x = x + 1     # cell 3
 x = x * 2     # cell 2 again
+# show the last value of x
 print(x)
 ```
 After Restart and Run All, `x` would be 21. This difference is why you restart before you trust a notebook.
@@ -146,6 +151,10 @@ print(np.zeros(3))
 print(np.arange(0, 10, 2))        # from 0, stop before 10, step 2
 print(np.linspace(0, 1, 5))       # 5 values from 0 to 1
 ```
+**New syntax**
+
+- `np.array([...])` takes a Python list and makes an array. So you see parentheses **and** brackets: the parentheses are for the function, the brackets are for the list.
+- `a.shape` has no parentheses, because it is a value that the array keeps. `a.mean()` has parentheses, because it is a method: it must calculate something.
 #### Two dimensions
 The shape is (rows, columns). In machine learning, **each row is one example** and **each column is one feature**.
 ```python
@@ -159,6 +168,10 @@ print(cars[0])         # the first car
 print(cars[0, 1])      # row 0, column 1
 print(cars[:, 1])      # all rows, column 1: every price
 ```
+**New syntax**
+
+- `[[...], [...]]` is a list of lists. Each small list is one row.
+- `cars[0, 1]` takes two positions: first the row, then the column. With a normal list you write `cars[0][1]`.
 The sign `:` alone means "everything in this direction".
 #### Reshape
 `reshape` puts the **same numbers** in a table with other rows and columns. The numbers and their order do not change. NumPy fills the first row, then the second row, then the next ones.
@@ -238,14 +251,58 @@ a = a.reshape(2, 3)      # the result is saved
 print(a.shape)           # (2, 3)
 ```
 #### Choose with a condition
+`p[p > 7000]` means: "from the prices, keep the values that are bigger than 7000". This syntax is new, so read it in two parts, from the inside to the outside.
+
+1. `p > 7000` asks the question for **each** value. The answer is an array of True and False.
+2. `p[...]` keeps the values where the answer is True, and removes the others.
+```text
+p               9100    7700    6900
+p > 7000        True    True    False
+p[p > 7000]     9100    7700
+```
+It does the same thing as this loop:
 ```python
 import numpy as np
+
 p = np.array([9100, 7700, 6900])
+
+# with a loop
+result = []
+for x in p:
+    if x > 7000:
+        result.append(x)
+print(np.array(result))
+
+# the same thing in one line
 print(p > 7000)
 print(p[p > 7000])
 ```
+`p` does not change. You get a new array, with fewer values.
+
+For two conditions, write `&` for "and", `|` for "or", and `~` for "not". Put each condition between parentheses. The words `and`, `or` and `not` give an error here.
+```python
+import numpy as np
+
+p = np.array([9100, 7700, 6900, 4300])
+print(p[(p > 5000) & (p < 8000)])      # between 5000 and 8000
+print(p[(p < 5000) | (p > 9000)])      # very low or very high
+print(p[~(p > 7000)])                  # not bigger than 7000
+```
+### value
+- **You learn to:** Take only the rows and columns that you need from a table, without a loop.
+- **Why it is important:** All the data of AI is in arrays. If you cannot select a part of an array, you cannot prepare data or read a result.
+- **Where you use it:** In every project: separate the features from the prices, remove bad rows, look at the wrong answers of a model.
 ### solved
 From the table of cars, take the prices of the cars with less than 100000 km.
+```begin
+import numpy as np
+
+cars = np.array([[60000, 7700],
+                 [20000, 9100],
+                 [150000, 4300]])
+
+# write your code here
+```
 ### plan
 1. **What is the shape?** (3, 2). Column 0 is km, column 1 is price.
 2. **Which rows?** The ones where column 0 is below 100000. This gives a True/False for each row.
@@ -253,14 +310,19 @@ From the table of cars, take the prices of the cars with less than 100000 km.
 4. **Put it together:** `cars[rows, column]`.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# each row is a car: km, price
 cars = np.array([[60000, 7700],
                  [20000, 9100],
                  [150000, 4300]])
 
+# True for each car with less than 100000 km
 low_km = cars[:, 0] < 100000
+# look at the True and False
 print(low_km)
+# the rows that are True, and only column 1 (the price)
 print(cars[low_km, 1])
 ```
 ### steps
@@ -285,6 +347,7 @@ import numpy as np
 assert (n_students, n_columns) == (5, 3), f"n_students should be 5 and n_columns should be 3, but they are {n_students} and {n_columns}."
 ```
 ```answer
+# NumPy, for the arrays
 import numpy as np
 
 # columns: maths, english, absences
@@ -294,7 +357,9 @@ students = np.array([[12, 15, 0],
                      [6, 13, 8],
                      [14, 10, 1]])
 
+# shape gives (rows, columns), so it fills the two names
 n_students, n_columns = students.shape
+# 5 students, 3 columns
 print(n_students, n_columns)
 ```
 #### Take one row, then one number
@@ -320,6 +385,7 @@ assert np.array_equal(second, [8, 11, 6]), f"second should be [8 11 6], but it i
 assert np.array_equal(english, 9), f"english should be 9, but it is {english}."
 ```
 ```answer
+# NumPy, for the arrays
 import numpy as np
 
 # columns: maths, english, absences
@@ -329,9 +395,13 @@ students = np.array([[12, 15, 0],
                      [6, 13, 8],
                      [14, 10, 1]])
 
+# counting starts at 0, so row 1 is the second student
 second = students[1]
+# row 2 is the third student, column 1 is english
 english = students[2, 1]
+# the full row
 print(second)
+# only one number
 print(english)
 ```
 #### Take one column
@@ -354,6 +424,7 @@ assert np.array_equal(maths, [12, 8, 17, 6, 14]), f"maths should be [12 8 17 6 1
 assert np.array_equal(absences, [0, 6, 2, 8, 1]), f"absences should be [0 6 2 8 1], but it is {absences}."
 ```
 ```answer
+# NumPy, for the arrays
 import numpy as np
 
 # columns: maths, english, absences
@@ -363,9 +434,13 @@ students = np.array([[12, 15, 0],
                      [6, 13, 8],
                      [14, 10, 1]])
 
+# the : takes all the rows, 0 takes the first column
 maths = students[:, 0]
+# all the rows, and the last column
 absences = students[:, 2]
+# one number for each student
 print(maths)
+# one number for each student
 print(absences)
 ```
 #### Ask a question about each row
@@ -388,6 +463,7 @@ assert np.shape(passed) == (5,), f"passed needs one answer for each student, so 
 assert np.array_equal(passed, [True, False, True, False, True]), f"passed should be [True False True False True], but it is {passed}."
 ```
 ```answer
+# NumPy, for the arrays
 import numpy as np
 
 # columns: maths, english, absences
@@ -397,7 +473,9 @@ students = np.array([[12, 15, 0],
                      [6, 13, 8],
                      [14, 10, 1]])
 
+# ask the question to the full maths column: True or False for each student
 passed = students[:, 0] >= 10
+# look at the True and False
 print(passed)
 ```
 #### Keep some rows, and read another column
@@ -424,6 +502,7 @@ assert np.shape(english_passed) != (3, 3), "You kept the right rows, but with al
 assert np.array_equal(english_passed, [15, 9, 10]), f"english_passed should be [15 9 10], but it is {english_passed}."
 ```
 ```answer
+# NumPy, for the arrays
 import numpy as np
 
 # columns: maths, english, absences
@@ -433,9 +512,12 @@ students = np.array([[12, 15, 0],
                      [6, 13, 8],
                      [14, 10, 1]])
 
+# ask the question to the full maths column: True or False for each student
 passed = students[:, 0] >= 10
 
+# keep the rows that are True, and read their english grade
 english_passed = students[passed, 1]
+# the english grades of the students who passed maths
 print(english_passed)
 ```
 #### Turn a simple row into a table
@@ -453,12 +535,17 @@ assert np.shape(column) == (3, 1), f"column should have the shape (3, 1), but it
 assert np.array_equal(column, [[5], [8], [2]]), f"column must keep the same numbers, but it is {column}."
 ```
 ```answer
+# NumPy, for the arrays
 import numpy as np
 
+# a simple row of 3 numbers
 points = np.array([5, 8, 2])
 
+# 1 column, and NumPy finds the number of rows alone
 column = points.reshape(-1, 1)
+# each number is now on its own row
 print(column)
+# 3 rows, 1 column
 print(column.shape)
 ```
 #### Put everything together
@@ -490,6 +577,7 @@ assert np.shape(size_column) == (6, 1), f"size_column should have the shape (6, 
 assert np.array_equal(size_column[:, 0], [50, 120, 80, 95, 40, 150]), "size_column must contain the sizes."
 ```
 ```answer
+# NumPy, for the arrays
 import numpy as np
 
 # columns: size, rooms, price
@@ -500,14 +588,22 @@ houses = np.array([[50, 2, 600],
                    [40, 1, 450],
                    [150, 6, 2100]])
 
+# how many rows, how many columns
 n_houses, n_columns = houses.shape
+# all the rows, and only the column of rooms
 rooms = houses[:, 1]
+# the rows with a size above 90, and only their price
 big_prices = houses[houses[:, 0] > 90, 2]
+# the sizes, turned into one column
 size_column = houses[:, 0].reshape(-1, 1)
 
+# 6 houses, 3 columns
 print(n_houses, n_columns)
+# one number for each house
 print(rooms)
+# only the big houses
 print(big_prices)
+# one size on each row
 print(size_column)
 ```
 #### Reshape: from one row to a table
@@ -531,13 +627,19 @@ assert np.array_equal(days, [[3, 5, 2, 8], [4, 4, 6, 9], [1, 7, 5, 10]]), f"days
 assert np.array_equal(second_day, [4, 4, 6, 9]), f"second_day should be [4 4 6 9], but it is {second_day}."
 ```
 ```answer
+# NumPy, for the arrays
 import numpy as np
 
+# 12 numbers in one row
 sales = np.array([3, 5, 2, 8, 4, 4, 6, 9, 1, 7, 5, 10])
 
+# the same 12 numbers, in 3 rows of 4
 days = sales.reshape(3, 4)
+# row 1 is the second day
 second_day = days[1]
+# look at the table
 print(days)
+# the 4 sales of this day
 print(second_day)
 ```
 #### Reshape: an image as one row
@@ -561,14 +663,20 @@ assert np.shape(back) == (2, 3), f"back should have the shape (2, 3), but it has
 assert np.array_equal(back, image), f"back should be the same as image, but it is {back}."
 ```
 ```answer
+# NumPy, for the arrays
 import numpy as np
 
+# 2 rows and 3 columns of pixels
 image = np.array([[0, 50, 100],
                   [150, 200, 250]])
 
+# all the pixels in one row
 flat = image.reshape(-1)
+# the same pixels in the old shape
 back = flat.reshape(2, 3)
+# 6 numbers in one row
 print(flat)
+# the image is back
 print(back)
 ```
 ### practice
@@ -658,6 +766,14 @@ table = np.array([[1, 2], [3, 4]])
 print(table.sum(axis=0))   # down each column
 print(table.sum(axis=1))   # across each row
 ```
+**New syntax:** `a.sum()` works on all the values. With `axis=0` or `axis=1`, you get one result for each column, or for each row.
+```text
+[1  2]    axis=1 ->  3      (1 + 2)
+[3  4]    axis=1 ->  7      (3 + 4)
+
+axis=0:
+ 4  6                       (1 + 3) and (2 + 4)
+```
 A way to remember: `axis=0` makes the rows disappear, and `axis=1` makes the columns disappear.
 #### How much faster?
 ```python
@@ -677,6 +793,11 @@ fast = time.perf_counter() - t
 
 print(f"loop {loop:.3f} s, NumPy {fast:.4f} s, {loop / fast:.0f} times faster")
 ```
+**New syntax**
+
+- `1_000_000` is the number 1000000. The `_` only makes it easier to read.
+- `dtype=float` says which type the numbers have.
+- `time.perf_counter()` gives the time now, in seconds. Read it before and after, and subtract: you know how long the code took.
 #### From a loop to one line
 Take the loop, and ask: "what do I do to **each** value?" Then write it one time, for the whole array.
 ```python
@@ -703,8 +824,20 @@ print(km / 1000)
 | to count the values that match a condition | `(km > 100000).sum()` |
 
 Keep a normal loop when each round needs the result of the round before. The rounds of a training are like this: round 2 needs the parameters of round 1. But **inside** the round, there is no loop over the cars.
+### value
+- **You learn to:** Do one calculation on a full array at once.
+- **Why it is important:** A loop in Python is slow. Models do millions of calculations, so a program without vectorized code can take hours in place of seconds.
+- **Where you use it:** This exact calculation is the error of a model. You use it in your first project, and in each training after it.
 ### solved
 Compute the average of the squared errors between guesses and real prices, without a loop.
+```begin
+import numpy as np
+
+real = np.array([9100, 7700, 4300])
+guess = np.array([9200, 7600, 4000])
+
+# write your code here
+```
 ### plan
 1. **Write the maths in words:** subtract, square, average.
 2. **Each word is one operation** on a whole array: `-`, `** 2`, `.mean()`.
@@ -712,12 +845,17 @@ Compute the average of the squared errors between guesses and real prices, witho
 4. **Check by hand:** errors 100, −100, −300. Squares 10000, 10000, 90000. The average is 36666.67.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# the real prices
 real = np.array([9100, 7700, 4300])
+# the guesses of the model
 guess = np.array([9200, 7600, 4000])
 
+# subtract, square, then take the average, all without a loop
 mse = ((guess - real) ** 2).mean()
+# print it with 2 numbers after the dot
 print(round(mse, 2))
 ```
 You have just written the cost function of your project in one line.
@@ -843,20 +981,36 @@ You will meet it in almost every project, often without seeing it:
 - **With probabilities:** divide each row by its total, so the row adds up to 1.
 
 Before you write the line, ask: "do I want one number per **column**, or one number per **row**?" Per column: the shape (columns,) works directly. Per row: you need the shape (rows, 1).
+### value
+- **You learn to:** Do a calculation between a table and one row, without copying the row.
+- **Why it is important:** Many bugs in AI code come from shapes that do not match. When you understand broadcasting, you see these bugs quickly.
+- **Where you use it:** To center data before a training, to add the bias in a neural network, and in attention.
 ### solved
 Center a table: subtract from each column its own average, so every column then has an average of 0.
+```begin
+import numpy as np
+
+table = np.array([[60000, 4], [20000, 1], [100000, 7]], dtype=float)
+
+# write your code here
+```
 ### plan
 1. **One average per column** means `axis=0`. For a (3, 2) table this gives (2,).
 2. **Do the shapes match?** (3, 2) with (2,): on the right, 2 and 2 are equal. Yes.
 3. **Check:** the average of each new column must be 0.
 ### solution
 ```python
+# NumPy, for the arrays
 import numpy as np
 
+# a table with 3 rows and 2 columns
 table = np.array([[60000, 4], [20000, 1], [100000, 7]], dtype=float)
+# axis=0 gives one average for each column, and we subtract it from each row
 centered = table - table.mean(axis=0)
 
+# print the new table
 print(centered)
+# check: each average is now 0
 print(centered.mean(axis=0))
 ```
 ### practice
@@ -931,6 +1085,9 @@ print(df["price"].mean())            # one column
 print(df[df["km"] < 50000])          # rows that match a condition
 print(df.loc[0, "price"])            # row 0, column price
 ```
+The second line is new syntax. `df["km"] < 50000` gives True or False for each row, and `df[...]` keeps the rows with True. It is the same idea as `p[p < 7000]` in NumPy, but you keep whole rows.
+
+`df.loc[0, "price"]` takes one value: first the row, then the name of the column.
 #### Add a column and sort
 ```python
 import pandas as pd
@@ -939,6 +1096,7 @@ df = pd.read_csv("cars.csv")
 df["price_per_1000km"] = df["price"] / (df["km"] / 1000)
 print(df.sort_values("price_per_1000km").head(3))
 ```
+**New syntax:** if you write `df["new name"] = ...` with a name that does not exist, pandas creates the column. The calculation is done for each row, without a loop, like in NumPy.
 #### Missing values
 Real data has holes. Pandas shows them as `NaN`. You can drop those rows or fill the holes.
 ```python
@@ -949,6 +1107,10 @@ print(df.isna().sum())               # how many holes per column
 print(df.dropna())
 print(df["km"].fillna(df["km"].mean()))
 ```
+**New syntax:** you often see several operations in a row, joined by points. Read them from the left to the right:
+
+- `df.isna()` makes a table of True and False: is this place empty? Then `.sum()` counts the True values in each column.
+- `df["km"].fillna(...)` fills the holes of the column. The value to put in the holes is between the parentheses, so Python calculates it first: `df["km"].mean()`.
 #### Go to NumPy
 ```python
 import pandas as pd
@@ -966,6 +1128,7 @@ df = pd.DataFrame({"city": ["Rabat", "Fes", "Rabat", "Fes", "Rabat"],
 print(df.groupby("city")["price"].mean())
 print(df["city"].value_counts())       # how many rows per city
 ```
+Read `df.groupby("city")["price"].mean()` in three steps: make one group for each city, take the price column, calculate the mean of each group.
 #### When do you use pandas, and when NumPy?
 | What you do | Tool |
 |---|---|
@@ -975,8 +1138,19 @@ print(df["city"].value_counts())       # how many rows per city
 | give the data to a model | go from pandas to NumPy with `to_numpy()` |
 
 So the normal road is: file → pandas → clean → NumPy → model.
+### value
+- **You learn to:** Ask a question to a data file, and get the answer in one line.
+- **Why it is important:** Before you train a model, you must know your data. Bad data gives a bad model, and the code shows no error.
+- **Where you use it:** In the first hour of each project: filter, count, compare groups, find strange values.
 ### solved
 In `cars.csv`, what is the average price of the cars with more than 100000 km?
+```begin
+import pandas as pd
+
+df = pd.read_csv("cars.csv")
+
+# write your code here
+```
 ### plan
 1. **Which rows?** km above 100000. This is a condition on a column.
 2. **Which column?** price.
@@ -984,11 +1158,16 @@ In `cars.csv`, what is the average price of the cars with more than 100000 km?
 4. **Read the code as a sentence:** in df, the rows where km > 100000, the price column, the mean.
 ### solution
 ```python
+# Pandas, for the tables
 import pandas as pd
 
+# read the file into a table
 df = pd.read_csv("cars.csv")
+# keep only the rows where km is more than 100000
 high_km = df[df["km"] > 100000]
+# look at these rows
 print(high_km)
+# the average of their prices
 print(high_km["price"].mean())
 ```
 ### practice
@@ -1085,10 +1264,20 @@ right.plot([100, 40, 15, 8, 5])
 right.set_title("error")
 plt.show()
 ```
+**New syntax:** `plt.subplots(1, 2)` makes 1 row with 2 charts. It gives back two things: the full picture (`fig`) and the two charts. `fig, (left, right) = ...` takes them apart, and gives a name to each chart. `figsize=(8, 3)` is the size: width, then height.
+
+With one chart you write `plt.title(...)`. With several charts, you say which one: `left.set_title(...)`.
 #### Save it
 In a program on your computer, `plt.savefig("cars.png")` saves the chart. Call it **before** `plt.show()`.
 ### solved
 Draw the error of a model during training. It starts at 100 and loses 10% at each step, for 30 steps.
+```begin
+import matplotlib.pyplot as plt
+
+error = 100
+
+# write your code here
+```
 ### plan
 1. **What goes on each axis?** The step on x, the error on y.
 2. **Scatter or line?** It changes over time, so a line.
@@ -1096,17 +1285,27 @@ Draw the error of a model during training. It starts at 100 and loses 10% at eac
 4. **What should I see?** A curve that falls quickly, then slowly.
 ### solution
 ```python
+# to draw charts
 import matplotlib.pyplot as plt
 
+# the list for the chart
 errors = []
+# the error at the start
 error = 100
+# 30 steps
 for step in range(30):
+    # keep the error of this step
     errors.append(error)
+    # it loses 10%, so 90% stays
     error = error * 0.9
 
+# draw a line with all the errors
 plt.plot(errors)
+# the name of the axis at the bottom
 plt.xlabel("Step")
+# the name of the axis on the left
 plt.ylabel("Error")
+# show the chart
 plt.show()
 ```
 With only one list, `plot` uses 0, 1, 2... for x.
