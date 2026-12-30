@@ -1,6 +1,7 @@
 // Made by build.py from step4/*.md. Edit those files, not this one.
 Object.assign(LESSONS, {
 "Leaffliction::Images::Pixels, channels and color spaces": {
+"level": 2,
 "overview": [
 {
 "h": "<p>For a computer, a photo is a <strong>table of numbers</strong>. Each small square is a <strong>pixel</strong>, and each pixel has three numbers: how much red, how much green and how much blue.</p><p>These three layers are the <strong>channels</strong>. A color space is a way to write a color with numbers. RGB is one, HSV is another one.</p>"
@@ -91,6 +92,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Images::OpenCV basics": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>OpenCV</strong> is the most used library for images. It reads and writes files, changes colors, resizes, finds shapes, and it is very fast.</p><p>In Python it is called <code>cv2</code>. You will use it in the whole project.</p>"
@@ -175,6 +177,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Images::Resize and normalize": {
+"level": 1,
 "overview": [
 {
 "h": "<p>A network wants images of the <strong>same size</strong>, with <strong>small numbers</strong>. So before the training you do two things: resize all the photos, and normalize the values.</p><p>It is the same idea as the feature scaling of your first project.</p>"
@@ -259,6 +262,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Images::Blur, mask and contours": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>mask</strong> is an image with only two values: 255 where the object is, 0 everywhere else. With a mask you can separate the leaf from the background, or the sick spots from the leaf.</p><p>A <strong>contour</strong> is the line around a white zone. It gives the size and the position.</p>"
@@ -355,6 +359,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Images::Image as a tensor": {
+"level": 2,
 "overview": [
 {
 "h": "<p>OpenCV and PyTorch do not put the numbers in the same order. For OpenCV, an image is (height, width, <strong>channels</strong>). For PyTorch, it is (<strong>channels</strong>, height, width).</p><p>A batch has one more axis at the beginning: (<strong>batch</strong>, channels, height, width). You will see it written N, C, H, W.</p>"
@@ -439,6 +444,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Convolutional networks::Convolution and filters": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A <strong>convolution</strong> moves a small table of weights over the image. At each place, it multiplies the weights with the pixels under it, and adds. The small table is called a <strong>filter</strong>, or a kernel.</p><p>It is a neuron that looks at a small zone, and uses the same weights everywhere.</p>"
@@ -471,11 +477,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>The result is 0 where nothing changes, 5 where the light starts, and −5 where it stops. The same two weights worked at every place.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Data</th><th>Convolution?</th><th>Why</th></tr><tr><td>photos, medical images, video</td><td>yes</td><td>near pixels belong together, and the object can be anywhere</td></tr><tr><td>sound</td><td>yes</td><td>the same sound can come at each moment</td></tr><tr><td>a table with age, price, km</td><td>no</td><td>the order of the columns means nothing, so \"near\" has no sense</td></tr><tr><td>text</td><td>rarely today</td><td>attention does it better (step 5)</td></tr></table></div><p>The rule: use it when <strong>neighbours matter</strong>, and when the same pattern can appear in different places.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Do a convolution by hand on a very small image.</li><li><strong>Why it is important:</strong> It is how a computer finds lines, corners and spots in a photo, with only a few weights.</li><li><strong>Where you use it:</strong> In your plant project, and in most models that work with images.</li></ul>"
 }
 ],
 "begin": "import torch\nimport torch.nn.functional as F\n\nimage = torch.tensor([[1., 2, 0], [0, 1, 3], [2, 1, 1]])\nkernel = torch.tensor([[1., 0], [0, 1]])\n\n# write your code here\n",
@@ -543,6 +544,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Convolutional networks::Stride and padding": {
+"level": 1,
 "overview": [
 {
 "h": "<p>Two settings decide the size of the result:</p><ul><li><strong>padding</strong>: how many zeros you add around the image before the convolution</li><li><strong>stride</strong>: how many pixels the filter moves at each step</li></ul>"
@@ -621,6 +623,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Convolutional networks::Feature maps": {
+"level": 2,
 "overview": [
 {
 "h": "<p>One filter finds one thing. A layer has <strong>many filters</strong>, and each one gives its own image: a <strong>feature map</strong>. It is light at the places where the filter found something.</p><p>The feature maps of one layer are the channels of the next layer.</p>"
@@ -705,6 +708,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Convolutional networks::Pooling": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Pooling</strong> makes the maps smaller. Max pooling cuts the map into small squares of 2 × 2 and keeps only the biggest number of each one.</p><p>The question changes from \"exactly where is the border?\" to \"is there a border in this zone?\".</p>"
@@ -789,6 +793,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Convolutional networks::CNN architecture": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>CNN</strong> (convolutional neural network) is a chain of blocks. Each block finds features, then makes the maps smaller. At the end, one or two Linear layers choose the class.</p><p>The photo becomes smaller and smaller, and the number of channels grows.</p>"
@@ -873,6 +878,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Convolutional networks::Batch normalization": {
+"level": 1,
 "overview": [
 {
 "h": "<p><strong>Batch normalization</strong> standardizes the numbers inside the network. After a layer, each channel gets a mean of 0 and a std of 1, calculated on the current batch.</p><p>The training becomes faster and more stable, and the learning rate can be bigger.</p>"
@@ -957,6 +963,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Convolutional networks::Residual connections (ResNet)": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>residual connection</strong> adds the input of a block to its output: <code>output = F(x) + x</code>. The block only learns what to <strong>change</strong>.</p><p>With this one plus sign, we can train networks with 100 layers and more.</p>"
@@ -1047,6 +1054,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Working with real data::Class imbalance": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The data is <strong>imbalanced</strong> when some classes have many more examples than others. In a real dataset of leaves, there can be 1600 healthy ones and only 275 with rust.</p><p>The network learns the big classes and forgets the small ones. And the accuracy does not show it.</p>"
@@ -1131,6 +1139,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Working with real data::Data augmentation": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Data augmentation</strong> makes new training images from the ones that you have: turn them, mirror them, change the light. The label stays the same.</p><p>A leaf with rust is still a leaf with rust when you turn it. The network sees more variety, so it overfits less.</p>"
@@ -1212,6 +1221,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Working with real data::Experiment tracking": {
+"level": 2,
 "overview": [
 {
 "h": "<p>You will train the network 20 or 50 times, with other sizes, rates and augmentations. After two days, you do not know any more which run gave 91%.</p><p><strong>Experiment tracking</strong> means: for each run, save the settings and the result. Always, and by program, not by hand.</p>"
@@ -1296,6 +1306,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Working with real data::Transfer learning": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Transfer learning</strong> means: take a network that was already trained on another task, and use it for yours.</p><p>The first layers find borders, colors and circles. This is useful for almost every image, so you do not need to learn it again. You only train the last layer.</p>"
@@ -1322,11 +1333,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>The new layer has <code>requires_grad = True</code> by default. So freeze first, then replace.</p><h3>Prepare the photos in the same way</h3><p>Use the same size, the same order of the channels and the same normalization as in the first training. For ImageNet: RGB, mean <code>[0.485, 0.456, 0.406]</code> and std <code>[0.229, 0.224, 0.225]</code>. If you forget this, the network receives numbers that it does not know.</p><h3>The trap of the batch norm</h3><p>A frozen batch norm still changes its running mean in training mode: these are not parameters. To freeze it completely, keep the frozen part in <code>eval()</code> mode.</p><h3>When do you use it?</h3><p>Almost always, when you work with images or text. The question is how much of the network you train:</p><div class=\"scroll\"><table><tr><th>Your data</th><th>What to do</th></tr><tr><td>few images, normal photos</td><td>freeze everything, and train only the last layer</td></tr><tr><td>some thousands of images</td><td>train the last layer first, then the last blocks too (next lesson)</td></tr><tr><td>very different images, for example from a microscope</td><td>train more layers, because the old ones help less</td></tr><tr><td>millions of images and many GPUs</td><td>you can start from zero</td></tr></table></div><p>Look at your subject before you use it. Some projects ask you to build the network yourself.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Compare two ways to train, when you have very few photos.</li><li><strong>Why it is important:</strong> In real work you rarely have thousands of examples. A model that already learned from other images saves data, time and money.</li><li><strong>Where you use it:</strong> In your plant project. The same idea works for text: almost nobody trains a language model from zero.</li></ul>"
 }
 ],
 "begin": "import numpy as np\nimport torch\nfrom torch import nn\nfrom leaf_tools import accuracy, load_folder, train\nfrom pretrained import small_net\n\nX, y, names = load_folder(\"leaves\", 32)\nrng = np.random.default_rng(0)\n\n# write your code here\n",
@@ -1391,6 +1397,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Working with real data::Fine-tuning a pretrained model": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Fine-tuning</strong> is the next step after transfer learning. You unfreeze some or all of the old layers, and you train them a little too, with a <strong>small learning rate</strong>.</p><p>The network keeps what it knows, and adapts it to your photos.</p>"
@@ -1469,6 +1476,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::Working with real data::Grad-CAM: see what the model looks at": {
+"level": 1,
 "overview": [
 {
 "h": "<p><strong>Grad-CAM</strong> makes a heatmap: which parts of the photo were important for this answer? Hot zones pushed the network to its decision.</p><p>It is a check of quality. If your model looks at the background and not at the spots, it learned the wrong thing, even with 95% accuracy.</p>"
@@ -1556,6 +1564,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::build::Show how many images each class has": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The first program of the project: go through the folders of the dataset, count the images of each class, and draw a chart.</p><p>These pages use 140 <strong>invented</strong> leaves of 64 × 64, drawn by a program, in 4 classes. Your real dataset has thousands of real photos of apple and grape leaves, and they are more difficult.</p>"
@@ -1646,6 +1655,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::build::Balance the dataset with augmentation": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The second program: make new images for the small classes, until every class has the same number. Save them in a new folder.</p><p>Attention to the order: <strong>first</strong> split into training and validation, <strong>then</strong> augment only the training part.</p>"
@@ -1730,6 +1740,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::build::Extract features from the leaves": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The third program shows <strong>what is interesting in a leaf</strong>: the blurred leaf, its mask, its contour, its size, its colors. Such numbers are called <strong>features</strong>.</p><p>Before deep learning, this was the only way. Today it is still useful to understand your data, and as a simple model to compare with.</p>"
@@ -1814,6 +1825,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::build::Train the classifier": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The fourth program: read the balanced images, train the network, and save <strong>everything</strong> that the next program needs.</p><p>The training loop is the one of step 3. New here: you keep the best epoch, not the last one.</p>"
@@ -1898,6 +1910,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::build::Predict the disease of one leaf": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The last program receives one photo and says the name of the disease. It must do <strong>exactly</strong> the same preparation as the training.</p><p>Most of the bugs here give no error. The program runs, but the answers are bad.</p>"
@@ -1979,6 +1992,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Leaffliction::build::Pass 90% accuracy on validation images": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The goal of the project: more than 90% right answers on photos that the network never saw. For the real project, the subject asks for a validation part of at least 100 images. Check your subject.</p><p>Here you put everything together, and your model is tested on leaves that are in no folder.</p>"

@@ -5,8 +5,8 @@ Edit a .md file, then run:  python3 lessons/build.py
 
 File:    first line "# project :: group", then lessons.
 Lesson:  "## Concept name" exactly as on the roadmap, then parts:
+         ### level (very important, important or good to know: the small icon at the top of the page),
          ### overview, ### course,
-         ### value (only for the very important ideas: what the exercise is worth),
          ### solved (the exercise, with ```begin: the code at the start, without the answer), ### plan, ### solution (both are hidden at first),
          ### steps (only before a hard practice), ### practice (with ```starter and ```tests), ### hints (a list),
          ### real (only when the page uses an imitation), ### quiz
@@ -26,7 +26,8 @@ from itertools import groupby
 from pathlib import Path
 
 HERE = Path(__file__).parent
-PARTS = ["overview", "course", "value", "solved", "plan", "solution", "steps", "practice", "hints", "real", "quiz"]
+LEVELS = ["good to know", "important", "very important"]
+PARTS = ["level", "overview", "course", "solved", "plan", "solution", "steps", "practice", "hints", "real", "quiz"]
 
 def inline(t):
     codes = []
@@ -125,9 +126,11 @@ def build(step):
             lesson, bits = {}, re.split(r"^### (\w+)\n", body, flags=re.M)
             for part, content in zip(bits[1::2], bits[2::2]):
                 if part not in PARTS: sys.exit(f"{f.name}, {name}: unknown part {part}")
-                if part == "quiz": lesson[part] = quiz(content, lesson, f"{f.name}, {name}")
+                if part == "level": lesson[part] = LEVELS.index(content.strip()) + 1
+                elif part == "quiz": lesson[part] = quiz(content, lesson, f"{f.name}, {name}")
                 elif part == "steps": lesson[part] = steps(content, f"{f.name}, {name}")
                 else: lesson[part] = [inline(l[2:]) for l in content.strip().split("\n")] if part == "hints" else blocks(content, lesson)
+            if "level" not in lesson: sys.exit(f"{f.name}, {name}: the level is absent")
             if "solved" in lesson and not {"begin", "plan", "solution"} <= lesson.keys(): sys.exit(f"{f.name}, {name}: the exercise needs begin, plan and solution")
             if "practice" in lesson and not ("starter" in lesson and "tests" in lesson): sys.exit(f"{f.name}, {name}: practice needs starter and tests")
             lessons[f"{project}::{group}::{name.strip()}"] = lesson

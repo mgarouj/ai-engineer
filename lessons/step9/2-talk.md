@@ -1,6 +1,8 @@
 # Get the job :: Talk in the interview
 
 ## The steps of the interviews
+### level
+important
 ### overview
 An interview for an AI engineer is usually not one talk but several **rounds**. Each round has another question behind it.
 
@@ -116,6 +118,8 @@ assert best_round([("a", 0.95), ("b", 0.95)]) == "a" and best_round([("a", 1.0),
 > To ask is a part of the job.
 
 ## Explain a concept clearly
+### level
+very important
 ### overview
 "What is attention?" You know it. But in the interview you speak for four minutes, jump between things, and stop in the middle.
 
@@ -236,6 +240,8 @@ assert "no example" not in check({"what": "x"}, set()), "If how is absent, say o
 > They want to see how you think.
 
 ## Tell the story of a project
+### level
+important
 ### overview
 "Tell me about a project." This question comes almost always, and it is the best one for you: you choose the subject.
 
@@ -362,6 +368,8 @@ assert "only we" not in review({"problem": "Answers went away"}), "'went' and 'a
 > Say "we" for the team.
 
 ## Questions about you
+### level
+important
 ### overview
 "Tell me about a conflict." "When did you fail?" These questions are not small talk. They want to see how you behave when something is difficult.
 

@@ -1,6 +1,8 @@
 # Leaffliction :: Images
 
 ## Pixels, channels and color spaces
+### level
+important
 ### overview
 For a computer, a photo is a **table of numbers**. Each small square is a **pixel**, and each pixel has three numbers: how much red, how much green and how much blue.
 
@@ -159,6 +161,8 @@ assert (im == keep).all(), "You changed the image that you received."
 > After 255 it starts again from 0. Convert first, and use `np.clip`.
 
 ## OpenCV basics
+### level
+important
 ### overview
 **OpenCV** is the most used library for images. It reads and writes files, changes colors, resizes, finds shapes, and it is very fast.
 
@@ -320,6 +324,8 @@ assert not red[8:22, 33:39].any(), "The rectangle should be empty inside: only a
 > OpenCV functions use x, y. NumPy uses row, column.
 
 ## Resize and normalize
+### level
+good to know
 ### overview
 A network wants images of the **same size**, with **small numbers**. So before the training you do two things: resize all the photos, and normalize the values.
 
@@ -480,6 +486,8 @@ assert np.allclose(normalize(x, np.zeros(3), np.ones(3)), x), "normalize must us
 > It is the same rule as in dslr.
 
 ## Blur, mask and contours
+### level
+important
 ### overview
 A **mask** is an image with only two values: 255 where the object is, 0 everywhere else. With a mask you can separate the leaf from the background, or the sick spots from the leaf.
 
@@ -661,6 +669,8 @@ assert leaf_box(np.zeros((9, 9), np.uint8)) is None, "For an empty mask, return 
 > Open removes small white points. Close fills small black holes.
 
 ## Image as a tensor
+### level
+important
 ### overview
 OpenCV and PyTorch do not put the numbers in the same order. For OpenCV, an image is (height, width, **channels**). For PyTorch, it is (**channels**, height, width).
 

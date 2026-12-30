@@ -1,6 +1,8 @@
 # Get the job :: Technical rounds
 
 ## Live coding: text and data
+### level
+very important
 ### overview
 In live coding, somebody watches while you solve a small problem in 30 to 45 minutes. They look less at the last line and more at your way: do you ask, do you test, do you stay calm?
 
@@ -150,6 +152,8 @@ for _ in range(60):
 > Taking a hint well is a good sign.
 
 ## Live coding: models from zero
+### level
+important
 ### overview
 The other type of live coding: "Write softmax." "Write k-means." "Write one step of attention." With NumPy, and without a library that does it for you.
 
@@ -287,6 +291,8 @@ assert [int(i) for i in r] == [1, 4, 2, 0], f"The length does not count, so 1 an
 > Use a case that you know as a test.
 
 ## AI system design
+### level
+important
 ### overview
 "Design an assistant that answers questions of our customers." You get 45 minutes, a white board, and no right solution.
 
@@ -414,6 +420,8 @@ assert route(0.7, 0.001, 0.02) == 0.007 and route(0.7, 0.001, 0.02, 0.002) == 0.
 > A user may only find documents that they can open.
 
 ## Find the problem in an AI system
+### level
+important
 ### overview
 "Our assistant gives wrong answers since Monday. What do you do?" This question shows quickly who has already run a system.
 
@@ -537,6 +545,8 @@ assert reason({(o, o): 0.9, (n, o): 0.89, (o, n): 0.95, (n, n): 0.2}) is None, "
 > The errors after it are only its results.
 
 ## Take-home task
+### level
+good to know
 ### overview
 Some companies give you a task for home: "Here are 50 documents. Build a system that answers questions about them. You have some days."
 

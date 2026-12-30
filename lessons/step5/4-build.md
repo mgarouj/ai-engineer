@@ -1,6 +1,8 @@
 # Call Me Maybe :: build
 
 ## Load the small model and read its logits
+### level
+important
 ### overview
 First, make the base of your program: load the model one time, build the prompt, and get the scores of the next token.
 
@@ -191,6 +193,8 @@ a = c.scores([1, 2, 7]); a[0] = -np.inf; assert np.allclose(c.scores([1, 2, 7]),
 > If you encode again, the tokens can change.
 
 ## Describe the functions with a schema
+### level
+important
 ### overview
 The program receives a file with the functions: name, description, parameters and types. You must read it, **check** it, and use it in two places:
 
@@ -322,6 +326,8 @@ for x, why in [({"name": "greet", "arguments": {"a": 1, "b": 2}}, "another name"
 > The model chooses with the descriptions.
 
 ## Block every token that breaks the JSON
+### level
+important
 ### overview
 Now write the rule: "is this text still the start of a right call?" You know the exact form of a call, so you can compare the text with it, part after part.
 
@@ -474,6 +480,8 @@ for b in ['{"name": "dance', "Sure", '{"name": "add_numbers", "arguments": {"b"'
 > The result is the same as if you test all of them.
 
 ## Pick the right function for each request
+### level
+important
 ### overview
 The rule says which names exist. The **model** says which one is right for the request. Put them together: let the model choose, but only between the names of the file.
 ### course
@@ -633,6 +641,8 @@ assert ok, "Without functions, raise a ValueError."
 > Then test again on all your requests.
 
 ## Extract arguments with the right types
+### level
+important
 ### overview
 The function is chosen. Now fill each hole with a value of the request. The type gives the rule: a number has only digits, `-` and one point. A text ends with a quote.
 
@@ -814,6 +824,8 @@ s = write_string(sc, W, P.format("Reverse the word 'house'") + '{"name": "revers
 > 3.5 is a number, but not an integer.
 
 ## Test with empty, strange and wrong requests
+### level
+important
 ### overview
 Your program works on nice examples. The correction will use others: an empty request, a very long one, a broken file, a request without a right function.
 

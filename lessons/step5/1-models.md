@@ -1,6 +1,8 @@
 # Call Me Maybe :: How language models work
 
 ## Tokens and tokenization (BPE)
+### level
+very important
 ### overview
 A language model does not read letters or words. It reads numbers. A **tokenizer** cuts the text into small pieces, the **tokens**, and gives a number to each piece.
 
@@ -54,10 +56,6 @@ The list of joins is saved, **in order**. To cut a new text, the tokenizer appli
 - You pay for a model by token, and its memory is measured in tokens.
 - `"yes"` and `" yes"` are two different tokens.
 - In this project, you choose the allowed tokens one by one. A token can contain several signs of JSON, for example `{"` or `"}}`.
-### value
-- **You learn to:** Count the pairs of neighbours. It is the first half of BPE.
-- **Why it is important:** A language model never sees words. It sees tokens. They decide the price, the limit of the text, and some strange mistakes.
-- **Where you use it:** When you count the cost of a request, cut a document, or block a token to get correct JSON.
 ### solved
 Write `count_pairs(parts)`. It receives a list of words, and each word is a list of pieces. It returns how many times each pair of neighbours appears.
 ```begin
@@ -153,6 +151,8 @@ assert cut("", J) == [] and cut("xyz", J) == ["x", "y", "z"], "An unknown word i
 > The space belongs to the start of a token.
 
 ## Embeddings
+### level
+very important
 ### overview
 A token number has no meaning: token 200 is not "bigger" than token 100. So the model has a table: for each token, one line of numbers. This line is the **embedding** of the token.
 
@@ -219,10 +219,6 @@ In big models, directions can have a meaning: *king − man + woman* arrives nea
 - **To make groups:** put 10,000 messages of clients in groups by subject.
 
 Not only words have embeddings. A sentence, an image, a user or a product can have one too.
-### value
-- **You learn to:** Find the nearest word with numbers only.
-- **Why it is important:** A computer cannot compare meanings. But it can compare lists of numbers, and an embedding makes a list from a meaning.
-- **Where you use it:** In the search by meaning, in RAG, and at the entrance of every language model.
 ### solved
 Four words have embeddings with 2 numbers. Which word is the nearest to "cat"?
 ```text
@@ -328,6 +324,8 @@ assert analogy("a", "b", "c", B) == "d", "Do not return a, b or c: they are ofte
 > Even opposite words can be near each other.
 
 ## Positional encoding
+### level
+good to know
 ### overview
 "The dog bites the man" and "The man bites the dog" have the same tokens. The order changes everything. But attention, the heart of the model, sees a **set** of tokens, without order.
 
@@ -464,6 +462,8 @@ assert same_without_order(["a", "a", "b"], ["a", "b", "b"]) is False, "The numbe
 > Then attention depends on the distance between two tokens.
 
 ## Attention
+### level
+very important
 ### overview
 **Attention** lets each token look at the other tokens and take information from them.
 
@@ -537,10 +537,6 @@ You will almost never write attention in your work. But it explains many things 
 - **Long prompts are slow and expensive:** each token looks at all the tokens before it.
 - **The order and the words of your prompt matter:** the model can use only what is there to look at.
 - **The model can miss a line** in a very long text: its attention is divided between too many tokens.
-### value
-- **You learn to:** Turn scores into weights, and hide the future.
-- **Why it is important:** Attention lets each word look at the other words. It is the idea that made modern language models possible.
-- **Where you use it:** In each block of a transformer. The mask is why a model can learn to guess the next word without cheating.
 ### solved
 Three tokens give the scores 2, 1 and 0. The third token is in the future. What are the weights with the mask?
 ```begin
@@ -630,6 +626,8 @@ e = np.tril(np.exp(s)); assert np.allclose(w2, e / e.sum(1, keepdims=True)) and 
 > The embedding alone is the same in each sentence.
 
 ## Queries, keys and values
+### level
+very important
 ### overview
 In the last lesson, one vector had three jobs. A real model makes three vectors from each token:
 
@@ -695,10 +693,6 @@ For n tokens there are n × n scores. A text that is 2 times longer costs 4 time
 - **To understand LoRA** (later in this step): it often changes only the tables of Q and V.
 - **To understand the speed of a chat.** The program keeps the K and V of the old tokens, and does not calculate them again. This is the "KV cache". It makes the answers fast, and it needs a lot of GPU memory.
 - **In interviews:** "explain query, key and value" is a very common question. Answer with the example of the library.
-### value
-- **You learn to:** Calculate one full attention: compare, get the weights, mix the values.
-- **Why it is important:** It is the heart of a transformer, and a very frequent interview question. After this, the famous formula is only four small operations.
-- **Where you use it:** In multi-head attention, which does this several times at once.
 ### solved
 One query and three pairs (key, value), with d = 4. Calculate the result.
 ```text
@@ -795,6 +789,8 @@ assert np.shape(r) == (2,) and np.allclose(r, [20, 1]), f"look_up should give th
 > For n tokens there are n × n scores.
 
 ## Multi-head attention
+### level
+important
 ### overview
 One attention gives one point of view. But a token needs several: who is the subject? What is the number before? Where is the end of the quote?
 
@@ -961,6 +957,8 @@ assert np.allclose(multi_head(Q, K, V, 1), one(Q, K, V)), "With 1 head, it shoul
 > Often you cannot explain in words what a head does.
 
 ## Transformer block
+### level
+important
 ### overview
 A **transformer** is a pile of equal blocks. Each block does two things:
 
@@ -1127,6 +1125,8 @@ assert count_weights(1000, 50, 8, 1) == 1000 * 8 + 50 * 8 + 4 * 64 + (8 * 32 + 3
 > These scores are the logits.
 
 ## Context window
+### level
+important
 ### overview
 The **context window** is the biggest number of tokens that a model can see at once. The prompt **and** the answer must fit in it.
 
@@ -1263,6 +1263,8 @@ for bad in (M(("system", 5), ("user", 90)), M(("user", 101))):
 > Keep room for it. A cut answer is a broken JSON.
 
 ## Pretraining and instruction tuning
+### level
+important
 ### overview
 A chat model is made in two steps:
 
@@ -1394,6 +1396,8 @@ assert P == [1, 2, 3] and A == [4, 0], "Do not change the lists that you receive
 > "chat" and "it" are also used. 7B is only the size.
 
 ## Hallucination
+### level
+very important
 ### overview
 A **hallucination** is an answer that looks right but is false. The model does not lie: it writes the most probable next token. "Probable" and "true" are not the same thing.
 ### course

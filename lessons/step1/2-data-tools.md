@@ -1,6 +1,8 @@
 # ft_linear_regression :: Data tools
 
 ## Jupyter notebooks
+### level
+important
 ### overview
 A **notebook** is a page where you write code in small **cells** and see each result right below. You can change one cell and run it again without starting everything from zero.
 
@@ -135,6 +137,8 @@ assert order_1_2_3_2 == 20, "Order 1, 2, 3, 2: the last 5 is added after the mul
 > A notebook is good to explore. Code to import and to give to 42 goes in `.py` files.
 
 ## NumPy arrays and shapes
+### level
+very important
 ### overview
 **NumPy** is the library for numbers in Python. Its main type is the **array**: a grid of numbers of the same type, stored side by side in memory like an array in C. That is why it is fast.
 
@@ -288,10 +292,6 @@ print(p[(p > 5000) & (p < 8000)])      # between 5000 and 8000
 print(p[(p < 5000) | (p > 9000)])      # very low or very high
 print(p[~(p > 7000)])                  # not bigger than 7000
 ```
-### value
-- **You learn to:** Take only the rows and columns that you need from a table, without a loop.
-- **Why it is important:** All the data of AI is in arrays. If you cannot select a part of an array, you cannot prepare data or read a result.
-- **Where you use it:** In every project: separate the features from the prices, remove bad rows, look at the wrong answers of a model.
 ### solved
 From the table of cars, take the prices of the cars with less than 100000 km.
 ```begin
@@ -729,6 +729,8 @@ assert km_column[2, 0] == 150000, "km_column must contain the km."
 > `p > 7000` gives True or False, and `p[...]` keeps the True ones.
 
 ## Vectorized operations
+### level
+very important
 ### overview
 **Vectorized** means: do the operation on the whole array at once, without writing a loop. NumPy runs the loop for you in compiled C code, so it is much faster, and the code is closer to the maths.
 ### course
@@ -824,10 +826,6 @@ print(km / 1000)
 | to count the values that match a condition | `(km > 100000).sum()` |
 
 Keep a normal loop when each round needs the result of the round before. The rounds of a training are like this: round 2 needs the parameters of round 1. But **inside** the round, there is no loop over the cars.
-### value
-- **You learn to:** Do one calculation on a full array at once.
-- **Why it is important:** A loop in Python is slow. Models do millions of calculations, so a program without vectorized code can take hours in place of seconds.
-- **Where you use it:** This exact calculation is the error of a model. You use it in your first project, and in each training after it.
 ### solved
 Compute the average of the squared errors between guesses and real prices, without a loop.
 ```begin
@@ -915,6 +913,8 @@ assert not any(isinstance(n, (ast.For, ast.While, ast.comprehension)) for n in a
 > There is still a loop, but not a slow Python one.
 
 ## Broadcasting
+### level
+very important
 ### overview
 **Broadcasting** is the rule NumPy follows when two arrays have **different shapes**. It stretches the smaller one, without copying it in memory, so that both match.
 
@@ -981,10 +981,6 @@ You will meet it in almost every project, often without seeing it:
 - **With probabilities:** divide each row by its total, so the row adds up to 1.
 
 Before you write the line, ask: "do I want one number per **column**, or one number per **row**?" Per column: the shape (columns,) works directly. Per row: you need the shape (rows, 1).
-### value
-- **You learn to:** Do a calculation between a table and one row, without copying the row.
-- **Why it is important:** Many bugs in AI code come from shapes that do not match. When you understand broadcasting, you see these bugs quickly.
-- **Where you use it:** To center data before a training, to add the bias in a neural network, and in attention.
 ### solved
 Center a table: subtract from each column its own average, so every column then has an average of 0.
 ```begin
@@ -1057,6 +1053,8 @@ assert np.allclose(share[0], [1/3, .4, 8/30]), "share is not right yet."
 > This is the dangerous case: the result looks normal, but it is wrong. Print the shapes.
 
 ## Pandas DataFrame
+### level
+very important
 ### overview
 A **DataFrame** is a table with names on its columns, like a spreadsheet in Python. **Pandas** reads a CSV in one line, finds missing values, and filters and sorts rows.
 
@@ -1138,10 +1136,6 @@ Read `df.groupby("city")["price"].mean()` in three steps: make one group for eac
 | give the data to a model | go from pandas to NumPy with `to_numpy()` |
 
 So the normal road is: file → pandas → clean → NumPy → model.
-### value
-- **You learn to:** Ask a question to a data file, and get the answer in one line.
-- **Why it is important:** Before you train a model, you must know your data. Bad data gives a bad model, and the code shows no error.
-- **Where you use it:** In the first hour of each project: filter, count, compare groups, find strange values.
 ### solved
 In `cars.csv`, what is the average price of the cars with more than 100000 km?
 ```begin
@@ -1216,6 +1210,8 @@ assert n_expensive == 5, f"n_expensive should be 5, but it is {n_expensive}."
 > Drop the row or fill the hole before you train.
 
 ## Matplotlib: scatter and line plots
+### level
+important
 ### overview
 **Matplotlib** draws charts. Always look at your data before you train a model: a chart shows in one second if there is a line in it, or a value that makes no sense.
 

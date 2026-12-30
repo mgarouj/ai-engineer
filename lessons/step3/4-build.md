@@ -1,6 +1,8 @@
 # multilayer-perceptron :: build
 
 ## Split the dataset into training and validation
+### level
+important
 ### overview
 First program of the project: read the dataset and cut it into two files, one for the training and one for the validation.
 
@@ -126,6 +128,8 @@ assert len(rd("d.csv")) - 1 == m // 2 + (300 - m) // 2, "Use the value of part."
 > The mean and the std are computed later, on the training part only.
 
 ## Write feedforward and backpropagation
+### level
+very important
 ### overview
 Now the heart of the project: a network with **any number of layers**, that you write only with NumPy.
 
@@ -300,6 +304,8 @@ assert one.backward(y % 2)[0][0].shape == (4, 2), "The class should also work wi
 > If the gradients are wrong, the training teaches you nothing.
 
 ## Train with at least two hidden layers
+### level
+important
 ### overview
 You have the forward, the backward and the optimizers. Now write the training: many epochs, small batches, and the four numbers that you print after each epoch.
 ### course
@@ -453,6 +459,8 @@ assert acc >= .93, f"The validation accuracy is {acc:.2f}, and the goal is 0.93.
 > If a simple model is as good, you do not need a network.
 
 ## Plot loss and accuracy curves
+### level
+important
 ### overview
 Two images at the end of the training: the loss and the accuracy. Each one has two lines, training and validation.
 
@@ -594,6 +602,8 @@ plt.close("all"); plot_history(h)
 > Read first, and then change.
 
 ## Save the network and predict from it
+### level
+important
 ### overview
 The training program and the prediction program are two different programs. A file connects them: it contains the network and everything that the prediction needs.
 
@@ -752,6 +762,8 @@ assert np.isfinite(evaluate(m, X, y)[0]), "With a very sure network, the result 
 > The tumor is malignant, and the network says benign.
 
 ## Rebuild the same network in PyTorch to compare
+### level
+important
 ### overview
 The last task is the best proof that you understood: build the same network in PyTorch, put **your** weights in it, and check that the two give the same answers.
 

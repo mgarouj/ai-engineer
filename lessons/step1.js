@@ -1,6 +1,7 @@
 // Made by build.py from step1/*.md. Edit those files, not this one.
 Object.assign(LESSONS, {
 "ft_linear_regression::Python::Variables and types": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>variable</strong> is a name that points to a value in memory. A <strong>type</strong> says what kind of value it is: a whole number, a decimal number, a text, or yes/no.</p><p>You need this first because every AI program is numbers with names: a price, a mileage, an error, a learning rate.</p>"
@@ -88,6 +89,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Python::Lists, tuples, dicts, sets": {
+"level": 3,
 "overview": [
 {
 "h": "<p>These four types hold <strong>many values in one variable</strong>. Choose by asking what you need:</p><ul><li><strong>list</strong> <code>[1, 2, 3]</code>: ordered, and you can change it. The most used.</li><li><strong>tuple</strong> <code>(1, 2)</code>: ordered, but it cannot change. Good for a fixed pair, like (mileage, price).</li><li><strong>dict</strong> <code>{&quot;km&quot;: 60000}</code>: finds a value from a key, like a dictionary finds a meaning from a word.</li><li><strong>set</strong> <code>{1, 2}</code>: no order and no duplicates.</li></ul>"
@@ -197,6 +199,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Python::Loops and comprehensions": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A <strong>loop</strong> repeats the same work for many values. Training a model is a loop: look at the data, improve a little, repeat a thousand times.</p><p>A <strong>comprehension</strong> is a short way to build a list with a loop.</p>"
@@ -324,6 +327,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Python::Functions and arguments": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A <strong>function</strong> is a piece of code with a name. You give it values (the <strong>arguments</strong>) and it gives back a result (the <strong>return value</strong>).</p><p>Functions let you write something once, test it alone, and use it everywhere. Your project will have functions like <code>predict</code>, <code>train</code> and <code>read_data</code>.</p>"
@@ -426,6 +430,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Python::Type hints": {
+"level": 1,
 "overview": [
 {
 "h": "<p>A <strong>type hint</strong> is a note that says which type a function expects and returns. Python does not check it when the program runs, but your editor does, and it warns you before you make a mistake.</p><p>If you know TypeScript, this is the same idea.</p>"
@@ -518,6 +523,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Python::Modules and imports": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>module</strong> is a Python file. <code>import</code> lets you use the code of another file. Python comes with many modules, and you can install thousands more.</p><p>Your project is two programs that share some code, so you will write your own module too.</p>"
@@ -607,6 +613,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Python::venv and pip": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>pip</strong> installs packages that other people wrote, like NumPy. A <strong>venv</strong> (virtual environment) is a private folder of packages for one project.</p><p>Without a venv, two projects that need different versions of NumPy would break each other. It is like <code>node_modules</code>: each project has its own.</p>"
@@ -710,6 +717,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Python::Reading files and CSV": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>CSV</strong> file is a table saved as text. Each line is a row, and commas separate the columns. The first line usually has the names of the columns.</p><p>Your project starts with a CSV: the mileage and the price of some cars.</p>"
@@ -815,6 +823,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Python::Exceptions": {
+"level": 2,
 "overview": [
 {
 "h": "<p>An <strong>exception</strong> is an error that happens while the program runs: a missing file, a text that is not a number, a division by zero. If nobody handles it, the program stops.</p><p>At 42, a program that crashes in the evaluation is a problem. Exceptions let you show a clear message instead.</p>"
@@ -920,6 +929,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Python::Classes and objects": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>class</strong> is a plan for making objects. An <strong>object</strong> keeps data together with the functions that use this data.</p><p>You will use classes every day in AI: a model is an object. It remembers its parameters, and it has methods like <code>fit</code> and <code>predict</code>.</p>"
@@ -1009,6 +1019,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Data tools::Jupyter notebooks": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>notebook</strong> is a page where you write code in small <strong>cells</strong> and see each result right below. You can change one cell and run it again without starting everything from zero.</p><p>It is the best tool to explore data. For the final project you still write normal <code>.py</code> files.</p>"
@@ -1124,6 +1135,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Data tools::NumPy arrays and shapes": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>NumPy</strong> is the library for numbers in Python. Its main type is the <strong>array</strong>: a grid of numbers of the same type, stored side by side in memory like an array in C. That is why it is fast.</p><p>The <strong>shape</strong> tells the size in each direction. In AI, most bugs are shape bugs, so always look at the shape.</p>"
@@ -1186,11 +1198,6 @@ Object.assign(LESSONS, {
 },
 {
 "c": "import numpy as np\n\np = np.array([9100, 7700, 6900, 4300])\nprint(p[(p > 5000) & (p < 8000)])      # between 5000 and 8000\nprint(p[(p < 5000) | (p > 9000)])      # very low or very high\nprint(p[~(p > 7000)])                  # not bigger than 7000"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Take only the rows and columns that you need from a table, without a loop.</li><li><strong>Why it is important:</strong> All the data of AI is in arrays. If you cannot select a part of an array, you cannot prepare data or read a result.</li><li><strong>Where you use it:</strong> In every project: separate the features from the prices, remove bad rows, look at the wrong answers of a model.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\ncars = np.array([[60000, 7700],\n                 [20000, 9100],\n                 [150000, 4300]])\n\n# write your code here\n",
@@ -1356,6 +1363,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Data tools::Vectorized operations": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Vectorized</strong> means: do the operation on the whole array at once, without writing a loop. NumPy runs the loop for you in compiled C code, so it is much faster, and the code is closer to the maths.</p>"
@@ -1400,11 +1408,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>You want</th><th>You write</th></tr><tr><td>to change every value</td><td><code>km / 1000</code></td></tr><tr><td>to combine two arrays, position by position</td><td><code>guess - real</code></td></tr><tr><td>one number from all the values</td><td><code>error.mean()</code></td></tr><tr><td>one number for each column</td><td><code>table.mean(axis=0)</code></td></tr><tr><td>to count the values that match a condition</td><td><code>(km &gt; 100000).sum()</code></td></tr></table></div><p>Keep a normal loop when each round needs the result of the round before. The rounds of a training are like this: round 2 needs the parameters of round 1. But <strong>inside</strong> the round, there is no loop over the cars.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Do one calculation on a full array at once.</li><li><strong>Why it is important:</strong> A loop in Python is slow. Models do millions of calculations, so a program without vectorized code can take hours in place of seconds.</li><li><strong>Where you use it:</strong> This exact calculation is the error of a model. You use it in your first project, and in each training after it.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nreal = np.array([9100, 7700, 4300])\nguess = np.array([9200, 7600, 4000])\n\n# write your code here\n",
@@ -1471,6 +1474,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Data tools::Broadcasting": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Broadcasting</strong> is the rule NumPy follows when two arrays have <strong>different shapes</strong>. It stretches the smaller one, without copying it in memory, so that both match.</p><p>You already used it: <code>km * 2</code> stretches the number 2 to the size of <code>km</code>.</p>"
@@ -1509,11 +1513,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>If your error has a strange shape, this is almost always the reason. Print the shapes.</p><h3>When do you use it?</h3><p>You will meet it in almost every project, often without seeing it:</p><ul><li><strong>Prepare the data:</strong> subtract the mean of each column, and divide by its std.</li><li><strong>In a neural network:</strong> <code>X @ W + b</code> adds the same row <code>b</code> to every example.</li><li><strong>With images:</strong> divide each color by its own number. An image (224, 224, 3) works with an array (3,).</li><li><strong>With probabilities:</strong> divide each row by its total, so the row adds up to 1.</li></ul><p>Before you write the line, ask: \"do I want one number per <strong>column</strong>, or one number per <strong>row</strong>?\" Per column: the shape (columns,) works directly. Per row: you need the shape (rows, 1).</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Do a calculation between a table and one row, without copying the row.</li><li><strong>Why it is important:</strong> Many bugs in AI code come from shapes that do not match. When you understand broadcasting, you see these bugs quickly.</li><li><strong>Where you use it:</strong> To center data before a training, to add the bias in a neural network, and in attention.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\ntable = np.array([[60000, 4], [20000, 1], [100000, 7]], dtype=float)\n\n# write your code here\n",
@@ -1577,6 +1576,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Data tools::Pandas DataFrame": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A <strong>DataFrame</strong> is a table with names on its columns, like a spreadsheet in Python. <strong>Pandas</strong> reads a CSV in one line, finds missing values, and filters and sorts rows.</p><p>NumPy is for maths. Pandas is for real data with names and holes.</p>"
@@ -1621,11 +1621,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>Read <code>df.groupby(&quot;city&quot;)[&quot;price&quot;].mean()</code> in three steps: make one group for each city, take the price column, calculate the mean of each group.</p><h3>When do you use pandas, and when NumPy?</h3><div class=\"scroll\"><table><tr><th>What you do</th><th>Tool</th></tr><tr><td>read a CSV, look at it, find the holes</td><td>pandas</td></tr><tr><td>filter, sort, make groups</td><td>pandas</td></tr><tr><td>calculate with matrices, train a model by hand</td><td>NumPy</td></tr><tr><td>give the data to a model</td><td>go from pandas to NumPy with <code>to_numpy()</code></td></tr></table></div><p>So the normal road is: file → pandas → clean → NumPy → model.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Ask a question to a data file, and get the answer in one line.</li><li><strong>Why it is important:</strong> Before you train a model, you must know your data. Bad data gives a bad model, and the code shows no error.</li><li><strong>Where you use it:</strong> In the first hour of each project: filter, count, compare groups, find strange values.</li></ul>"
 }
 ],
 "begin": "import pandas as pd\n\ndf = pd.read_csv(\"cars.csv\")\n\n# write your code here\n",
@@ -1690,6 +1685,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Data tools::Matplotlib: scatter and line plots": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Matplotlib</strong> draws charts. Always look at your data before you train a model: a chart shows in one second if there is a line in it, or a value that makes no sense.</p><ul><li><strong>scatter:</strong> one point per example. For data.</li><li><strong>plot:</strong> points connected by a line. For a model or for something that changes over time.</li></ul>"
@@ -1783,6 +1779,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Maths::Linear function: slope and intercept": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>linear function</strong> draws a straight line: <code>y = a + b * x</code>.</p><ul><li><code>a</code> is the <strong>intercept</strong>: the value of y when x is 0. It moves the line up or down.</li><li><code>b</code> is the <strong>slope</strong>: how much y changes when x grows by 1. It turns the line.</li></ul><p>Your first model is exactly this: <code>price = theta0 + theta1 * mileage</code>.</p>"
@@ -1866,6 +1863,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Maths::Mean, variance, standard deviation": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Three numbers that describe a list of values:</p><ul><li><strong>mean:</strong> the center</li><li><strong>variance:</strong> the average of the squared distances to the mean</li><li><strong>standard deviation</strong> (std): the square root of the variance. It says how far a normal value is from the mean, in the same unit as the data.</li></ul><p>You need them to scale your data before training, and to measure how good your model is.</p>"
@@ -1952,6 +1950,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Maths::Vectors and dot product": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A <strong>vector</strong> is a list of numbers seen as one object. One car can be a vector: [mileage, age, doors].</p><p>The <strong>dot product</strong> multiplies two vectors position by position, then adds everything. It gives <strong>one number</strong>. It is the most used operation in AI: every neuron does one.</p>"
@@ -1993,11 +1992,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p><strong>New syntax:</strong> <code>np.sqrt(...)</code> is the square root. <code>np.linalg</code> is the part of NumPy for vectors and matrices, and <code>np.linalg.norm(v)</code> gives the length of <code>v</code> directly.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Where</th><th>What the dot product means</th></tr><tr><td>linear regression</td><td>the prediction: features · parameters</td></tr><tr><td>a neuron</td><td>inputs · weights: how much of its pattern is there?</td></tr><tr><td>search in documents</td><td>question · text: do they talk about the same thing?</td></tr><tr><td>attention, in language models</td><td>how much one word must look at another word</td></tr></table></div><p>You see two uses. <strong>Weights and inputs</strong> give a decision. <strong>Two things of the same kind</strong> give a similarity: a big result means that they look like each other.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Turn \"multiply, then add\" into one operation.</li><li><strong>Why it is important:</strong> It is the most important operation of AI. A neuron is a dot product, and a big language model does billions of them for each word.</li><li><strong>Where you use it:</strong> In linear regression, in neurons, in attention, and to compare two texts in a search.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nquantity = np.array([3, 1, 4])\nprice = np.array([2, 5, 0.5])\n\n# write your code here\n",
@@ -2061,6 +2055,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Maths::Matrix multiplication": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A <strong>matrix</strong> is a table of numbers. <strong>Matrix multiplication</strong> does many dot products at once: each row of the first matrix with each column of the second.</p><p>With it, you can predict the price of all the cars in one operation. GPUs exist mostly to do this very fast.</p>"
@@ -2111,11 +2106,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p><strong>New syntax</strong></p><ul><li><code>np.ones(3)</code> gives <code>[1. 1. 1.]</code>.</li><li><code>np.column_stack([a, b])</code> puts simple rows side by side, as <strong>columns</strong> of a table. Here the first column is full of 1, and the second one is the km.</li></ul><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>You write</th><th>It gives</th><th>Where</th></tr><tr><td><code>X @ theta</code></td><td>one prediction for each example</td><td>regression</td></tr><tr><td><code>X @ W + b</code></td><td>the output of a layer, for each example</td><td>neural networks</td></tr><tr><td><code>X.T @ error</code></td><td>the gradient: one number for each parameter</td><td>training</td></tr><tr><td><code>Q @ K.T</code></td><td>a score for each pair of words</td><td>attention</td></tr></table></div><h3>When the shapes do not match</h3><p>You will often see the error <code>matmul: Input operand 1 has a mismatch</code>. Do not try things at random. Do this:</p><ol><li>Print the two shapes.</li><li>Say what each number means, for example (examples, features) and (features, neurons).</li><li>The two numbers in the middle must be <strong>the same thing</strong>, here the features. If not, you need <code>.T</code>, or a column of 1 is absent.</li></ol>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Calculate one small matrix product with your own hands.</li><li><strong>Why it is important:</strong> A layer of a neural network is a matrix multiplication. If you know where each number comes from, the shapes are no longer magic.</li><li><strong>Where you use it:</strong> In every layer that you write, and each time you see the error \"shapes not aligned\".</li></ul>"
 }
 ],
 "begin": "A = [[1, 2], [3, 4]]\nB = [[5, 6], [7, 8]]\n\n# write your code here\n",
@@ -2193,6 +2183,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Maths::Derivative": {
+"level": 3,
 "overview": [
 {
 "h": "<p>The <strong>derivative</strong> tells how fast a function changes at one point. It is the <strong>slope of the curve</strong> at that point.</p><p>This is the key idea of machine learning. If you know the slope of the error, you know in which direction to move to make the error smaller.</p>"
@@ -2216,11 +2207,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>When h becomes smaller, the result goes to 6. So the derivative of x² at x = 3 is 6.</p><h3>The rules</h3><p>You do not need h every time. These rules give the exact answer. <code>f&#x27;</code> is read \"f prime\" and means the derivative of f.</p><div class=\"scroll\"><table><tr><th>Function</th><th>Derivative</th><th>In words</th></tr><tr><td><code>5</code></td><td><code>0</code></td><td>a constant does not change</td></tr><tr><td><code>x</code></td><td><code>1</code></td><td></td></tr><tr><td><code>x²</code></td><td><code>2x</code></td><td>the power comes down and loses 1</td></tr><tr><td><code>x³</code></td><td><code>3x²</code></td><td></td></tr><tr><td><code>4 · x²</code></td><td><code>4 · 2x</code></td><td>a number in front stays</td></tr><tr><td><code>x² + x</code></td><td><code>2x + 1</code></td><td>do each part, then add</td></tr></table></div><h3>The chain rule</h3><p>For a function inside another one: the derivative of the outside, <strong>times</strong> the derivative of the inside. For <code>(3x + 1)²</code>: outside gives <code>2 · (3x + 1)</code>, inside gives <code>3</code>. The result is <code>6 · (3x + 1)</code>.</p><h3>What the sign tells you</h3><ul><li><strong>Positive:</strong> the function goes up when x grows. To go down, move left.</li><li><strong>Negative:</strong> the function goes down when x grows. To go down, move right.</li><li><strong>Zero:</strong> flat. You may be at the bottom.</li></ul><p>In every case, to go down you move in the <strong>opposite</strong> direction of the derivative.</p><h3>When do you use it?</h3><ul><li><strong>In your first projects</strong>, you write the derivative by hand: for the regression, for <code>dslr</code>, and for your neural network.</li><li><strong>Later</strong>, PyTorch calculates it for you. You still need the idea to understand why a training is slow, why it explodes, or why it stops.</li><li><strong>To check your code:</strong> calculate the slope with a small <code>h</code>, and compare it with your formula. If the two numbers are different, your formula has a bug.</li></ul>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Find a formula that says how fast a function changes, and check it.</li><li><strong>Why it is important:</strong> A model learns because the derivative says in which direction the error goes down. Without it, there is no training.</li><li><strong>Where you use it:</strong> In gradient descent, then in backpropagation. You use the check with a small step to find mistakes in your formulas.</li></ul>"
 }
 ],
 "begin": "def f(x):\n    pass          # write your code here, in place of pass\n\n\ndef df(x):          # the derivative\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor x in [2, 3, 4]:\n    print(x, f(x), df(x))\n",
@@ -2297,6 +2283,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Maths::Partial derivative": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The error of your model depends on <strong>two</strong> numbers: theta0 and theta1. A <strong>partial derivative</strong> answers: \"if I change only one of them and freeze the other, how fast does the result change?\"</p><p>So there is one partial derivative for each parameter.</p>"
@@ -2375,6 +2362,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Maths::Gradient": {
+"level": 3,
 "overview": [
 {
 "h": "<p>The <strong>gradient</strong> is the list of all the partial derivatives. It is an arrow that points in the direction where the function goes <strong>up</strong> the fastest.</p><p>So the opposite of the gradient is the fastest way <strong>down</strong>. This is all you need to train a model.</p>"
@@ -2401,11 +2389,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>The 2 from the last lesson is often removed. It only makes the steps bigger, and you choose the size of the steps yourself.</p><h3>When do you use it?</h3><p>Each time a model learns: linear regression, logistic regression, images, language models. The formula changes, but the plan does not: calculate the gradient, make a small step in the opposite direction, do it again.</p><p>You also look at it when a training goes wrong. A gradient of almost 0 means that the model does not learn any more. A gigantic gradient means that the steps are too big.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Find the direction that makes a function smaller, when there are several numbers to change.</li><li><strong>Why it is important:</strong> A real model has thousands or billions of numbers. The gradient says how to change each of them.</li><li><strong>Where you use it:</strong> In every training. <code>loss.backward()</code> in PyTorch calculates exactly this.</li></ul>"
 }
 ],
 "begin": "def f(a, b):\n    return (a - 1) ** 2 + 2 * b ** 2\n\na, b = 4, 1\n\n# write your code here\n",
@@ -2469,6 +2452,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Machine learning basics::What a model is": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>model</strong> is a function that makes a guess, with some numbers inside that can be adjusted. <strong>Training</strong> means finding good values for these numbers from examples.</p><p>In normal programming, you write the rules. In machine learning, you give examples and the program finds the rule.</p>"
@@ -2549,6 +2533,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Machine learning basics::Features and target": {
+"level": 2,
 "overview": [
 {
 "h": "<ul><li>A <strong>feature</strong> is something you know and give to the model. We call it <strong>X</strong>.</li><li>The <strong>target</strong> is what you want to guess. We call it <strong>y</strong>.</li></ul><p>In your project there is one feature, the mileage, and the target is the price.</p>"
@@ -2629,6 +2614,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Machine learning basics::Hypothesis function": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The <strong>hypothesis</strong> is the formula that your model uses to make a guess. The name means: \"I suppose that the answer has this shape\".</p><p>For your project, the subject gives it to you: <code>estimatePrice(mileage) = theta0 + (theta1 * mileage)</code>.</p>"
@@ -2715,6 +2701,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Machine learning basics::Parameters (theta0, theta1)": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Parameters</strong> are the numbers inside the model that training changes. Here there are two: theta0 and theta1. They are what the model \"knows\".</p><p>A big language model has billions of parameters. The idea is exactly the same.</p>"
@@ -2792,6 +2779,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Machine learning basics::Cost function: mean squared error": {
+"level": 3,
 "overview": [
 {
 "h": "<p>The <strong>cost function</strong> gives one number that says how wrong the model is. Smaller is better, and 0 is perfect.</p><p>The most common one for regression is the <strong>mean squared error</strong> (MSE): the average of the squared errors. Training means one thing only: make this number small.</p>"
@@ -2821,11 +2809,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>The shape of the cost</h3><p>If you try many values of theta1 and draw the cost of each one, you get a <strong>bowl</strong>. There is only one bottom. For linear regression this is always true, so you cannot get stuck in a wrong place.</p><h3>When do you use this one?</h3><p>The cost depends on the question that the model answers:</p><div class=\"scroll\"><table><tr><th>The model gives</th><th>Cost function</th><th>Example</th></tr><tr><td>a number</td><td>mean squared error</td><td>the price of a car</td></tr><tr><td>yes or no</td><td>log loss (step 2)</td><td>is this student in this house?</td></tr><tr><td>one class from many</td><td>cross-entropy (step 3)</td><td>which disease? which next word?</td></tr></table></div><p>Do not confuse the cost with the score that you show to people. The <strong>cost</strong> is for the training: it must be smooth. The <strong>score</strong> is for you: R², or the percentage of right answers.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Give one number that says how wrong a model is.</li><li><strong>Why it is important:</strong> A computer cannot improve \"a bad model\". It can only make a number smaller. This number is the cost.</li><li><strong>Where you use it:</strong> In your first project it is the number that the training makes smaller. Other models only change the formula of the cost.</li></ul>"
 }
 ],
 "begin": "def mse(guess, real):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(\"A\", mse([4, 4], [3, 5]))\nprint(\"B\", mse([3, 7], [3, 5]))\n",
@@ -2899,6 +2882,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Machine learning basics::Gradient descent": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Gradient descent</strong> finds the bottom of the cost bowl. Start anywhere, look at the slope, take a small step down, and repeat.</p><p>This is how your model learns, and also how every neural network learns. If you understand one lesson very well, choose this one.</p>"
@@ -2931,11 +2915,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>One step is not enough, but the direction is right. The program only does this again and again.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Model</th><th>Gradient descent?</th></tr><tr><td>linear and logistic regression</td><td>yes</td></tr><tr><td>every neural network, and the language models</td><td>yes</td></tr><tr><td>decision trees, random forests</td><td>no, they learn by asking questions about the features</td></tr></table></div><p>You need three things: parameters that are numbers, a cost, and the slope of this cost. If you have them, gradient descent can work.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Do one training step by hand: guess, measure the error, correct.</li><li><strong>Why it is important:</strong> This is how almost every model learns, from your line of prices to ChatGPT. Only the size changes.</li><li><strong>Where you use it:</strong> In your first project you write this loop. Later PyTorch does it for you, and you know what happens inside.</li></ul>"
 }
 ],
 "begin": "x, y = 2, 10\nrate = 0.1\n\n# write your code here\n",
@@ -3003,6 +2982,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Machine learning basics::Learning rate": {
+"level": 3,
 "overview": [
 {
 "h": "<p>The <strong>learning rate</strong> is the size of the steps in gradient descent. You choose it, so it is a hyperparameter.</p><ul><li>too small: the training is correct but very slow</li><li>too big: the steps jump over the bottom, and the error grows until it explodes</li></ul>"
@@ -3020,11 +3000,6 @@ Object.assign(LESSONS, {
 },
 {
 "c": "import numpy as np\n\nkm = np.array([20000.0, 90000.0, 150000.0])\nprice = np.array([9100.0, 6350.0, 4300.0])\nt0 = t1 = 0.0\nfor step in range(4):\n    error = t0 + t1 * km - price\n    print(step, \"cost\", (error ** 2).mean())\n    t0, t1 = t0 - 0.01 * error.mean(), t1 - 0.01 * (error * km).mean()"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Choose a learning rate with a test, and not with luck.</li><li><strong>Why it is important:</strong> It is often the first number to check when a training fails. Too small: it learns nothing. Too big: the cost explodes.</li><li><strong>Where you use it:</strong> In every training that you start, also when you adapt a big model to your data.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nx = np.array([0.0, 1.0, 2.0, 3.0])\ny = np.array([5.0, 4.0, 3.0, 2.0])\n\ndef final_cost(rate, steps=50):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor rate in [0.001, 0.01, 0.1, 0.3, 0.6]:\n    print(rate, final_cost(rate))\n",
@@ -3088,6 +3063,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Machine learning basics::Epochs and convergence": {
+"level": 1,
 "overview": [
 {
 "h": "<p>An <strong>epoch</strong> is one pass over all the data. In your project, each step of gradient descent uses all the cars, so one step is one epoch.</p><p><strong>Convergence</strong> is the moment when more training changes almost nothing. You are at the bottom of the bowl.</p>"
@@ -3172,6 +3148,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Machine learning basics::Feature scaling (normalization)": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Feature scaling</strong> puts the features on a small, similar scale, for example from 0 to 1. The information is the same, only the unit changes.</p><p>Without it, gradient descent explodes on your car data, because the mileage is around 100000. This is <strong>the</strong> difficult point of the project.</p>"
@@ -3207,11 +3184,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Model</th><th>Scale the features?</th></tr><tr><td>everything trained with gradient descent</td><td>yes</td></tr><tr><td>neural networks, images too</td><td>yes: the pixels go from 0–255 to small numbers</td></tr><tr><td>models that compare distances, like k-nearest neighbours</td><td>yes, or the biggest feature decides alone</td></tr><tr><td>decision trees and random forests</td><td>no, they look at one feature at a time</td></tr></table></div><p><strong>Which one of the two?</strong> Take standardization if you do not know. Take min-max when the limits are clear, like pixels from 0 to 255.</p><h3>The rule that people forget</h3><p>Calculate the mean and the std on the <strong>training data</strong> only, and save them. For a new car, use the <strong>same</strong> two numbers. Do not calculate new ones: with one car, the std is 0.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Put numbers of very different sizes on the same scale, and use the same rule for new data.</li><li><strong>Why it is important:</strong> With mileage in thousands and a small number next to it, gradient descent becomes very slow or fails.</li><li><strong>Where you use it:</strong> In your first project, before the training. A classic mistake is to scale the new data in another way.</li></ul>"
 }
 ],
 "begin": "data = [10, 20, 40]\n\ndef scale(v):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint([round(scale(v), 2) for v in data])\nprint(round(scale(30), 2))\n",
@@ -3276,6 +3248,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::Machine learning basics::R² score": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>R²</strong> (\"R squared\") says how good a regression is, on a scale that everybody understands.</p><ul><li><strong>1:</strong> perfect</li><li><strong>0:</strong> no better than always answering the average</li><li><strong>negative:</strong> worse than the average</li></ul><p>The bonus of your project asks for a program that measures the precision. R² is a good answer.</p>"
@@ -3356,6 +3329,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::build::Read and plot the dataset": {
+"level": 2,
 "overview": [
 {
 "h": "<p>First task of the project: load the data that comes with the subject, check it, and look at it.</p><p>These pages guide you, but they do not give you the final program. At your evaluation you must explain every line, so write it yourself.</p>"
@@ -3437,6 +3411,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::build::Write the training program with gradient descent": {
+"level": 3,
 "overview": [
 {
 "h": "<p>This is the main program. It reads the data, finds theta0 and theta1, and saves them.</p><p>You already wrote all the pieces in the lessons. Now you put them together.</p>"
@@ -3512,6 +3487,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::build::Save theta0 and theta1 to a file": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The training and the prediction are two separate programs. The file is the only thing that connects them.</p>"
@@ -3590,6 +3566,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::build::Write the program that asks for a mileage and gives a price": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The second program: ask for a mileage, load the thetas, print the estimated price. It is short, but people will use it, so it must accept bad input without crashing.</p>"
@@ -3677,6 +3654,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::build::Bonus: draw the regression line over the data": {
+"level": 1,
 "overview": [
 {
 "h": "<p>The bonus shows your result: the points and the line that your program found, on the same chart. In your evaluation, this is the best proof that your training works.</p>"
@@ -3751,6 +3729,7 @@ Object.assign(LESSONS, {
 ]
 },
 "ft_linear_regression::build::Bonus: calculate the precision of your model": {
+"level": 1,
 "overview": [
 {
 "h": "<p>A third program reads the data and the thetas, and says how good the model is. Then your project is finished.</p>"

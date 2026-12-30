@@ -1,6 +1,8 @@
 # RAG against the machine :: build
 
 ## Split the code and docs into chunks
+### level
+important
 ### overview
 Now you build the project. The first part reads a folder and cuts all the files into chunks.
 
@@ -150,6 +152,8 @@ for n, o in ((200, 40), (2000, 200)):
 > And skip folders like `.git` and `node_modules`.
 
 ## Build and save the search index
+### level
+good to know
 ### overview
 Reading and counting all the files is slow, so do it one time. The command `index` builds the index and saves it. The command `search` only loads it.
 ### course
@@ -279,6 +283,8 @@ assert Index.load("ix/i.json", {"size": 9}).table == x.table, "If the saving fai
 > The rename is one single action.
 
 ## Return the best sources for a question
+### level
+important
 ### overview
 The command `search` receives a question and a number k. It returns the k best places: file, start, end.
 
@@ -420,6 +426,8 @@ assert ok, "k = 0 should raise a ValueError."
 > The name contains the word already.
 
 ## Generate an answer from those sources
+### level
+important
 ### overview
 Now the parts meet: question → search → prompt → model → checked answer with sources.
 
@@ -558,6 +566,8 @@ for s, l in ((lambda q, k: [], 100), (se, 3)): assert answer("Q?", s, X, M(), 3,
 > The same prompt then gives the same answer, almost always.
 
 ## Measure recall@5 on code and docs
+### level
+important
 ### overview
 Now measure. Run all the questions of your dataset, and see how often the right place is in the first 5.
 
@@ -678,6 +688,8 @@ r = measure(se, [], 5); assert r == {"docs": None, "code": None, "all": None, "m
 > One question is 8%.
 
 ## Compare BM25 with hybrid search
+### level
+important
 ### overview
 You have two searches: BM25, and the mix with embeddings. Which one do you ship? Do not guess: the same questions, the same k, and compare question by question.
 ### course

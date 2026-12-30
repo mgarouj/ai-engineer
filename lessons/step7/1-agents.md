@@ -1,6 +1,8 @@
 # Agent Smith :: Agents
 
 ## Agent vs workflow
+### level
+very important
 ### overview
 In a **workflow**, your code decides the steps: first A, then B, then C. The language model only does the work inside each step.
 
@@ -132,6 +134,8 @@ assert vote(V("a", "a", "b", "b")[0], 4) is None and vote(V("a", "b", "c")[0], 3
 > A question about money goes to prompt 1, a technical one to prompt 2.
 
 ## Agent loop
+### level
+very important
 ### overview
 Each agent is a loop:
 
@@ -191,10 +195,6 @@ Do not stop the program. Give the error to the model as a normal result: `Error:
 | the number of steps depends on what it finds: repair code, search in many files | an agent |
 
 Take the simplest one that works. Each round needs money and time, and each round can go wrong. If one step is right 95% of the time, 10 steps in a row are all right only about 60% of the time (0.95 multiplied 10 times).
-### value
-- **You learn to:** Calculate how many tokens an agent reads.
-- **Why it is important:** An agent reads its full history again at each step. This is why a long task becomes slow and expensive.
-- **Where you use it:** When you write your own agent, and when you choose its limits of steps and money.
 ### solved
 The task has 500 tokens. Each reply has 100 tokens, and each result 400. How many tokens does the model read in total, in 5 calls?
 ```begin
@@ -312,6 +312,8 @@ The good answer is 7,006,652. Run it 10 times, and write down what goes wrong. T
 > Often the model reads it, and corrects its next call.
 
 ## ReAct: reason, then act
+### level
+important
 ### overview
 **ReAct** = reason + act. Before each action, the model writes a **thought**: what do I know, what do I need now?
 
@@ -444,6 +446,8 @@ assert react("Q?", lambda t: "Action: up\nInput: a", {"up": str.upper}, 3) is No
 > It is generated text, like the rest.
 
 ## Tool design
+### level
+very important
 ### overview
 The model sees only three things of a tool: its **name**, its **description** and its **arguments**. It never sees your code.
 
@@ -601,6 +605,8 @@ assert s == "a\nb\n... 2 more lines" and shorten("a\nb", 2) == "a\nb" and shorte
 > Long results destroy the context.
 
 ## Stop conditions
+### level
+important
 ### overview
 The model decides when it is finished. But what if it never says it? It can turn in circles, and spend your money all night.
 
@@ -732,6 +738,8 @@ g = Guard(9, 99); a = {"l": [1]}; g.after("t", a, 1); a["l"].append(2); g.after(
 > "I am finished" is not a proof.
 
 ## Model Context Protocol (MCP)
+### level
+important
 ### overview
 You write a tool for your agent. Another person uses another agent, and must write the same tool again.
 
@@ -878,6 +886,8 @@ mcp dev server.py
 > Then the model reads it, and can correct itself.
 
 ## Context management
+### level
+important
 ### overview
 After 40 steps, the history has thousands of lines: old files, long errors. The context window is full, each call is expensive, and the model loses the important things.
 
@@ -997,6 +1007,8 @@ assert summarize(S, md, 99) == S and not got and S == K, "keep can be bigger tha
 > The cache works only if the start is exactly the same.
 
 ## Memory
+### level
+important
 ### overview
 When the program ends, the messages disappear. Tomorrow the agent knows nothing about you or your project.
 
@@ -1133,6 +1145,8 @@ assert "sara" not in open("mm.json").read(), "After forget, the name of the user
 > Too many notes hide the good ones.
 
 ## Planning
+### level
+good to know
 ### overview
 For a big task, the agent first writes a **plan**: a list of small steps. Then it does them one by one, and changes the plan if something is different.
 
@@ -1260,6 +1274,8 @@ assert P == K, "Do not change the plan that you received."
 > The world can be different from the plan.
 
 ## Multi-agent patterns
+### level
+good to know
 ### overview
 Sometimes one agent is not enough: the task is too big for one context, or you want a second opinion.
 
@@ -1379,6 +1395,8 @@ r = handoff(G, "d", "hi"); assert (r[0], list(r[1])) == (None, ["d"]), f"'zzz' d
 > The workers do not know what the others decided.
 
 ## Subagents
+### level
+important
 ### overview
 A **subagent** is an agent that another agent starts as a **tool**. The main agent writes a task, the subagent works with its own empty context, and only a short report comes back.
 

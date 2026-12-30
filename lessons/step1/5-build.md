@@ -1,6 +1,8 @@
 # ft_linear_regression :: build
 
 ## Read and plot the dataset
+### level
+important
 ### overview
 First task of the project: load the data that comes with the subject, check it, and look at it.
 
@@ -125,6 +127,8 @@ assert [list(v) for v in r] == [[1.0], [2.0]], "A row with a missing column must
 > So you write the hypothesis one time only.
 
 ## Write the training program with gradient descent
+### level
+very important
 ### overview
 This is the main program. It reads the data, finds theta0 and theta1, and saves them.
 
@@ -232,6 +236,8 @@ assert np.all(np.isfinite(r)) and abs(r[0] + r[1] * 5 - 20) < 1e-6 and r[1] == 0
 > The training worked, so the mistake is after it.
 
 ## Save theta0 and theta1 to a file
+### level
+important
 ### overview
 The training and the prediction are two separate programs. The file is the only thing that connects them.
 ### course
@@ -361,6 +367,8 @@ for text in ("{oops", '{"theta0": 1}', "", "[]"):
 > `math.isfinite` finds this problem.
 
 ## Write the program that asks for a mileage and gives a price
+### level
+important
 ### overview
 The second program: ask for a mileage, load the thetas, print the estimated price. It is short, but people will use it, so it must accept bad input without crashing.
 ### course
@@ -478,6 +486,8 @@ assert "Estimated price: 7680.00" in run("nan", "60000"), 'float("nan") works wi
 > They pass through `float()`, so you must refuse them yourself.
 
 ## Bonus: draw the regression line over the data
+### level
+good to know
 ### overview
 The bonus shows your result: the points and the line that your program found, on the same chart. In your evaluation, this is the best proof that your training works.
 ### course
@@ -592,6 +602,8 @@ assert ax.get_xlabel() and ax.get_ylabel() and ax.get_title(), "Add both axis na
 > There should be about as many points above as below.
 
 ## Bonus: calculate the precision of your model
+### level
+good to know
 ### overview
 A third program reads the data and the thetas, and says how good the model is. Then your project is finished.
 ### course

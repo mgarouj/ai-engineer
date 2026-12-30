@@ -1,6 +1,8 @@
 # dslr :: Statistics
 
 ## Count, min, max
+### level
+important
 ### overview
 The first three questions about any column of data: **how many** values are there, what is the **smallest**, and what is the **biggest**?
 
@@ -129,6 +131,8 @@ assert tuple(summary(["", ""])) == (0, None, None), "With no value, return (0, N
 > These simple numbers find impossible values.
 
 ## Percentiles and quartiles
+### level
+good to know
 ### overview
 Sort your values from small to big. The **25th percentile** is the value with 25% of the data below it. The 25%, 50% and 75% are called **quartiles**, and the 50% is the **median**: the middle.
 
@@ -239,6 +243,8 @@ for p in (10, 25, 33, 75, 90): assert abs(percentile(v, p) - np.percentile(v, p)
 > This is interpolation.
 
 ## Outliers
+### level
+important
 ### overview
 An **outlier** is a value very far from the others. It can be a mistake (a grade of 9999) or a rare but true case (a genius).
 
@@ -355,6 +361,8 @@ assert list(r[0]) == [5, 5, 5, 5] and list(r[1]) == [], "When all values are equ
 > It is impossible, so it is a mistake.
 
 ## Probability basics
+### level
+important
 ### overview
 A **probability** is a number from 0 to 1 that says how likely something is. 0 means never, 1 means always, 0.5 means one time out of two.
 
@@ -465,6 +473,8 @@ assert given(R, g, lambda r: False) is None, "If b is never true, return None."
 > It is the probability of A, given B. This is what a classifier does.
 
 ## Distribution
+### level
+important
 ### overview
 The **distribution** of a column says which values are common and which are rare. It is the shape you see when you count the values.
 
@@ -586,6 +596,8 @@ assert inside(v, 2) == 1, "All the values are inside 2 std. The limits are inclu
 > `z = (x − mean) / std`.
 
 ## Correlation
+### level
+important
 ### overview
 The **correlation** says how much two columns move together in a straight line. It goes from −1 to 1.
 

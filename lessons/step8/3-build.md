@@ -1,6 +1,8 @@
 # Your own AI product :: build
 
 ## Choose one problem and one type of user
+### level
+important
 ### overview
 Most products fail because nobody needs them, and not because of the code.
 
@@ -137,6 +139,8 @@ assert list(problems(G + " word" * 40)) == ["too long"] and list(problems("I nee
 > If it helps without a function, remove the function.
 
 ## Build it with RAG or an agent
+### level
+important
 ### overview
 Now put your parts together: the search of step 6, maybe the tools of step 7, and the API of this step.
 
@@ -268,6 +272,8 @@ n = len(S); assert fb(2).status_code == 404 and fb(99).status_code == 404 and fb
 > And show the sources as links.
 
 ## Write an evaluation set before you launch
+### level
+very important
 ### overview
 Before real users come, you must know: how good is it, and where is it bad? So write 30 to 50 real questions with their expected answers, and run them after each change.
 
@@ -384,6 +390,8 @@ assert tuple(launch({"a": (29, 100), "b": (0, 1)}, {"a": .29})) == (True, []), "
 > Each surprise is a new case.
 
 ## Deploy it with a public link
+### level
+important
 ### overview
 A project on your laptop helps nobody. A recruiter opens a **link**, and not a repository with 12 commands to install.
 
@@ -518,6 +526,8 @@ B = DayBudget(.3, lambda: 0); assert [B.spend(.1) for _ in range(4)] == [True, T
 > The old one stops only after the new one works.
 
 ## Write a clear README and record a short demo
+### level
+important
 ### overview
 A recruiter looks at your project for about one minute. In this minute, they must understand: what is it, does it work, and what did **you** do?
 

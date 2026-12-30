@@ -1,6 +1,8 @@
 # Leaffliction :: Working with real data
 
 ## Class imbalance
+### level
+important
 ### overview
 The data is **imbalanced** when some classes have many more examples than others. In a real dataset of leaves, there can be 1600 healthy ones and only 275 with rust.
 
@@ -140,6 +142,8 @@ assert (y == keep).all(), "You changed labels."
 > The validation must look like the real world.
 
 ## Data augmentation
+### level
+important
 ### overview
 **Data augmentation** makes new training images from the ones that you have: turn them, mirror them, change the light. The label stays the same.
 
@@ -336,6 +340,8 @@ assert (im == keep).all(), "You changed the image that you received."
 > Two versions of one leaf in the two parts is a leak.
 
 ## Experiment tracking
+### level
+important
 ### overview
 You will train the network 20 or 50 times, with other sizes, rates and augmentations. After two days, you do not know any more which run gave 91%.
 
@@ -482,6 +488,8 @@ os.remove("zz.jsonl")
 > With a small validation part, the score moves by luck.
 
 ## Transfer learning
+### level
+very important
 ### overview
 **Transfer learning** means: take a network that was already trained on another task, and use it for yours.
 
@@ -544,10 +552,6 @@ Almost always, when you work with images or text. The question is how much of th
 | millions of images and many GPUs | you can start from zero |
 
 Look at your subject before you use it. Some projects ask you to build the network yourself.
-### value
-- **You learn to:** Compare two ways to train, when you have very few photos.
-- **Why it is important:** In real work you rarely have thousands of examples. A model that already learned from other images saves data, time and money.
-- **Where you use it:** In your plant project. The same idea works for text: almost nobody trains a language model from zero.
 ### solved
 You have only 5 photos per class. Compare: training from zero, and the pretrained network with a new last layer.
 ```begin
@@ -682,6 +686,8 @@ assert accuracy(m, X, y) > .7, "The accuracy on the training photos should be mo
 > Else the network receives numbers that it does not know.
 
 ## Fine-tuning a pretrained model
+### level
+important
 ### overview
 **Fine-tuning** is the next step after transfer learning. You unfreeze some or all of the old layers, and you train them a little too, with a **small learning rate**.
 
@@ -861,6 +867,8 @@ assert r[-1] < r[0] * .65, f"The loss should go down clearly. It goes from {r[0]
 > With many photos, you can fine-tune everything.
 
 ## Grad-CAM: see what the model looks at
+### level
+good to know
 ### overview
 **Grad-CAM** makes a heatmap: which parts of the photo were important for this answer? Hot zones pushed the network to its decision.
 

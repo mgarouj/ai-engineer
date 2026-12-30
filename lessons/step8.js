@@ -1,6 +1,7 @@
 // Made by build.py from step8/*.md. Edit those files, not this one.
 Object.assign(LESSONS, {
 "Your own AI product::Serving AI::Choosing a model: quality, speed, cost": {
+"level": 2,
 "overview": [
 {
 "h": "<p>There are hundreds of models. The biggest one is not always the right one: it is slower and more expensive.</p><p>Choose with <strong>your</strong> tasks: the cheapest and fastest model that is good enough.</p>"
@@ -79,6 +80,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Serving AI::FastAPI": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Your Python code must be a service that your React app can call. <strong>FastAPI</strong> makes a web API from normal Python functions with types.</p><p>If you know NestJS, you will see the same ideas: routes, validation, dependencies.</p>"
@@ -174,6 +176,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Serving AI::Streaming responses": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A long answer takes 10 seconds. If the user sees nothing during this time, they leave.</p><p>With <strong>streaming</strong>, you send each piece as soon as it exists. The text appears word by word, like in ChatGPT.</p>"
@@ -264,6 +267,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Serving AI::Background jobs and queues": {
+"level": 2,
 "overview": [
 {
 "h": "<p>\"Analyze this book of 400 pages\" takes 5 minutes. No browser waits so long, and if the connection breaks, everything is lost.</p><p>So the server answers at once: \"I have it, your number is 17\". A <strong>worker</strong> does the job in the background, and the client asks for the state later.</p>"
@@ -365,6 +369,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Serving AI::Caching answers": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Many users ask the same questions. Why pay the model 500 times for \"What are your opening hours?\"</p><p>A <strong>cache</strong> saves the answer, and gives it again in 1 millisecond, for free.</p>"
@@ -443,6 +448,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Serving AI::Rate limiting": {
+"level": 1,
 "overview": [
 {
 "h": "<p>One user (or one bug) sends 10,000 requests in a minute. Your bill explodes, and nobody else gets an answer.</p><p>A <strong>rate limit</strong> says: at most N requests per minute for each user. After that: code 429, \"please wait\".</p>"
@@ -527,6 +533,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Serving AI::Model serving (vLLM)": {
+"level": 1,
 "overview": [
 {
 "h": "<p>You have an open model and a GPU. A simple program answers one user after the other. With 50 users, the last one waits for minutes.</p><p><strong>vLLM</strong> is a server that answers many users at the same time on one GPU. The 42 subject of RAG or your product can use it.</p>"
@@ -628,6 +635,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Running it::Secrets management": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A <strong>secret</strong> is a text that opens a door: the key of an API, the password of the database, the key that signs the logins.</p><p>If a key of an AI provider is public, robots find it in minutes, and somebody uses your money.</p>"
@@ -706,6 +714,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Running it::Privacy and user data": {
+"level": 2,
 "overview": [
 {
 "h": "<p>People will write private things in your product: names, health, money, passwords. You are responsible for them.</p><p>The best protection is simple: <strong>do not have</strong> the data. What you do not save cannot be stolen.</p>"
@@ -784,6 +793,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Running it::Responsible AI": {
+"level": 1,
 "overview": [
 {
 "h": "<p>Your product makes decisions or gives advice to real people. If it is wrong, who has the problem? And is it wrong <strong>equally</strong> for everybody?</p><p><strong>Responsible AI</strong> means: think about it before, measure it, say it honestly, and give people a way to complain.</p>"
@@ -862,6 +872,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Running it::Guardrails": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A model can say anything. <strong>Guardrails</strong> are checks in normal code before and after the model: what may go in, and what may go out.</p><p>They do not make the model better. They stop the worst cases.</p>"
@@ -940,6 +951,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Running it::Docker for AI apps": {
+"level": 2,
 "overview": [
 {
 "h": "<p>You know Docker. An AI app has some special problems: huge libraries, models of many gigabytes, a slow start, and sometimes a GPU.</p>"
@@ -1041,6 +1053,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Running it::CI/CD": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>CI</strong> (continuous integration): after each push, a machine installs, checks and tests your project. <strong>CD</strong> (continuous delivery): if everything is green, it puts the new version online.</p><p>For an AI app, there is one more step: the <strong>evaluation</strong>. The code can be perfect, and the answers bad.</p>"
@@ -1130,6 +1143,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Running it::Logging and tracing": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A user writes: \"yesterday at 3 o'clock I got a strange answer\". Can you find it? Can you see the question, the sources, the prompt and the answer?</p><p>With good logs: in one minute. Without them: never.</p>"
@@ -1214,6 +1228,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::Running it::Monitoring quality": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The app is online, and the evaluation was good. But the world changes: new questions, new documents, another version of the model. Quality can fall <strong>slowly</strong>, without any error in the logs.</p><p>So measure the quality all the time, and ring a bell when it falls.</p>"
@@ -1292,6 +1307,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::build::Choose one problem and one type of user": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Most products fail because nobody needs them, and not because of the code.</p><p>So before the first line of code: <strong>who</strong> has <strong>which</strong> problem, <strong>how often</strong>, and what do they do <strong>today</strong>?</p>"
@@ -1376,6 +1392,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::build::Build it with RAG or an agent": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Now put your parts together: the search of step 6, maybe the tools of step 7, and the API of this step.</p><p>Start with the smallest version that a real person can use: one page, one question, one answer with its source.</p>"
@@ -1454,6 +1471,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::build::Write an evaluation set before you launch": {
+"level": 3,
 "overview": [
 {
 "h": "<p>Before real users come, you must know: how good is it, and where is it bad? So write 30 to 50 real questions with their expected answers, and run them after each change.</p><p>Write them <strong>before</strong> you improve the prompt. Else you test only what already works.</p>"
@@ -1532,6 +1550,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::build::Deploy it with a public link": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A project on your laptop helps nobody. A recruiter opens a <strong>link</strong>, and not a repository with 12 commands to install.</p><p>So put it online early, also when it is simple.</p>"
@@ -1622,6 +1641,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Your own AI product::build::Write a clear README and record a short demo": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A recruiter looks at your project for about one minute. In this minute, they must understand: what is it, does it work, and what did <strong>you</strong> do?</p><p>The README and the demo are a part of the project, and not decoration.</p>"

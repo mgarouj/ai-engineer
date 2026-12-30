@@ -1,6 +1,8 @@
 # Get the job :: Get the interview
 
 ## The AI engineer job
+### level
+important
 ### overview
 "AI engineer" is a young name, and each company means something else. Before you apply, learn to read an offer: what will you do from Monday to Friday?
 
@@ -117,6 +119,8 @@ assert match({"must": [], "nice": ["x"]}, []) == {"score": 1.0, "missing": [], "
 > API, login, database, page and tests.
 
 ## CV and GitHub
+### level
+very important
 ### overview
 A person looks at your CV for less than a minute. In this time they must find: what you can do, where the proof is, and how to reach you.
 
@@ -229,6 +233,8 @@ assert list(r) == ["d", "e", "b", "c"], f"d has 2 topics. Then e (link and numbe
 > Most people open only one.
 
 ## Find and apply
+### level
+important
 ### overview
 Applying is a process with numbers, like a training. You try, you measure, you change one thing.
 

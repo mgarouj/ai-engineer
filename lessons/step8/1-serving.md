@@ -1,6 +1,8 @@
 # Your own AI product :: Serving AI
 
 ## Choosing a model: quality, speed, cost
+### level
+important
 ### overview
 There are hundreds of models. The biggest one is not always the right one: it is slower and more expensive.
 
@@ -125,6 +127,8 @@ assert math.isclose(cascade(M, "small", "large", 1)["cost"], .2), "If everything
 > So you pay the large one only when you need it.
 
 ## FastAPI
+### level
+important
 ### overview
 Your Python code must be a service that your React app can call. **FastAPI** makes a web API from normal Python functions with types.
 
@@ -300,6 +304,8 @@ assert c.get("/answers/abc").status_code == 422, "The number has the type int, s
 > In a normal `def`, FastAPI uses another thread.
 
 ## Streaming responses
+### level
+important
 ### overview
 A long answer takes 10 seconds. If the user sees nothing during this time, they leave.
 
@@ -441,6 +447,8 @@ r = Reader(); assert r.feed(": hello\n\nevent: ping\n\n") == [] and [tuple(x) fo
 > The network cuts the text at any place.
 
 ## Background jobs and queues
+### level
+important
 ### overview
 "Analyze this book of 400 pages" takes 5 minutes. No browser waits so long, and if the connection breaks, everything is lost.
 
@@ -610,6 +618,8 @@ RQ works on Linux and macOS. On Windows, use WSL.
 > Else it blocks the others for ever.
 
 ## Caching answers
+### level
+important
 ### overview
 Many users ask the same questions. Why pay the model 500 times for "What are your opening hours?"
 
@@ -725,6 +735,8 @@ C = AnswerCache(lambda: 0, 9, 9); C.put("a", "1", user="None"); assert C.get("a"
 > "Can I return shoes?" and "Can I return used shoes?" are very near.
 
 ## Rate limiting
+### level
+good to know
 ### overview
 One user (or one bug) sends 10,000 requests in a minute. Your bill explodes, and nobody else gets an answer.
 
@@ -866,6 +878,8 @@ L = Limiter(lambda: 0, 10, .1); L.check("a", 10); assert tuple(L.check("a", 3)) 
 > Use the key or the login.
 
 ## Model serving (vLLM)
+### level
+good to know
 ### overview
 You have an open model and a GPU. A simple program answers one user after the other. With 50 users, the last one waits for minutes.
 

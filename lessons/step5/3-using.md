@@ -1,6 +1,8 @@
 # Call Me Maybe :: Using models
 
 ## Hugging Face Transformers
+### level
+important
 ### overview
 **Hugging Face** is a site with a very large number of open models. **Transformers** is its Python library: with 2 lines, you load a model and its tokenizer.
 
@@ -179,6 +181,8 @@ Your 42 subject can demand another model or forbid some functions of this librar
 > 16 bits are 2 bytes, so 7 × 2 = 14.
 
 ## System, user and assistant messages
+### level
+important
 ### overview
 A conversation is a list of messages. Each one has a **role**:
 
@@ -322,6 +326,8 @@ d, e = Chat("1", m), Chat("2", m); d.ask("x"); assert len(e.messages) == 1, "Two
 > The system message is stronger, but it is not a wall.
 
 ## Prompt engineering
+### level
+very important
 ### overview
 A **prompt** is the text that you give to the model. **Prompt engineering** is the work to make it clear, and to **measure** which version is better.
 
@@ -460,6 +466,8 @@ assert best_prompt(lambda p: ("yes" if p[-1] in "ac" else "no") if "good" in p e
 > Change one thing, then count.
 
 ## Few-shot examples
+### level
+important
 ### overview
 The best way to explain a format is often to **show** it. You put some examples (a question and its good answer) in the prompt. This is **few-shot**. Without examples, it is **zero-shot**.
 
@@ -603,6 +611,8 @@ assert [x[0] for x in r] == ["Nice", "Ok"], "'too DARK' is in the test set, with
 > Then your score says nothing about new questions.
 
 ## JSON Schema
+### level
+important
 ### overview
 **JSON** is a text format for data. **JSON Schema** is a JSON that describes what another JSON must look like: which keys, which types, which values.
 
@@ -751,6 +761,8 @@ for v, t, ok in [(True, "integer", 0), (True, "number", 0), (True, "boolean", 1)
 > "City name, without the country" is better than "city".
 
 ## Pydantic
+### level
+important
 ### overview
 **Pydantic** describes data with a Python class. It checks the types, converts what it can, and gives clear errors. It also writes the JSON Schema for you.
 
@@ -933,6 +945,8 @@ assert bad(load_functions, json.dumps([{"name": "x"}])), "A function without a d
 > You write the description only one time.
 
 ## Function calling
+### level
+very important
 ### overview
 A language model can only write text. With **function calling**, it writes *which* function to call, and with *which* arguments. Your program calls the function and gives the result back.
 
@@ -981,10 +995,6 @@ It learned these functions in its training. A real model reads the list in your 
 | a dangerous action | ask the user first |
 #### Never use eval
 `eval(answer)` looks practical, but the model could write any code. Read JSON, look for the name in **your** dict, and check the arguments.
-### value
-- **You learn to:** Run a function that a model asked for, without ever stopping the program.
-- **Why it is important:** A language model can only write text. With function calling, it can read a file, search, or send a request.
-- **Where you use it:** In every agent. The model makes mistakes, so your code must answer with an error that it can read.
 ### solved
 Write `run_call(text, functions)`: return the result, or a message that starts with "Error:". It must never stop the program.
 ```begin
@@ -1109,6 +1119,8 @@ assert find_call('[{"name": "c"}]') == {"name": "c"}, "The object can be in a li
 > Read JSON, and look for the name in your own dict.
 
 ## Quantization
+### level
+important
 ### overview
 **Quantization** saves the weights with fewer bits. A number with 16 bits becomes a small integer with 8 or 4 bits. The model needs 2 to 4 times less memory, and it is almost as good.
 
@@ -1263,6 +1275,8 @@ It downloads about 520 MB, and the original file has 1.5 GB. Ask a few questions
 > The model is good until some point, and then it falls.
 
 ## LoRA fine-tuning
+### level
+important
 ### overview
 **Fine-tuning** continues the training of a model with your own examples. But to change all the weights of a big model, you need a lot of memory.
 

@@ -1,6 +1,7 @@
 // Made by build.py from step9/*.md. Edit those files, not this one.
 Object.assign(LESSONS, {
 "Get the job::Get the interview::The AI engineer job": {
+"level": 2,
 "overview": [
 {
 "h": "<p>\"AI engineer\" is a young name, and each company means something else. Before you apply, learn to read an offer: what will you do from Monday to Friday?</p><p>This also tells you what they will ask in the interview.</p>"
@@ -79,6 +80,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Get the interview::CV and GitHub": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A person looks at your CV for less than a minute. In this time they must find: what you can do, where the proof is, and how to reach you.</p><p>For your first AI job, the <strong>projects</strong> are the proof.</p>"
@@ -163,6 +165,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Get the interview::Find and apply": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Applying is a process with numbers, like a training. You try, you measure, you change one thing.</p><p>Many applications get no answer. This is normal, and it says little about you.</p>"
@@ -247,6 +250,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Talk in the interview::The steps of the interviews": {
+"level": 2,
 "overview": [
 {
 "h": "<p>An interview for an AI engineer is usually not one talk but several <strong>rounds</strong>. Each round has another question behind it.</p><p>If you know this question, you know what to prepare.</p>"
@@ -324,6 +328,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Talk in the interview::Explain a concept clearly": {
+"level": 3,
 "overview": [
 {
 "h": "<p>\"What is attention?\" You know it. But in the interview you speak for four minutes, jump between things, and stop in the middle.</p><p>A good answer is short and has a fixed form. You can train it like a sport.</p>"
@@ -408,6 +413,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Talk in the interview::Tell the story of a project": {
+"level": 2,
 "overview": [
 {
 "h": "<p>\"Tell me about a project.\" This question comes almost always, and it is the best one for you: you choose the subject.</p><p>Prepare <strong>two</strong> stories: two minutes each, and then the difficult questions that follow.</p>"
@@ -486,6 +492,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Talk in the interview::Questions about you": {
+"level": 2,
 "overview": [
 {
 "h": "<p>\"Tell me about a conflict.\" \"When did you fail?\" These questions are not small talk. They want to see how you behave when something is difficult.</p><p>You do not need 30 answers. You need five true stories that fit many questions.</p>"
@@ -570,6 +577,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Technical rounds::Live coding: text and data": {
+"level": 3,
 "overview": [
 {
 "h": "<p>In live coding, somebody watches while you solve a small problem in 30 to 45 minutes. They look less at the last line and more at your way: do you ask, do you test, do you stay calm?</p><p>For AI jobs the problems are often about texts, tokens, search and lists.</p>"
@@ -648,6 +656,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Technical rounds::Live coding: models from zero": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The other type of live coding: \"Write softmax.\" \"Write k-means.\" \"Write one step of attention.\" With NumPy, and without a library that does it for you.</p><p>You wrote all of this in steps 1 to 5. Now you do it with a clock.</p>"
@@ -726,6 +735,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Technical rounds::AI system design": {
+"level": 2,
 "overview": [
 {
 "h": "<p>\"Design an assistant that answers questions of our customers.\" You get 45 minutes, a white board, and no right solution.</p><p>They look at how you ask, choose, calculate and measure. Not at how many tools you can name.</p>"
@@ -804,6 +814,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Technical rounds::Find the problem in an AI system": {
+"level": 2,
 "overview": [
 {
 "h": "<p>\"Our assistant gives wrong answers since Monday. What do you do?\" This question shows quickly who has already run a system.</p><p>The good answer is an order of checks, and not a list of tools.</p>"
@@ -888,6 +899,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::Technical rounds::Take-home task": {
+"level": 1,
 "overview": [
 {
 "h": "<p>Some companies give you a task for home: \"Here are 50 documents. Build a system that answers questions about them. You have some days.\"</p><p>Most people build many functions. The good ones build few, <strong>measure</strong> them, and explain their decisions.</p>"
@@ -972,6 +984,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::build::Write your CV for this job": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Now you write it: one page, for one type of job. Take a real offer that you like, and keep it open next to you.</p>"
@@ -1050,6 +1063,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::build::Prepare two projects to show": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Choose the two projects that you will talk about in <strong>every</strong> interview. Make them ready: they start, they have numbers, and you know the reason for each decision.</p>"
@@ -1128,6 +1142,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::build::Practice the questions on every topic": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The page <a href=\"interview.html\">Practice the interview</a> has 120 questions in 12 topics. Here you make a plan with it: 20 minutes each day, for two weeks.</p>"
@@ -1206,6 +1221,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::build::Do a mock interview with a person": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A page cannot look at you with a strange face. A person can. Do <strong>at least two</strong> mock interviews before the first real one, and also be the interviewer one time.</p>"
@@ -1281,6 +1297,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Get the job::build::Apply and learn from each answer": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The last step of the course is outside of the course: you apply. Also if you feel that you are not ready. Almost nobody feels ready.</p><p>Each interview gives you a list of real questions. No page has a better one.</p>"

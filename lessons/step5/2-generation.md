@@ -1,6 +1,8 @@
 # Call Me Maybe :: Generating text
 
 ## Logits
+### level
+very important
 ### overview
 A language model does not give a text. It gives one score for **each** token of its vocabulary. These scores are the **logits**: "how good is this token as the next one?"
 
@@ -43,10 +45,6 @@ For the capital, the model is almost sure. For the weather, several answers are 
 #### Two useful rules
 - If you add the same number to all the logits, the probabilities do not change. Only the **differences** count.
 - If you put a logit to −∞, its probability becomes exactly 0. The others grow, and the sum stays 1. This is how you forbid a token.
-### value
-- **You learn to:** Forbid one answer, and see what happens to the other probabilities.
-- **Why it is important:** The model gives scores for all the tokens. The person who can change these scores controls what the model writes.
-- **Where you use it:** In your project `call me maybe`: you block each token that would break the JSON.
 ### solved
 A vocabulary has 3 tokens: `yes`, `no`, `maybe`, with the logits 2, 1 and 3. You forbid `maybe`. What are the probabilities before and after?
 ```begin
@@ -151,6 +149,8 @@ assert ok, "If no token is left, raise a ValueError. Softmax would give nan."
 > A logit can be negative or bigger than 1. A probability cannot.
 
 ## Greedy decoding
+### level
+good to know
 ### overview
 **Greedy decoding** is the simplest way to write: always take the token with the best score. Then add it to the text, and repeat.
 
@@ -286,6 +286,8 @@ assert list(beam(U, "s", 3, 3)[0]) == ["c", "x", "z"], "With a width of 3, the p
 > A smaller first choice can lead to a better full sentence.
 
 ## Temperature, top-k, top-p
+### level
+very important
 ### overview
 Sometimes you want variety: a story, ideas, a natural conversation. Then you do not take the best token, but you **draw** one at random, with the probabilities of the model.
 
@@ -339,10 +341,6 @@ for settings in ({"do_sample": False}, {"do_sample": True}, {"do_sample": True, 
 | ideas, stories | T from 0.7 to 1, top-p 0.9 |
 
 These are starting points. Test on your own examples.
-### value
-- **You learn to:** Decide which tokens stay possible before the choice.
-- **Why it is important:** The same model can be boring or creative, safe or wrong, only because of these settings.
-- **Where you use it:** In each request to a language model: low for facts and code, higher for ideas.
 ### solved
 The probabilities are A 0.5, B 0.3, C 0.15, D 0.05. What stays with top-p = 0.8? And with 0.9?
 ```begin
@@ -442,6 +440,8 @@ assert int(draw(np.array([0.0, 1.0]), 0.0)) == 1, "A token with the probability 
 > You do not want variety here.
 
 ## Stop tokens
+### level
+good to know
 ### overview
 The loop does not know when the answer is finished. The model tells it with a special token, the **end token**. When it comes, stop.
 
@@ -567,6 +567,8 @@ r, n = play([0], 5); assert tuple(r) == ("", "stop"), "The end token can come fi
 > It can be in two tokens: `"E"` and `"ND"`.
 
 ## Finite-state machine
+### level
+good to know
 ### overview
 A **finite-state machine** (FSM) is a list of states, and rules to go from one to the next. It is always in exactly one state. Each new sign chooses the next state. If there is no rule for this sign, the text is wrong.
 
@@ -717,6 +719,8 @@ for t, w in C.items():
 > A machine with fixed states cannot count without a limit.
 
 ## Constrained decoding
+### level
+important
 ### overview
 You cannot be sure that a model follows an order like "answer only with JSON". But **you** choose the tokens. So before each choice, forbid every token that breaks the format. This is **constrained decoding**.
 

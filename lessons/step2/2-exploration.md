@@ -1,6 +1,8 @@
 # dslr :: Data exploration
 
 ## Histogram
+### level
+good to know
 ### overview
 A **histogram** cuts the values into small ranges, called **bins**, and draws one bar per bin. The height is the number of values inside. It shows the distribution of one column.
 
@@ -129,6 +131,8 @@ assert most_similar == "History", f"most_similar is {most_similar!r}. Compute th
 > Start with 15 or 20, and try others.
 
 ## Scatter plot
+### level
+good to know
 ### overview
 A **scatter plot** draws one point per student, with one course on x and another on y. It shows how **two** columns are connected.
 
@@ -241,6 +245,8 @@ assert tuple(most_similar(t, ["c", "b", "a"])) == ("c", "a"), "Keep the order of
 > With Potions and Runes, the four houses are almost separated.
 
 ## Pair plot
+### level
+good to know
 ### overview
 A **pair plot** (or scatter plot matrix) shows all the pairs of columns in one image. The diagonal shows the histogram of each column.
 
@@ -361,6 +367,8 @@ assert np.allclose(p[:, 0], [10, 20, 40]) and np.allclose(p[:, 1], [1, 2, 3]), "
 > A good course shows clean groups.
 
 ## Missing values
+### level
+important
 ### overview
 Real data has holes: a student was absent, or somebody forgot to write a grade. Pandas shows them as `NaN` ("not a number").
 
@@ -484,6 +492,8 @@ assert np.allclose(fill(np.array([[np.nan, np.nan]]), [7, 8]), [[7, 8]]), "fill 
 > Save this number with the model.
 
 ## Encoding categories
+### level
+important
 ### overview
 A model only understands numbers. **Encoding** changes categories, like a house or a hand, into numbers.
 
@@ -598,6 +608,8 @@ assert list(decode(one_hot(["c", "a"], ["a", "b", "c"]), ["a", "b", "c"])) == ["
 > Here the order is real, so the numbers say something true.
 
 ## Standardization
+### level
+important
 ### overview
 **Standardization** gives each column a mean of 0 and a std of 1: `(x − mean) / std`. You used it for one column in step 1. Now you have many columns, so each one needs its own mean and std.
 
@@ -705,6 +717,8 @@ assert np.allclose(A, [[1, 100, 7], [3, 300, 7]]), "Do not change the table that
 > It brings no information. Remove it, or replace the std by 1.
 
 ## Feature selection
+### level
+important
 ### overview
 **Feature selection** means: keep the columns that help, and remove the others.
 

@@ -1,6 +1,8 @@
 # multilayer-perceptron :: PyTorch
 
 ## Tensors
+### level
+very important
 ### overview
 **PyTorch** is the library that most AI teams use to build neural networks. Its basic object is the **tensor**: a NumPy array that can also run on a GPU and compute its own gradients.
 
@@ -51,10 +53,6 @@ The two rules to remember: features are `float32`, and class numbers are `int64`
 - `tensor.numpy()` goes back to NumPy.
 #### max gives two things
 `x.max(dim=1)` returns the values **and** their positions. If you want only the positions, use `x.argmax(dim=1)`.
-### value
-- **You learn to:** Do with tensors what you did with NumPy arrays.
-- **Why it is important:** All modern AI tools work with tensors. They are arrays that can run on a GPU and calculate their own gradients.
-- **Where you use it:** In every PyTorch program: the data, the weights and the answers are all tensors.
 ### solved
 You have the scores of 3 examples for 2 classes, and the right answers. Compute the accuracy with tensors.
 ```begin
@@ -157,6 +155,8 @@ You should see the version, and then `tensor([[2., 4.], [6., 8.]])`. If this wor
 > `x.max(dim=1)` gives the values and the positions.
 
 ## Autograd
+### level
+very important
 ### overview
 **Autograd** computes the gradients for you. You write only the forward calculation. PyTorch remembers each operation in a graph, and `backward()` goes through it in the other direction.
 
@@ -200,10 +200,6 @@ with torch.no_grad():
 Use `no_grad` for the predictions too: it is faster and it uses less memory.
 #### Leave the graph
 `tensor.detach()` gives the same values without the graph. `.item()` gives a Python number. If you want to save the losses in a list, save `loss.item()`, not `loss`. If not, you keep all the graphs in memory.
-### value
-- **You learn to:** Let PyTorch calculate a gradient, and compare it with the formula.
-- **Why it is important:** Nobody writes the gradients of a big model by hand. But you must know what the tool does, to trust it and to repair it.
-- **Where you use it:** Behind each `loss.backward()` that you will write.
 ### solved
 Use autograd to check the slope `P - Y` of softmax with cross-entropy, for one example.
 ```begin
@@ -293,6 +289,8 @@ assert abs(r[0] - 2) < .01 and abs(r[1] - 1) < .01, f"The line is y = 2x + 1, bu
 > With `loss`, you keep all the graphs in memory.
 
 ## nn.Module
+### level
+important
 ### overview
 `nn.Module` is the base class of every PyTorch model. You describe the layers in `__init__`, and the way of the data in `forward`.
 
@@ -456,6 +454,8 @@ assert torch.allclose(d(x), d(x)), "After model.eval() the result should always 
 > This loss does the softmax itself.
 
 ## Dataset and DataLoader
+### level
+important
 ### overview
 A **Dataset** answers two questions: how many examples are there, and what is example number i? A **DataLoader** uses it to make shuffled batches.
 
@@ -615,6 +615,8 @@ assert Y.dtype == torch.int64, f"The labels of a batch should be int64, but they
 > It puts several examples together in one tensor.
 
 ## Training loop
+### level
+very important
 ### overview
 PyTorch has no `fit` function. You write the **training loop** yourself: it is always the same five lines.
 
@@ -692,10 +694,6 @@ for epoch in range(1, 31):
 In every project with PyTorch. For houses, leaves or text, the five lines do not change. Only the data, the model and the loss function change.
 
 Some libraries hide the loop behind one function. This is comfortable, but when the result is strange, you must know what is inside. So write it by hand first.
-### value
-- **You learn to:** Test in one minute if your model and your loop can learn at all.
-- **Why it is important:** If a model cannot learn 8 examples by heart, there is a bug. It is better to know it now than after 3 hours of training.
-- **Where you use it:** At the start of every deep learning project, before the long training.
 ### solved
 Test number 1 of the list: check that a model can learn 8 examples by heart, even with random labels.
 ```begin
@@ -822,6 +820,8 @@ assert abs(accuracy(m, X, 1 - y) - (1 - a)) < 1e-6, "accuracy does not compare w
 > If the loss does not go near 0, there is a bug.
 
 ## Saving and loading a model
+### level
+important
 ### overview
 The training can take hours, so save the result. In PyTorch you save the **state_dict**: a dictionary with the name and the values of each weight.
 
@@ -964,6 +964,8 @@ assert [tuple(p.shape) for p in load_model("t2.pth")[0].parameters()][0] == (5, 
 > `torch.load` uses pickle. Keep `weights_only=True`.
 
 ## Training on a GPU
+### level
+important
 ### overview
 A **GPU** does thousands of small calculations at the same time. Matrix products are exactly this, so big networks train 10 to 100 times faster.
 

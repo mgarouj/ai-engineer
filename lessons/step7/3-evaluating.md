@@ -1,6 +1,8 @@
 # Agent Smith :: Evaluating agents
 
 ## Tracing each step
+### level
+important
 ### overview
 An agent worked 25 steps and gave a wrong answer. Where did it go wrong? Without notes, you cannot know.
 
@@ -129,6 +131,8 @@ assert [tuple(x) for x in s] == [("a", 2, "test"), ("a", 1, "read")], f"You have
 > A trace contains everything: keys, emails and files.
 
 ## Retries and error handling
+### level
+important
 ### overview
 Networks fail. Servers are busy. A model writes broken JSON. This is normal, and it happens every day.
 
@@ -265,6 +269,8 @@ assert o("k2", 1) == 5 and len(n) == 3, "Another key is another action."
 > The server sees the same number, and does not do it again.
 
 ## Success rate
+### level
+important
 ### overview
 An agent does not do the same thing each time. It solves a task today, and fails tomorrow with the same prompt.
 
@@ -384,6 +390,8 @@ assert n == .99 and needed(.8, 1) == .8 and needed(.5, 2) == .71 and needed(.25,
 > For example: the tests pass, or the file exists.
 
 ## Benchmarks: MBPP and SWE-bench
+### level
+good to know
 ### overview
 A **benchmark** is a public list of tasks with a judge. Everybody uses the same tasks, so results can be compared.
 
@@ -515,6 +523,8 @@ assert s == True and seen_before("def f(b): return b + 1", "def f(a): return a +
 > And the future commits must not be there either.
 
 ## Token and cost budget
+### level
+important
 ### overview
 An agent reads its full history at **each** step. So a long task is much more expensive than you think.
 
@@ -639,6 +649,8 @@ assert best_value({"C": (1, 0)}) is None and best_value({}) is None, "If nobody 
 > Else you have nothing at the end.
 
 ## Regression tests for prompts
+### level
+important
 ### overview
 You change one sentence in the prompt to repair one case. It works! And three other cases are broken now, and you do not see it.
 

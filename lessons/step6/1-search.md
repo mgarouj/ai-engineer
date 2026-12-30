@@ -1,6 +1,8 @@
 # RAG against the machine :: Search
 
 ## Why RAG exists
+### level
+very important
 ### overview
 A language model does not know your files, your company, or the news of today. If you ask, it can invent an answer.
 
@@ -136,6 +138,8 @@ got.clear(); a = rag("zzz", T, 1, lambda p: got.append(p) or "x"); assert tuple(
 > Fine-tuning is better for a style or a format.
 
 ## Chunking
+### level
+very important
 ### overview
 A document is too long to search it as one block. So we cut it into pieces, the **chunks**. The search finds chunks, and only chunks go in the prompt.
 
@@ -182,10 +186,6 @@ for start, end in cut(text, 130):
 ```
 #### Keep the place
 Save for each chunk: the **file**, the **start** and the **end**. You need them to show the source, and to measure the search. A good check: `text[start:end]` must give exactly the chunk.
-### value
-- **You learn to:** Calculate how a text is cut into pieces.
-- **Why it is important:** A search returns pieces, not books. If a piece is badly cut, even the best model cannot give the right answer.
-- **Where you use it:** At the start of every RAG project, and when you search why an answer is wrong.
 ### solved
 A text has 1,000 characters. The chunks have at most 300 characters, without overlap. How many chunks are there, and what is the size of the last one? And for a text of 900?
 ```begin
@@ -271,6 +271,8 @@ for f in Path("shop").rglob("*.*"):
 > You need them to show the source, and to measure the search.
 
 ## Chunk overlap
+### level
+important
 ### overview
 A cut can fall in the middle of an idea. Then no chunk contains the full answer.
 
@@ -408,6 +410,8 @@ assert smallest_overlap(1000, 100, 100, 250) is None, "An answer longer than a w
 > Each step advances by 0.
 
 ## Chunking code vs chunking text
+### level
+good to know
 ### overview
 Code is not a text. A function that is cut in two pieces has no sense: in one piece you have the name, in the other the `return`.
 
@@ -546,6 +550,8 @@ assert "verify_signature" in [n for n, _, _ in split_file("p.py", Path("shop/src
 > Always have a second solution.
 
 ## Inverted index
+### level
+good to know
 ### overview
 To find a word in a million texts, you do not read a million texts. A book has an index at the end: word → pages. The **inverted index** is the same: word → list of the texts that contain it.
 
@@ -699,6 +705,8 @@ j = Index(); assert list(j.find("new")) == [], "Two indexes must not share their
 > It cuts the ends of the words.
 
 ## TF-IDF
+### level
+good to know
 ### overview
 Not all the words have the same value. "the" is in every text, so it says nothing. "webhook" is in one text only, so it says a lot.
 
@@ -853,6 +861,8 @@ assert list(keywords("A", T, 10)) == ["red", "car"], "Each word one time only, t
 > You can also compare two vectors with the cosine.
 
 ## BM25
+### level
+important
 ### overview
 **BM25** is TF-IDF with two repairs. It is more than 30 years old, and it is still very hard to beat when the question has the same words as the text.
 

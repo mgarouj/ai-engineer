@@ -18,6 +18,7 @@ function drawGuide() {
   document.body.dataset.step = 1;
   onLook();
   say("");
+  $("level").innerHTML = "";
   document.title = "Before you start";
   $("panel").innerHTML = `<div><p>What the course does, and what you do on your computer</p><h1 style="--w:9">Before you start</h1></div>${ART[0]}`;
   $("menu").innerHTML = GUIDE.map((g, i) => `<a href="#" data-jump="${i}">${esc(g.name)}</a>`).join("");
@@ -75,6 +76,7 @@ function drawLesson() {
   document.body.dataset.step = shown + 1;
   onLook();
   say("");
+  $("level").innerHTML = "";
   if (!lesson) {
     document.title = "Lesson not found";
     $("panel").innerHTML = `<div><h1>${item ? esc(item.name) : "Lesson not found"}</h1></div>${ART[shown]}`;
@@ -82,6 +84,7 @@ function drawLesson() {
     root.innerHTML = `<p>${item ? "This lesson is not written yet." : "This link does not match a lesson."} Go back to the roadmap and choose another one.</p>`;
     return;
   }
+  $("level").innerHTML = `<i data-level="${lesson.level}"><b></b><b></b><b></b></i>${["Good to know", "Important", "Very important"][lesson.level - 1]}`;
   const isTask = step.build.includes(item), group = step.groups.find((g) => g.items.includes(item));
   const diagram = DIAGRAMS[item.name], link = (n) => step.all[n] && LESSONS[step.all[n].key] && step.all[n];
   const prev = link(i - 1), next = link(i + 1);
@@ -94,7 +97,7 @@ function drawLesson() {
   root.innerHTML = `
     ${parts.map(([id, t]) => `<section class="part ${id === "practice" ? "task" : id}" id="part-${id}" tabindex="-1"><h2>${label(id, t)}</h2>${
       id === "diagram" ? '<div class="dia"></div>'
-      : id === "solved" ? (lesson.value ? `<div class="value"><h3>What this exercise is worth</h3>${blocksHTML(lesson.value)}</div>` : "") + blocksHTML(lesson.solved) + `<p>Write it yourself first. If you cannot find it, open the help, and then the solution.</p><div class="try"></div><details><summary>Help: how to think about it</summary>${blocksHTML(lesson.plan)}</details><details><summary>Show the solution</summary>${blocksHTML(lesson.solution)}</details>`
+      : id === "solved" ? blocksHTML(lesson.solved) + `<p>Write it yourself first. If you cannot find it, open the help, and then the solution.</p><div class="try"></div><details><summary>Help: how to think about it</summary>${blocksHTML(lesson.plan)}</details><details><summary>Show the solution</summary>${blocksHTML(lesson.solution)}</details>`
       : id === "steps" ? "<p>Each step uses one idea of the next exercise. Try it first, then compare with the answer.</p>" + lesson.steps.map((s, n) => `<h3>${n + 1}. ${s.name}</h3>${blocksHTML(s.text)}<div class="step"></div><details><summary>Show the answer</summary>${blocksHTML([{ c: s.answer.trimEnd() }])}</details>`).join("")
       : id === "quiz" ? '<div class="quiz"></div>'
       : id === "practice" ? blocksHTML(lesson.practice) + '<div class="answer"></div>' + (lesson.hints || []).map((h, n) => `<details><summary>Hint ${n + 1}</summary><p>${h}</p></details>`).join("")

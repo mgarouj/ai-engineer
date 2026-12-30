@@ -1,6 +1,8 @@
 # Leaffliction :: Convolutional networks
 
 ## Convolution and filters
+### level
+very important
 ### overview
 A **convolution** moves a small table of weights over the image. At each place, it multiplies the weights with the pixels under it, and adds. The small table is called a **filter**, or a kernel.
 
@@ -79,10 +81,6 @@ The result is 0 where nothing changes, 5 where the light starts, and −5 where 
 | text | rarely today | attention does it better (step 5) |
 
 The rule: use it when **neighbours matter**, and when the same pattern can appear in different places.
-### value
-- **You learn to:** Do a convolution by hand on a very small image.
-- **Why it is important:** It is how a computer finds lines, corners and spots in a photo, with only a few weights.
-- **Where you use it:** In your plant project, and in most models that work with images.
 ### solved
 Calculate by hand the convolution of this image with this filter. Then check with code.
 ```text
@@ -182,6 +180,8 @@ assert np.allclose(border_strength(a), np.sqrt(v ** 2 + h ** 2)), "Use sqrt(v² 
 > The first layers usually find borders and colors.
 
 ## Stride and padding
+### level
+good to know
 ### overview
 Two settings decide the size of the result:
 
@@ -317,6 +317,8 @@ assert (a == keep).all(), "You changed the image that you received."
 > Without padding, each 3 × 3 filter removes 2 rows and 2 columns.
 
 ## Feature maps
+### level
+important
 ### overview
 One filter finds one thing. A layer has **many filters**, and each one gives its own image: a **feature map**. It is light at the places where the filter found something.
 
@@ -452,6 +454,8 @@ assert [receptive_field(n) for n in (1, 2, 3, 10)] == [3, 5, 7, 21], f"After 1, 
 > This zone is the receptive field. It grows with each layer.
 
 ## Pooling
+### level
+important
 ### overview
 **Pooling** makes the maps smaller. Max pooling cuts the map into small squares of 2 × 2 and keeps only the biggest number of each one.
 
@@ -595,6 +599,8 @@ assert (x == keep).all(), "You changed x."
 > Then the network accepts photos of any size.
 
 ## CNN architecture
+### level
+important
 ### overview
 A **CNN** (convolutional neural network) is a chain of blocks. Each block finds features, then makes the maps smaller. At the end, one or two Linear layers choose the class.
 
@@ -773,6 +779,8 @@ assert l.item() < .3, f"The network cannot learn a very simple difference (red o
 > Find the features first, and then make the maps smaller.
 
 ## Batch normalization
+### level
+good to know
 ### overview
 **Batch normalization** standardizes the numbers inside the network. After a layer, each channel gets a mean of 0 and a std of 1, calculated on the current batch.
 
@@ -927,6 +935,8 @@ assert (x == keep).all(), "You changed x."
 > Very small batches give bad means.
 
 ## Residual connections (ResNet)
+### level
+important
 ### overview
 A **residual connection** adds the input of a block to its output: `output = F(x) + x`. The block only learns what to **change**.
 

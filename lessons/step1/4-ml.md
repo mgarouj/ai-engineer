@@ -1,6 +1,8 @@
 # ft_linear_regression :: Machine learning basics
 
 ## What a model is
+### level
+important
 ### overview
 A **model** is a function that makes a guess, with some numbers inside that can be adjusted. **Training** means finding good values for these numbers from examples.
 
@@ -110,6 +112,8 @@ for (question, a), r, w in zip(answers.items(), right, why):
 > The answer is a category. For a number, like a price, it is regression.
 
 ## Features and target
+### level
+important
 ### overview
 - A **feature** is something you know and give to the model. We call it **X**.
 - The **target** is what you want to guess. We call it **y**.
@@ -220,6 +224,8 @@ assert have == [[60000, 20000, 150000, 90000], [4, 1, 9, 6]], "X should have two
 > Near 0 means no straight-line connection. Near −1 or 1 means a strong one.
 
 ## Hypothesis function
+### level
+important
 ### overview
 The **hypothesis** is the formula that your model uses to make a guess. The name means: "I suppose that the answer has this shape".
 
@@ -336,6 +342,8 @@ assert np.allclose(guesses, [9160, 6570, 4350]), f"guesses should be [9160 6570 
 > In code it is `y_pred`. The real value is `y`.
 
 ## Parameters (theta0, theta1)
+### level
+important
 ### overview
 **Parameters** are the numbers inside the model that training changes. Here there are two: theta0 and theta1. They are what the model "knows".
 
@@ -444,6 +452,8 @@ assert tuple(load("check.json")) == (1, 2), "Saving again must replace the old v
 > The memory of the training program disappears when it ends.
 
 ## Cost function: mean squared error
+### level
+very important
 ### overview
 The **cost function** gives one number that says how wrong the model is. Smaller is better, and 0 is perfect.
 
@@ -502,10 +512,6 @@ The cost depends on the question that the model answers:
 | one class from many | cross-entropy (step 3) | which disease? which next word? |
 
 Do not confuse the cost with the score that you show to people. The **cost** is for the training: it must be smooth. The **score** is for you: R², or the percentage of right answers.
-### value
-- **You learn to:** Give one number that says how wrong a model is.
-- **Why it is important:** A computer cannot improve "a bad model". It can only make a number smaller. This number is the cost.
-- **Where you use it:** In your first project it is the number that the training makes smaller. Other models only change the formula of the cost.
 ### solved
 The real values are [3, 5]. Model A guesses [4, 4] and model B guesses [3, 7]. Which one has the smaller MSE?
 ```begin
@@ -594,6 +600,8 @@ assert "for" in code or "min(" in code, "Use a loop to try every choice."
 > So gradient descent cannot get stuck in a wrong place.
 
 ## Gradient descent
+### level
+very important
 ### overview
 **Gradient descent** finds the bottom of the cost bowl. Start anywhere, look at the slope, take a small step down, and repeat.
 
@@ -673,10 +681,6 @@ One step is not enough, but the direction is right. The program only does this a
 | decision trees, random forests | no, they learn by asking questions about the features |
 
 You need three things: parameters that are numbers, a cost, and the slope of this cost. If you have them, gradient descent can work.
-### value
-- **You learn to:** Do one training step by hand: guess, measure the error, correct.
-- **Why it is important:** This is how almost every model learns, from your line of prices to ChatGPT. Only the size changes.
-- **Where you use it:** In your first project you write this loop. Later PyTorch does it for you, and you know what happens inside.
 ### solved
 Do one step by hand. The data is one point: x = 2, y = 10. Start with t0 = 0 and t1 = 0, and a learning rate of 0.1.
 ```begin
@@ -765,6 +769,8 @@ assert abs(r[0] - 5) < 1e-3 and abs(r[1] + 1) < 1e-3, f"After 2000 steps you sho
 > If theta0 changes first, the step of theta1 is computed with a wrong value.
 
 ## Learning rate
+### level
+very important
 ### overview
 The **learning rate** is the size of the steps in gradient descent. You choose it, so it is a hyperparameter.
 
@@ -808,10 +814,6 @@ for step in range(4):
     print(step, "cost", (error ** 2).mean())
     t0, t1 = t0 - 0.01 * error.mean(), t1 - 0.01 * (error * km).mean()
 ```
-### value
-- **You learn to:** Choose a learning rate with a test, and not with luck.
-- **Why it is important:** It is often the first number to check when a training fails. Too small: it learns nothing. Too big: the cost explodes.
-- **Where you use it:** In every training that you start, also when you adapt a big model to your data.
 ### solved
 Test several learning rates on the same data, and keep the one with the smallest cost after 50 steps.
 ```begin
@@ -907,6 +909,8 @@ assert judge([10, 5]) == "good", "Exactly half is not more than half."
 > The mileage is around 100000, so the gradient is gigantic.
 
 ## Epochs and convergence
+### level
+good to know
 ### overview
 An **epoch** is one pass over all the data. In your project, each step of gradient descent uses all the cars, so one step is one epoch.
 
@@ -1038,6 +1042,8 @@ assert len(train(x, y, 0.1, 10000, 1e-3)[2]) < len(c), "A bigger tolerance shoul
 > This is the convergence: you are at the bottom.
 
 ## Feature scaling (normalization)
+### level
+very important
 ### overview
 **Feature scaling** puts the features on a small, similar scale, for example from 0 to 1. The information is the same, only the unit changes.
 
@@ -1113,10 +1119,6 @@ print("price at 90000 km:", theta0 + theta1 * 90000)
 **Which one of the two?** Take standardization if you do not know. Take min-max when the limits are clear, like pixels from 0 to 255.
 #### The rule that people forget
 Calculate the mean and the std on the **training data** only, and save them. For a new car, use the **same** two numbers. Do not calculate new ones: with one car, the std is 0.
-### value
-- **You learn to:** Put numbers of very different sizes on the same scale, and use the same rule for new data.
-- **Why it is important:** With mileage in thousands and a small number next to it, gradient descent becomes very slow or fails.
-- **Where you use it:** In your first project, before the training. A classic mistake is to scale the new data in another way.
 ### solved
 Scale [10, 20, 40] with min-max. Then scale a new value, 30, in the same way.
 ```begin
@@ -1207,6 +1209,8 @@ assert abs(r[1] - .01) < 1e-5 and abs(r[0]) < 1e-3, "It must work with other dat
 > With a normal mileage, the thetas of the scaled x give an absurd price.
 
 ## R² score
+### level
+important
 ### overview
 **R²** ("R squared") says how good a regression is, on a scale that everybody understands.
 

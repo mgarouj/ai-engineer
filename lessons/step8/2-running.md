@@ -1,6 +1,8 @@
 # Your own AI product :: Running it
 
 ## Secrets management
+### level
+very important
 ### overview
 A **secret** is a text that opens a door: the key of an API, the password of the database, the key that signs the logins.
 
@@ -107,6 +109,8 @@ assert list(f) == [1, 5, 10, 11], f"Lines 1, 5, 10 and 11. (monkey contains 'key
 > And the real `.env` is in `.gitignore`.
 
 ## Privacy and user data
+### level
+important
 ### overview
 People will write private things in your product: names, health, money, passwords. You are responsible for them.
 
@@ -234,6 +238,8 @@ assert list(e) == [1, 9], f"The chat of day 69 is 31 days old: delete. Day 70 is
 > The risk is only smaller.
 
 ## Responsible AI
+### level
+good to know
 ### overview
 Your product makes decisions or gives advice to real people. If it is wrong, who has the problem? And is it wrong **equally** for everybody?
 
@@ -347,6 +353,8 @@ c["data"] = "some data"; del c["not for"]; c["contact"] = ""; assert list(card_p
 > Honest limits make more trust than "99% perfect".
 
 ## Guardrails
+### level
+important
 ### overview
 A model can say anything. **Guardrails** are checks in normal code before and after the model: what may go in, and what may go out.
 
@@ -479,6 +487,8 @@ assert m == {"missed": .5, "refused": .5} and measure(short, [], []) == {"missed
 > Too strict is bad too.
 
 ## Docker for AI apps
+### level
+important
 ### overview
 You know Docker. An AI app has some special problems: huge libraries, models of many gigabytes, a slow start, and sometimes a GPU.
 ### course
@@ -627,6 +637,8 @@ docker images my-app
 > So your image stays small.
 
 ## CI/CD
+### level
+important
 ### overview
 **CI** (continuous integration): after each push, a machine installs, checks and tests your project. **CD** (continuous delivery): if everything is green, it puts the new version online.
 
@@ -764,6 +776,8 @@ The numbers after `@` (like `checkout@v7`) are versions, and they change. Look a
 > Look at the numbers, and then give it to all.
 
 ## Logging and tracing
+### level
+important
 ### overview
 A user writes: "yesterday at 3 o'clock I got a strange answer". Can you find it? Can you see the question, the sources, the prompt and the answer?
 
@@ -909,6 +923,8 @@ assert r == {"a": "m", "b": "s"}, f"0 ms is a real value for b. You have {r}."
 > An error means that somebody did not get an answer.
 
 ## Monitoring quality
+### level
+important
 ### overview
 The app is online, and the evaluation was good. But the world changes: new questions, new documents, another version of the model. Quality can fall **slowly**, without any error in the logs.
 

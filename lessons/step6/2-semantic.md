@@ -1,6 +1,8 @@
 # RAG against the machine :: Semantic search
 
 ## Text embeddings
+### level
+important
 ### overview
 BM25 compares words. But "How can I get my money back?" and "refunds" have no common word, and the same subject.
 
@@ -160,6 +162,8 @@ You should see `(3, 384)`, and the first two sentences nearer to each other than
 > So the size of your chunks must fit.
 
 ## Cosine similarity
+### level
+very important
 ### overview
 To find the nearest vectors, you need a measure. The usual one is the **cosine**: it compares the **directions** of two arrows, and ignores their lengths.
 
@@ -223,10 +227,6 @@ There is no general limit. With some models, two unrelated texts have 0.7, with 
 | to recommend a product that looks like another one | to compare vectors from two different models: their numbers have no relation |
 
 The second line on the right is important. "Shipping is free" and "Shipping is not free" are very near. The cosine does not see the contradiction.
-### value
-- **You learn to:** Understand the link between two ways to compare vectors.
-- **Why it is important:** A search by meaning needs a number that says "these two texts are near". Different tools use different numbers, and you must not mix them.
-- **Where you use it:** In vector databases, where you choose a distance, and in every RAG.
 ### solved
 Two vectors with a length of 1 have a cosine of 0.8. What is the distance between them?
 ```begin
@@ -319,6 +319,8 @@ Y = g.normal(size=(1500, 64)); a = time.time(); duplicates(Y, .9); assert time.t
 > Compare the scores between them, and look at your own examples.
 
 ## Approximate nearest neighbours (HNSW)
+### level
+good to know
 ### overview
 To compare a question with 10 million vectors one by one is slow. An **approximate** search looks at only some hundreds of them, and finds *almost* always the best ones.
 
@@ -448,6 +450,8 @@ assert work[10] < work[40] < 450, f"You calculated {work[40]:.0f} distances of 6
 > Up to about 100,000 vectors, it takes only some milliseconds.
 
 ## Vector database
+### level
+important
 ### overview
 A **vector database** saves vectors with their texts and other information, and finds the nearest ones. It also does the usual work of a database: add, replace, delete, filter, save on the disk.
 
@@ -626,6 +630,8 @@ s.upsert("q", [0, 0], "", {}); assert [i for i, x in s.query([1, 0], 9)][-1] is 
 > Else your answers come from old texts.
 
 ## pgvector
+### level
+good to know
 ### overview
 **pgvector** is an extension for PostgreSQL. It adds a type `vector` and the search of the nearest ones. So your users, your orders and your vectors are in the **same** database.
 
@@ -807,6 +813,8 @@ The first line of the result must be the id 1.
 > Else the user can write SQL too. This is SQL injection.
 
 ## Hybrid search
+### level
+important
 ### overview
 BM25 is good for exact words, and embeddings are good for the meaning. They make **different** errors. So use the two, and put the results together. This is **hybrid search**.
 
@@ -963,6 +971,8 @@ assert mix({"x": 2, "y": 10}, {"z": 1, "y": 0}, 1)[0][0] == "y", "With a weight 
 > These numbers are for this small project.
 
 ## Reranking
+### level
+important
 ### overview
 Search in two steps:
 

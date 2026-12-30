@@ -1,6 +1,7 @@
 // Made by build.py from step3/*.md. Edit those files, not this one.
 Object.assign(LESSONS, {
 "multilayer-perceptron::Neural networks::Neuron: weights and bias": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A <strong>neuron</strong> is a small calculation. It takes some numbers, multiplies each one by a <strong>weight</strong>, adds everything, then adds a <strong>bias</strong>.</p><p>You already know it: it is the <code>theta1 * x + theta0</code> of your first project, with new names. A neural network is many of these, connected together.</p>"
@@ -21,11 +22,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>The two lines give the same number. <code>@</code> is the dot product of step 1.</p><h3>A neuron makes a decision</h3><p>Say that the neuron answers \"yes\" if z is more than 0. Then the weights and the bias draw a line that cuts the plane in two, like the decision boundary of dslr.</p><h3>One neuron is not enough</h3><p>Take this rule, called <strong>XOR</strong>: \"yes\" if exactly one of the two inputs is 1. No straight line separates the yes from the no, so one neuron can never learn it. Two layers of neurons can. This is why we build networks.</p><h3>Many examples at once</h3><p>Put one example per row in a table X. Then <code>X @ w + b</code> gives one z per row, with no loop.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Choose the numbers of one neuron, and see what each number does.</li><li><strong>Why it is important:</strong> A big network is only many of these small pieces. If one neuron is clear, the rest is repetition.</li><li><strong>Where you use it:</strong> In your multilayer perceptron. In a real training, gradient descent finds these numbers in your place.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\nw, b = np.array([0, 0]), 0          # find the right numbers\n\n# write your code here\n",
@@ -90,6 +86,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Neural networks::Activation functions: sigmoid, tanh, ReLU": {
+"level": 3,
 "overview": [
 {
 "h": "<p>After the sum, each neuron passes its z through an <strong>activation function</strong>: a curve, not a straight line.</p><p>Without this curve, a network of 100 layers can do nothing more than one layer. The curve gives the network its power.</p>"
@@ -104,11 +101,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>Their slopes</h3><p>To learn, the network needs the slope of these curves. All three are easy:</p><ul><li><strong>Sigmoid:</strong> <code>s * (1 - s)</code>, where s is the sigmoid. The maximum is only 0.25.</li><li><strong>Tanh:</strong> <code>1 - t * t</code>, where t is the tanh. The maximum is 1.</li><li><strong>ReLU:</strong> 1 if z &gt; 0, else 0. (At exactly 0 there is a corner. Everybody uses 0.)</li></ul><p>When z is far from 0, the slope of the sigmoid and of the tanh is almost 0. The neuron almost stops learning. We say that it is <strong>saturated</strong>. The ReLU does not have this problem on the positive side, and it is very fast to compute.</p><h3>A dead ReLU</h3><p>If z is negative for every example, the output is always 0 and the slope is always 0. This neuron never learns again. A smaller learning rate usually avoids it.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Build a new shape with a few very simple functions.</li><li><strong>Why it is important:</strong> Without an activation function, 100 layers can only do what one line does. This is why networks can learn difficult things.</li><li><strong>Where you use it:</strong> In each hidden layer that you write. ReLU is still one of the most used.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nx = np.array([-1, 0, 0.5, 1, 1.5, 2, 3])\n\n# write your code here\n",
@@ -183,6 +175,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Neural networks::Layers: input, hidden, output": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>layer</strong> is a group of neurons that receive the same inputs. The outputs of one layer are the inputs of the next one.</p><p>A network with one or more <strong>hidden</strong> layers is a <strong>multilayer perceptron</strong>, the name of your project.</p>"
@@ -264,6 +257,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Neural networks::Weight initialization": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Before the training, the weights need a first value. This choice looks unimportant, but a bad one can stop the learning completely.</p><p>The rule: small <strong>random</strong> weights, with a size that depends on the number of inputs. The biases can start at 0.</p>"
@@ -342,6 +336,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Neural networks::Feedforward": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Feedforward</strong> (or the forward pass) is the way from the features to the answer. The numbers go through the layers, one after the other.</p><p>For each layer: multiply, add the bias, apply the activation. That is all a network does when it predicts.</p>"
@@ -423,6 +418,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Neural networks::Softmax": {
+"level": 3,
 "overview": [
 {
 "h": "<p>The last layer gives one score per class, for example <code>[2.0, 1.0, -1.0]</code>. <strong>Softmax</strong> turns these scores into probabilities: all positive, with a sum of 1.</p><p>The highest score receives the highest probability.</p>"
@@ -449,11 +445,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>Softmax or sigmoid?</h3><p>With two classes, a softmax on the scores <code>[z0, z1]</code> gives for class 1 exactly <code>sigmoid(z1 - z0)</code>. The sigmoid is the small version for two classes.</p><p>In dslr you had four separate sigmoids, and their sum was not 1. Here the classes share 100% between them.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Turn a list of scores into probabilities.</li><li><strong>Why it is important:</strong> A model gives scores. To choose, to compare and to learn, you need probabilities with a total of 1.</li><li><strong>Where you use it:</strong> In every classifier, in attention, and each time a language model chooses the next word.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nall_scores = [[3, 3], [3, 1], [30, 10]]\n\n# write your code here\n",
@@ -518,6 +509,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Neural networks::Cross-entropy loss": {
+"level": 3,
 "overview": [
 {
 "h": "<p>The <strong>loss</strong> measures how wrong the network is. For classes, we use the <strong>cross-entropy</strong>: look only at the probability given to the <strong>right</strong> class, and take −log of it.</p><p>It is the log loss of dslr, for any number of classes.</p>"
@@ -544,11 +536,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>Probability minus truth. It is the same shape as the \"guess minus real\" of your first project. You will use it in the backpropagation.</p><h3>A first check</h3><p>Before the training, a network knows nothing. With 2 classes the loss should be near <code>log(2) = 0.69</code>. With 10 classes, near <code>log(10) = 2.3</code>. If your first loss is very different, look for a bug, or for weights that are too big.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Check that a formula of a slope is right.</li><li><strong>Why it is important:</strong> Training a classifier and training a language model both use this loss. Its slope is very simple, and it is good to see it with your own eyes.</li><li><strong>Where you use it:</strong> In your multilayer perceptron, where <code>P - Y</code> is the start of backpropagation.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nz, right = np.array([2.0, 1.0, -1.0]), 1\nh = 1e-6\n\ndef softmax(z):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(\"P - Y:      \", (softmax(z) - np.eye(3)[right]).round(4))\n\n# now calculate the same slopes with small steps of h, and compare\n",
@@ -613,6 +600,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::Chain rule": {
+"level": 3,
 "overview": [
 {
 "h": "<p>The loss depends on the output, the output depends on z, and z depends on the weight. How does the loss change when you change the weight?</p><p>The <strong>chain rule</strong> answers: multiply the slopes along the chain. All the learning of neural networks comes from this one idea.</p>"
@@ -639,11 +627,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>Read <code>dL/dw</code> as \"the slope of L for w\". The two lines share their first part. You compute it once and use it again. This is what makes backpropagation fast.</p><h3>When there are several paths</h3><p>If x influences y by two paths, compute the slope of each path, and <strong>add</strong> them.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Find how a number at the start changes the result at the end.</li><li><strong>Why it is important:</strong> A network is a chain of functions. The chain rule is the only idea that you need to go backward in it.</li><li><strong>Where you use it:</strong> In backpropagation, which is the chain rule done many times.</li></ul>"
 }
 ],
 "begin": "x, y, w = 2, 10, 3\n\n# write your code here\n",
@@ -708,6 +691,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::Computational graph": {
+"level": 1,
 "overview": [
 {
 "h": "<p>A <strong>computational graph</strong> is a drawing of a calculation: each operation is a point, and the arrows show where the numbers go.</p><p>Go forward to compute the result. Go <strong>backward</strong> to compute all the slopes. PyTorch does exactly this for you, and here you build a mini version.</p>"
@@ -792,6 +776,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::Backpropagation": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Backpropagation</strong> is the chain rule used on a full network, from the last layer to the first one. In one pass, you get the slope of the loss for <strong>every</strong> weight.</p><p>It is the heart of your project. Take your time here.</p>"
@@ -830,11 +815,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>The most common mistakes</h3><ul><li>You update a W, and then use the <strong>new</strong> W to go back. Compute all the gradients first.</li><li>You forget the slope of the activation.</li><li>You divide by n two times, or not at all.</li></ul><h3>When do you use it?</h3><ul><li><strong>In your project</strong>, you write it by hand one time, with matrices. After this, you know what happens inside.</li><li><strong>In PyTorch</strong>, it is one line: <code>loss.backward()</code>.</li><li><strong>When a network does not learn</strong>, you think with it. The slope goes back through all the layers and is multiplied each time. If the numbers are small, almost nothing arrives at the first layers.</li></ul>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Prove that your gradients are right, before you train.</li><li><strong>Why it is important:</strong> A wrong gradient gives no error message. The model only learns badly, and you can lose days.</li><li><strong>Where you use it:</strong> When you write your multilayer perceptron without PyTorch. Do this check first.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nrng = np.random.default_rng(0)\nX, y, W = rng.normal(size=(6, 3)), np.array([0, 1, 1, 0, 1, 0]), rng.normal(size=(3, 2))\n\ndef forward(W):\n    Z = X @ W\n    e = np.exp(Z - Z.max(axis=1, keepdims=True))\n    return e / e.sum(axis=1, keepdims=True)\n\ndef loss(W):\n    return -np.log(forward(W)[np.arange(6), y]).mean()\n\nformula = X.T @ (forward(W) - np.eye(2)[y]) / 6          # is it right?\n\n# write your code here\n",
@@ -909,6 +889,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::Batch size": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The <strong>batch size</strong> is the number of examples that you use for one update of the weights. You met the idea in dslr. For a neural network, it is one of the first numbers that you choose.</p><p>A usual choice: 16, 32, 64 or 128.</p>"
@@ -987,6 +968,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::Vanishing and exploding gradients": {
+"level": 2,
 "overview": [
 {
 "h": "<p>In backpropagation, the gradient is multiplied at each layer. Multiply many numbers smaller than 1: the result <strong>vanishes</strong>. Multiply many numbers bigger than 1: it <strong>explodes</strong>.</p><p>In the first case, the first layers do not learn. In the second one, you see <code>nan</code>.</p>"
@@ -1065,6 +1047,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::Momentum": {
+"level": 1,
 "overview": [
 {
 "h": "<p>Imagine a heavy ball that rolls down a valley. It does not stop and turn at each small stone: it keeps its speed.</p><p><strong>Momentum</strong> gives this speed to gradient descent. It remembers the previous steps, so it is faster and it zigzags less.</p>"
@@ -1149,6 +1132,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::RMSprop": {
+"level": 1,
 "overview": [
 {
 "h": "<p>One learning rate for all the weights is not always good. Some weights have huge gradients, and others have tiny ones.</p><p><strong>RMSprop</strong> gives each weight its own step size: smaller where the gradients are big, bigger where they are small.</p>"
@@ -1233,6 +1217,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::Adam": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Adam</strong> = Momentum + RMSprop + one correction for the first steps.</p><p>It works well on most problems with almost no tuning. It is a good first choice for your projects, with a learning rate of 0.001.</p>"
@@ -1323,6 +1308,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::Learning curves": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>learning curve</strong> shows the loss (or the accuracy) after each epoch. Draw two lines: one for the training data and one for the validation data.</p><p>These two lines tell you what is wrong, and what to change next. Your project asks for them.</p>"
@@ -1401,6 +1387,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::Early stopping": {
+"level": 2,
 "overview": [
 {
 "h": "<p>How many epochs should you train? <strong>Early stopping</strong> answers for you: stop when the validation loss does not improve any more, and keep the best weights.</p><p>It is the simplest protection against overfitting.</p>"
@@ -1485,6 +1472,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::Training::Dropout": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Dropout</strong> turns off some neurons at random at each step of the training. The next step turns off others.</p><p>No neuron can count on one particular neighbour, so the network learns more general rules. It fights overfitting.</p>"
@@ -1563,6 +1551,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::PyTorch::Tensors": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>PyTorch</strong> is the library that most AI teams use to build neural networks. Its basic object is the <strong>tensor</strong>: a NumPy array that can also run on a GPU and compute its own gradients.</p><p><strong>Important:</strong> the real PyTorch does not run inside a web page. This page uses a small imitation with the same names. The commands of these lessons are written the same way in the real one. The random numbers and some error messages are different, and the imitation knows only a small part of PyTorch. So run your code on your computer too.</p>"
@@ -1589,11 +1578,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>The two rules to remember: features are <code>float32</code>, and class numbers are <code>int64</code> (also called long).</p><h3>From NumPy and back</h3><ul><li><code>torch.tensor(array)</code> makes a copy.</li><li><code>torch.from_numpy(array)</code> shares the memory: if you change one, the other changes too.</li><li><code>tensor.numpy()</code> goes back to NumPy.</li></ul><h3>max gives two things</h3><p><code>x.max(dim=1)</code> returns the values <strong>and</strong> their positions. If you want only the positions, use <code>x.argmax(dim=1)</code>.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Do with tensors what you did with NumPy arrays.</li><li><strong>Why it is important:</strong> All modern AI tools work with tensors. They are arrays that can run on a GPU and calculate their own gradients.</li><li><strong>Where you use it:</strong> In every PyTorch program: the data, the weights and the answers are all tensors.</li></ul>"
 }
 ],
 "begin": "import torch\n\nscores = torch.tensor([[2.0, 1.0], [0.3, 0.9], [1.5, -1.0]])\ny = torch.tensor([0, 1, 1])\n\n# write your code here\n",
@@ -1669,6 +1653,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::PyTorch::Autograd": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Autograd</strong> computes the gradients for you. You write only the forward calculation. PyTorch remembers each operation in a graph, and <code>backward()</code> goes through it in the other direction.</p><p>It is the class <code>Value</code> that you wrote in the lesson \"Computational graph\", but for tensors.</p>"
@@ -1695,11 +1680,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>Use <code>no_grad</code> for the predictions too: it is faster and it uses less memory.</p><h3>Leave the graph</h3><p><code>tensor.detach()</code> gives the same values without the graph. <code>.item()</code> gives a Python number. If you want to save the losses in a list, save <code>loss.item()</code>, not <code>loss</code>. If not, you keep all the graphs in memory.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Let PyTorch calculate a gradient, and compare it with the formula.</li><li><strong>Why it is important:</strong> Nobody writes the gradients of a big model by hand. But you must know what the tool does, to trust it and to repair it.</li><li><strong>Where you use it:</strong> Behind each <code>loss.backward()</code> that you will write.</li></ul>"
 }
 ],
 "begin": "import torch\n\nz = torch.tensor([2.0, 1.0, -1.0], requires_grad=True)\nright = 1\n\n# write your code here\n",
@@ -1764,6 +1744,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::PyTorch::nn.Module": {
+"level": 2,
 "overview": [
 {
 "h": "<p><code>nn.Module</code> is the base class of every PyTorch model. You describe the layers in <code>__init__</code>, and the way of the data in <code>forward</code>.</p><p>PyTorch then finds all the weights, moves them to the GPU, saves them, and more.</p>"
@@ -1854,6 +1835,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::PyTorch::Dataset and DataLoader": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>Dataset</strong> answers two questions: how many examples are there, and what is example number i? A <strong>DataLoader</strong> uses it to make shuffled batches.</p><p>This is useful when the data is too big for the memory, for example thousands of photos: each photo is read only when it is needed.</p>"
@@ -1938,6 +1920,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::PyTorch::Training loop": {
+"level": 3,
 "overview": [
 {
 "h": "<p>PyTorch has no <code>fit</code> function. You write the <strong>training loop</strong> yourself: it is always the same five lines.</p><p>Learn them by heart. You will write them in every project.</p>"
@@ -1964,11 +1947,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>train() and eval()</h3><ul><li><code>model.train()</code>: the dropout works. Call it before the training.</li><li><code>model.eval()</code>: the dropout is off. Call it before you measure or predict.</li></ul><p><code>eval()</code> does not turn off the gradients. For this, add <code>with torch.no_grad():</code>. Use both.</p><h3>When it does not learn</h3><ol><li>Try to learn <strong>one</strong> small batch by heart. If the loss does not go near 0, there is a bug.</li><li>Is the first loss near log(number of classes)?</li><li>Is <code>zero_grad</code> there? Is there a softmax in the model that should not be there?</li><li>Try learning rates 10 times bigger and 10 times smaller.</li></ol><h3>When do you use it?</h3><p>In every project with PyTorch. For houses, leaves or text, the five lines do not change. Only the data, the model and the loss function change.</p><p>Some libraries hide the loop behind one function. This is comfortable, but when the result is strange, you must know what is inside. So write it by hand first.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Test in one minute if your model and your loop can learn at all.</li><li><strong>Why it is important:</strong> If a model cannot learn 8 examples by heart, there is a bug. It is better to know it now than after 3 hours of training.</li><li><strong>Where you use it:</strong> At the start of every deep learning project, before the long training.</li></ul>"
 }
 ],
 "begin": "import torch\nfrom torch import nn\n\ntorch.manual_seed(1)\nX, y = torch.randn(8, 4), torch.randint(0, 2, (8,))\n\n# write your code here\n",
@@ -2033,6 +2011,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::PyTorch::Saving and loading a model": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The training can take hours, so save the result. In PyTorch you save the <strong>state_dict</strong>: a dictionary with the name and the values of each weight.</p><p>The file does not contain the code of the model. To load it, first build the same model, then put the weights in it.</p>"
@@ -2111,6 +2090,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::PyTorch::Training on a GPU": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>GPU</strong> does thousands of small calculations at the same time. Matrix products are exactly this, so big networks train 10 to 100 times faster.</p><p>In PyTorch you change only a few lines: choose the <strong>device</strong>, then move the model and each batch to it.</p>"
@@ -2215,6 +2195,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::build::Split the dataset into training and validation": {
+"level": 2,
 "overview": [
 {
 "h": "<p>First program of the project: read the dataset and cut it into two files, one for the training and one for the validation.</p><p>These pages use <code>tumors.csv</code>, 300 invented tumors with 4 features. Your real dataset has more features and other values, so the exploration and the tuning are still your work.</p>"
@@ -2293,6 +2274,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::build::Write feedforward and backpropagation": {
+"level": 3,
 "overview": [
 {
 "h": "<p>Now the heart of the project: a network with <strong>any number of layers</strong>, that you write only with NumPy.</p><p>You already have all the pieces from the lessons. Here you put them in one class.</p>"
@@ -2371,6 +2353,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::build::Train with at least two hidden layers": {
+"level": 2,
 "overview": [
 {
 "h": "<p>You have the forward, the backward and the optimizers. Now write the training: many epochs, small batches, and the four numbers that you print after each epoch.</p>"
@@ -2456,6 +2439,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::build::Plot loss and accuracy curves": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Two images at the end of the training: the loss and the accuracy. Each one has two lines, training and validation.</p><p>They are part of the project, and they are your best tool to decide what to change.</p>"
@@ -2534,6 +2518,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::build::Save the network and predict from it": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The training program and the prediction program are two different programs. A file connects them: it contains the network and everything that the prediction needs.</p><p>The prediction program loads it, reads a dataset, and evaluates the result with the binary cross-entropy.</p>"
@@ -2618,6 +2603,7 @@ Object.assign(LESSONS, {
 ]
 },
 "multilayer-perceptron::build::Rebuild the same network in PyTorch to compare": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The last task is the best proof that you understood: build the same network in PyTorch, put <strong>your</strong> weights in it, and check that the two give the same answers.</p><p>Then you know that your code is right, and you know what PyTorch does inside.</p><p><strong>Reminder:</strong> this page uses a small imitation of PyTorch. Run your final comparison with the real one on your computer.</p>"

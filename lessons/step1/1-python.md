@@ -1,6 +1,8 @@
 # ft_linear_regression :: Python
 
 ## Variables and types
+### level
+important
 ### overview
 A **variable** is a name that points to a value in memory. A **type** says what kind of value it is: a whole number, a decimal number, a text, or yes/no.
 
@@ -113,6 +115,8 @@ assert "Speed: 60.0 km/h" in output, "Print exactly: Speed: 60.0 km/h"
 > Text and numbers do not mix. Convert first: `int("5") + 1`.
 
 ## Lists, tuples, dicts, sets
+### level
+very important
 ### overview
 These four types hold **many values in one variable**. Choose by asking what you need:
 
@@ -248,6 +252,8 @@ assert unique_count == 2, f"unique_count should be 2, but it is {unique_count}."
 > Both names point to the same list. Use `a.copy()` for a real copy.
 
 ## Loops and comprehensions
+### level
+very important
 ### overview
 A **loop** repeats the same work for many values. Training a model is a loop: look at the data, improve a little, repeat a thousand times.
 
@@ -407,6 +413,8 @@ assert list(big) == [250, 200], f"big should be [250, 200], but it is {big}. Rem
 > First keep the values over 4, then double them.
 
 ## Functions and arguments
+### level
+very important
 ### overview
 A **function** is a piece of code with a name. You give it values (the **arguments**) and it gives back a result (the **return value**).
 
@@ -546,6 +554,8 @@ assert abs(estimate(10, theta1=2) - 20) < 1e-9, "estimate(10, theta1=2) should b
 > It is local: it lives only inside the function.
 
 ## Type hints
+### level
+good to know
 ### overview
 A **type hint** is a note that says which type a function expects and returns. Python does not check it when the program runs, but your editor does, and it warns you before you make a mistake.
 
@@ -652,6 +662,8 @@ assert h["return"] in (float | None, typing.Optional[float]), "The result is flo
 > Hints are for people and for your editor. `mypy` finds this mistake.
 
 ## Modules and imports
+### level
+important
 ### overview
 A **module** is a Python file. `import` lets you use the code of another file. Python comes with many modules, and you can install thousands more.
 
@@ -772,6 +784,8 @@ assert "mean" in output, "main() must print the result."
 > Never give your file the name of a module that you use.
 
 ## venv and pip
+### level
+important
 ### overview
 **pip** installs packages that other people wrote, like NumPy. A **venv** (virtual environment) is a private folder of packages for one project.
 
@@ -869,6 +883,8 @@ assert clean(save).replace(" ", "") in ("pipfreeze>requirements.txt", "pip3freez
 > `.venv` is big, and everybody can create it again from the list.
 
 ## Reading files and CSV
+### level
+important
 ### overview
 A **CSV** file is a table saved as text. Each line is a row, and commas separate the columns. The first line usually has the names of the columns.
 
@@ -1006,6 +1022,8 @@ assert tuple(map(list, read_data("other.csv"))) == ([1.0], [2.0]), "Your functio
 > `"w"` erases the old content. `"a"` adds at the end.
 
 ## Exceptions
+### level
+important
 ### overview
 An **exception** is an error that happens while the program runs: a missing file, a text that is not a number, a division by zero. If nobody handles it, the program stops.
 
@@ -1152,6 +1170,8 @@ else:
 > Raise an error when your function cannot work with a value.
 
 ## Classes and objects
+### level
+important
 ### overview
 A **class** is a plan for making objects. An **object** keeps data together with the functions that use this data.
 

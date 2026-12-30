@@ -1,6 +1,7 @@
 // Made by build.py from step2/*.md. Edit those files, not this one.
 Object.assign(LESSONS, {
 "dslr::Statistics::Count, min, max": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The first three questions about any column of data: <strong>how many</strong> values are there, what is the <strong>smallest</strong>, and what is the <strong>biggest</strong>?</p><p>They look too easy, but they find most problems in a dataset: missing values, impossible values, and wrong units. In <code>dslr</code> you write them yourself, without the ready functions.</p>"
@@ -91,6 +92,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Statistics::Percentiles and quartiles": {
+"level": 1,
 "overview": [
 {
 "h": "<p>Sort your values from small to big. The <strong>25th percentile</strong> is the value with 25% of the data below it. The 25%, 50% and 75% are called <strong>quartiles</strong>, and the 50% is the <strong>median</strong>: the middle.</p><p>They describe the data better than the mean when a few values are very strange.</p>"
@@ -180,6 +182,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Statistics::Outliers": {
+"level": 2,
 "overview": [
 {
 "h": "<p>An <strong>outlier</strong> is a value very far from the others. It can be a mistake (a grade of 9999) or a rare but true case (a genius).</p><p>Outliers pull the mean, the std and the regression line toward them. So you must find them, then <strong>decide</strong> what to do.</p>"
@@ -263,6 +266,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Statistics::Probability basics": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>probability</strong> is a number from 0 to 1 that says how likely something is. 0 means never, 1 means always, 0.5 means one time out of two.</p><p>A classifier does not really answer \"Gryffindor\". It answers \"Gryffindor: 0.87\". So you must be comfortable with these numbers.</p>"
@@ -349,6 +353,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Statistics::Distribution": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The <strong>distribution</strong> of a column says which values are common and which are rare. It is the shape you see when you count the values.</p><p>The most famous shape is the <strong>normal distribution</strong>: a bell, with most values near the mean.</p>"
@@ -432,6 +437,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Statistics::Correlation": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The <strong>correlation</strong> says how much two columns move together in a straight line. It goes from −1 to 1.</p><ul><li>near 1: when one goes up, the other goes up</li><li>near −1: when one goes up, the other goes down</li><li>near 0: no straight-line connection</li></ul>"
@@ -527,6 +533,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Data exploration::Histogram": {
+"level": 1,
 "overview": [
 {
 "h": "<p>A <strong>histogram</strong> cuts the values into small ranges, called <strong>bins</strong>, and draws one bar per bin. The height is the number of values inside. It shows the distribution of one column.</p><p>In <code>dslr</code> you use it to compare the four houses in one course.</p>"
@@ -611,6 +618,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Data exploration::Scatter plot": {
+"level": 1,
 "overview": [
 {
 "h": "<p>A <strong>scatter plot</strong> draws one point per student, with one course on x and another on y. It shows how <strong>two</strong> columns are connected.</p><p>In <code>dslr</code>, you use it to find two features that say the same thing.</p>"
@@ -694,6 +702,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Data exploration::Pair plot": {
+"level": 1,
 "overview": [
 {
 "h": "<p>A <strong>pair plot</strong> (or scatter plot matrix) shows all the pairs of columns in one image. The diagonal shows the histogram of each column.</p><p>It is the best image to choose your features.</p>"
@@ -772,6 +781,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Data exploration::Missing values": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Real data has holes: a student was absent, or somebody forgot to write a grade. Pandas shows them as <code>NaN</code> (\"not a number\").</p><p>One <code>NaN</code> is enough to break a training: every calculation that touches it becomes <code>NaN</code> too.</p>"
@@ -861,6 +871,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Data exploration::Encoding categories": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A model only understands numbers. <strong>Encoding</strong> changes categories, like a house or a hand, into numbers.</p><p>You must be careful: the numbers must not say something false.</p>"
@@ -941,6 +952,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Data exploration::Standardization": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Standardization</strong> gives each column a mean of 0 and a std of 1: <code>(x − mean) / std</code>. You used it for one column in step 1. Now you have many columns, so each one needs its own mean and std.</p><p>Without it, gradient descent is slow or explodes, because the columns have different scales.</p>"
@@ -1019,6 +1031,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Data exploration::Feature selection": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Feature selection</strong> means: keep the columns that help, and remove the others.</p><p>More columns is not always better. Useless ones add noise, slow the training, and create more rows with holes.</p>"
@@ -1097,6 +1110,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Classification::Regression vs classification": {
+"level": 2,
 "overview": [
 {
 "h": "<ul><li><strong>Regression</strong> answers with a number on a scale: a price, a temperature.</li><li><strong>Classification</strong> answers with a category: spam or not spam, one of four houses.</li></ul><p>Your last project was a regression. <code>dslr</code> is a classification, so three things change: the output, the error, and the way to measure the quality.</p>"
@@ -1175,6 +1189,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Classification::Sigmoid function": {
+"level": 3,
 "overview": [
 {
 "h": "<p>The <strong>sigmoid</strong> takes any number and gives a number between 0 and 1. Very negative becomes almost 0, very positive becomes almost 1, and 0 becomes 0.5.</p><p>It changes the output of a line into a probability.</p>"
@@ -1201,11 +1216,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>A technical problem</h3><p><code>np.exp(1000)</code> is too big for the computer: it becomes <code>inf</code>, and NumPy shows a warning. The simplest solution is to keep z between −500 and 500 with <code>np.clip(z, -500, 500)</code>. The result does not change, because at 500 the sigmoid is already 1.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Situation</th><th>Use</th></tr><tr><td>the answer is yes or no</td><td>sigmoid on the output</td></tr><tr><td>several \"yes\" are possible, for example a photo with a cat <strong>and</strong> a dog</td><td>one sigmoid for each label</td></tr><tr><td>only one class from many</td><td>softmax (step 3)</td></tr><tr><td>the layers in the middle of a network</td><td>ReLU (step 3), because the sigmoid is almost flat for big numbers and the learning becomes slow</td></tr></table></div>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Turn any number into a probability between 0 and 1.</li><li><strong>Why it is important:</strong> People do not want \"1.5\" as an answer. They want to know how sure the model is.</li><li><strong>Where you use it:</strong> In logistic regression, in neurons, and in every yes or no question: spam, sick, fraud.</li></ul>"
 }
 ],
 "begin": "import math\n\ndef sigmoid(z):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(round(sigmoid(1.5), 3), round(sigmoid(-1.5), 3))\n",
@@ -1269,6 +1279,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Classification::Logistic regression": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Logistic regression</strong> = a line + a sigmoid. First compute <code>z = theta0 + theta1 × x1 + theta2 × x2 + ...</code>, then the probability <code>sigmoid(z)</code>.</p><p>In spite of its name, it is a <strong>classification</strong> model. It is the main algorithm of <code>dslr</code>, and also one neuron of a neural network.</p>"
@@ -1301,11 +1312,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>Two details</h3><ul><li>y must be 0 or 1. Never text, and never 1 to 4.</li><li>Standardize the features first, as always with gradient descent.</li></ul><h3>When do you use it?</h3><ul><li><strong>As the first model</strong> for each yes/no question: will the client leave? is this mail spam? is this payment a fraud? It is fast, and it shows you if the problem is easy.</li><li><strong>When you must explain the answer.</strong> You can show the parameters, and say which feature pushed to \"yes\".</li><li><strong>Not</strong> when the border between the two groups is a complicated curve. Its border is always straight. Then use trees or a neural network.</li></ul>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Do one training step of a model that answers yes or no.</li><li><strong>Why it is important:</strong> Many real problems are a choice, not a number. This small model is also one neuron of a neural network.</li><li><strong>Where you use it:</strong> In the project of the four houses, where you train one of these models for each house.</li></ul>"
 }
 ],
 "begin": "import math\n\nx, y = 2, 1\n\n# write your code here\n",
@@ -1380,6 +1386,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Classification::Decision boundary": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The model gives a probability, but you want an answer. The <strong>decision boundary</strong> is the place where the model changes its mind: there, the probability is exactly 0.5.</p><p>For logistic regression, it is always a <strong>straight line</strong>.</p>"
@@ -1469,6 +1476,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Classification::Log loss": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Log loss</strong> (also called binary cross-entropy) is the cost function of logistic regression. It punishes a model that is <strong>sure and wrong</strong> very hard.</p><p>It takes the place of the mean squared error that you used in step 1.</p>"
@@ -1562,6 +1570,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Classification::Batch, stochastic and mini-batch gradient descent": {
+"level": 2,
 "overview": [
 {
 "h": "<p>How many students do you look at before each step?</p><ul><li><strong>Batch:</strong> all of them. Each step is good but slow.</li><li><strong>Stochastic</strong> (SGD): only one. Very fast steps, but they go in all directions.</li><li><strong>Mini-batch:</strong> a small group, for example 32. The best of both, and what everybody uses for neural networks.</li></ul>"
@@ -1646,6 +1655,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Classification::One-vs-all": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Logistic regression answers yes or no. You have <strong>four</strong> houses. The solution: train <strong>four</strong> models. Each one answers only one question: \"is it my house, or not?\"</p><p>To predict, ask all four, and choose the one with the highest probability. This is <strong>one-vs-all</strong>, and <code>dslr</code> asks for it.</p>"
@@ -1740,6 +1750,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Evaluating a model::Train, validation and test split": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A student who has seen the exam questions before gets 20/20. This proves nothing. A model is the same: you must test it on data that it has <strong>never seen</strong>.</p><p>So you cut your data into parts <strong>before</strong> the training.</p>"
@@ -1754,11 +1765,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>If the file is sorted by house and you do not shuffle, the test part could contain only one house.</p><h3>The seed</h3><p><code>default_rng(0)</code> always gives the same \"random\" order. The number 0 is the <strong>seed</strong>. With a fixed seed you can run your program again and get the same result. This is important to compare two versions.</p><h3>In dslr</h3><p>The subject gives you a file for the training, and another one for the final prediction, without the houses. You cannot measure your quality on that one. So cut the <strong>training</strong> file to test yourself.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Cut the data so that the test is honest, also when one group is small.</li><li><strong>Why it is important:</strong> A model that you test on its own training data always looks good. Then it fails with real users.</li><li><strong>Where you use it:</strong> In every project, before any training. In an interview, it is one of the most frequent questions.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nrng = np.random.default_rng(0)\ny = np.array([1] * 10 + [0] * 90)          # 1 is a sick patient\n\n# write your code here\n",
@@ -1822,6 +1828,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Evaluating a model::Data leakage": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Data leakage</strong> happens when information from the test data, or from the future, enters the training. The model looks excellent on your computer, and fails in real life.</p><p>It is one of the most common mistakes, even for professionals. No error message warns you.</p>"
@@ -1842,11 +1849,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>The first number is a lie. The test students helped to choose the features.</p><h3>A good reflex</h3><p>If your result is too beautiful, for example 100% on the first try, do not celebrate. Look for a leak.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Find the information that the model must not see.</li><li><strong>Why it is important:</strong> A leak gives a wonderful score in the test, and a useless model in real life. No error message warns you.</li><li><strong>Where you use it:</strong> Each time you choose features, and each time a score looks too good to be true.</li></ul>"
 }
 ],
 "begin": "# When do you know each column: \"before\" or \"after\" the diagnosis?\nfeatures = {\"age\": \"\", \"blood test\": \"\", \"department\": \"\"}\n\n# write your code here\n",
@@ -1910,6 +1912,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Evaluating a model::Accuracy": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Accuracy</strong> is the part of the answers that are right. 98 right answers of 100 = 0.98.</p><p>It is the number that <code>dslr</code> uses to judge you. It is simple, but it can also hide a very bad model.</p>"
@@ -1993,6 +1996,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Evaluating a model::Confusion matrix": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Accuracy says <strong>how many</strong> mistakes. The <strong>confusion matrix</strong> says <strong>which</strong> ones: how many Ravenclaw were called Gryffindor, for example.</p><p>It is a table. The rows are the real categories, and the columns are the guesses. The right answers are on the diagonal.</p>"
@@ -2070,6 +2074,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Evaluating a model::Precision and recall": {
+"level": 3,
 "overview": [
 {
 "h": "<p>Two questions about the \"yes\" answers of a model:</p><ul><li><strong>Precision:</strong> when the model says yes, how often is it right?</li><li><strong>Recall:</strong> of all the real yes, how many did the model find?</li></ul><p>They tell you much more than accuracy, above all when one category is rare.</p>"
@@ -2099,11 +2104,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>A higher limit gives more precision and less recall.</p><h3>With four houses</h3><p>Compute both for each house. \"Yes\" means \"it is this house\", and \"no\" means one of the three others.</p><h3>Which one do you need?</h3><p>Ask one question: <strong>which mistake costs more?</strong></p><div class=\"scroll\"><table><tr><th>Project</th><th>The worst mistake</th><th>Look at</th></tr><tr><td>find a disease</td><td>to miss a sick person</td><td>recall</td></tr><tr><td>block spam</td><td>to hide an important mail</td><td>precision</td></tr><tr><td>search documents for a RAG</td><td>to miss the page with the answer</td><td>recall first</td></tr><tr><td>an agent that deletes files</td><td>to delete a good file</td><td>precision</td></tr><tr><td>both mistakes are bad</td><td></td><td>F1, the next lesson</td></tr></table></div><p>Never show only one of the two. It is easy to have 100% recall: say \"yes\" to everything. So a good recall means nothing if you do not see the precision next to it.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Measure two kinds of mistakes, and not only \"how many are right\".</li><li><strong>Why it is important:</strong> If 1 person of 100 is sick, a model that always says \"healthy\" is right 99 times, and it is useless.</li><li><strong>Where you use it:</strong> For spam, illness and fraud. Later you measure a search in the same way: did it find the right texts?</li></ul>"
 }
 ],
 "begin": "spam, called_spam, both = 20, 15, 12\n\n# write your code here\n",
@@ -2167,6 +2167,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Evaluating a model::F1 score": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The <strong>F1 score</strong> joins precision and recall into one number. It is high only when <strong>both</strong> are high.</p><p>It is useful to compare two models when accuracy lies.</p>"
@@ -2250,6 +2251,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Evaluating a model::Overfitting and underfitting": {
+"level": 3,
 "overview": [
 {
 "h": "<ul><li><strong>Overfitting:</strong> the model learns the training data by heart, with its noise. Excellent on the train part, bad on new data.</li><li><strong>Underfitting:</strong> the model is too simple. Bad everywhere.</li></ul><p>You want the middle: a model that understands the rule and forgets the noise.</p>"
@@ -2264,11 +2266,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>Degree 1 is too simple. Degree 3 follows the shape. Degree 12 passes through almost all the points, and does crazy things between them.</p><h3>How to know which one you have</h3><p>Compare the error on the train part and on the validation part.</p><div class=\"scroll\"><table><tr><th>Train</th><th>Validation</th><th>Diagnosis</th></tr><tr><td>bad</td><td>bad</td><td>underfitting</td></tr><tr><td>good</td><td>bad</td><td>overfitting</td></tr><tr><td>good</td><td>good</td><td>keep it</td></tr></table></div><h3>What to do</h3><ul><li><strong>Underfitting:</strong> add better features, use a stronger model, or train longer.</li><li><strong>Overfitting:</strong> get more data, remove features, stop earlier, or use regularization, which is the next lesson.</li></ul><h3>Read the numbers</h3><div class=\"scroll\"><table><tr><th>Train</th><th>Validation</th><th>What it means</th><th>What to do first</th></tr><tr><td>60%</td><td>58%</td><td>underfitting: it did not even learn the training data</td><td>a stronger model, better features</td></tr><tr><td>99%</td><td>70%</td><td>overfitting: a big space between the two</td><td>more data, or a simpler model</td></tr><tr><td>88%</td><td>86%</td><td>good: the two are high and near each other</td><td>keep it</td></tr></table></div><h3>When do you check it?</h3><p>After <strong>every</strong> training, in every project. The first thing to look at is the space between the two scores.</p><p>It comes most often when you have few examples and a big model. This is why networks for images need so many photos, and why the next steps give you so many tools against it: early stopping, dropout, data augmentation.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Look at two numbers, and say what is wrong with a model.</li><li><strong>Why it is important:</strong> The two problems need opposite repairs. With the wrong diagnosis, you can work for days and make the model worse.</li><li><strong>Where you use it:</strong> After every training. It says what to do next: more data, a bigger model, or a smaller one.</li></ul>"
 }
 ],
 "begin": "models = {\"A\": (0.62, 0.61), \"B\": (0.99, 0.72), \"C\": (0.93, 0.92)}\n\n# write your code here\n",
@@ -2332,6 +2329,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Evaluating a model::Regularization (L1, L2)": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Regularization</strong> adds a price for big thetas. The model must now do two things: make few errors <strong>and</strong> keep its numbers small.</p><p>Small thetas give a calmer model, so there is less overfitting.</p>"
@@ -2421,6 +2419,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Evaluating a model::Cross-validation": {
+"level": 2,
 "overview": [
 {
 "h": "<p>With only one split, you can be lucky or unlucky. <strong>Cross-validation</strong> makes several splits and takes the average.</p><p>In <strong>k-fold</strong> cross-validation, you cut the data into k parts. Each part is the test once, while the others are the training.</p>"
@@ -2498,6 +2497,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::Evaluating a model::scikit-learn basics": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>scikit-learn</strong> is the standard library for classic machine learning. Everything you wrote by hand is already there: scaling, splitting, logistic regression, scores.</p><p>In <code>dslr</code> you must write the algorithm yourself. But you can use scikit-learn <strong>to check</strong> your result, and you will use it in every real job.</p>"
@@ -2581,6 +2581,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::build::Rebuild the describe function by hand": {
+"level": 2,
 "overview": [
 {
 "h": "<p>First task: write a program that shows statistics for every numeric column of a CSV file, like <code>describe()</code> in Pandas. You compute everything yourself.</p><p>These pages guide you and check the pieces. They use the invented class, not the real dataset, so the exploration and the final program are still your work.</p>"
@@ -2659,6 +2660,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::build::Draw the histogram, scatter plot and pair plot": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Three programs, and each one answers a question with an image. Read the exact questions in your subject. The point is not only to draw: you must <strong>see</strong> something and say it.</p>"
@@ -2737,6 +2739,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::build::Choose your features and explain why": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Now use your charts to decide which columns go into the model. There is no single right answer, but you must be able to defend yours.</p>"
@@ -2809,6 +2812,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::build::Train one classifier per house": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The heart of the project: a program that reads the training file, trains four logistic regressions with gradient descent, and saves everything in a file.</p>"
@@ -2887,6 +2891,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::build::Predict houses and save them to a CSV": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The second program: read the file without houses, load the model, and write one house for each student in <code>houses.csv</code>. Every student needs an answer, even with missing grades.</p>"
@@ -2965,6 +2970,7 @@ Object.assign(LESSONS, {
 ]
 },
 "dslr::build::Reach 98% accuracy": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Your subject asks for a minimum accuracy of 98%. If you are at 90%, do not change things at random. Look at the mistakes and follow a method.</p>"

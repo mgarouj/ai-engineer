@@ -1,6 +1,8 @@
 # dslr :: Evaluating a model
 
 ## Train, validation and test split
+### level
+very important
 ### overview
 A student who has seen the exam questions before gets 20/20. This proves nothing. A model is the same: you must test it on data that it has **never seen**.
 
@@ -30,10 +32,6 @@ If the file is sorted by house and you do not shuffle, the test part could conta
 `default_rng(0)` always gives the same "random" order. The number 0 is the **seed**. With a fixed seed you can run your program again and get the same result. This is important to compare two versions.
 #### In dslr
 The subject gives you a file for the training, and another one for the final prediction, without the houses. You cannot measure your quality on that one. So cut the **training** file to test yourself.
-### value
-- **You learn to:** Cut the data so that the test is honest, also when one group is small.
-- **Why it is important:** A model that you test on its own training data always looks good. Then it fails with real users.
-- **Where you use it:** In every project, before any training. In an interview, it is one of the most frequent questions.
 ### solved
 You have 100 patients and 10 of them are sick. You take 20 for the test at random. What can go wrong?
 ```begin
@@ -124,6 +122,8 @@ assert not np.array_equal(split(A, b, .2, 1)[3], b2), "Another seed must give an
 > So you can compare two versions fairly.
 
 ## Data leakage
+### level
+very important
 ### overview
 **Data leakage** happens when information from the test data, or from the future, enters the training. The model looks excellent on your computer, and fails in real life.
 
@@ -165,10 +165,6 @@ print("features chosen with the train part:", accuracy(np.arange(40)))
 The first number is a lie. The test students helped to choose the features.
 #### A good reflex
 If your result is too beautiful, for example 100% on the first try, do not celebrate. Look for a leak.
-### value
-- **You learn to:** Find the information that the model must not see.
-- **Why it is important:** A leak gives a wonderful score in the test, and a useless model in real life. No error message warns you.
-- **Where you use it:** Each time you choose features, and each time a score looks too good to be true.
 ### solved
 A hospital model guesses if a patient has cancer, with 99.9% accuracy. One of the features is the name of the hospital department. Where is the leak?
 ```begin
@@ -243,6 +239,8 @@ assert np.allclose(r1[1], [[98 / s], [0]]), f"Prepare the test part with the med
 > A result that is too beautiful is often false.
 
 ## Accuracy
+### level
+important
 ### overview
 **Accuracy** is the part of the answers that are right. 98 right answers of 100 = 0.98.
 
@@ -348,6 +346,8 @@ assert baseline(["a"]) == 1, "With one category, the lazy model is always right.
 > Do not trust a small test.
 
 ## Confusion matrix
+### level
+important
 ### overview
 Accuracy says **how many** mistakes. The **confusion matrix** says **which** ones: how many Ravenclaw were called Gryffindor, for example.
 
@@ -455,6 +455,8 @@ assert worst_mix([[5, 0], [0, 9]], ["a", "b"]) is None, "With no mistake, return
 > Then look for a course that separates these two.
 
 ## Precision and recall
+### level
+very important
 ### overview
 Two questions about the "yes" answers of a model:
 
@@ -512,10 +514,6 @@ Ask one question: **which mistake costs more?**
 | both mistakes are bad | | F1, the next lesson |
 
 Never show only one of the two. It is easy to have 100% recall: say "yes" to everything. So a good recall means nothing if you do not see the precision next to it.
-### value
-- **You learn to:** Measure two kinds of mistakes, and not only "how many are right".
-- **Why it is important:** If 1 person of 100 is sick, a model that always says "healthy" is right 99 times, and it is useless.
-- **Where you use it:** For spam, illness and fraud. Later you measure a search in the same way: did it find the right texts?
 ### solved
 A spam filter receives 100 emails. 20 are spam. It puts 15 in the spam folder, and 12 of these are really spam. Find the precision and the recall.
 ```begin
@@ -585,6 +583,8 @@ assert tuple(precision_recall(a, b, "S")) == (1, 1), "S is perfect here."
 > The model says yes only when it is very sure.
 
 ## F1 score
+### level
+important
 ### overview
 The **F1 score** joins precision and recall into one number. It is high only when **both** are high.
 
@@ -691,6 +691,8 @@ assert macro_f1(["x", "y"], ["x", "y"]) == 1, "A perfect model has 1."
 > If a false alarm is terrible, look at the precision.
 
 ## Overfitting and underfitting
+### level
+very important
 ### overview
 - **Overfitting:** the model learns the training data by heart, with its noise. Excellent on the train part, bad on new data.
 - **Underfitting:** the model is too simple. Bad everywhere.
@@ -741,10 +743,6 @@ Compare the error on the train part and on the validation part.
 After **every** training, in every project. The first thing to look at is the space between the two scores.
 
 It comes most often when you have few examples and a big model. This is why networks for images need so many photos, and why the next steps give you so many tools against it: early stopping, dropout, data augmentation.
-### value
-- **You learn to:** Look at two numbers, and say what is wrong with a model.
-- **Why it is important:** The two problems need opposite repairs. With the wrong diagnosis, you can work for days and make the model worse.
-- **Where you use it:** After every training. It says what to do next: more data, a bigger model, or a smaller one.
 ### solved
 Three models have these accuracies (train, validation). A: 0.62, 0.61. B: 0.99, 0.72. C: 0.93, 0.92. Give a diagnosis for each one.
 ```begin
@@ -825,6 +823,8 @@ for seed, f in ((1, lambda v: 2 * v), (2, lambda v: 3 * v ** 2), (3, lambda v: n
 > The two others help against underfitting.
 
 ## Regularization (L1, L2)
+### level
+important
 ### overview
 **Regularization** adds a price for big thetas. The model must now do two things: make few errors **and** keep its numbers small.
 
@@ -951,6 +951,8 @@ assert t.tolist() == [.5, -1, 2], "You changed theta. Work on a copy."
 > Try 0, 0.01, 0.1, 1 and 10, and take the best.
 
 ## Cross-validation
+### level
+important
 ### overview
 With only one split, you can be lucky or unlucky. **Cross-validation** makes several splits and takes the average.
 
@@ -1056,6 +1058,8 @@ assert np.allclose(r, [2.5, np.std([1, 2, 3, 4])]), f"Return the mean and the st
 > Otherwise it is a leak.
 
 ## scikit-learn basics
+### level
+important
 ### overview
 **scikit-learn** is the standard library for classic machine learning. Everything you wrote by hand is already there: scaling, splitting, logistic regression, scores.
 

@@ -1,6 +1,8 @@
 # Leaffliction :: build
 
 ## Show how many images each class has
+### level
+important
 ### overview
 The first program of the project: go through the folders of the dataset, count the images of each class, and draw a chart.
 
@@ -158,6 +160,8 @@ assert [20, 11, 5] in ([round(w, 6) for w, h in s], [round(h, 6) for w, h in s])
 > Look for photos in the wrong folder, black photos and copies.
 
 ## Balance the dataset with augmentation
+### level
+important
 ### overview
 The second program: make new images for the small classes, until every class has the same number. Save them in a new folder.
 
@@ -312,6 +316,8 @@ shutil.rmtree("zz_out")
 > The class stays poor.
 
 ## Extract features from the leaves
+### level
+important
 ### overview
 The third program shows **what is interesting in a leaf**: the blurred leaf, its mask, its contour, its size, its colors. Such numbers are called **features**.
 
@@ -480,6 +486,8 @@ assert (h + d) / 2 >= .85, f"is_sick finds {d:.0%} of the sick leaves, and {h:.0
 > Before deep learning, it was the only way.
 
 ## Train the classifier
+### level
+important
 ### overview
 The fourth program: read the balanced images, train the network, and save **everything** that the next program needs.
 
@@ -682,6 +690,8 @@ with torch.no_grad(): assert torch.allclose(n(X[:5]), m(X[:5])), "The weights in
 > A test part, used one time, is honest.
 
 ## Predict the disease of one leaf
+### level
+important
 ### overview
 The last program receives one photo and says the name of the disease. It must do **exactly** the same preparation as the training.
 
@@ -858,6 +868,8 @@ os.remove("zz.pt")
 > Be careful with this number.
 
 ## Pass 90% accuracy on validation images
+### level
+important
 ### overview
 The goal of the project: more than 90% right answers on photos that the network never saw. For the real project, the subject asks for a validation part of at least 100 images. Check your subject.
 

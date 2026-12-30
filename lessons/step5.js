@@ -1,6 +1,7 @@
 // Made by build.py from step5/*.md. Edit those files, not this one.
 Object.assign(LESSONS, {
 "Call Me Maybe::How language models work::Tokens and tokenization (BPE)": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A language model does not read letters or words. It reads numbers. A <strong>tokenizer</strong> cuts the text into small pieces, the <strong>tokens</strong>, and gives a number to each piece.</p><p><strong>BPE</strong> (byte pair encoding) is the usual way to choose the pieces: it joins the two neighbours that are most often together, again and again.</p>"
@@ -21,11 +22,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>The list of joins is saved, <strong>in order</strong>. To cut a new text, the tokenizer applies the same joins in the same order.</p><h3>Why you must care</h3><ul><li>You pay for a model by token, and its memory is measured in tokens.</li><li><code>&quot;yes&quot;</code> and <code>&quot; yes&quot;</code> are two different tokens.</li><li>In this project, you choose the allowed tokens one by one. A token can contain several signs of JSON, for example <code>{&quot;</code> or <code>&quot;}}</code>.</li></ul>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Count the pairs of neighbours. It is the first half of BPE.</li><li><strong>Why it is important:</strong> A language model never sees words. It sees tokens. They decide the price, the limit of the text, and some strange mistakes.</li><li><strong>Where you use it:</strong> When you count the cost of a request, cut a document, or block a token to get correct JSON.</li></ul>"
 }
 ],
 "begin": "from collections import Counter\n\ndef count_pairs(parts):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(count_pairs([[\"l\", \"o\", \"w\"], [\"l\", \"o\", \"g\"]]))\n",
@@ -90,6 +86,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::How language models work::Embeddings": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A token number has no meaning: token 200 is not \"bigger\" than token 100. So the model has a table: for each token, one line of numbers. This line is the <strong>embedding</strong> of the token.</p><p>The numbers are weights. Training puts tokens that are used in the same way near each other.</p>"
@@ -116,11 +113,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>Nobody told the model that these words are related. It saw them in the same places of the sentences, so their lines moved to the same zone. Look at \"awful\": some of its neighbours are happy words! They are used in the same places, even if the meaning is the opposite.</p><p>This model is tiny and saw few sentences. So not every neighbour makes sense.</p><h3>Famous example, and its limit</h3><p>In big models, directions can have a meaning: <em>king − man + woman</em> arrives near <em>queen</em>. It works for some words, not for all.</p><h3>When do you use it?</h3><ul><li><strong>Inside each language model:</strong> it is the first layer. Each token becomes a line of numbers.</li><li><strong>To search by meaning:</strong> the question \"how do I send it back?\" finds a page about \"returns\", without a common word. You build this in step 6.</li><li><strong>To recommend:</strong> films, products or songs with near embeddings are for the same people.</li><li><strong>To make groups:</strong> put 10,000 messages of clients in groups by subject.</li></ul><p>Not only words have embeddings. A sentence, an image, a user or a product can have one too.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Find the nearest word with numbers only.</li><li><strong>Why it is important:</strong> A computer cannot compare meanings. But it can compare lists of numbers, and an embedding makes a list from a meaning.</li><li><strong>Where you use it:</strong> In the search by meaning, in RAG, and at the entrance of every language model.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nwords = {\"cat\": (4, 3), \"dog\": (8, 7), \"car\": (-3, 4), \"bus\": (-4, 2)}\n\ndef cosine(a, b):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor w in words:\n    print(w, round(cosine(words[\"cat\"], words[w]), 3))\n",
@@ -188,6 +180,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::How language models work::Positional encoding": {
+"level": 1,
 "overview": [
 {
 "h": "<p>\"The dog bites the man\" and \"The man bites the dog\" have the same tokens. The order changes everything. But attention, the heart of the model, sees a <strong>set</strong> of tokens, without order.</p><p>So we add the position to each embedding. This is the <strong>positional encoding</strong>.</p>"
@@ -272,6 +265,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::How language models work::Attention": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Attention</strong> lets each token look at the other tokens and take information from them.</p><p>For each token, the model gives a weight to every token. The weights are between 0 and 1, and their sum is 1. The result is a mean of the tokens with these weights.</p>"
@@ -298,11 +292,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>Before, <em>bank</em> was [1, 1]: half finance, half nature. Now it is [1.5, 0.5]: much more finance. The word <em>money</em> gave its meaning to <em>bank</em>. With <em>river</em> in its place, the result goes in the other direction.</p><h3>What was there before?</h3><p>Older networks read a text word by word, and kept everything in one small memory. At the end of a long text, the start was almost lost. And they had to wait for word 1 before they could read word 2.</p><p>With attention, word 500 can look <strong>directly</strong> at word 3. And all the words are calculated at the same time, which is perfect for a GPU. This is why the models became so big and so good after 2017.</p><h3>When do you need this knowledge?</h3><p>You will almost never write attention in your work. But it explains many things that you will see:</p><ul><li><strong>Long prompts are slow and expensive:</strong> each token looks at all the tokens before it.</li><li><strong>The order and the words of your prompt matter:</strong> the model can use only what is there to look at.</li><li><strong>The model can miss a line</strong> in a very long text: its attention is divided between too many tokens.</li></ul>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Turn scores into weights, and hide the future.</li><li><strong>Why it is important:</strong> Attention lets each word look at the other words. It is the idea that made modern language models possible.</li><li><strong>Where you use it:</strong> In each block of a transformer. The mask is why a model can learn to guess the next word without cheating.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nscores = np.array([2.0, 1.0, 0.0])\nallowed = np.array([True, True, False])\n\n# write your code here\n",
@@ -367,6 +356,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::How language models work::Queries, keys and values": {
+"level": 3,
 "overview": [
 {
 "h": "<p>In the last lesson, one vector had three jobs. A real model makes three vectors from each token:</p><ul><li><strong>query (Q):</strong> what am I looking for?</li><li><strong>key (K):</strong> what do I offer?</li><li><strong>value (V):</strong> what do I give, if somebody looks at me?</li></ul>"
@@ -393,11 +383,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>Price</h3><p>For n tokens there are n × n scores. A text that is 2 times longer costs 4 times more. This is why long texts are expensive.</p><h3>When do you need it?</h3><ul><li><strong>To read the code of a model.</strong> You will see <code>q_proj</code>, <code>k_proj</code> and <code>v_proj</code> in almost every language model. Now you know what they are.</li><li><strong>To understand LoRA</strong> (later in this step): it often changes only the tables of Q and V.</li><li><strong>To understand the speed of a chat.</strong> The program keeps the K and V of the old tokens, and does not calculate them again. This is the \"KV cache\". It makes the answers fast, and it needs a lot of GPU memory.</li><li><strong>In interviews:</strong> \"explain query, key and value\" is a very common question. Answer with the example of the library.</li></ul>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Calculate one full attention: compare, get the weights, mix the values.</li><li><strong>Why it is important:</strong> It is the heart of a transformer, and a very frequent interview question. After this, the famous formula is only four small operations.</li><li><strong>Where you use it:</strong> In multi-head attention, which does this several times at once.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nq = np.array([2, 0, 0, 0])\nK = np.array([[2, 0, 0, 0], [0, 2, 0, 0], [2, 0, 0, 0]])\nV = np.array([10, 20, 30])\n\n# write your code here\n",
@@ -465,6 +450,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::How language models work::Multi-head attention": {
+"level": 2,
 "overview": [
 {
 "h": "<p>One attention gives one point of view. But a token needs several: who is the subject? What is the number before? Where is the end of the quote?</p><p><strong>Multi-head attention</strong> makes several small attentions at the same time, the <strong>heads</strong>, and puts their results together.</p>"
@@ -552,6 +538,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::How language models work::Transformer block": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>transformer</strong> is a pile of equal blocks. Each block does two things:</p><ol><li><strong>Attention:</strong> the tokens exchange information.</li><li><strong>A small network (MLP):</strong> each token thinks alone.</li></ol><p>Around each part there is a <strong>normalization</strong> and a <strong>residual connection</strong> (you know it from ResNet).</p>"
@@ -636,6 +623,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::How language models work::Context window": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The <strong>context window</strong> is the biggest number of tokens that a model can see at once. The prompt <strong>and</strong> the answer must fit in it.</p><p>What is outside does not exist for the model. It has no other memory of your conversation.</p>"
@@ -714,6 +702,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::How language models work::Pretraining and instruction tuning": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A chat model is made in two steps:</p><ol><li><strong>Pretraining:</strong> it learns to guess the next token on a huge quantity of text. It knows a lot, but it only continues texts.</li><li><strong>Instruction tuning:</strong> it learns from examples of questions and good answers. Now it answers.</li></ol>"
@@ -798,6 +787,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::How language models work::Hallucination": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A <strong>hallucination</strong> is an answer that looks right but is false. The model does not lie: it writes the most probable next token. \"Probable\" and \"true\" are not the same thing.</p>"
@@ -876,6 +866,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Generating text::Logits": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A language model does not give a text. It gives one score for <strong>each</strong> token of its vocabulary. These scores are the <strong>logits</strong>: \"how good is this token as the next one?\"</p><p>Your program chooses a token, adds it to the text, and asks again. Everything in this project happens at this moment.</p>"
@@ -896,11 +887,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>For the capital, the model is almost sure. For the weather, several answers are possible, and it shares the probability.</p><h3>Two useful rules</h3><ul><li>If you add the same number to all the logits, the probabilities do not change. Only the <strong>differences</strong> count.</li><li>If you put a logit to −∞, its probability becomes exactly 0. The others grow, and the sum stays 1. This is how you forbid a token.</li></ul>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Forbid one answer, and see what happens to the other probabilities.</li><li><strong>Why it is important:</strong> The model gives scores for all the tokens. The person who can change these scores controls what the model writes.</li><li><strong>Where you use it:</strong> In your project <code>call me maybe</code>: you block each token that would break the JSON.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nnames = [\"yes\", \"no\", \"maybe\"]\nz = np.array([2.0, 1.0, 3.0])\n\ndef softmax(z):\n    pass          # write your code here, in place of pass\n\n\n# try it, then forbid \"maybe\" and try again\nprint(softmax(z))\n",
@@ -965,6 +951,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Generating text::Greedy decoding": {
+"level": 1,
 "overview": [
 {
 "h": "<p><strong>Greedy decoding</strong> is the simplest way to write: always take the token with the best score. Then add it to the text, and repeat.</p><p>The same question always gives the same answer.</p>"
@@ -1052,6 +1039,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Generating text::Temperature, top-k, top-p": {
+"level": 3,
 "overview": [
 {
 "h": "<p>Sometimes you want variety: a story, ideas, a natural conversation. Then you do not take the best token, but you <strong>draw</strong> one at random, with the probabilities of the model.</p><p>Three settings control the risk:</p><ul><li><strong>temperature</strong>: makes the choice more careful or more free</li><li><strong>top-k</strong>: keep only the k best tokens</li><li><strong>top-p</strong>: keep the best tokens until their sum reaches p</li></ul>"
@@ -1072,11 +1060,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>Which settings?</h3><div class=\"scroll\"><table><tr><th>Work</th><th>Setting</th></tr><tr><td>function calls, JSON, extraction</td><td>greedy</td></tr><tr><td>questions and answers</td><td>T from 0 to 0.7</td></tr><tr><td>ideas, stories</td><td>T from 0.7 to 1, top-p 0.9</td></tr></table></div><p>These are starting points. Test on your own examples.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Decide which tokens stay possible before the choice.</li><li><strong>Why it is important:</strong> The same model can be boring or creative, safe or wrong, only because of these settings.</li><li><strong>Where you use it:</strong> In each request to a language model: low for facts and code, higher for ideas.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nnames, p = [\"A\", \"B\", \"C\", \"D\"], np.array([0.5, 0.3, 0.15, 0.05])\n\n# write your code here\n",
@@ -1141,6 +1124,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Generating text::Stop tokens": {
+"level": 1,
 "overview": [
 {
 "h": "<p>The loop does not know when the answer is finished. The model tells it with a special token, the <strong>end token</strong>. When it comes, stop.</p><p>Without a stop, the model continues: it writes a new question, and answers itself.</p>"
@@ -1222,6 +1206,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Generating text::Finite-state machine": {
+"level": 1,
 "overview": [
 {
 "h": "<p>A <strong>finite-state machine</strong> (FSM) is a list of states, and rules to go from one to the next. It is always in exactly one state. Each new sign chooses the next state. If there is no rule for this sign, the text is wrong.</p><p>It answers the question of this project: \"after this text, what is allowed?\"</p>"
@@ -1306,6 +1291,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Generating text::Constrained decoding": {
+"level": 2,
 "overview": [
 {
 "h": "<p>You cannot be sure that a model follows an order like \"answer only with JSON\". But <strong>you</strong> choose the tokens. So before each choice, forbid every token that breaks the format. This is <strong>constrained decoding</strong>.</p><p>The result is always valid, even with a very small model.</p>"
@@ -1396,6 +1382,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Using models::Hugging Face Transformers": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Hugging Face</strong> is a site with a very large number of open models. <strong>Transformers</strong> is its Python library: with 2 lines, you load a model and its tokenizer.</p><p>Always load both from the <strong>same name</strong>. A model with the tokenizer of another model gives nonsense.</p>"
@@ -1497,6 +1484,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Using models::System, user and assistant messages": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A conversation is a list of messages. Each one has a <strong>role</strong>:</p><ul><li><strong>system</strong>: the rules for the whole conversation, written by the developer</li><li><strong>user</strong>: what the person asks</li><li><strong>assistant</strong>: what the model answered</li></ul>"
@@ -1581,6 +1569,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Using models::Prompt engineering": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A <strong>prompt</strong> is the text that you give to the model. <strong>Prompt engineering</strong> is the work to make it clear, and to <strong>measure</strong> which version is better.</p><p>It is not magic words. Write like for a new colleague who is clever, but knows nothing about your work.</p>"
@@ -1665,6 +1654,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Using models::Few-shot examples": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The best way to explain a format is often to <strong>show</strong> it. You put some examples (a question and its good answer) in the prompt. This is <strong>few-shot</strong>. Without examples, it is <strong>zero-shot</strong>.</p><p>The weights of the model do not change. It only sees the pattern in the text, and continues it.</p>"
@@ -1752,6 +1742,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Using models::JSON Schema": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>JSON</strong> is a text format for data. <strong>JSON Schema</strong> is a JSON that describes what another JSON must look like: which keys, which types, which values.</p><p>It is the common language to describe a function to a model.</p>"
@@ -1836,6 +1827,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Using models::Pydantic": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Pydantic</strong> describes data with a Python class. It checks the types, converts what it can, and gives clear errors. It also writes the JSON Schema for you.</p><p>It is like Zod or class-validator in TypeScript. FastAPI uses it everywhere.</p>"
@@ -1923,6 +1915,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Using models::Function calling": {
+"level": 3,
 "overview": [
 {
 "h": "<p>A language model can only write text. With <strong>function calling</strong>, it writes <em>which</em> function to call, and with <em>which</em> arguments. Your program calls the function and gives the result back.</p><p>The model never runs anything. <strong>Your code</strong> does, so your code decides.</p>"
@@ -1937,11 +1930,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>The tiny model is bad at 412 + 78. But it does not calculate: it only finds the function and copies the numbers. Python calculates.</p><p>It learned these functions in its training. A real model reads the list in your prompt, so it can use functions that it never saw.</p><h3>What can go wrong?</h3><div class=\"scroll\"><table><tr><th>Problem</th><th>Your answer</th></tr><tr><td>text around the JSON</td><td>constrained decoding, or a new try</td></tr><tr><td>a function that does not exist</td><td>check the name in your list</td></tr><tr><td>a missing or wrong argument</td><td>check with the schema</td></tr><tr><td>the function raises an error</td><td>catch it, and send the message back</td></tr><tr><td>a dangerous action</td><td>ask the user first</td></tr></table></div><h3>Never use eval</h3><p><code>eval(answer)</code> looks practical, but the model could write any code. Read JSON, look for the name in <strong>your</strong> dict, and check the arguments.</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Run a function that a model asked for, without ever stopping the program.</li><li><strong>Why it is important:</strong> A language model can only write text. With function calling, it can read a file, search, or send a request.</li><li><strong>Where you use it:</strong> In every agent. The model makes mistakes, so your code must answer with an error that it can read.</li></ul>"
 }
 ],
 "begin": "import json\n\ndef run_call(text, functions):\n    pass          # write your code here, in place of pass\n",
@@ -2006,6 +1994,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Using models::Quantization": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Quantization</strong> saves the weights with fewer bits. A number with 16 bits becomes a small integer with 8 or 4 bits. The model needs 2 to 4 times less memory, and it is almost as good.</p><p>This is how a big model can run on a normal computer.</p>"
@@ -2101,6 +2090,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::Using models::LoRA fine-tuning": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>Fine-tuning</strong> continues the training of a model with your own examples. But to change all the weights of a big model, you need a lot of memory.</p><p><strong>LoRA</strong> freezes the model, and adds two small tables next to each big one. Only the small ones learn.</p>"
@@ -2196,6 +2186,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::build::Load the small model and read its logits": {
+"level": 2,
 "overview": [
 {
 "h": "<p>First, make the base of your program: load the model one time, build the prompt, and get the scores of the next token.</p><p>Everything else in the project uses this small function: <strong>text in, scores out</strong>.</p>"
@@ -2279,6 +2270,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::build::Describe the functions with a schema": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The program receives a file with the functions: name, description, parameters and types. You must read it, <strong>check</strong> it, and use it in two places:</p><ol><li>in the prompt, so the model knows the functions</li><li>in your rules, so only a right call is possible</li></ol>"
@@ -2363,6 +2355,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::build::Block every token that breaks the JSON": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Now write the rule: \"is this text still the start of a right call?\" You know the exact form of a call, so you can compare the text with it, part after part.</p><p>With this rule, the model <strong>cannot</strong> write broken JSON.</p>"
@@ -2453,6 +2446,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::build::Pick the right function for each request": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The rule says which names exist. The <strong>model</strong> says which one is right for the request. Put them together: let the model choose, but only between the names of the file.</p>"
@@ -2537,6 +2531,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::build::Extract arguments with the right types": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The function is chosen. Now fill each hole with a value of the request. The type gives the rule: a number has only digits, <code>-</code> and one point. A text ends with a quote.</p><p>The type of the function decides, not the taste of the model.</p>"
@@ -2621,6 +2616,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Call Me Maybe::build::Test with empty, strange and wrong requests": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Your program works on nice examples. The correction will use others: an empty request, a very long one, a broken file, a request without a right function.</p><p>The rule: <strong>one bad request must never stop the program</strong>, and the others must be done.</p>"

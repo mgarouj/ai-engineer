@@ -1,6 +1,8 @@
 # Agent Smith :: Using AI in your work
 
 ## From AI concepts to daily use
+### level
+important
 ### overview
 You now know how models and agents work inside. So you can also **use** AI tools better than somebody who only writes wishes in a chat.
 
@@ -134,6 +136,8 @@ assert list(advice({"can_check": True, "private_data": False})) == [], "Nothing 
 > Your name is on the commit.
 
 ## Give a good task to a coding agent
+### level
+important
 ### overview
 A coding agent does not know what is in your head. "Fix the login" can mean twenty things, and it will choose one.
 
@@ -255,6 +259,8 @@ assert list(problems("Goal: g\nFiles: f\nLimits: l\nDone when: faster than 200 m
 > A sentence is a wish. A permission is a wall.
 
 ## Keep the context clean
+### level
+important
 ### overview
 A chat of three hours is not a better colleague. The history is full of old files, wrong ideas and failed tries, and the model reads **all of it** at each new message.
 
@@ -374,6 +380,8 @@ assert handover([]) == "Goal: nothing\nDone: nothing\nFailed: nothing\nNext: not
 > An automatic summary can lose a small rule.
 
 ## Project instructions and skills
+### level
+important
 ### overview
 If you explain the same thing in each new conversation, write it in a file one time. The coding agent reads it at the start.
 
@@ -507,6 +515,8 @@ assert list(instructions_for("main.py", ["src/AGENTS.md"])) == [], "A file in a 
 > The model can forget a text.
 
 ## Plan first, then small steps
+### level
+important
 ### overview
 A coding agent can write 1,000 lines in some minutes. If the direction was wrong, you now have 1,000 lines to read and to throw away.
 
@@ -624,6 +634,8 @@ for n in (2, 3, 100, 1000):
 > It is a save point. If the next step is bad, throw it away.
 
 ## Give work to subagents
+### level
+important
 ### overview
 Many coding agents can start **subagents**: helpers with their own context, which give back only a report. You built one in the lesson "Subagents".
 
@@ -756,6 +768,8 @@ for a in (("", "A"), ("G", " ")):
 > It knows nothing about your conversation.
 
 ## Check what the AI wrote
+### level
+very important
 ### overview
 Code from an AI looks good. The names are clear, the comments are polite, and it can still be wrong. The danger is exactly this: it **looks** finished.
 
@@ -879,6 +893,8 @@ assert list(r) == [3, 9], f"The except of line 7 prints the error, so it is fine
 > What you paste leaves your computer.
 
 ## Learn with AI and keep your skills
+### level
+important
 ### overview
 An AI can be the best teacher that you ever had: it has time at 3 in the morning. Or it does the exercise for you, and you learn nothing.
 

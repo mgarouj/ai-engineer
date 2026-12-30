@@ -1,6 +1,8 @@
 # dslr :: Classification
 
 ## Regression vs classification
+### level
+important
 ### overview
 - **Regression** answers with a number on a scale: a price, a temperature.
 - **Classification** answers with a category: spam or not spam, one of four houses.
@@ -119,6 +121,8 @@ assert score >= .9, f"You have {score:.0%}. You need 90%. Choose limits near the
 > 3.3 is not a probability. And one extreme student moves the full line.
 
 ## Sigmoid function
+### level
+very important
 ### overview
 The **sigmoid** takes any number and gives a number between 0 and 1. Very negative becomes almost 0, very positive becomes almost 1, and 0 becomes 0.5.
 
@@ -167,10 +171,6 @@ plt.show()
 | several "yes" are possible, for example a photo with a cat **and** a dog | one sigmoid for each label |
 | only one class from many | softmax (step 3) |
 | the layers in the middle of a network | ReLU (step 3), because the sigmoid is almost flat for big numbers and the learning becomes slow |
-### value
-- **You learn to:** Turn any number into a probability between 0 and 1.
-- **Why it is important:** People do not want "1.5" as an answer. They want to know how sure the model is.
-- **Where you use it:** In logistic regression, in neurons, and in every yes or no question: spam, sick, fraud.
 ### solved
 A model gives z = 1.5 for a student. What is the probability? What z would give the opposite probability?
 ```begin
@@ -257,6 +257,8 @@ assert l is not None and np.allclose(l, [0, 2.19722458]), f"logit([0.5, 0.9]) sh
 > The result does not change: at 500, the sigmoid is already 1 for the computer.
 
 ## Logistic regression
+### level
+very important
 ### overview
 **Logistic regression** = a line + a sigmoid. First compute `z = theta0 + theta1 × x1 + theta2 × x2 + ...`, then the probability `sigmoid(z)`.
 
@@ -319,10 +321,6 @@ print("probabilities", (1 / (1 + np.exp(-(X @ theta)))).round(2))
 - **As the first model** for each yes/no question: will the client leave? is this mail spam? is this payment a fraud? It is fast, and it shows you if the problem is easy.
 - **When you must explain the answer.** You can show the parameters, and say which feature pushed to "yes".
 - **Not** when the border between the two groups is a complicated curve. Its border is always straight. Then use trees or a neural network.
-### value
-- **You learn to:** Do one training step of a model that answers yes or no.
-- **Why it is important:** Many real problems are a choice, not a number. This small model is also one neuron of a neural network.
-- **Where you use it:** In the project of the four houses, where you train one of these models for each house.
 ### solved
 Do one step by hand. One student: x = 2, y = 1. Start with both thetas at 0 and a rate of 1.
 ```begin
@@ -426,6 +424,8 @@ assert np.array_equal(predict_proba(X_, t) > .5, [False, False, True, True]), "A
 > One model answers only yes or no.
 
 ## Decision boundary
+### level
+important
 ### overview
 The model gives a probability, but you want an answer. The **decision boundary** is the place where the model changes its mind: there, the probability is exactly 0.5.
 
@@ -554,6 +554,8 @@ assert np.asarray(decide(np.array([.1, .3, .9]), .2)).tolist() == [0, 1, 1], "Us
 > Logistic regression always has a straight boundary.
 
 ## Log loss
+### level
+important
 ### overview
 **Log loss** (also called binary cross-entropy) is the cost function of logistic regression. It punishes a model that is **sure and wrong** very hard.
 
@@ -672,6 +674,8 @@ assert lazy is not None and abs(lazy - np.log(2)) < 1e-3, f"lazy should be -log(
 > `np.clip(p, 1e-15, 1 - 1e-15)` does it.
 
 ## Batch, stochastic and mini-batch gradient descent
+### level
+important
 ### overview
 How many students do you look at before each step?
 
@@ -818,6 +822,8 @@ assert np.allclose(one, .5 * X_.T @ (y_ - .5) / 300), "With one group of everybo
 > One student is not a good picture of the whole class.
 
 ## One-vs-all
+### level
+important
 ### overview
 Logistic regression answers yes or no. You have **four** houses. The solution: train **four** models. Each one answers only one question: "is it my house, or not?"
 

@@ -34,7 +34,14 @@ td,th{padding:9px 16px;text-align:left;border-bottom:1px solid var(--line)}
 th{background:color-mix(in srgb,var(--a) 17%,transparent)}
 .scroll{overflow-x:auto}
 .solved{margin-top:44px;padding:28px 30px 14px;border-radius:26px;background:color-mix(in srgb,var(--a) 11%,var(--bg))}
-.value{margin-bottom:22px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+
+/* How important the lesson is: one, two or three full bars. */
+.level{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.level i{display:flex;align-items:flex-end;gap:3px}
+.level b{width:5px;height:8px;border-radius:2px;background:var(--line)}
+.level b:nth-child(2){height:13px}
+.level b:nth-child(3){height:18px}
+.level [data-level="1"] b:first-child,.level [data-level="2"] b:not(:last-child),.level [data-level="3"] b{background:var(--a)}
 
 /* A screenshot with numbered marks. The same numbers are in the list under it. */
 .picture{--mark:#c4005f;margin:8px 0 26px}

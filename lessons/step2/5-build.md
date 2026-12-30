@@ -1,6 +1,8 @@
 # dslr :: build
 
 ## Rebuild the describe function by hand
+### level
+important
 ### overview
 First task: write a program that shows statistics for every numeric column of a CSV file, like `describe()` in Pandas. You compute everything yourself.
 
@@ -111,6 +113,8 @@ assert describe([{"a": "5"}])["a"]["std"] == 0, "With only one value, the std is
 > You can test each piece alone.
 
 ## Draw the histogram, scatter plot and pair plot
+### level
+important
 ### overview
 Three programs, and each one answers a question with an image. Read the exact questions in your subject. The point is not only to draw: you must **see** something and say it.
 ### course
@@ -249,6 +253,8 @@ assert ax.get_xlabel() and ax.get_ylabel(), "Give a name to both axes."
 > The point is to see something, and to explain it.
 
 ## Choose your features and explain why
+### level
+important
 ### overview
 Now use your charts to decide which columns go into the model. There is no single right answer, but you must be able to defend yours.
 ### course
@@ -383,6 +389,8 @@ assert r == {"Astronomy": "keep", "Runes": "similar to Astronomy"}, "The first c
 > Choose one that you can explain.
 
 ## Train one classifier per house
+### level
+important
 ### overview
 The heart of the project: a program that reads the training file, trains four logistic regressions with gradient descent, and saves everything in a file.
 ### course
@@ -530,6 +538,8 @@ assert s >= .95, f"Your model is right for {s:.1%} of the class. It should be at
 > This is the cost when it says 0.5 for everybody. Look at the sign, the rate and the scaling.
 
 ## Predict houses and save them to a CSV
+### level
+important
 ### overview
 The second program: read the file without houses, load the model, and write one house for each student in `houses.csv`. Every student needs an answer, even with missing grades.
 ### course
@@ -661,6 +671,8 @@ assert got == ["Gryffindor", "Slytherin", "Ravenclaw", "Ravenclaw"], f"The house
 > A clear message is always better.
 
 ## Reach 98% accuracy
+### level
+important
 ### overview
 Your subject asks for a minimum accuracy of 98%. If you are at 90%, do not change things at random. Look at the mistakes and follow a method.
 ### course

@@ -1,6 +1,8 @@
 # Get the job :: build
 
 ## Write your CV for this job
+### level
+important
 ### overview
 Now you write it: one page, for one type of job. Take a real offer that you like, and keep it open next to you.
 ### course
@@ -105,6 +107,8 @@ assert "not mentioned: C++" not in check_cv(G + "\nC++ and Go", ["C++"]), "C++ i
 > And your full address is not needed.
 
 ## Prepare two projects to show
+### level
+important
 ### overview
 Choose the two projects that you will talk about in **every** interview. Make them ready: they start, they have numbers, and you know the reason for each decision.
 ### course
@@ -203,6 +207,8 @@ assert "add a result" in ready({"files": {"README.md": W + "version 3 of 2027"},
 > Prepare 60 seconds, and three tested questions.
 
 ## Practice the questions on every topic
+### level
+important
 ### overview
 The page [Practice the interview](interview.html) has 120 questions in 12 topics. Here you make a plan with it: 20 minutes each day, for two weeks.
 ### course
@@ -300,6 +306,8 @@ assert list(schedule(["x", "y"], 8))[7] == "x" and list(schedule(["x"], 0)) == [
 > If you know a better reason, use yours.
 
 ## Do a mock interview with a person
+### level
+important
 ### overview
 A page cannot look at you with a strange face. A person can. Do **at least two** mock interviews before the first real one, and also be the interviewer one time.
 ### course
@@ -408,6 +416,8 @@ assert tuple(fair([])) == (0, 0) and tuple(fair([("other", 5)])) == (0, 0), "Wit
 > And one moment that they did not understand.
 
 ## Apply and learn from each answer
+### level
+important
 ### overview
 The last step of the course is outside of the course: you apply. Also if you feel that you are not ready. Almost nobody feels ready.
 

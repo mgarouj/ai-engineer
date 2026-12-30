@@ -1,6 +1,8 @@
 # multilayer-perceptron :: Training
 
 ## Chain rule
+### level
+very important
 ### overview
 The loss depends on the output, the output depends on z, and z depends on the weight. How does the loss change when you change the weight?
 
@@ -38,10 +40,6 @@ dL/db = 2 * (a - y) * a * (1 - a) * 1
 Read `dL/dw` as "the slope of L for w". The two lines share their first part. You compute it once and use it again. This is what makes backpropagation fast.
 #### When there are several paths
 If x influences y by two paths, compute the slope of each path, and **add** them.
-### value
-- **You learn to:** Find how a number at the start changes the result at the end.
-- **Why it is important:** A network is a chain of functions. The chain rule is the only idea that you need to go backward in it.
-- **Where you use it:** In backpropagation, which is the chain rule done many times.
 ### solved
 L = (w·x − y)² with x = 2, y = 10 and w = 3. Find dL/dw, then do one step of gradient descent with a learning rate of 0.05.
 ```begin
@@ -122,6 +120,8 @@ for q in [(.5, .1, 2., 1.), (-1., .3, .7, 0.), (.2, 0., -1.5, .5), (1., 1., 0., 
 > Along one path you multiply. Between the paths you add.
 
 ## Computational graph
+### level
+good to know
 ### overview
 A **computational graph** is a drawing of a calculation: each operation is a point, and the arrows show where the numbers go.
 
@@ -278,6 +278,8 @@ assert L.data == 9 and w.grad == -12 and b.grad == -6, "The gradient is wrong fo
 > The gradients of all its uses must be added.
 
 ## Backpropagation
+### level
+very important
 ### overview
 **Backpropagation** is the chain rule used on a full network, from the last layer to the first one. In one pass, you get the slope of the loss for **every** weight.
 
@@ -350,10 +352,6 @@ print("A ", A_before.shape, "gradient", (G @ W.T).shape)
 - **In your project**, you write it by hand one time, with matrices. After this, you know what happens inside.
 - **In PyTorch**, it is one line: `loss.backward()`.
 - **When a network does not learn**, you think with it. The slope goes back through all the layers and is multiplied each time. If the numbers are small, almost nothing arrives at the first layers.
-### value
-- **You learn to:** Prove that your gradients are right, before you train.
-- **Why it is important:** A wrong gradient gives no error message. The model only learns badly, and you can lose days.
-- **Where you use it:** When you write your multilayer perceptron without PyTorch. Do this check first.
 ### solved
 How can you be sure that your gradients are right? Write a **gradient check**: compare them with small steps.
 ```begin
@@ -501,6 +499,8 @@ for k in (3, 2, 1, 0):
 > Else you go back through the new W, and this is wrong.
 
 ## Batch size
+### level
+important
 ### overview
 The **batch size** is the number of examples that you use for one update of the weights. You met the idea in dslr. For a neural network, it is one of the first numbers that you choose.
 
@@ -624,6 +624,8 @@ assert [len(q) for _, q in batches(X, y, 5, rng, drop_last=True)] == [5, 5], "Wi
 > There are fewer steps, and each one is more precise.
 
 ## Vanishing and exploding gradients
+### level
+important
 ### overview
 In backpropagation, the gradient is multiplied at each layer. Multiply many numbers smaller than 1: the result **vanishes**. Multiply many numbers bigger than 1: it **explodes**.
 
@@ -758,6 +760,8 @@ assert diagnose([o * 1e-7, np.array([np.inf])]) == "exploding", "Check exploding
 > All the gradients are divided by the same factor.
 
 ## Momentum
+### level
+good to know
 ### overview
 Imagine a heavy ball that rolls down a valley. It does not stop and turn at each small stone: it keeps its speed.
 
@@ -884,6 +888,8 @@ assert np.allclose(x, [-1]), "A new optimizer must start with a speed of 0. Keep
 > With momentum, the steps are longer.
 
 ## RMSprop
+### level
+good to know
 ### overview
 One learning rate for all the weights is not always good. Some weights have huge gradients, and others have tiny ones.
 
@@ -1005,6 +1011,8 @@ assert np.isfinite(w).all(), "With a gradient of 0 you get nan. Add eps after th
 > Momentum is the one that remembers the direction.
 
 ## Adam
+### level
+important
 ### overview
 **Adam** = Momentum + RMSprop + one correction for the first steps.
 
@@ -1146,6 +1154,8 @@ assert np.allclose(x, [.999]), "The default rate should be 0.001."
 > For some big image models, SGD with momentum finishes better.
 
 ## Learning curves
+### level
+important
 ### overview
 A **learning curve** shows the loss (or the accuracy) after each epoch. Draw two lines: one for the training data and one for the validation data.
 
@@ -1259,6 +1269,8 @@ assert best_epoch([.5, .2, .2]) == 2, "If two epochs are equal, take the first o
 > The loss is more sensitive than the accuracy.
 
 ## Early stopping
+### level
+important
 ### overview
 How many epochs should you train? **Early stopping** answers for you: stop when the validation loss does not improve any more, and keep the best weights.
 
@@ -1397,6 +1409,8 @@ assert e == 3, "A loss that is nan is not better."
 > Without it, your "best" weights are always the last ones.
 
 ## Dropout
+### level
+important
 ### overview
 **Dropout** turns off some neurons at random at each step of the training. The next step turns off others.
 

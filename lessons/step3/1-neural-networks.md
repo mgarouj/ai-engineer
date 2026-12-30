@@ -1,6 +1,8 @@
 # multilayer-perceptron :: Neural networks
 
 ## Neuron: weights and bias
+### level
+very important
 ### overview
 A **neuron** is a small calculation. It takes some numbers, multiplies each one by a **weight**, adds everything, then adds a **bias**.
 
@@ -29,10 +31,6 @@ Say that the neuron answers "yes" if z is more than 0. Then the weights and the 
 Take this rule, called **XOR**: "yes" if exactly one of the two inputs is 1. No straight line separates the yes from the no, so one neuron can never learn it. Two layers of neurons can. This is why we build networks.
 #### Many examples at once
 Put one example per row in a table X. Then `X @ w + b` gives one z per row, with no loop.
-### value
-- **You learn to:** Choose the numbers of one neuron, and see what each number does.
-- **Why it is important:** A big network is only many of these small pieces. If one neuron is clear, the rest is repetition.
-- **Where you use it:** In your multilayer perceptron. In a real training, gradient descent finds these numbers in your place.
 ### solved
 Choose by hand the weights and the bias of a neuron that says "yes" only if **both** inputs are 1 (the inputs are 0 or 1). This is called an AND gate.
 ```begin
@@ -116,6 +114,8 @@ assert z[1] <= 0, "NOT: with the input 1, the answer must be no. Try a negative 
 > Two layers of neurons can do it.
 
 ## Activation functions: sigmoid, tanh, ReLU
+### level
+very important
 ### overview
 After the sum, each neuron passes its z through an **activation function**: a curve, not a straight line.
 
@@ -148,10 +148,6 @@ To learn, the network needs the slope of these curves. All three are easy:
 When z is far from 0, the slope of the sigmoid and of the tanh is almost 0. The neuron almost stops learning. We say that it is **saturated**. The ReLU does not have this problem on the positive side, and it is very fast to compute.
 #### A dead ReLU
 If z is negative for every example, the output is always 0 and the slope is always 0. This neuron never learns again. A smaller learning rate usually avoids it.
-### value
-- **You learn to:** Build a new shape with a few very simple functions.
-- **Why it is important:** Without an activation function, 100 layers can only do what one line does. This is why networks can learn difficult things.
-- **Where you use it:** In each hidden layer that you write. ReLU is still one of the most used.
 ### solved
 Show with a few ReLU neurons that a sum of corners can make a new shape: build a "hat" that goes up from 0 to 1, then down from 1 to 2, and is 0 everywhere else.
 ```begin
@@ -249,6 +245,8 @@ for name, f, want in [("sigmoid", sigmoid, s), ("sigmoid_slope", sigmoid_slope, 
 > Its z is negative for every example, so its slope is always 0.
 
 ## Layers: input, hidden, output
+### level
+important
 ### overview
 A **layer** is a group of neurons that receive the same inputs. The outputs of one layer are the inputs of the next one.
 
@@ -372,6 +370,8 @@ assert can_connect([z(4, 2)]) is True, "One layer alone is always fine."
 > The input layer has no calculation, and the output layer gives the answer.
 
 ## Weight initialization
+### level
+important
 ### overview
 Before the training, the weights need a first value. This choice looks unimportant, but a bad one can stop the learning completely.
 
@@ -509,6 +509,8 @@ assert not np.array_equal(init_network([4, 16, 2], 5)[0][0], r[0][0]), "Another 
 > The 2 in its formula is there because ReLU deletes about half of the values.
 
 ## Feedforward
+### level
+important
 ### overview
 **Feedforward** (or the forward pass) is the way from the features to the answer. The numbers go through the layers, one after the other.
 
@@ -650,6 +652,8 @@ for i, (W, b) in enumerate(L):
 > To predict, only the last one is needed.
 
 ## Softmax
+### level
+very important
 ### overview
 The last layer gives one score per class, for example `[2.0, 1.0, -1.0]`. **Softmax** turns these scores into probabilities: all positive, with a sum of 1.
 
@@ -685,10 +689,6 @@ print(e / e.sum())
 With two classes, a softmax on the scores `[z0, z1]` gives for class 1 exactly `sigmoid(z1 - z0)`. The sigmoid is the small version for two classes.
 
 In dslr you had four separate sigmoids, and their sum was not 1. Here the classes share 100% between them.
-### value
-- **You learn to:** Turn a list of scores into probabilities.
-- **Why it is important:** A model gives scores. To choose, to compare and to learn, you need probabilities with a total of 1.
-- **Where you use it:** In every classifier, in attention, and each time a language model chooses the next word.
 ### solved
 The scores are `[3, 3]`, then `[3, 1]`, then `[30, 10]`. Guess the probabilities before you compute them. What does a multiplication of the scores do?
 ```begin
@@ -776,6 +776,8 @@ assert np.array_equal(np.asarray(predict(np.array([[2., 1., -1.], [0., 5., 1.], 
 > The biggest becomes 0, and nothing explodes.
 
 ## Cross-entropy loss
+### level
+very important
 ### overview
 The **loss** measures how wrong the network is. For classes, we use the **cross-entropy**: look only at the probability given to the **right** class, and take −log of it.
 
@@ -817,10 +819,6 @@ P - Y        (Y is 1 for the right class, 0 for the others)
 Probability minus truth. It is the same shape as the "guess minus real" of your first project. You will use it in the backpropagation.
 #### A first check
 Before the training, a network knows nothing. With 2 classes the loss should be near `log(2) = 0.69`. With 10 classes, near `log(10) = 2.3`. If your first loss is very different, look for a bug, or for weights that are too big.
-### value
-- **You learn to:** Check that a formula of a slope is right.
-- **Why it is important:** Training a classifier and training a language model both use this loss. Its slope is very simple, and it is good to see it with your own eyes.
-- **Where you use it:** In your multilayer perceptron, where `P - Y` is the start of backpropagation.
 ### solved
 Check with small steps that the slope of the loss is really `P - Y`.
 ```begin

@@ -1,6 +1,8 @@
 # ft_linear_regression :: Maths
 
 ## Linear function: slope and intercept
+### level
+important
 ### overview
 A **linear function** draws a straight line: `y = a + b * x`.
 
@@ -103,6 +105,8 @@ assert line_from((1, 2), (1, 5)) is None, "The same x twice must give None."
 > y changed by 4 and x changed by 2: 4 / 2 = 2.
 
 ## Mean, variance, standard deviation
+### level
+important
 ### overview
 Three numbers that describe a list of values:
 
@@ -221,6 +225,8 @@ assert std([7, 7, 7]) == 0, "When all values are equal, the std is 0."
 > This is normal. n − 1 is for a small sample of something bigger.
 
 ## Vectors and dot product
+### level
+very important
 ### overview
 A **vector** is a list of numbers seen as one object. One car can be a vector: [mileage, age, doors].
 
@@ -284,10 +290,6 @@ print(np.array([1, 0]) @ np.array([-2, 0]))
 | attention, in language models | how much one word must look at another word |
 
 You see two uses. **Weights and inputs** give a decision. **Two things of the same kind** give a similarity: a big result means that they look like each other.
-### value
-- **You learn to:** Turn "multiply, then add" into one operation.
-- **Why it is important:** It is the most important operation of AI. A neuron is a dot product, and a big language model does billions of them for each word.
-- **Where you use it:** In linear regression, in neurons, in attention, and to compare two texts in a search.
 ### solved
 You buy 3 apples at 2, 1 bread at 5 and 4 eggs at 0.5. Find the total with a dot product.
 ```begin
@@ -365,6 +367,8 @@ assert f == [2, 3], "Do not change the features list of the caller. Build a new 
 > Positive: same direction. Negative: opposite directions.
 
 ## Matrix multiplication
+### level
+very important
 ### overview
 A **matrix** is a table of numbers. **Matrix multiplication** does many dot products at once: each row of the first matrix with each column of the second.
 
@@ -451,10 +455,6 @@ You will often see the error `matmul: Input operand 1 has a mismatch`. Do not tr
 1. Print the two shapes.
 2. Say what each number means, for example (examples, features) and (features, neurons).
 3. The two numbers in the middle must be **the same thing**, here the features. If not, you need `.T`, or a column of 1 is absent.
-### value
-- **You learn to:** Calculate one small matrix product with your own hands.
-- **Why it is important:** A layer of a neural network is a matrix multiplication. If you know where each number comes from, the shapes are no longer magic.
-- **Where you use it:** In every layer that you write, and each time you see the error "shapes not aligned".
 ### solved
 Compute by hand [[1, 2], [3, 4]] @ [[5, 6], [7, 8]].
 ```begin
@@ -555,6 +555,8 @@ assert np.allclose(predict_all(np.array([[1, 1]]), np.array([1, 2, 3])), [6]), "
 > So one multiplication gives the price of every car.
 
 ## Derivative
+### level
+very important
 ### overview
 The **derivative** tells how fast a function changes at one point. It is the **slope of the curve** at that point.
 
@@ -614,10 +616,6 @@ In every case, to go down you move in the **opposite** direction of the derivati
 - **In your first projects**, you write the derivative by hand: for the regression, for `dslr`, and for your neural network.
 - **Later**, PyTorch calculates it for you. You still need the idea to understand why a training is slow, why it explodes, or why it stops.
 - **To check your code:** calculate the slope with a small `h`, and compare it with your formula. If the two numbers are different, your formula has a bug.
-### value
-- **You learn to:** Find a formula that says how fast a function changes, and check it.
-- **Why it is important:** A model learns because the derivative says in which direction the error goes down. Without it, there is no training.
-- **Where you use it:** In gradient descent, then in backpropagation. You use the check with a small step to find mistakes in your formulas.
 ### solved
 Find the derivative of `f(x) = x² − 6x + 10`. For which x is f the smallest?
 ```begin
@@ -718,6 +716,8 @@ assert df(2) == 14 and df(-1) == -4, "df is not right yet. Do each part of f alo
 > To go down, always move in the opposite direction of the derivative.
 
 ## Partial derivative
+### level
+important
 ### overview
 The error of your model depends on **two** numbers: theta0 and theta1. A **partial derivative** answers: "if I change only one of them and freeze the other, how fast does the result change?"
 
@@ -830,6 +830,8 @@ for t0, t1, x, y in [(1, 2, 3, 5), (0, 0, 2, 4), (-1, .5, 4, 3)]:
 > The inside changes by x when theta1 changes.
 
 ## Gradient
+### level
+very important
 ### overview
 The **gradient** is the list of all the partial derivatives. It is an arrow that points in the direction where the function goes **up** the fastest.
 
@@ -887,10 +889,6 @@ The 2 from the last lesson is often removed. It only makes the steps bigger, and
 Each time a model learns: linear regression, logistic regression, images, language models. The formula changes, but the plan does not: calculate the gradient, make a small step in the opposite direction, do it again.
 
 You also look at it when a training goes wrong. A gradient of almost 0 means that the model does not learn any more. A gigantic gradient means that the steps are too big.
-### value
-- **You learn to:** Find the direction that makes a function smaller, when there are several numbers to change.
-- **Why it is important:** A real model has thousands or billions of numbers. The gradient says how to change each of them.
-- **Where you use it:** In every training. `loss.backward()` in PyTorch calculates exactly this.
 ### solved
 Find the gradient of `f(a, b) = (a − 1)² + 2b²` at (4, 1). In which direction do you move to go down?
 ```begin

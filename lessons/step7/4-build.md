@@ -1,6 +1,8 @@
 # Agent Smith :: build
 
 ## Write the agent loop
+### level
+very important
 ### overview
 Now you build Agent Smith. The heart is the loop: model → tool → result → model, until the work is done or a limit says stop.
 
@@ -133,6 +135,8 @@ assert solve("T", Script({"tool": "num"}, c("finish")), T, lambda: (True, ""))["
 > Look at what really went wrong.
 
 ## Give it tools to read, write and run code
+### level
+important
 ### overview
 An agent that programs needs few tools: **list**, **search**, **read**, **edit**, **create** and **run the tests**. Good versions of these six are better than thirty tools.
 ### course
@@ -268,6 +272,8 @@ assert w.search("L", 2) == "b/m.py:3: y = L1\nn.txt:1: L1\n[9 more]" and w.searc
 > If something goes wrong, you throw the copy away.
 
 ## Run all code inside a sandbox
+### level
+good to know
 ### overview
 Each piece of code that the agent wrote runs in the container, and never directly on your computer. Also the tests: the agent can change them!
 
@@ -420,6 +426,8 @@ assert ok and not mk and not L, "If main is not in files, raise a ValueError bef
 > Use `--rm`, and `docker kill` in every bad case.
 
 ## Solve short Python problems (MBPP)
+### level
+important
 ### overview
 The first real test of your agent: many short problems. For each one: write a function, run the tests, read the error, try again.
 
@@ -580,6 +588,8 @@ You should see 257 tasks. The version `sanitized` was checked by people. In the 
 > One endless loop must not block the others.
 
 ## Try real GitHub issues (SWE-bench)
+### level
+good to know
 ### overview
 Now a real project: thousands of files, and an issue written by a person. Nobody tells you where the error is.
 
@@ -723,6 +733,8 @@ If the official solution does not pass, the problem is your installation, and no
 > An empty patch is a very frequent error.
 
 ## Report success rate, steps and cost
+### level
+important
 ### overview
 The last part: a table that says honestly what your agent can do. How many tasks are solved, with how many steps, how much time, and how much money? And **why** do the others fail?
 ### course

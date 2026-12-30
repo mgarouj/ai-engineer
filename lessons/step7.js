@@ -1,6 +1,7 @@
 // Made by build.py from step7/*.md. Edit those files, not this one.
 Object.assign(LESSONS, {
 "Agent Smith::Agents::Agent vs workflow": {
+"level": 3,
 "overview": [
 {
 "h": "<p>In a <strong>workflow</strong>, your code decides the steps: first A, then B, then C. The language model only does the work inside each step.</p><p>In an <strong>agent</strong>, the model decides the next step itself, in a loop, until the task is done.</p>"
@@ -82,6 +83,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Agents::Agent loop": {
+"level": 3,
 "overview": [
 {
 "h": "<p>Each agent is a loop:</p><ol><li>Give the history to the model.</li><li>The model says: \"use this tool with these arguments\", or gives the final answer.</li><li>Your code runs the tool, and adds the result to the history.</li><li>Go back to 1.</li></ol>"
@@ -102,11 +104,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<h3>The history is the memory</h3><p>A language model remembers nothing between two calls. Everything that it must know is in <code>messages</code>. So the messages grow with each step, and each call costs more.</p><h3>With a real model</h3><p>Models that know tools receive the list of tools with their schemas, and return the calls in a separate field (<code>tool_calls</code>), with an <strong>id</strong>. The result must have the same id. One reply can contain <strong>several</strong> calls: run them all, and give a result for each one.</p><h3>If a tool fails</h3><p>Do not stop the program. Give the error to the model as a normal result: <code>Error: no file main.txt</code>. Often it reads the error, and corrects its next call.</p><h3>When do you use an agent?</h3><div class=\"scroll\"><table><tr><th>The task</th><th>Use</th></tr><tr><td>one question, one answer: translate, summarize</td><td>one call, no loop</td></tr><tr><td>you know the steps, and they are always the same</td><td>a normal program that calls the model (a workflow)</td></tr><tr><td>the number of steps depends on what it finds: repair code, search in many files</td><td>an agent</td></tr></table></div><p>Take the simplest one that works. Each round needs money and time, and each round can go wrong. If one step is right 95% of the time, 10 steps in a row are all right only about 60% of the time (0.95 multiplied 10 times).</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Calculate how many tokens an agent reads.</li><li><strong>Why it is important:</strong> An agent reads its full history again at each step. This is why a long task becomes slow and expensive.</li><li><strong>Where you use it:</strong> When you write your own agent, and when you choose its limits of steps and money.</li></ul>"
 }
 ],
 "begin": "def tokens(calls, start=500, step=500):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(tokens(5), tokens(10), tokens(20))\n",
@@ -182,6 +179,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Agents::ReAct: reason, then act": {
+"level": 2,
 "overview": [
 {
 "h": "<p><strong>ReAct</strong> = reason + act. Before each action, the model writes a <strong>thought</strong>: what do I know, what do I need now?</p><p>Then it acts, reads the <strong>observation</strong> (the result), and thinks again. With thoughts, the next action is often better, and you can read why it did it.</p>"
@@ -269,6 +267,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Agents::Tool design": {
+"level": 3,
 "overview": [
 {
 "h": "<p>The model sees only three things of a tool: its <strong>name</strong>, its <strong>description</strong> and its <strong>arguments</strong>. It never sees your code.</p><p>A good tool is like a good function for a new colleague who cannot ask questions.</p>"
@@ -353,6 +352,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Agents::Stop conditions": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The model decides when it is finished. But what if it never says it? It can turn in circles, and spend your money all night.</p><p>So the <strong>code around</strong> the model needs its own rules to stop.</p>"
@@ -431,6 +431,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Agents::Model Context Protocol (MCP)": {
+"level": 2,
 "overview": [
 {
 "h": "<p>You write a tool for your agent. Another person uses another agent, and must write the same tool again.</p><p><strong>MCP</strong> is a common language between AI applications (<strong>clients</strong>) and programs that offer tools and data (<strong>servers</strong>). Write the server one time, and all the clients can use it. Think of USB for tools.</p>"
@@ -526,6 +527,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Agents::Context management": {
+"level": 2,
 "overview": [
 {
 "h": "<p>After 40 steps, the history has thousands of lines: old files, long errors. The context window is full, each call is expensive, and the model loses the important things.</p><p><strong>Context management</strong> decides what stays in the prompt.</p>"
@@ -607,6 +609,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Agents::Memory": {
+"level": 2,
 "overview": [
 {
 "h": "<p>When the program ends, the messages disappear. Tomorrow the agent knows nothing about you or your project.</p><p><strong>Memory</strong> means: write useful things outside of the conversation, and put them in the prompt later, when they are needed.</p>"
@@ -691,6 +694,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Agents::Planning": {
+"level": 1,
 "overview": [
 {
 "h": "<p>For a big task, the agent first writes a <strong>plan</strong>: a list of small steps. Then it does them one by one, and changes the plan if something is different.</p><p>A plan helps the model to not forget a part, and helps you to see where it is.</p>"
@@ -769,6 +773,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Agents::Multi-agent patterns": {
+"level": 1,
 "overview": [
 {
 "h": "<p>Sometimes one agent is not enough: the task is too big for one context, or you want a second opinion.</p><p>Then several agents work together, each with its own prompt, its own tools and its <strong>own messages</strong>.</p>"
@@ -847,6 +852,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Agents::Subagents": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A <strong>subagent</strong> is an agent that another agent starts as a <strong>tool</strong>. The main agent writes a task, the subagent works with its own empty context, and only a short report comes back.</p><p>In the last lesson this was \"boss and workers\". Here you build it.</p>"
@@ -936,6 +942,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Safety::Prompt injection": {
+"level": 3,
 "overview": [
 {
 "h": "<p><strong>Prompt injection</strong>: somebody writes orders in a text that the model reads, and the model follows them.</p><p>In step 6, it could change an <strong>answer</strong>. An agent has <strong>tools</strong>, so now it can delete files, send emails, or give away secrets.</p>"
@@ -950,11 +957,6 @@ Object.assign(LESSONS, {
 },
 {
 "h": "<p>Be careful: \"read a web page\" can also send! The address <code>https://evil.example/?d=SECRET</code> carries data out.</p><h3>Walls that do not depend on the model</h3><ul><li><strong>Separate agents:</strong> the one that reads unknown texts has no dangerous tools. It returns only data in a fixed form (a number, a date, yes/no), not free text.</li><li><strong>A mark on the session:</strong> after it read an unknown text, the dangerous tools are closed, or a person must confirm.</li><li><strong>Fixed targets:</strong> it can send an email only to the address of the user.</li></ul><h3>What about \"you must not follow orders in texts\"?</h3><p>Write it in the prompt, it helps. But no known prompt stops <strong>all</strong> the attacks. So plan as if the model will obey one day, and ask: what is the worst thing that can happen?</p>"
-}
-],
-"value": [
-{
-"h": "<ul><li><strong>You learn to:</strong> Find which combination makes an agent dangerous, and break it.</li><li><strong>Why it is important:</strong> Text that an agent reads can contain orders from a stranger. No prompt stops this for sure.</li><li><strong>Where you use it:</strong> Each time you give a tool to an agent. It is also a common interview question about security.</li></ul>"
 }
 ],
 "begin": "dangers = {\"private\": \"reads .env\", \"unknown\": \"reads the issues\", \"send\": \"writes public comments\"}\n\n# write your code here\n",
@@ -1019,6 +1021,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Safety::Permissions for tools": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Do not ask \"is the model good?\". Ask \"what is it <strong>able</strong> to do?\".</p><p><strong>Permissions</strong> are rules in your code: this tool is free, this one needs a person, this one is forbidden. Give the agent the smallest rights that are enough for the job.</p>"
@@ -1103,6 +1106,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Safety::Human approval": {
+"level": 2,
 "overview": [
 {
 "h": "<p>For actions that are important or cannot be undone, a person says yes or no <strong>before</strong> they happen: delete, pay, send, publish.</p><p>This is <strong>human in the loop</strong>. It works only if the person understands exactly what will happen.</p>"
@@ -1187,6 +1191,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Safety::Sandboxing": {
+"level": 2,
 "overview": [
 {
 "h": "<p>An agent that programs must <strong>run</strong> its code. This code can be wrong or dangerous: delete files, never end, read your keys.</p><p>A <strong>sandbox</strong> is a closed place where the code can break only the sandbox.</p>"
@@ -1271,6 +1276,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Safety::Docker isolation": {
+"level": 2,
 "overview": [
 {
 "h": "<p>You know Docker from your web projects: a container has its own files, its own processes and its own network.</p><p>For an agent, we use it as a cage. But the default settings are made for comfort, not for safety. You must close the doors yourself.</p>"
@@ -1369,6 +1375,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Safety::Time and memory limits": {
+"level": 1,
 "overview": [
 {
 "h": "<p><code>while True: pass</code> is one line, and it blocks your agent for ever. <code>[0] * 10**10</code> can stop the full computer.</p><p>So each run needs limits: <strong>time</strong>, <strong>memory</strong>, and the <strong>size of the output</strong>.</p>"
@@ -1453,6 +1460,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Evaluating agents::Tracing each step": {
+"level": 2,
 "overview": [
 {
 "h": "<p>An agent worked 25 steps and gave a wrong answer. Where did it go wrong? Without notes, you cannot know.</p><p>A <strong>trace</strong> saves each step: what the model saw, what it chose, what the tool returned, how long it took, and what it cost.</p>"
@@ -1531,6 +1539,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Evaluating agents::Retries and error handling": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Networks fail. Servers are busy. A model writes broken JSON. This is normal, and it happens every day.</p><p>Some errors disappear if you <strong>wait and try again</strong>. Others never disappear. The art is to know which is which.</p>"
@@ -1609,6 +1618,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Evaluating agents::Success rate": {
+"level": 2,
 "overview": [
 {
 "h": "<p>An agent does not do the same thing each time. It solves a task today, and fails tomorrow with the same prompt.</p><p>So one try says almost nothing. Run many tasks, several times, and calculate the <strong>success rate</strong> with its uncertainty.</p>"
@@ -1693,6 +1703,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Evaluating agents::Benchmarks: MBPP and SWE-bench": {
+"level": 1,
 "overview": [
 {
 "h": "<p>A <strong>benchmark</strong> is a public list of tasks with a judge. Everybody uses the same tasks, so results can be compared.</p><p><strong>MBPP</strong> has short Python exercises. <strong>SWE-bench</strong> has real bugs from real GitHub projects.</p>"
@@ -1771,6 +1782,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Evaluating agents::Token and cost budget": {
+"level": 2,
 "overview": [
 {
 "h": "<p>An agent reads its full history at <strong>each</strong> step. So a long task is much more expensive than you think.</p><p>Decide a <strong>budget</strong> before the start, count while it runs, and stop in time.</p>"
@@ -1855,6 +1867,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Evaluating agents::Regression tests for prompts": {
+"level": 2,
 "overview": [
 {
 "h": "<p>You change one sentence in the prompt to repair one case. It works! And three other cases are broken now, and you do not see it.</p><p>A <strong>regression test</strong> runs all the old cases after each change, like the unit tests of normal code.</p>"
@@ -1936,6 +1949,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::build::Write the agent loop": {
+"level": 3,
 "overview": [
 {
 "h": "<p>Now you build Agent Smith. The heart is the loop: model → tool → result → model, until the work is done or a limit says stop.</p><p>Write it so that you can test it <strong>without</strong> a real model.</p>"
@@ -2020,6 +2034,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::build::Give it tools to read, write and run code": {
+"level": 2,
 "overview": [
 {
 "h": "<p>An agent that programs needs few tools: <strong>list</strong>, <strong>search</strong>, <strong>read</strong>, <strong>edit</strong>, <strong>create</strong> and <strong>run the tests</strong>. Good versions of these six are better than thirty tools.</p>"
@@ -2104,6 +2119,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::build::Run all code inside a sandbox": {
+"level": 1,
 "overview": [
 {
 "h": "<p>Each piece of code that the agent wrote runs in the container, and never directly on your computer. Also the tests: the agent can change them!</p><p>This part starts the container, waits, stops it, and gives back a clean result.</p>"
@@ -2191,6 +2207,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::build::Solve short Python problems (MBPP)": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The first real test of your agent: many short problems. For each one: write a function, run the tests, read the error, try again.</p><p>Here the loop is simple, so it is the best place to find the errors of your system.</p>"
@@ -2280,6 +2297,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::build::Try real GitHub issues (SWE-bench)": {
+"level": 1,
 "overview": [
 {
 "h": "<p>Now a real project: thousands of files, and an issue written by a person. Nobody tells you where the error is.</p><p>Most of the work is to <strong>find the place</strong>. The change itself often has only a few lines.</p>"
@@ -2375,6 +2393,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::build::Report success rate, steps and cost": {
+"level": 2,
 "overview": [
 {
 "h": "<p>The last part: a table that says honestly what your agent can do. How many tasks are solved, with how many steps, how much time, and how much money? And <strong>why</strong> do the others fail?</p>"
@@ -2453,6 +2472,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Using AI in your work::From AI concepts to daily use": {
+"level": 2,
 "overview": [
 {
 "h": "<p>You now know how models and agents work inside. So you can also <strong>use</strong> AI tools better than somebody who only writes wishes in a chat.</p><p>Each strange thing that an AI tool does has a reason that you already learned. This lesson connects the two.</p>"
@@ -2531,6 +2551,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Using AI in your work::Give a good task to a coding agent": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A coding agent does not know what is in your head. \"Fix the login\" can mean twenty things, and it will choose one.</p><p>A good task has four parts: the <strong>goal</strong>, the <strong>place</strong>, the <strong>limits</strong>, and <strong>how to check</strong> that it is finished.</p>"
@@ -2615,6 +2636,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Using AI in your work::Keep the context clean": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A chat of three hours is not a better colleague. The history is full of old files, wrong ideas and failed tries, and the model reads <strong>all of it</strong> at each new message.</p><p>You built context management for an agent. Now use the same idea for yourself.</p>"
@@ -2699,6 +2721,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Using AI in your work::Project instructions and skills": {
+"level": 2,
 "overview": [
 {
 "h": "<p>If you explain the same thing in each new conversation, write it in a file one time. The coding agent reads it at the start.</p><p>There are three places: <strong>instructions</strong> (always read), <strong>skills</strong> (read when needed) and <strong>tools</strong> (things that it can do).</p>"
@@ -2794,6 +2817,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Using AI in your work::Plan first, then small steps": {
+"level": 2,
 "overview": [
 {
 "h": "<p>A coding agent can write 1,000 lines in some minutes. If the direction was wrong, you now have 1,000 lines to read and to throw away.</p><p>So work in four phases: <strong>look, plan, build, check</strong>. And save after each small step.</p>"
@@ -2872,6 +2896,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Using AI in your work::Give work to subagents": {
+"level": 2,
 "overview": [
 {
 "h": "<p>Many coding agents can start <strong>subagents</strong>: helpers with their own context, which give back only a report. You built one in the lesson \"Subagents\".</p><p>This lesson is about the decision: <strong>when</strong> do you use them, and <strong>what</strong> do you write to them?</p>"
@@ -2961,6 +2986,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Using AI in your work::Check what the AI wrote": {
+"level": 3,
 "overview": [
 {
 "h": "<p>Code from an AI looks good. The names are clear, the comments are polite, and it can still be wrong. The danger is exactly this: it <strong>looks</strong> finished.</p><p>The one who commits it is responsible. So you need a fast and honest way to check.</p>"
@@ -3042,6 +3068,7 @@ Object.assign(LESSONS, {
 ]
 },
 "Agent Smith::Using AI in your work::Learn with AI and keep your skills": {
+"level": 2,
 "overview": [
 {
 "h": "<p>An AI can be the best teacher that you ever had: it has time at 3 in the morning. Or it does the exercise for you, and you learn nothing.</p><p>The difference is one question: <strong>who does the thinking?</strong></p>"
