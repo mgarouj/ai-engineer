@@ -71,6 +71,7 @@ th{background:color-mix(in srgb,var(--a) 17%,transparent)}
 .code{position:relative;isolation:isolate}
 .code:has(.edit textarea:focus-visible)::after{content:"";position:absolute;inset:0;z-index:2;border:3px solid var(--a);border-radius:inherit;pointer-events:none}
 .edit textarea::selection{background:color-mix(in srgb,var(--a) 40%,transparent)}
+.ghost{color:var(--soft);opacity:.65}
 .t-k{color:var(--a);font-weight:600}.t-s{color:var(--text2)}.t-c{color:var(--soft);font-style:italic}
 .run{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 12px 12px}
 .run .btn{background:none}.run .btn.main{background:var(--g)}

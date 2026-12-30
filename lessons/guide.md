@@ -28,11 +28,12 @@ They are the same as in VS Code. On Windows and Linux, press **Ctrl** where you 
 | `Cmd Shift K` | remove the line |
 | `Option ↑` or `↓` | move the line up or down |
 | `Shift Option ↑` or `↓` | copy the line up or down |
+| `Tab`, when you see gray letters | write the end of the word |
 | `Tab` and `Shift Tab` | add or remove 4 spaces at the start of the line |
 | `Cmd Z` | undo |
 | `Cmd Enter` | run the code (only here, not in VS Code) |
 
-Select more than one line, and the shortcut works on all of them. To leave the box with the keyboard, press `Esc`, then `Tab`.
+Select more than one line, and the shortcut works on all of them. If you do not want the gray word, continue to type, or press `Esc`. To leave the box with the keyboard, press `Esc`, then `Tab`.
 #### Your progress
 Your ticks and your code are saved **in this browser only**. If you clean the browser or change your computer, they are lost. Press **Export** on the roadmap from time to time.
 #### You need the internet

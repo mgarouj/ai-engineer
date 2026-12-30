@@ -191,14 +191,23 @@ function mountCode(box, { code, tests, storeKey, onPass }) {
     <button class="btn ${tests ? "" : "main"}" data-c="run">Run</button>${tests ? '<button class="btn main" data-c="check">Check my answer</button>' : ""}<button class="btn" data-c="stop" hidden>Stop</button><button class="btn" data-c="undo">Reset code</button><span class="state" role="status"></span></div><div class="out" hidden></div>`;
   const area = box.querySelector(".edit textarea"), pre = box.querySelector("pre"), nums = box.querySelector(".nums"), state = box.querySelector(".state"), out = box.querySelector(".out");
   const stdin = box.querySelector(".stdin"), btn = (n) => box.querySelector(`[data-c=${n}]`);
+  let ghost = "", ghostAt = 0; // the gray end of the word, and its place
   const paint = () => {
-    pre.innerHTML = paintCode(area.value);
+    const v = area.value;
+    pre.innerHTML = ghost ? paintCode(v.slice(0, ghostAt)).slice(0, -1) + `<span class="ghost">${ghost}</span>` + paintCode(v.slice(ghostAt)) : paintCode(v);
     nums.textContent = area.value.split("\n").map((_, i) => i + 1).join("\n");
     stdin.hidden = !/\binput\(/.test(area.value);
     btn("undo").hidden = area.value === code;
   };
   area.value = text; paint();
-  area.addEventListener("input", () => { paint(); if (storeKey) try { localStorage.setItem(storeKey, area.value); } catch {} });
+  const hideGhost = () => { if (ghost) { ghost = ""; paint(); } };
+  const touch = matchMedia("(hover:none)"); // no Tab key on a phone
+  area.addEventListener("blur", hideGhost);
+  document.addEventListener("selectionchange", () => { if (ghost && (area.selectionStart !== ghostAt || area.selectionEnd !== ghostAt)) hideGhost(); });
+  area.addEventListener("input", (e) => {
+    ghostAt = area.selectionStart;
+    ghost = /^(insertText|deleteContentBackward)$/.test(e.inputType) && !touch.matches ? suggest(area.value.slice(0, ghostAt), area.value.slice(ghostAt)) : "";
+    paint(); if (storeKey) try { localStorage.setItem(storeKey, area.value); } catch {} });
   const type = (s) => { if (!document.execCommand("insertText", false, s)) { area.setRangeText(s, area.selectionStart, area.selectionEnd, "end"); area.dispatchEvent(new Event("input")); } };
   const swap = (from, to, text) => { area.setSelectionRange(from, to); if (text) type(text); else if (from < to) document.execCommand("delete"); }; // Undo still works after it
   const picked = () => { // the whole lines that the selection touches
@@ -261,6 +270,8 @@ function mountCode(box, { code, tests, storeKey, onPass }) {
   area.addEventListener("keydown", (e) => {
     const before = area.value.slice(0, area.selectionStart), line = before.slice(before.lastIndexOf("\n") + 1);
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); return btn("run").click(); }
+    if (ghost && e.key === "Escape") return hideGhost();
+    if (ghost && e.key === "Tab" && !e.shiftKey) { e.preventDefault(); type(ghost); return hideGhost(); }
     if (e.key === "Escape") { tabMoves = true; return; }
     const act = shortcut(e);
     if (act) { e.preventDefault(); act(); return; }
