@@ -129,6 +129,12 @@ assert [tuple(x) for x in s] == [("a", 2, "test"), ("a", 1, "read")], f"You have
 - never
 @ Secrets
 > A trace contains everything: keys, emails and files.
+### summary
+Save each step of the agent: what it saw, what it chose, what came back, the time and the cost.
+#### What to remember
+- JSONL: one JSON object for each line. If the program crashes, the lines before are safe.
+- All the steps of one task have the same `run` id.
+- Remove the secrets **before** you write.
 
 ## Retries and error handling
 ### level
@@ -267,6 +273,12 @@ assert o("k2", 1) == 5 and len(n) == 3, "Another key is another action."
 - a second server
 @ Two times the same action?
 > The server sees the same number, and does not do it again.
+### summary
+Some errors disappear if you wait, and others never do. Try again only for the first type.
+#### What to remember
+- Try again: 429, 500, 503, a network that fails. Do not try again: 400, 401.
+- Wait longer each time, with a little luck in the time.
+- An idempotency key protects you from doing the same action two times.
 
 ## Success rate
 ### level
@@ -388,6 +400,12 @@ assert n == .99 and needed(.8, 1) == .8 and needed(.5, 2) == .71 and needed(.25,
 - the number of steps
 @ Who decides "success"?
 > For example: the tests pass, or the file exists.
+### summary
+An agent does not give the same result each time. So run many tasks several times, and count.
+#### What to remember
+- The final state decides if a task is solved, and a program checks it.
+- Always give the uncertainty. With 10 tasks, a small change says nothing.
+- pass@k: one time of k is enough. pass^k: it must work every time.
 
 ## Benchmarks: MBPP and SWE-bench
 ### level
@@ -521,6 +539,12 @@ assert s == True and seen_before("def f(b): return b + 1", "def f(a): return a +
 - the code of the project
 @ Do not cheat by accident
 > And the future commits must not be there either.
+### summary
+A benchmark is a public list of tasks with a judge, so everybody can compare.
+#### What to remember
+- MBPP: short Python exercises. SWE-bench: real bugs of real projects.
+- FAIL_TO_PASS: the bug is repaired. PASS_TO_PASS: nothing else is broken.
+- The model perhaps saw the answers in its training. And the agent must never see the hidden tests.
 
 ## Token and cost budget
 ### level
@@ -647,6 +671,12 @@ assert best_value({"C": (1, 0)}) is None and best_value({}) is None, "If nobody 
 - for the tests
 @ Reserve something for the end
 > Else you have nothing at the end.
+### summary
+The full history is read at each step, so a long task costs much more than you think. Put a limit before the start.
+#### What to remember
+- 10 times more steps costs much more than 10 times.
+- Compare the cost for each **solved** task = cost of a try / success rate.
+- Keep about 10% of the budget for a last message.
 
 ## Regression tests for prompts
 ### level
@@ -779,3 +809,9 @@ assert list(compare({"a": 5}, {"a": 1}, 5, ["a"])[1]) == ["a: must be 5/5, is 1/
 - progress
 @ A test that is sometimes red
 > 5/5 to 4/5 is perhaps only luck.
+### summary
+After each change of the prompt, run all the old cases again. One repair can break three other cases.
+#### What to remember
+- Check properties, like the right number, and not the exact words.
+- For each error of a user: first write a case that fails, then repair.
+- Run each case several times. 5/5 to 4/5 can be luck, but 5/5 to 2/5 is a problem.

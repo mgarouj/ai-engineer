@@ -105,6 +105,13 @@ assert "not mentioned: C++" not in check_cv(G + "\nC++ and Go", ["C++"]), "C++ i
 - your city
 @ What not to write
 > And your full address is not needed.
+### summary
+One page, for one type of job, with a real offer open next to you.
+#### What to remember
+- Use the words of the offer, if they are true for you.
+- Cut the words that prove nothing, like "motivated".
+- One column and normal letters, because a program can read it first.
+- Never write your passport number.
 
 ## Prepare two projects to show
 ### level
@@ -205,6 +212,12 @@ assert "add a result" in ready({"files": {"README.md": W + "version 3 of 2027"},
 - an excuse
 @ A demo that cannot fail
 > Prepare 60 seconds, and three tested questions.
+### summary
+Two projects that start, that have numbers, and where you know the reason for each decision.
+#### What to remember
+- One near the job, and one that shows that you know the base.
+- Search for keys in the full history of git.
+- Keep a video of the demo, for the day without internet.
 
 ## Practice the questions on every topic
 ### level
@@ -304,6 +317,12 @@ assert list(schedule(["x", "y"], 8))[7] == "x" and list(schedule(["x"], 0)) == [
 - nothing
 @ The answers are not a law
 > If you know a better reason, use yours.
+### summary
+Practice 20 minutes each day for two weeks, and say your answers aloud.
+#### What to remember
+- Speak first, and then open the good answer.
+- Learn the points, and not the sentences.
+- Repeat the weak questions more often.
 
 ## Do a mock interview with a person
 ### level
@@ -414,6 +433,12 @@ assert tuple(fair([])) == (0, 0) and tuple(fair([("other", 5)])) == (0, 0), "Wit
 - a list of 50 mistakes
 @ Good feedback
 > And one moment that they did not understand.
+### summary
+A person shows you what a page cannot. Do at least two before the first real interview.
+#### What to remember
+- A friend is enough. They do not need to know AI.
+- After a mistake, continue.
+- Good feedback: one thing to keep, one thing to change, and one moment that was not clear.
 
 ## Apply and learn from each answer
 ### level
@@ -521,3 +546,9 @@ assert decide({"c": {"x": 1}}, {"x": 1}) is None and decide({}, {"x": 1}) is Non
 - the name of the title
 @ If the answer is yes
 > And read the contract calmly.
+### summary
+Apply before you feel ready. Each interview gives you real questions to learn from.
+#### What to remember
+- Write down the questions in the hour after it.
+- After a no, ask one time, politely: "What should I learn to be a better fit?"
+- In the first job, the people who teach you count a lot.

@@ -89,6 +89,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "These simple numbers find impossible values."
 }
+],
+"summary": [
+{
+"h": "<p>Three simple numbers that you look at first in each column. They find missing values, impossible values and wrong units.</p><h3>What to remember</h3><ul><li>Count only the values that exist.</li><li>To find the min or the max, start with the <strong>first value</strong>, and not with 0.</li><li>A minimum or a maximum that is impossible means a mistake in the file.</li></ul>"
+}
 ]
 },
 "dslr::Statistics::Percentiles and quartiles": {
@@ -179,6 +184,11 @@ Object.assign(LESSONS, {
 "see": 1,
 "why": "This is interpolation."
 }
+],
+"summary": [
+{
+"h": "<p>Sort the values. A percentile tells you the value that has this part of the data below it.</p><h3>What to remember</h3><ul><li>25%, 50% and 75% are the quartiles. 50% is the median, the middle.</li><li>Position = <code>(n - 1) × p / 100</code>. Between two positions, take a value between the two: this is interpolation.</li><li>Strange values almost do not move the median, but they pull the mean.</li></ul>"
+}
 ]
 },
 "dslr::Statistics::Outliers": {
@@ -262,6 +272,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "It is impossible, so it is a mistake."
+}
+],
+"summary": [
+{
+"h": "<p>An outlier is a value very far from the others. Find it first, then decide: is it a mistake, or is it rare but true?</p><h3>What to remember</h3><ul><li>IQR = 75% − 25%: the middle half of the data.</li><li>Usual rule: outside of <code>Q1 − 1.5 × IQR</code> and <code>Q3 + 1.5 × IQR</code> is an outlier.</li><li>An impossible value: replace or remove it. A possible value: keep it.</li></ul>"
 }
 ]
 },
@@ -350,6 +365,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "It is the probability of A, given B. This is what a classifier does."
 }
+],
+"summary": [
+{
+"h": "<p>A probability is a number from 0 (never) to 1 (always). A classifier gives you probabilities, and not only an answer.</p><h3>What to remember</h3><ul><li>\"Not A\" = 1 − P(A).</li><li>Two independent events together: multiply their probabilities.</li><li>P(A | B): look only at the cases where B is true, and count A inside them.</li></ul>"
+}
 ]
 },
 "dslr::Statistics::Distribution": {
@@ -433,6 +453,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "<code>z = (x − mean) / std</code>."
+}
+],
+"summary": [
+{
+"h": "<p>The distribution shows which values are common and which are rare.</p><h3>What to remember</h3><ul><li>Normal distribution: a bell around the mean. About 68%, 95% and 99.7% of the values are inside 1, 2 and 3 std.</li><li>z-score = <code>(x − mean) / std</code>: how many std a value is from the mean.</li><li>Two peaks are often two groups mixed together.</li></ul>"
 }
 ]
 },
@@ -530,6 +555,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "It measures only straight lines. Look at the chart too."
 }
+],
+"summary": [
+{
+"h": "<p>The correlation says how much two columns move together in a straight line, from −1 to 1.</p><h3>What to remember</h3><ul><li>Near 1: together. Near −1: in opposite directions. Near 0: no straight line, but a curve is possible.</li><li>Two features with a correlation near 1 or −1 say the same thing. Keep one.</li><li>Correlation is not a cause.</li></ul>"
+}
 ]
 },
 "dslr::Data exploration::Histogram": {
@@ -615,6 +645,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Start with 15 or 20, and try others."
 }
+],
+"summary": [
+{
+"h": "<p>A histogram cuts the values into ranges and shows how many values are in each one. It is the picture of one column.</p><h3>What to remember</h3><ul><li>One bar is one bin, and its height is the number of values.</li><li>Groups in different places: a useful feature. Groups on top of each other: useless for the classifier.</li><li>Too few bins hide the form, and too many show only noise.</li></ul>"
+}
 ]
 },
 "dslr::Data exploration::Scatter plot": {
@@ -699,6 +734,11 @@ Object.assign(LESSONS, {
 "see": 1,
 "why": "With Potions and Runes, the four houses are almost separated."
 }
+],
+"summary": [
+{
+"h": "<p>A scatter plot shows how two columns are connected: one point for each example.</p><h3>What to remember</h3><ul><li>A clean line: the two features say the same thing, so keep one.</li><li>Separate groups of colors: very good for a classifier.</li><li>Use one color for each category.</li></ul>"
+}
 ]
 },
 "dslr::Data exploration::Pair plot": {
@@ -777,6 +817,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "A good course shows clean groups."
+}
+],
+"summary": [
+{
+"h": "<p>A pair plot shows all the pairs of columns in one image. It helps you to choose the features.</p><h3>What to remember</h3><ul><li>The histogram of each column is on the diagonal.</li><li>The two halves show the same charts, so look at only one half.</li><li>Look for clean groups. If the colors are mixed everywhere for one column, remove it.</li></ul>"
 }
 ]
 },
@@ -868,6 +913,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Save this number with the model."
 }
+],
+"summary": [
+{
+"h": "<p>Real data has holes, written <code>NaN</code>. One <code>NaN</code> makes each calculation that touches it <code>NaN</code> too.</p><h3>What to remember</h3><ul><li>In the training: remove the rows, or fill the holes.</li><li>In the prediction: always fill, because every example needs an answer.</li><li>Fill with the median of the <strong>training</strong> data, and save this number with the model.</li></ul>"
+}
 ]
 },
 "dslr::Data exploration::Encoding categories": {
@@ -949,6 +999,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Here the order is real, so the numbers say something true."
 }
+],
+"summary": [
+{
+"h": "<p>A model needs numbers, so change each category into numbers. But these numbers must not say something false.</p><h3>What to remember</h3><ul><li>No order, like a house: use one-hot, one column of 0 and 1 for each category.</li><li>A real order, like small, medium, big: use 0, 1, 2.</li><li>Use the same encoding for the training and for the prediction.</li></ul>"
+}
 ]
 },
 "dslr::Data exploration::Standardization": {
@@ -1027,6 +1082,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "It brings no information. Remove it, or replace the std by 1."
+}
+],
+"summary": [
+{
+"h": "<p><code>(x − mean) / std</code> gives each column a mean of 0 and a std of 1. Then one learning rate works for all the columns.</p><h3>What to remember</h3><ul><li>Each column has its own mean and std: <code>axis=0</code>.</li><li>Calculate them on the training data only, save them, and use them for all new data.</li><li>A column with a std of 0 says nothing. Remove it, or you divide by 0.</li></ul>"
 }
 ]
 },
@@ -1107,6 +1167,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Look at pairs too, not only at one column."
 }
+],
+"summary": [
+{
+"h": "<p>Keep the columns that help, and remove the others. More columns is not always better.</p><h3>What to remember</h3><ul><li>A good feature: the groups are far apart, and each group is close together.</li><li>Remove a feature that is the same for all the groups, and one of two features that say the same thing.</li><li>Two features that are weak alone can be strong together.</li></ul>"
+}
 ]
 },
 "dslr::Classification::Regression vs classification": {
@@ -1185,6 +1250,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "3.3 is not a probability. And one extreme student moves the full line."
+}
+],
+"summary": [
+{
+"h": "<p>Regression answers with a number. Classification answers with a category.</p><h3>What to remember</h3><ul><li>Gradient descent stays almost the same. The output, the cost and the quality measure change.</li><li>Two categories: binary. More than two: multiclass.</li><li>A straight line is bad for yes or no, because it goes under 0 and over 1.</li></ul>"
 }
 ]
 },
@@ -1275,6 +1345,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "The result does not change: at 500, the sigmoid is already 1 for the computer."
+}
+],
+"summary": [
+{
+"h": "<p>The sigmoid changes any number into a number between 0 and 1. So a score becomes a probability.</p><h3>What to remember</h3><ul><li><code>sigmoid(z) = 1 / (1 + e^(-z))</code>.</li><li><code>sigmoid(0)</code> is 0.5. A big z goes near 1, and a very negative z goes near 0.</li><li>Keep z between −500 and 500 to have no overflow.</li></ul>"
 }
 ]
 },
@@ -1383,6 +1458,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "One model answers only yes or no."
 }
+],
+"summary": [
+{
+"h": "<p>Logistic regression is a line and then a sigmoid. It answers a yes or no question with a probability.</p><h3>What to remember</h3><ul><li><code>z = X @ theta</code>, then <code>p = sigmoid(z)</code>.</li><li>It is a classification model, in spite of its name.</li><li>A positive theta pushes to yes, a negative one pushes to no, and near 0 the feature almost does not matter.</li><li>The gradient has the same form as in linear regression: <code>X.T @ (p - y) / m</code>.</li></ul>"
+}
 ]
 },
 "dslr::Classification::Decision boundary": {
@@ -1472,6 +1552,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Logistic regression always has a straight boundary."
+}
+],
+"summary": [
+{
+"h": "<p>The decision boundary is the place where the model changes its answer. There, z = 0 and the probability is 0.5.</p><h3>What to remember</h3><ul><li>For logistic regression, it is always straight.</li><li>You can choose another limit than 0.5. For a serious disease, take a lower one, to miss fewer people.</li><li>If no straight line separates the groups, you need new features or a neural network.</li></ul>"
 }
 ]
 },
@@ -1567,6 +1652,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "<code>np.clip(p, 1e-15, 1 - 1e-15)</code> does it."
 }
+],
+"summary": [
+{
+"h": "<p>The log loss is the cost of a classifier. It punishes very hard an answer that is sure and wrong.</p><h3>What to remember</h3><ul><li>Look at the probability of the <strong>right</strong> answer, and take −log of it.</li><li>Sure and right costs almost 0. A 50/50 answer costs 0.693.</li><li>Keep p a little away from 0 and 1, because log(0) is infinite.</li></ul>"
+}
 ]
 },
 "dslr::Classification::Batch, stochastic and mini-batch gradient descent": {
@@ -1651,6 +1741,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "One student is not a good picture of the whole class."
+}
+],
+"summary": [
+{
+"h": "<p>The three ways differ in only one thing: how many examples you look at before each step.</p><h3>What to remember</h3><ul><li><strong>Batch:</strong> all. Clean steps, but slow.</li><li><strong>Stochastic:</strong> one. Fast steps, but they shake.</li><li><strong>Mini-batch:</strong> a small group, like 32. The usual choice.</li><li>Steps in one epoch = examples / size of the group. Shuffle at the start of each epoch.</li></ul>"
 }
 ]
 },
@@ -1747,6 +1842,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The prediction must do exactly the same preparation."
 }
+],
+"summary": [
+{
+"h": "<p>For many categories, train one yes or no model for each category. Then take the one with the highest probability.</p><h3>What to remember</h3><ul><li>Four houses = four models. Only y changes: 1 for this house, 0 for the others.</li><li>The probabilities do not add up to 1, because each model works alone.</li><li>Save the thetas and also the features, the mean, the std and the values for the holes.</li></ul>"
+}
 ]
 },
 "dslr::Evaluating a model::Train, validation and test split": {
@@ -1824,6 +1924,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "So you can compare two versions fairly."
+}
+],
+"summary": [
+{
+"h": "<p>Test a model only on data that it has never seen. So cut the data before the training.</p><h3>What to remember</h3><ul><li><strong>Train:</strong> to learn. <strong>Validation:</strong> to choose the settings. <strong>Test:</strong> the final grade, one time.</li><li>Shuffle before you cut.</li><li>A fixed seed gives the same split each time, so you can compare two versions.</li></ul>"
 }
 ]
 },
@@ -1909,6 +2014,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "A result that is too beautiful is often false."
 }
+],
+"summary": [
+{
+"h": "<p>A leak is information that the model will not have in real life. The score looks excellent, and the model fails later.</p><h3>What to remember</h3><ul><li>Split first. Then calculate the mean, the std and the medians on the train part only.</li><li>Remove each feature that contains the answer, or that you know only after it.</li><li>A result that is too good is a reason to look for a leak.</li></ul>"
+}
 ]
 },
 "dslr::Evaluating a model::Accuracy": {
@@ -1993,6 +2103,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Do not trust a small test."
 }
+],
+"summary": [
+{
+"h": "<p>Accuracy = right answers / all answers. It is simple, but it can hide a bad model.</p><h3>What to remember</h3><ul><li>When one category is very common, a model that always says it has a high accuracy and is useless.</li><li>Always compare with this lazy model.</li><li>A small test part gives a number that you cannot trust.</li></ul>"
+}
 ]
 },
 "dslr::Evaluating a model::Confusion matrix": {
@@ -2070,6 +2185,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Then look for a course that separates these two."
+}
+],
+"summary": [
+{
+"h": "<p>The confusion matrix shows which categories the model mixes. The rows are the real ones, and the columns are the guesses.</p><h3>What to remember</h3><ul><li>The right answers are on the diagonal.</li><li>False positive: the model said yes, and it was wrong. False negative: it said no, and it was wrong.</li><li>Find the two categories that are mixed most, then look for a feature that separates them.</li></ul>"
 }
 ]
 },
@@ -2164,6 +2284,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The model says yes only when it is very sure."
 }
+],
+"summary": [
+{
+"h": "<p>They look at the \"yes\" answers in two ways: can I trust a yes, and did I find all the real yes?</p><h3>What to remember</h3><ul><li>Precision = TP / (TP + FP): when it says yes, how often is it right?</li><li>Recall = TP / (TP + FN): how many of the real yes did it find?</li><li>A higher limit usually gives more precision and less recall.</li></ul>"
+}
 ]
 },
 "dslr::Evaluating a model::F1 score": {
@@ -2248,6 +2373,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "If a false alarm is terrible, look at the precision."
 }
+],
+"summary": [
+{
+"h": "<p>F1 puts precision and recall together in one number. It is high only when the two are high.</p><h3>What to remember</h3><ul><li>F1 = 2 × precision × recall / (precision + recall).</li><li>It stays near the smaller of the two.</li><li>Macro F1: calculate F1 for each category, then take the average. Each category counts the same.</li></ul>"
+}
 ]
 },
 "dslr::Evaluating a model::Overfitting and underfitting": {
@@ -2325,6 +2455,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "The two others help against underfitting."
+}
+],
+"summary": [
+{
+"h": "<p>Overfitting: the model learns the examples by heart. Underfitting: the model is too simple. You want the middle.</p><h3>What to remember</h3><ul><li>Good on train and bad on validation: overfitting. Try more data, fewer features or regularization.</li><li>Bad on the two: underfitting. Try better features, a stronger model or more training.</li><li>To know which one it is, always compare the two errors.</li></ul>"
 }
 ]
 },
@@ -2416,6 +2551,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Try 0, 0.01, 0.1, 1 and 10, and take the best."
 }
+],
+"summary": [
+{
+"h": "<p>Regularization makes big thetas expensive. So the model stays calm, and overfits less.</p><h3>What to remember</h3><ul><li>New cost = error + lambda × size of the thetas.</li><li><strong>L2</strong> makes all the thetas smaller. <strong>L1</strong> can put useless ones to exactly 0.</li><li>Choose lambda on the validation part. Too big a lambda gives underfitting.</li></ul>"
+}
 ]
 },
 "dslr::Evaluating a model::Cross-validation": {
@@ -2493,6 +2633,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "Otherwise it is a leak."
+}
+],
+"summary": [
+{
+"h": "<p>One split can be lucky. Make several splits, test on each one, and take the average.</p><h3>What to remember</h3><ul><li>k-fold: cut the data into k parts. Each part is the test one time.</li><li>Look at the average <strong>and</strong> the std. A big std means that the result depends on luck.</li><li>Calculate the scaling again in each turn, on its train part only.</li></ul>"
 }
 ]
 },
@@ -2578,6 +2723,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "If both have 60%, the problem is in the features."
 }
+],
+"summary": [
+{
+"h": "<p>scikit-learn has all the classic tools, and they all work in the same way: <code>fit</code> learns, <code>predict</code> answers.</p><h3>What to remember</h3><ul><li><code>transform</code> changes the data, for example with <code>StandardScaler</code>.</li><li>A pipeline joins the steps, and protects you from leaks.</li><li>In <code>dslr</code>, use it only to compare. If it is much better with the same features, your code has a bug.</li></ul>"
+}
 ]
 },
 "dslr::build::Rebuild the describe function by hand": {
@@ -2656,6 +2806,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "You can test each piece alone."
+}
+],
+"summary": [
+{
+"h": "<p>Write one small function for each statistic, then use them on each numeric column.</p><h3>What to remember</h3><ul><li>A column is numeric when each value that exists can become a number.</li><li>Ignore the holes in all the calculations.</li><li>Pandas divides by n − 1 for the std. Know which one you use, and why.</li></ul>"
 }
 ]
 },
@@ -2736,6 +2891,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The point is to see something, and to explain it."
 }
+],
+"summary": [
+{
+"h": "<p>Each chart answers one question of the subject. You must see the answer, and say it in one sentence.</p><h3>What to remember</h3><ul><li>Histogram: which course is the same for all the houses?</li><li>Scatter plot: which two features are similar?</li><li>Pair plot: which features do I give to the model?</li><li>When your eyes are not sure, use a number.</li></ul>"
+}
 ]
 },
 "dslr::build::Choose your features and explain why": {
@@ -2808,6 +2968,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "Choose one that you can explain."
+}
+],
+"summary": [
+{
+"h": "<p>There are several good lists of features. Choose a short one that you can defend with your charts.</p><h3>What to remember</h3><ul><li>Remove courses that do not separate the houses, and courses that repeat another one.</li><li>Remove one course and measure again. If nothing changes, you do not need it.</li><li>Write each reason in your notes, with its chart.</li></ul>"
 }
 ]
 },
@@ -2888,6 +3053,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "This is the cost when it says 0.5 for everybody. Look at the sign, the rate and the scaling."
 }
+],
+"summary": [
+{
+"h": "<p>The order is: fill the holes, standardize, add the column of ones, train four models, save everything.</p><h3>What to remember</h3><ul><li>The four models use the same X. Only y changes.</li><li>The file must contain all that the prediction needs: thetas, features, mean, std and medians.</li><li>A log loss that stays at 0.693 means that the model does not learn.</li></ul>"
+}
 ]
 },
 "dslr::build::Predict houses and save them to a CSV": {
@@ -2967,6 +3137,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "A clear message is always better."
 }
+],
+"summary": [
+{
+"h": "<p>Prepare the new students exactly like the training students, ask the four models, and write the best house.</p><h3>What to remember</h3><ul><li>Use the saved mean, std and medians. Never calculate new ones.</li><li>Write exactly one line for each student, and a header.</li><li>If a file is missing, say it clearly and stop.</li></ul>"
+}
 ]
 },
 "dslr::build::Reach 98% accuracy": {
@@ -3045,6 +3220,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "99% on the training data proves nothing."
+}
+],
+"summary": [
+{
+"h": "<p>When the score is low, do not change things at random. Find the reason first.</p><h3>What to remember</h3><ul><li>Compare with scikit-learn. If it is much better with the same features, search the bug in your code.</li><li>If the two are low, change the features. The confusion matrix shows where.</li><li>Measure only on students that the training has not seen.</li></ul>"
 }
 ]
 }

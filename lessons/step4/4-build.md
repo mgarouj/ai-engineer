@@ -158,6 +158,12 @@ assert [20, 11, 5] in ([round(w, 6) for w, h in s], [round(h, 6) for w, h in s])
 - delete the small classes
 @ Look at the photos too
 > Look for photos in the wrong folder, black photos and copies.
+### summary
+Before the training, count the photos of each folder and look at some of them.
+#### What to remember
+- The name of the folder is the label.
+- Use `sorted`, so each class has the same number on each computer.
+- Look for wrong photos, black photos and copies.
 
 ## Balance the dataset with augmentation
 ### level
@@ -314,6 +320,12 @@ shutil.rmtree("zz_out")
 - the class becomes too big
 @ How many are missing?
 > The class stays poor.
+### summary
+Make new images for the small classes, until each class has the same number.
+#### What to remember
+- The order is important: split first, then augment the training part only.
+- Write the new images in a new folder, and never touch the originals.
+- Ten versions of one leaf are still only one leaf. Real photos are better.
 
 ## Extract features from the leaves
 ### level
@@ -484,6 +496,12 @@ assert (h + d) / 2 >= .85, f"is_sick finds {d:.0%} of the sick leaves, and {h:.0
 - nothing at all
 @ From the photo to six pictures
 > Before deep learning, it was the only way.
+### summary
+Show what is interesting in a leaf: mask, contour, size, colors. These numbers help you to understand the data.
+#### What to remember
+- Count the colors only inside the mask, or the background hides everything.
+- Test the mask on many photos of each class, and not on one.
+- A simple model with these features is a good thing to compare with.
 
 ## Train the classifier
 ### level
@@ -688,6 +706,12 @@ with torch.no_grad(): assert torch.allclose(n(X[:5]), m(X[:5])), "The weights in
 - the network saw these photos in the training
 @ A small lie in this score
 > A test part, used one time, is honest.
+### summary
+Train, measure on the validation after each epoch, and keep the best epoch. Save everything for the next program.
+#### What to remember
+- Use `deepcopy` for the best weights, or you keep the last ones.
+- Save the weights, the names of the classes and the size of the images.
+- You chose the epoch with the validation, so its score is a little too good. Only a test part is honest.
 
 ## Predict the disease of one leaf
 ### level
@@ -866,6 +890,12 @@ os.remove("zz.pt")
 - 98% of the leaf is sick
 @ Be careful with this number
 > Be careful with this number.
+### summary
+Prepare the photo exactly like in the training, then take the class with the biggest score.
+#### What to remember
+- Use one function for the preparation, and import it in the two programs.
+- The network always answers one of its classes, also for a photo of a cat.
+- 98% does not mean that it is right. Networks are often too sure.
 
 ## Pass 90% accuracy on validation images
 ### level
@@ -1011,3 +1041,9 @@ assert acc > .9, f"Accuracy on 160 new leaves: {acc:.1%}. You need more than 90%
 - the score is exact
 @ How sure is your score?
 > This is why the subject asks for many images.
+### summary
+Look at the curves and at the mistakes, find the reason, and change one thing.
+#### What to remember
+- Training high and validation low: augmentation, dropout or more photos.
+- The confusion matrix shows which classes are exchanged. Open these photos.
+- With few validation photos, the score moves by luck. Use at least 100.

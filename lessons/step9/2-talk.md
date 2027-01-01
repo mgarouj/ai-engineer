@@ -116,6 +116,12 @@ assert best_round([("a", 0.95), ("b", 0.95)]) == "a" and best_round([("a", 1.0),
 - say nothing
 @ The day itself
 > To ask is a part of the job.
+### summary
+There are several rounds, and each one has its own question behind it. Prepare for this question.
+#### What to remember
+- Say how you measured. "It worked well" is the weakest answer.
+- Ask before you use AI in a live coding.
+- If you do not understand, ask. It is a part of the job.
 
 ## Explain a concept clearly
 ### level
@@ -238,6 +244,12 @@ assert "no example" not in check({"what": "x"}, set()), "If how is absent, say o
 - nothing
 @ If you do not know it
 > They want to see how you think.
+### summary
+A good answer is short and has a form: what, why, how, limit. Then stop.
+#### What to remember
+- About 130 words are one minute.
+- Give one small example.
+- If you do not know: say it, and say how you would find out.
 
 ## Tell the story of a project
 ### level
@@ -366,6 +378,12 @@ assert "only we" not in review({"problem": "Answers went away"}), "'went' and 'a
 - never
 @ Team, and AI help
 > Say "we" for the team.
+### summary
+Prepare two projects, two minutes for each. The difficult moment is the heart of the story.
+#### What to remember
+- Order: the problem, what you built, the difficult moment, the result with a number.
+- Say "I" for your part, and "we" for the team.
+- For a 42 project, tell **your** problem, because the subject is the same for everybody.
 
 ## Questions about you
 ### level
@@ -497,3 +515,9 @@ assert list(smallest_set(S, {"x"})) == ["a"] and smallest_set(S, {"x", "k"}) is 
 - never
 @ Money and contract
 > Two or three days are normal.
+### summary
+Prepare five true stories. They fit many questions.
+#### What to remember
+- Order: situation, action, result, lesson. The action is the biggest part.
+- For a mistake, choose a real one, and say what you changed after it.
+- You can ask for some days before you answer an offer.

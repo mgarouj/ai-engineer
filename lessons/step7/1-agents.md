@@ -132,6 +132,13 @@ assert vote(V("a", "a", "b", "b")[0], 4) is None and vote(V("a", "b", "c")[0], 3
 - it repeats until the end
 @ Useful workflows
 > A question about money goes to prompt 1, a technical one to prompt 2.
+### summary
+In a workflow, your code decides the steps. In an agent, the model decides the next step.
+#### What to remember
+- You know the steps before: use a workflow. It is cheaper and easier to test.
+- You cannot know the steps before: use an agent.
+- A router is a first call that chooses the way.
+- Always start with the simplest thing that works.
 
 ## Agent loop
 ### level
@@ -310,6 +317,12 @@ The good answer is 7,006,652. Run it 10 times, and write down what goes wrong. T
 - hide the error
 @ If a tool fails
 > Often the model reads it, and corrects its next call.
+### summary
+An agent is a loop: ask the model, run the tool, add the result, ask again. It ends with a final answer.
+#### What to remember
+- The model only writes which tool it wants. Your code runs it, or refuses.
+- The full history is sent each time, so each step costs more.
+- Give the errors to the model as a normal result.
 
 ## ReAct: reason, then act
 ### level
@@ -444,6 +457,12 @@ assert react("Q?", lambda t: "Action: up\nInput: a", {"up": str.upper}, 3) is No
 - yes, if it is long
 @ Is the thought true?
 > It is generated text, like the rest.
+### summary
+Before each action, the model writes a thought. Then it acts, reads the result, and thinks again.
+#### What to remember
+- Thought, Action, Observation, and again.
+- **Your code** writes the Observation. Use `Observation:` as a stop text, so the model cannot invent it.
+- The thought is not a proof. Check the actions and the results.
 
 ## Tool design
 ### level
@@ -603,6 +622,12 @@ assert s == "a\nb\n... 2 more lines" and shorten("a\nb", 2) == "a\nb" and shorte
 - nothing
 @ Rules
 > Long results destroy the context.
+### summary
+The model sees only the name, the description and the arguments of a tool. So these three must be very clear.
+#### What to remember
+- Say what the tool does, when to use it, and give an example.
+- A good error says what is wrong **and** what is possible.
+- Return short results, and say how to get more.
 
 ## Stop conditions
 ### level
@@ -736,6 +761,12 @@ g = Guard(9, 99); a = {"l": [1]}; g.after("t", a, 1); a["l"].append(2); g.after(
 - ask it again
 @ "I am finished" is not a proof
 > "I am finished" is not a proof.
+### summary
+The model can turn in circles for ever. So your code needs its own rules to stop.
+#### What to remember
+- Put a maximum for the steps, the money and the time.
+- The same call several times: tell the model to try another way, and then stop.
+- "I am finished" is not a proof. Check it with your code.
 
 ## Model Context Protocol (MCP)
 ### level
@@ -884,6 +915,12 @@ mcp dev server.py
 - no answer
 @ Two kinds of errors
 > Then the model reads it, and can correct itself.
+### summary
+MCP is a common language between AI applications and tools. You write the server one time, and many applications can use it.
+#### What to remember
+- The application is the client, and the server offers the tools and the data.
+- In a stdio server, never use `print` for messages. Write to stderr.
+- Return an error as a normal result with `isError: true`, so the model can correct itself.
 
 ## Context management
 ### level
@@ -1005,6 +1042,12 @@ assert summarize(S, md, 99) == S and not got and S == K, "keep can be bigger tha
 - the time of now
 @ Cache
 > The cache works only if the start is exactly the same.
+### summary
+Decide what stays in the prompt. A full context is expensive, and the model loses the important things.
+#### What to remember
+- The results of the tools take the most place. Make them short, and remove the old ones.
+- Keep a tool call and its result together.
+- Put what never changes first, so the cache works.
 
 ## Memory
 ### level
@@ -1143,6 +1186,12 @@ assert "sara" not in open("mm.json").read(), "After forget, the name of the user
 - the weather of today
 @ What to save?
 > Too many notes hide the good ones.
+### summary
+The model forgets everything between two conversations. So write the useful facts outside, and read them later.
+#### What to remember
+- A text file that goes in the prompt is often enough.
+- When a fact changes, replace the old one.
+- Save decisions with their reasons. Too many notes hide the good ones.
 
 ## Planning
 ### level
@@ -1272,6 +1321,12 @@ assert P == K, "Do not change the plan that you received."
 - a plan that never changes
 @ Three styles
 > The world can be different from the plan.
+### summary
+For a big task, write small steps first. Then do them one by one, and change the plan when something is different.
+#### What to remember
+- A good step is small, and you can check it.
+- Put the plan again at the end of the messages, so the goal stays near.
+- Plan, execute, look, change the plan.
 
 ## Multi-agent patterns
 ### level
@@ -1393,6 +1448,12 @@ r = handoff(G, "d", "hi"); assert (r[0], list(r[1])) == (None, ["d"]), f"'zzz' d
 - each one searches on another site
 @ Why it often does not
 > The workers do not know what the others decided.
+### summary
+Several agents work together, each with its own messages. Use them only when one agent is really not enough.
+#### What to remember
+- A worker reads much and returns a little, so the context of the boss stays clean.
+- Start with one agent. Add another one only if you can measure that it helps.
+- Several agents that write in the same code is difficult.
 
 ## Subagents
 ### level
@@ -1567,3 +1628,9 @@ You often see that the main agent writes a task that is too short. The repair is
 - a false report
 @ If one fails
 > It can try again, or work without this part.
+### summary
+A subagent is an agent that another agent uses like a tool: a task goes in, and a short report comes out.
+#### What to remember
+- It starts with an empty context. So write everything that it must know in the task.
+- Ask for a short report with a fixed form.
+- If it fails, return the error as text, and the main agent decides.

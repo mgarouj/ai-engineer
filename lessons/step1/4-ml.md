@@ -110,6 +110,12 @@ for (question, a), r, w in zip(answers.items(), right, why):
 - reinforcement
 @ The kinds of learning
 > The answer is a category. For a number, like a price, it is regression.
+### summary
+A model is a function with numbers inside. The training finds good values for these numbers from examples.
+#### What to remember
+- Normal program: you write the rule. Machine learning: you give examples, and the program finds the rule.
+- Training is slow and done once. Prediction is fast and done often.
+- The answer is a number: regression. The answer is a category: classification.
 
 ## Features and target
 ### level
@@ -222,6 +228,12 @@ assert have == [[60000, 20000, 150000, 90000], [4, 1, 9, 6]], "X should have two
 - the feature is wrong
 @ Is a feature connected? Measure it
 > Near 0 means no straight-line connection. Near −1 or 1 means a strong one.
+### summary
+Features are what you know (X). The target is what you want to guess (y).
+#### What to remember
+- `X` has the shape (examples, features), and `y` has one value for each example.
+- Use only features that you know at the moment of the guess. Else it is a data leakage.
+- A correlation near −1 or 1 is a strong connection, and near 0 there is no straight line.
 
 ## Hypothesis function
 ### level
@@ -340,6 +352,12 @@ assert np.allclose(guesses, [9160, 6570, 4350]), f"guesses should be [9160 6570 
 - the error
 @ Names you will meet
 > In code it is `y_pred`. The real value is `y`.
+### summary
+The hypothesis is the formula that makes the guess. You choose its form, and the training finds its numbers.
+#### What to remember
+- In your project: `price = theta0 + theta1 * mileage`.
+- `ŷ` (in code `y_pred`) is the guess, and `y` is the real value.
+- If the form is too simple for the data, no training can repair it: this is underfitting.
 
 ## Parameters (theta0, theta1)
 ### level
@@ -450,6 +468,12 @@ assert tuple(load("check.json")) == (1, 2), "Saving again must replace the old v
 - because JSON improves the precision
 @ Save and load them
 > The memory of the training program disappears when it ends.
+### summary
+Parameters are the numbers that the training changes. They are everything that the model knows.
+#### What to remember
+- theta0 moves the line up or down, and theta1 turns it.
+- A hyperparameter, like the learning rate, is different: **you** choose it before the training.
+- Save the parameters in a file, or they disappear when the program ends.
 
 ## Cost function: mean squared error
 ### level
@@ -598,6 +622,13 @@ assert "for" in code or "min(" in code, "Use a loop to try every choice."
 - many valleys
 @ The shape of the cost
 > So gradient descent cannot get stuck in a wrong place.
+### summary
+The cost is one number that says how wrong the model is. To train means to make this number small.
+#### What to remember
+- MSE = the average of (guess − real)².
+- An error 2 times bigger costs 4 times more.
+- RMSE = the square root of the MSE. It has the unit of the target, so people can read it.
+- For linear regression, the cost is a bowl with only one bottom.
 
 ## Gradient descent
 ### level
@@ -767,6 +798,12 @@ assert abs(r[0] - 5) < 1e-3 and abs(r[1] + 1) < 1e-3, f"After 2000 steps you sho
 - to keep the old prices
 @ Update both at the same time
 > If theta0 changes first, the step of theta1 is computed with a wrong value.
+### summary
+Look at the slope of the cost, take a small step down, and repeat. This is how almost every model learns.
+#### What to remember
+- New theta = theta − learning rate × gradient.
+- The minus is there because the gradient points up, and you want to go down.
+- Calculate all the gradients first, then change all the thetas at the same time.
 
 ## Learning rate
 ### level
@@ -907,6 +944,12 @@ assert judge([10, 5]) == "good", "Exactly half is not more than half."
 - remove the cars with a big mileage
 @ Your project has a trap
 > The mileage is around 100000, so the gradient is gigantic.
+### summary
+The learning rate is the size of each step. It is the first number to check when a training goes wrong.
+#### What to remember
+- Too small: the cost goes down, but very slowly.
+- Too big: the cost goes up, and then you see `nan`. Divide the rate by 10.
+- If every rate fails, the features are probably not on a small scale.
 
 ## Epochs and convergence
 ### level
@@ -1040,6 +1083,12 @@ assert len(train(x, y, 0.1, 10000, 1e-3)[2]) < len(c), "A bigger tolerance shoul
 - when theta0 is 0
 @ When to stop
 > This is the convergence: you are at the bottom.
+### summary
+One epoch is one pass over all the data. Convergence is the moment when more training changes almost nothing.
+#### What to remember
+- Draw the cost at each epoch: this is the learning curve.
+- Stop when the curve is flat.
+- A flat cost that is not 0 is normal: real points are never perfectly on a line.
 
 ## Feature scaling (normalization)
 ### level
@@ -1207,6 +1256,13 @@ assert abs(r[1] - .01) < 1e-5 and abs(r[0]) < 1e-3, "It must work with other dat
 - nothing
 @ The trap: come back to km
 > With a normal mileage, the thetas of the scaled x give an absurd price.
+### summary
+Put the features on a small and similar scale before the training. Else the gradient is gigantic and the training explodes.
+#### What to remember
+- Min-max: `(x - min) / (max - min)` gives values from 0 to 1.
+- Standardization: `(x - mean) / std` gives a mean of 0 and a std of 1.
+- Only the unit changes, and not the information.
+- After the training, convert the thetas back to normal km. Or save the scale and use it for each new value.
 
 ## R² score
 ### level
@@ -1322,3 +1378,9 @@ assert abs(score - want) < 1e-9, f"score should be about {want:.4f}, but it is {
 - the model is ready
 @ Be careful
 > R² is not a percentage of right answers, and you must test on new data.
+### summary
+R² compares your model with a lazy model that always answers the average. It has no unit, so it is easy to read.
+#### What to remember
+- 1 is perfect, 0 is no better than the average, and negative is worse than the average.
+- It is not a percentage of right answers.
+- A good R² on the training data proves nothing about new data.

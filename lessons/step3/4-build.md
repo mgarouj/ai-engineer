@@ -126,6 +126,12 @@ assert len(rd("d.csv")) - 1 == m // 2 + (300 - m) // 2, "Use the value of part."
 - only the mean
 @ Do not standardize here
 > The mean and the std are computed later, on the training part only.
+### summary
+Cut the data one time, into two files, and never mix them again.
+#### What to remember
+- Stratified split: cut each class separately, so the two parts have the same mix.
+- Fix the seed, to compare networks on the same split.
+- Save the original values. The mean and the std come later, from the training part only.
 
 ## Write feedforward and backpropagation
 ### level
@@ -302,6 +308,12 @@ assert one.backward(y % 2)[0][0].shape == (4, 2), "The class should also work wi
 - the prediction program
 @ Work in small steps
 > If the gradients are wrong, the training teaches you nothing.
+### summary
+Write one class that works with any number of layers: a list of weights, and a loop over it.
+#### What to remember
+- `forward` keeps the output of each layer, and `backward` uses them in the other direction.
+- All the gradients first, then the update.
+- Do the gradient check before you train. It compares your gradients with very small changes of the weights.
 
 ## Train with at least two hidden layers
 ### level
@@ -457,6 +469,12 @@ assert acc >= .93, f"The validation accuracy is {acc:.2f}, and the goal is 0.93.
 - to choose the seed
 @ Is a network useful here?
 > If a simple model is as good, you do not need a network.
+### summary
+Each epoch: shuffle, go through the small batches, update, then measure on all the data.
+#### What to remember
+- Print four numbers: loss and accuracy, for the training and for the validation.
+- Standardize the features, or the training is very slow.
+- Compare with a logistic regression, to know if the network is useful.
 
 ## Plot loss and accuracy curves
 ### level
@@ -600,6 +618,12 @@ plt.close("all"); plot_history(h)
 - change three things at once
 @ Read before you change
 > Read first, and then change.
+### summary
+Make two charts, loss and accuracy, each with two lines: training and validation.
+#### What to remember
+- Use the same color for the training in the two charts, and write the names of the axes.
+- First say in one sentence what you see. Then change one thing.
+- The distance between the two lines shows the overfitting.
 
 ## Save the network and predict from it
 ### level
@@ -760,6 +784,12 @@ assert np.isfinite(evaluate(m, X, y)[0]), "With a very sure network, the result 
 - they are the same
 @ Which mistakes matter?
 > The tumor is malignant, and the network says benign.
+### summary
+The file must contain everything that the prediction needs: the weights, the sizes, the mean and the std.
+#### What to remember
+- Prepare the new data with the **saved** mean and std.
+- Keep p away from 0 and 1 before the logarithm.
+- For a cancer, the worst mistake is a false negative, so look at the recall too.
 
 ## Rebuild the same network in PyTorch to compare
 ### level
@@ -940,3 +970,9 @@ assert all(np.array_equal(a[0], b[0]) for a, b in zip(L, keep)), "Do not change 
 - in PyTorch
 @ Compare in this order
 > You do not need to look anywhere else.
+### summary
+Put your weights in a PyTorch network. If the two give the same numbers, your code is right.
+#### What to remember
+- Turn the weights around: `W.T`, because PyTorch stores (neurons, inputs).
+- Compare in this order: scores, loss, gradients, one step.
+- The first difference shows you where the bug is.

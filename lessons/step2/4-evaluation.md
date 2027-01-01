@@ -120,6 +120,12 @@ assert not np.array_equal(split(A, b, .2, 1)[3], b2), "Another seed must give an
 - a different order each time
 @ The seed
 > So you can compare two versions fairly.
+### summary
+Test a model only on data that it has never seen. So cut the data before the training.
+#### What to remember
+- **Train:** to learn. **Validation:** to choose the settings. **Test:** the final grade, one time.
+- Shuffle before you cut.
+- A fixed seed gives the same split each time, so you can compare two versions.
 
 ## Data leakage
 ### level
@@ -237,6 +243,12 @@ assert np.allclose(r1[1], [[98 / s], [0]]), f"Prepare the test part with the med
 - train longer
 @ A good reflex
 > A result that is too beautiful is often false.
+### summary
+A leak is information that the model will not have in real life. The score looks excellent, and the model fails later.
+#### What to remember
+- Split first. Then calculate the mean, the std and the medians on the train part only.
+- Remove each feature that contains the answer, or that you know only after it.
+- A result that is too good is a reason to look for a leak.
 
 ## Accuracy
 ### level
@@ -344,6 +356,12 @@ assert baseline(["a"]) == 1, "With one category, the lazy model is always right.
 - 0.1%
 @ Do not trust a small test
 > Do not trust a small test.
+### summary
+Accuracy = right answers / all answers. It is simple, but it can hide a bad model.
+#### What to remember
+- When one category is very common, a model that always says it has a high accuracy and is useless.
+- Always compare with this lazy model.
+- A small test part gives a number that you cannot trust.
 
 ## Confusion matrix
 ### level
@@ -453,6 +471,12 @@ assert worst_mix([[5, 0], [0, 9]], ["a", "b"]) is None, "With no mistake, return
 - it removes the holes
 @ How to use it in your project
 > Then look for a course that separates these two.
+### summary
+The confusion matrix shows which categories the model mixes. The rows are the real ones, and the columns are the guesses.
+#### What to remember
+- The right answers are on the diagonal.
+- False positive: the model said yes, and it was wrong. False negative: it said no, and it was wrong.
+- Find the two categories that are mixed most, then look for a feature that separates them.
 
 ## Precision and recall
 ### level
@@ -581,6 +605,12 @@ assert tuple(precision_recall(a, b, "S")) == (1, 1), "S is perfect here."
 - both go up
 @ You can exchange one for the other
 > The model says yes only when it is very sure.
+### summary
+They look at the "yes" answers in two ways: can I trust a yes, and did I find all the real yes?
+#### What to remember
+- Precision = TP / (TP + FP): when it says yes, how often is it right?
+- Recall = TP / (TP + FN): how many of the real yes did it find?
+- A higher limit usually gives more precision and less recall.
 
 ## F1 score
 ### level
@@ -689,6 +719,12 @@ assert macro_f1(["x", "y"], ["x", "y"]) == 1, "A perfect model has 1."
 - accuracy
 @ Which number should I look at?
 > If a false alarm is terrible, look at the precision.
+### summary
+F1 puts precision and recall together in one number. It is high only when the two are high.
+#### What to remember
+- F1 = 2 × precision × recall / (precision + recall).
+- It stays near the smaller of the two.
+- Macro F1: calculate F1 for each category, then take the average. Each category counts the same.
 
 ## Overfitting and underfitting
 ### level
@@ -821,6 +857,12 @@ for seed, f in ((1, lambda v: 2 * v), (2, lambda v: 3 * v ** 2), (3, lambda v: n
 - a longer training
 @ What to do
 > The two others help against underfitting.
+### summary
+Overfitting: the model learns the examples by heart. Underfitting: the model is too simple. You want the middle.
+#### What to remember
+- Good on train and bad on validation: overfitting. Try more data, fewer features or regularization.
+- Bad on the two: underfitting. Try better features, a stronger model or more training.
+- To know which one it is, always compare the two errors.
 
 ## Regularization (L1, L2)
 ### level
@@ -949,6 +991,12 @@ assert t.tolist() == [.5, -1, 2], "You changed theta. Work on a copy."
 - on the train part
 @ How to choose lambda
 > Try 0, 0.01, 0.1, 1 and 10, and take the best.
+### summary
+Regularization makes big thetas expensive. So the model stays calm, and overfits less.
+#### What to remember
+- New cost = error + lambda × size of the thetas.
+- **L2** makes all the thetas smaller. **L1** can put useless ones to exactly 0.
+- Choose lambda on the validation part. Too big a lambda gives underfitting.
 
 ## Cross-validation
 ### level
@@ -1056,6 +1104,12 @@ assert np.allclose(r, [2.5, np.std([1, 2, 3, 4])]), f"Return the mean and the st
 - on the test fold
 @ Rules
 > Otherwise it is a leak.
+### summary
+One split can be lucky. Make several splits, test on each one, and take the average.
+#### What to remember
+- k-fold: cut the data into k parts. Each part is the test one time.
+- Look at the average **and** the std. A big std means that the result depends on luck.
+- Calculate the scaling again in each turn, on its train part only.
 
 ## scikit-learn basics
 ### level
@@ -1213,3 +1267,9 @@ assert abs(result - want) < .021, f"result should be about {want:.3f}, but it is
 - scikit-learn cheats
 @ Use it to check your own code
 > If both have 60%, the problem is in the features.
+### summary
+scikit-learn has all the classic tools, and they all work in the same way: `fit` learns, `predict` answers.
+#### What to remember
+- `transform` changes the data, for example with `StandardScaler`.
+- A pipeline joins the steps, and protects you from leaks.
+- In `dslr`, use it only to compare. If it is much better with the same features, your code has a bug.

@@ -119,6 +119,12 @@ assert score >= .9, f"You have {score:.0%}. You need 90%. Choose limits near the
 - it needs more than two features
 @ Why not use a line?
 > 3.3 is not a probability. And one extreme student moves the full line.
+### summary
+Regression answers with a number. Classification answers with a category.
+#### What to remember
+- Gradient descent stays almost the same. The output, the cost and the quality measure change.
+- Two categories: binary. More than two: multiclass.
+- A straight line is bad for yes or no, because it goes under 0 and over 1.
 
 ## Sigmoid function
 ### level
@@ -255,6 +261,12 @@ assert l is not None and np.allclose(l, [0, 2.19722458]), f"logit([0.5, 0.9]) sh
 - change the learning rate to 0
 @ A technical problem
 > The result does not change: at 500, the sigmoid is already 1 for the computer.
+### summary
+The sigmoid changes any number into a number between 0 and 1. So a score becomes a probability.
+#### What to remember
+- `sigmoid(z) = 1 / (1 + e^(-z))`.
+- `sigmoid(0)` is 0.5. A big z goes near 1, and a very negative z goes near 0.
+- Keep z between −500 and 500 to have no overflow.
 
 ## Logistic regression
 ### level
@@ -422,6 +434,13 @@ assert np.array_equal(predict_proba(X_, t) > .5, [False, False, True, True]), "A
 - 1 to 4
 @ Two details
 > One model answers only yes or no.
+### summary
+Logistic regression is a line and then a sigmoid. It answers a yes or no question with a probability.
+#### What to remember
+- `z = X @ theta`, then `p = sigmoid(z)`.
+- It is a classification model, in spite of its name.
+- A positive theta pushes to yes, a negative one pushes to no, and near 0 the feature almost does not matter.
+- The gradient has the same form as in linear regression: `X.T @ (p - y) / m`.
 
 ## Decision boundary
 ### level
@@ -552,6 +571,12 @@ assert np.asarray(decide(np.array([.1, .3, .9]), .2)).tolist() == [0, 1, 1], "Us
 - yes, with a limit of 0.9
 @ When a straight line is not enough
 > Logistic regression always has a straight boundary.
+### summary
+The decision boundary is the place where the model changes its answer. There, z = 0 and the probability is 0.5.
+#### What to remember
+- For logistic regression, it is always straight.
+- You can choose another limit than 0.5. For a serious disease, take a lower one, to miss fewer people.
+- If no straight line separates the groups, you need new features or a neural network.
 
 ## Log loss
 ### level
@@ -672,6 +697,12 @@ assert lazy is not None and abs(lazy - np.log(2)) < 1e-3, f"lazy should be -log(
 - because a probability cannot be small
 @ Never compute log(0)
 > `np.clip(p, 1e-15, 1 - 1e-15)` does it.
+### summary
+The log loss is the cost of a classifier. It punishes very hard an answer that is sure and wrong.
+#### What to remember
+- Look at the probability of the **right** answer, and take −log of it.
+- Sure and right costs almost 0. A 50/50 answer costs 0.693.
+- Keep p a little away from 0 and 1, because log(0) is infinite.
 
 ## Batch, stochastic and mini-batch gradient descent
 ### level
@@ -820,6 +851,13 @@ assert np.allclose(one, .5 * X_.T @ (y_ - .5) / 300), "With one group of everybo
 - it never uses all the data
 @ Compare them
 > One student is not a good picture of the whole class.
+### summary
+The three ways differ in only one thing: how many examples you look at before each step.
+#### What to remember
+- **Batch:** all. Clean steps, but slow.
+- **Stochastic:** one. Fast steps, but they shake.
+- **Mini-batch:** a small group, like 32. The usual choice.
+- Steps in one epoch = examples / size of the group. Shuffle at the start of each epoch.
 
 ## One-vs-all
 ### level
@@ -960,3 +998,9 @@ assert list(predict_all(X_[:3], {"z": np.array([0, 0, 0, 0.0]), "a": np.array([5
 - the full training file
 @ What to save
 > The prediction must do exactly the same preparation.
+### summary
+For many categories, train one yes or no model for each category. Then take the one with the highest probability.
+#### What to remember
+- Four houses = four models. Only y changes: 1 for this house, 0 for the others.
+- The probabilities do not add up to 1, because each model works alone.
+- Save the thetas and also the features, the mean, the std and the values for the holes.

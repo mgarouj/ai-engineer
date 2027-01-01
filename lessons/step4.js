@@ -89,6 +89,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "After 255 it starts again from 0. Convert first, and use <code>np.clip</code>."
 }
+],
+"summary": [
+{
+"h": "<p>For a computer, a photo is a table of numbers: (height, width, 3). The three numbers of a pixel are red, green and blue.</p><h3>What to remember</h3><ul><li><code>image[row, column]</code>: the row comes first.</li><li>RGB mixes color and light. HSV keeps the color in one number, so it is better to find a color.</li><li>A <code>uint8</code> value goes from 0 to 255, and then starts again at 0. Convert before you calculate.</li></ul>"
+}
 ]
 },
 "Leaffliction::Images::OpenCV basics": {
@@ -174,6 +179,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "OpenCV functions use x, y. NumPy uses row, column."
 }
+],
+"summary": [
+{
+"h": "<p>OpenCV (<code>cv2</code>) reads, changes and writes images very fast. It has some surprises that you must know.</p><h3>What to remember</h3><ul><li>It reads the colors as <strong>BGR</strong>, and not RGB. Convert before you show the photo.</li><li><code>cv2.imread</code> gives <code>None</code> if the file does not exist, without an error.</li><li>OpenCV functions want (width, height). NumPy uses (row, column).</li></ul>"
+}
 ]
 },
 "Leaffliction::Images::Resize and normalize": {
@@ -258,6 +268,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "It is the same rule as in dslr."
+}
+],
+"summary": [
+{
+"h": "<p>A network needs images of the same size, with small numbers. So resize, and then normalize.</p><h3>What to remember</h3><ul><li>Divide by 255 to get values from 0 to 1. Then subtract the mean and divide by the std of each channel.</li><li>2 times bigger in each direction is 4 times more pixels.</li><li>To keep the form of the object, add a border or cut a square before you resize.</li><li>The mean and the std come from the training images only.</li></ul>"
 }
 ]
 },
@@ -356,6 +371,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Open removes small white points. Close fills small black holes."
 }
+],
+"summary": [
+{
+"h": "<p>A mask is white where the object is, and black everywhere else. It separates the leaf from the background.</p><h3>What to remember</h3><ul><li>Blur first, to remove the small noise.</li><li>Otsu finds a good limit for each photo.</li><li>Open removes small white points, and close fills small black holes.</li><li>A contour is the line around a white zone. It gives the size and the position.</li></ul>"
+}
 ]
 },
 "Leaffliction::Images::Image as a tensor": {
@@ -440,6 +460,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "The model always wants a batch: use <code>unsqueeze(0)</code>."
+}
+],
+"summary": [
+{
+"h": "<p>PyTorch wants the channels first. So you must move the axes before you give an image to the network.</p><h3>What to remember</h3><ul><li>OpenCV: (height, width, channels). PyTorch: (channels, height, width). A batch: (N, C, H, W).</li><li>Use <code>permute(2, 0, 1)</code>. Never <code>reshape</code>: it destroys the image.</li><li>For only one photo, add the batch axis with <code>unsqueeze(0)</code>.</li></ul>"
 }
 ]
 },
@@ -541,6 +566,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The first layers usually find borders and colors."
 }
+],
+"summary": [
+{
+"h": "<p>A small table of weights, the filter, moves over the image. At each place, it says how well the zone matches.</p><h3>What to remember</h3><ul><li>One step: multiply the weights with the pixels under them, and add everything.</li><li>The same weights are used everywhere, so there are few of them, and they find a spot at any place.</li><li>You do not choose the numbers of the filters. Gradient descent finds them.</li></ul>"
+}
 ]
 },
 "Leaffliction::Convolutional networks::Stride and padding": {
@@ -619,6 +649,11 @@ Object.assign(LESSONS, {
 ],
 "see": 0,
 "why": "Without padding, each 3 × 3 filter removes 2 rows and 2 columns."
+}
+],
+"summary": [
+{
+"h": "<p>Padding adds zeros around the image. Stride is how far the filter moves at each step. Together they decide the size of the result.</p><h3>What to remember</h3><ul><li>Output = <code>(size + 2 × padding − kernel) // stride + 1</code>.</li><li>Kernel 3 with padding 1 and stride 1 keeps the size.</li><li>Stride 2 makes the image 2 times smaller in each direction.</li></ul>"
 }
 ]
 },
@@ -705,6 +740,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "This zone is the receptive field. It grows with each layer."
 }
+],
+"summary": [
+{
+"h": "<p>Each filter gives one image, the feature map. It shows where the filter found its pattern.</p><h3>What to remember</h3><ul><li>Number of filters = number of maps = channels of the next layer.</li><li>The number of weights does not depend on the size of the photo.</li><li>Deep layers see a bigger zone of the photo (the receptive field), so they find bigger things.</li></ul>"
+}
 ]
 },
 "Leaffliction::Convolutional networks::Pooling": {
@@ -789,6 +829,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "Then the network accepts photos of any size."
+}
+],
+"summary": [
+{
+"h": "<p>Pooling makes the maps smaller. Max pooling keeps only the biggest number of each small square.</p><h3>What to remember</h3><ul><li>A 2 × 2 pooling divides the height and the width by 2.</li><li>It has no weights.</li><li>Global average pooling gives one number for each map, so the photo can have any size.</li></ul>"
 }
 ]
 },
@@ -875,6 +920,11 @@ Object.assign(LESSONS, {
 "see": 0,
 "why": "Find the features first, and then make the maps smaller."
 }
+],
+"summary": [
+{
+"h": "<p>A CNN is a chain of blocks that find features and make the maps smaller. At the end, Linear layers choose the class.</p><h3>What to remember</h3><ul><li>Usual block: convolution, batch norm, ReLU, pooling.</li><li>The maps become smaller, and the number of channels grows.</li><li>The first Linear layer needs channels × height × width inputs. Change it if the size of the photos changes.</li></ul>"
+}
 ]
 },
 "Leaffliction::Convolutional networks::Batch normalization": {
@@ -959,6 +1009,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Very small batches give bad means."
+}
+],
+"summary": [
+{
+"h": "<p>Batch norm gives each channel a mean of 0 and a std of 1 inside the network. So the training is faster and more stable.</p><h3>What to remember</h3><ul><li>After that, two learned numbers can choose another scale.</li><li>In the training it uses the batch. In the prediction it uses saved averages, so call <code>model.eval()</code>.</li><li>It does not work well with very small batches.</li></ul>"
 }
 ]
 },
@@ -1051,6 +1106,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "You can only add two tensors with the same shape."
 }
+],
+"summary": [
+{
+"h": "<p>Add the input of a block to its output: <code>F(x) + x</code>. The block learns only what to change.</p><h3>What to remember</h3><ul><li>The <code>+ x</code> gives the gradient a direct way back. So very deep networks can learn.</li><li>The two tensors must have the same shape. If not, use a 1 × 1 convolution on x.</li><li>To change nothing, the block only has to give 0.</li></ul>"
+}
 ]
 },
 "Leaffliction::Working with real data::Class imbalance": {
@@ -1136,6 +1196,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The validation must look like the real world."
 }
+],
+"summary": [
+{
+"h": "<p>When one class has many more photos than another, the network forgets the small class. And the accuracy hides it.</p><h3>What to remember</h3><ul><li>Look at the recall of <strong>each</strong> class.</li><li>Repair it with class weights, by showing the small classes more often, or with augmentation.</li><li>Balance the training part only. The validation stays like the real world.</li></ul>"
+}
 ]
 },
 "Leaffliction::Working with real data::Data augmentation": {
@@ -1217,6 +1282,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Two versions of one leaf in the two parts is a leak."
+}
+],
+"summary": [
+{
+"h": "<p>Make new training images by small changes: turn, mirror, change the light. The label stays the same.</p><h3>What to remember</h3><ul><li>It helps against overfitting, because the network almost never sees the same photo two times.</li><li>Ask for each change: is the label still right? For rust, do not change the color a lot.</li><li>Split first. Then augment only the training part.</li></ul>"
 }
 ]
 },
@@ -1302,6 +1372,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "With a small validation part, the score moves by luck."
+}
+],
+"summary": [
+{
+"h": "<p>For each run, save the settings and the result, by program. Else you cannot repeat your best run.</p><h3>What to remember</h3><ul><li>Save: settings, seed, scores, time, weights.</li><li>Change only one thing at a time, or you do not know what helped.</li><li>A small difference can be luck. Try several seeds.</li></ul>"
 }
 ]
 },
@@ -1394,6 +1469,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Else the network receives numbers that it does not know."
 }
+],
+"summary": [
+{
+"h": "<p>Take a network that already learned on many photos, and train only a new last layer for your task.</p><h3>What to remember</h3><ul><li>Borders, colors and circles are useful for almost every image.</li><li>Freeze the old weights, replace the last layer, and train it.</li><li>Prepare your photos exactly like in the first training: same size, same mean, same std.</li></ul>"
+}
 ]
 },
 "Leaffliction::Working with real data::Fine-tuning a pretrained model": {
@@ -1472,6 +1552,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "With many photos, you can fine-tune everything."
+}
+],
+"summary": [
+{
+"h": "<p>After the new layer is trained, unfreeze some old layers and train them a little, with a small learning rate.</p><h3>What to remember</h3><ul><li>First the new layer alone. Its big first gradients would destroy the old weights.</li><li>The old layers get a rate about 10 times smaller.</li><li>Few photos: train only the last layer. Many photos: you can train more layers.</li></ul>"
 }
 ]
 },
@@ -1560,6 +1645,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "They teach you the most."
+}
+],
+"summary": [
+{
+"h": "<p>Grad-CAM draws a heatmap that shows which zones of the photo decided the answer.</p><h3>What to remember</h3><ul><li>It uses the last convolution: it knows what is there, and still where.</li><li>If the background is hot, the model learned the wrong thing, even with a good accuracy.</li><li>Start with the photos that the model got wrong.</li></ul>"
 }
 ]
 },
@@ -1652,6 +1742,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Look for photos in the wrong folder, black photos and copies."
 }
+],
+"summary": [
+{
+"h": "<p>Before the training, count the photos of each folder and look at some of them.</p><h3>What to remember</h3><ul><li>The name of the folder is the label.</li><li>Use <code>sorted</code>, so each class has the same number on each computer.</li><li>Look for wrong photos, black photos and copies.</li></ul>"
+}
 ]
 },
 "Leaffliction::build::Balance the dataset with augmentation": {
@@ -1736,6 +1831,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "The class stays poor."
+}
+],
+"summary": [
+{
+"h": "<p>Make new images for the small classes, until each class has the same number.</p><h3>What to remember</h3><ul><li>The order is important: split first, then augment the training part only.</li><li>Write the new images in a new folder, and never touch the originals.</li><li>Ten versions of one leaf are still only one leaf. Real photos are better.</li></ul>"
 }
 ]
 },
@@ -1822,6 +1922,11 @@ Object.assign(LESSONS, {
 "see": 0,
 "why": "Before deep learning, it was the only way."
 }
+],
+"summary": [
+{
+"h": "<p>Show what is interesting in a leaf: mask, contour, size, colors. These numbers help you to understand the data.</p><h3>What to remember</h3><ul><li>Count the colors only inside the mask, or the background hides everything.</li><li>Test the mask on many photos of each class, and not on one.</li><li>A simple model with these features is a good thing to compare with.</li></ul>"
+}
 ]
 },
 "Leaffliction::build::Train the classifier": {
@@ -1907,6 +2012,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "A test part, used one time, is honest."
 }
+],
+"summary": [
+{
+"h": "<p>Train, measure on the validation after each epoch, and keep the best epoch. Save everything for the next program.</p><h3>What to remember</h3><ul><li>Use <code>deepcopy</code> for the best weights, or you keep the last ones.</li><li>Save the weights, the names of the classes and the size of the images.</li><li>You chose the epoch with the validation, so its score is a little too good. Only a test part is honest.</li></ul>"
+}
 ]
 },
 "Leaffliction::build::Predict the disease of one leaf": {
@@ -1989,6 +2099,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Be careful with this number."
 }
+],
+"summary": [
+{
+"h": "<p>Prepare the photo exactly like in the training, then take the class with the biggest score.</p><h3>What to remember</h3><ul><li>Use one function for the preparation, and import it in the two programs.</li><li>The network always answers one of its classes, also for a photo of a cat.</li><li>98% does not mean that it is right. Networks are often too sure.</li></ul>"
+}
 ]
 },
 "Leaffliction::build::Pass 90% accuracy on validation images": {
@@ -2067,6 +2182,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "This is why the subject asks for many images."
+}
+],
+"summary": [
+{
+"h": "<p>Look at the curves and at the mistakes, find the reason, and change one thing.</p><h3>What to remember</h3><ul><li>Training high and validation low: augmentation, dropout or more photos.</li><li>The confusion matrix shows which classes are exchanged. Open these photos.</li><li>With few validation photos, the score moves by luck. Use at least 100.</li></ul>"
 }
 ]
 }

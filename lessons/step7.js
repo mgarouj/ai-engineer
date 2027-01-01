@@ -80,6 +80,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "A question about money goes to prompt 1, a technical one to prompt 2."
 }
+],
+"summary": [
+{
+"h": "<p>In a workflow, your code decides the steps. In an agent, the model decides the next step.</p><h3>What to remember</h3><ul><li>You know the steps before: use a workflow. It is cheaper and easier to test.</li><li>You cannot know the steps before: use an agent.</li><li>A router is a first call that chooses the way.</li><li>Always start with the simplest thing that works.</li></ul>"
+}
 ]
 },
 "Agent Smith::Agents::Agent loop": {
@@ -176,6 +181,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "Often the model reads it, and corrects its next call."
 }
+],
+"summary": [
+{
+"h": "<p>An agent is a loop: ask the model, run the tool, add the result, ask again. It ends with a final answer.</p><h3>What to remember</h3><ul><li>The model only writes which tool it wants. Your code runs it, or refuses.</li><li>The full history is sent each time, so each step costs more.</li><li>Give the errors to the model as a normal result.</li></ul>"
+}
 ]
 },
 "Agent Smith::Agents::ReAct: reason, then act": {
@@ -264,6 +274,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "It is generated text, like the rest."
 }
+],
+"summary": [
+{
+"h": "<p>Before each action, the model writes a thought. Then it acts, reads the result, and thinks again.</p><h3>What to remember</h3><ul><li>Thought, Action, Observation, and again.</li><li><strong>Your code</strong> writes the Observation. Use <code>Observation:</code> as a stop text, so the model cannot invent it.</li><li>The thought is not a proof. Check the actions and the results.</li></ul>"
+}
 ]
 },
 "Agent Smith::Agents::Tool design": {
@@ -349,6 +364,11 @@ Object.assign(LESSONS, {
 "see": 1,
 "why": "Long results destroy the context."
 }
+],
+"summary": [
+{
+"h": "<p>The model sees only the name, the description and the arguments of a tool. So these three must be very clear.</p><h3>What to remember</h3><ul><li>Say what the tool does, when to use it, and give an example.</li><li>A good error says what is wrong <strong>and</strong> what is possible.</li><li>Return short results, and say how to get more.</li></ul>"
+}
 ]
 },
 "Agent Smith::Agents::Stop conditions": {
@@ -427,6 +447,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "\"I am finished\" is not a proof."
+}
+],
+"summary": [
+{
+"h": "<p>The model can turn in circles for ever. So your code needs its own rules to stop.</p><h3>What to remember</h3><ul><li>Put a maximum for the steps, the money and the time.</li><li>The same call several times: tell the model to try another way, and then stop.</li><li>\"I am finished\" is not a proof. Check it with your code.</li></ul>"
 }
 ]
 },
@@ -524,6 +549,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Then the model reads it, and can correct itself."
 }
+],
+"summary": [
+{
+"h": "<p>MCP is a common language between AI applications and tools. You write the server one time, and many applications can use it.</p><h3>What to remember</h3><ul><li>The application is the client, and the server offers the tools and the data.</li><li>In a stdio server, never use <code>print</code> for messages. Write to stderr.</li><li>Return an error as a normal result with <code>isError: true</code>, so the model can correct itself.</li></ul>"
+}
 ]
 },
 "Agent Smith::Agents::Context management": {
@@ -605,6 +635,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "The cache works only if the start is exactly the same."
+}
+],
+"summary": [
+{
+"h": "<p>Decide what stays in the prompt. A full context is expensive, and the model loses the important things.</p><h3>What to remember</h3><ul><li>The results of the tools take the most place. Make them short, and remove the old ones.</li><li>Keep a tool call and its result together.</li><li>Put what never changes first, so the cache works.</li></ul>"
 }
 ]
 },
@@ -691,6 +726,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Too many notes hide the good ones."
 }
+],
+"summary": [
+{
+"h": "<p>The model forgets everything between two conversations. So write the useful facts outside, and read them later.</p><h3>What to remember</h3><ul><li>A text file that goes in the prompt is often enough.</li><li>When a fact changes, replace the old one.</li><li>Save decisions with their reasons. Too many notes hide the good ones.</li></ul>"
+}
 ]
 },
 "Agent Smith::Agents::Planning": {
@@ -770,6 +810,11 @@ Object.assign(LESSONS, {
 "see": 1,
 "why": "The world can be different from the plan."
 }
+],
+"summary": [
+{
+"h": "<p>For a big task, write small steps first. Then do them one by one, and change the plan when something is different.</p><h3>What to remember</h3><ul><li>A good step is small, and you can check it.</li><li>Put the plan again at the end of the messages, so the goal stays near.</li><li>Plan, execute, look, change the plan.</li></ul>"
+}
 ]
 },
 "Agent Smith::Agents::Multi-agent patterns": {
@@ -848,6 +893,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "The workers do not know what the others decided."
+}
+],
+"summary": [
+{
+"h": "<p>Several agents work together, each with its own messages. Use them only when one agent is really not enough.</p><h3>What to remember</h3><ul><li>A worker reads much and returns a little, so the context of the boss stays clean.</li><li>Start with one agent. Add another one only if you can measure that it helps.</li><li>Several agents that write in the same code is difficult.</li></ul>"
 }
 ]
 },
@@ -939,6 +989,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "It can try again, or work without this part."
 }
+],
+"summary": [
+{
+"h": "<p>A subagent is an agent that another agent uses like a tool: a task goes in, and a short report comes out.</p><h3>What to remember</h3><ul><li>It starts with an empty context. So write everything that it must know in the task.</li><li>Ask for a short report with a fixed form.</li><li>If it fails, return the error as text, and the main agent decides.</li></ul>"
+}
 ]
 },
 "Agent Smith::Safety::Prompt injection": {
@@ -1017,6 +1072,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Plan as if the model will obey one day."
+}
+],
+"summary": [
+{
+"h": "<p>Somebody hides an order in a text that the model reads. With tools, the model can then do real damage.</p><h3>What to remember</h3><ul><li>Indirect injection: the order is in a file, a page or an email. The user is innocent.</li><li>Three things together are dangerous: private data, unknown texts, and a way to send. Take one away.</li><li>No prompt stops all the attacks. Protect with permissions.</li></ul>"
 }
 ]
 },
@@ -1103,6 +1163,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Allow the beginning of the list, like <code>[&quot;git&quot;, &quot;status&quot;]</code>."
 }
+],
+"summary": [
+{
+"h": "<p>Do not ask if the model is good. Decide in your code what it is able to do.</p><h3>What to remember</h3><ul><li>Three answers: free, ask a person, forbidden. A tool that is not in the list is forbidden.</li><li>Give the smallest rights that are enough.</li><li>Check a path after <code>resolve()</code>, and allow exact commands, not only <code>git</code>.</li></ul>"
+}
 ]
 },
 "Agent Smith::Safety::Human approval": {
@@ -1188,6 +1253,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "No answer is a no."
 }
+],
+"summary": [
+{
+"h": "<p>A person says yes before an action that is important or cannot be undone.</p><h3>What to remember</h3><ul><li>Ask for: delete, pay, send, publish. If you ask too often, nobody reads.</li><li>Show the real tool with its real arguments, and not a summary.</li><li>No answer is a no.</li></ul>"
+}
 ]
 },
 "Agent Smith::Safety::Sandboxing": {
@@ -1272,6 +1342,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "It is useful, but it is not a full sandbox."
+}
+],
+"summary": [
+{
+"h": "<p>Run the code of an agent in a closed place. If it is wrong or dangerous, it can break only this place.</p><h3>What to remember</h3><ul><li>Inside Python, you cannot make a safe wall. It must be outside.</li><li>No network: secrets cannot leave.</li><li>Another process alone is not enough, because it can still read your files.</li></ul>"
 }
 ]
 },
@@ -1372,6 +1447,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Stop the container by its name."
 }
+],
+"summary": [
+{
+"h": "<p>A container can be a cage for the code of an agent, but you must close the doors yourself.</p><h3>What to remember</h3><ul><li>No network, no root user, read-only files, and limits for memory and processes.</li><li>Never use <code>--privileged</code>.</li><li>All the containers share the kernel of the system, so the cage is not perfect.</li><li>Stop the container by its name.</li></ul>"
+}
 ]
 },
 "Agent Smith::Safety::Time and memory limits": {
@@ -1457,6 +1537,11 @@ Object.assign(LESSONS, {
 "see": 0,
 "why": "Use the time limit of <code>subprocess.run</code>."
 }
+],
+"summary": [
+{
+"h": "<p>Each run needs a limit for the time, the memory and the size of the output.</p><h3>What to remember</h3><ul><li>Use a process with <code>timeout</code>. The code cannot stop its own judge.</li><li>End code 137 often means too much memory.</li><li>If the output is too long, keep the start and the end, because the error is often at the end.</li></ul>"
+}
 ]
 },
 "Agent Smith::Evaluating agents::Tracing each step": {
@@ -1536,6 +1621,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "A trace contains everything: keys, emails and files."
 }
+],
+"summary": [
+{
+"h": "<p>Save each step of the agent: what it saw, what it chose, what came back, the time and the cost.</p><h3>What to remember</h3><ul><li>JSONL: one JSON object for each line. If the program crashes, the lines before are safe.</li><li>All the steps of one task have the same <code>run</code> id.</li><li>Remove the secrets <strong>before</strong> you write.</li></ul>"
+}
 ]
 },
 "Agent Smith::Evaluating agents::Retries and error handling": {
@@ -1614,6 +1704,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "The server sees the same number, and does not do it again."
+}
+],
+"summary": [
+{
+"h": "<p>Some errors disappear if you wait, and others never do. Try again only for the first type.</p><h3>What to remember</h3><ul><li>Try again: 429, 500, 503, a network that fails. Do not try again: 400, 401.</li><li>Wait longer each time, with a little luck in the time.</li><li>An idempotency key protects you from doing the same action two times.</li></ul>"
 }
 ]
 },
@@ -1700,6 +1795,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "For example: the tests pass, or the file exists."
 }
+],
+"summary": [
+{
+"h": "<p>An agent does not give the same result each time. So run many tasks several times, and count.</p><h3>What to remember</h3><ul><li>The final state decides if a task is solved, and a program checks it.</li><li>Always give the uncertainty. With 10 tasks, a small change says nothing.</li><li>pass@k: one time of k is enough. pass^k: it must work every time.</li></ul>"
+}
 ]
 },
 "Agent Smith::Evaluating agents::Benchmarks: MBPP and SWE-bench": {
@@ -1778,6 +1878,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "And the future commits must not be there either."
+}
+],
+"summary": [
+{
+"h": "<p>A benchmark is a public list of tasks with a judge, so everybody can compare.</p><h3>What to remember</h3><ul><li>MBPP: short Python exercises. SWE-bench: real bugs of real projects.</li><li>FAIL_TO_PASS: the bug is repaired. PASS_TO_PASS: nothing else is broken.</li><li>The model perhaps saw the answers in its training. And the agent must never see the hidden tests.</li></ul>"
 }
 ]
 },
@@ -1864,6 +1969,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "Else you have nothing at the end."
 }
+],
+"summary": [
+{
+"h": "<p>The full history is read at each step, so a long task costs much more than you think. Put a limit before the start.</p><h3>What to remember</h3><ul><li>10 times more steps costs much more than 10 times.</li><li>Compare the cost for each <strong>solved</strong> task = cost of a try / success rate.</li><li>Keep about 10% of the budget for a last message.</li></ul>"
+}
 ]
 },
 "Agent Smith::Evaluating agents::Regression tests for prompts": {
@@ -1945,6 +2055,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "5/5 to 4/5 is perhaps only luck."
+}
+],
+"summary": [
+{
+"h": "<p>After each change of the prompt, run all the old cases again. One repair can break three other cases.</p><h3>What to remember</h3><ul><li>Check properties, like the right number, and not the exact words.</li><li>For each error of a user: first write a case that fails, then repair.</li><li>Run each case several times. 5/5 to 4/5 can be luck, but 5/5 to 2/5 is a problem.</li></ul>"
 }
 ]
 },
@@ -2031,6 +2146,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Look at what really went wrong."
 }
+],
+"summary": [
+{
+"h": "<p>Model, tool, result, model, until the work is done or a limit says stop.</p><h3>What to remember</h3><ul><li>Give the model to the loop from outside. So a test can use a script in its place.</li><li>A tool <code>finish</code> lets your code refuse the end when the tests do not pass.</li><li>Improve the system message with your traces, and not with ideas.</li></ul>"
+}
 ]
 },
 "Agent Smith::build::Give it tools to read, write and run code": {
@@ -2115,6 +2235,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "If something goes wrong, you throw the copy away."
+}
+],
+"summary": [
+{
+"h": "<p>Six good tools are enough: list, search, read, edit, create, run the tests.</p><h3>What to remember</h3><ul><li>For an edit, the old text must be in the file exactly one time.</li><li>Check the syntax directly after each edit.</li><li>Let the agent work in a copy of the project.</li></ul>"
 }
 ]
 },
@@ -2203,6 +2328,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "Use <code>--rm</code>, and <code>docker kill</code> in every bad case."
+}
+],
+"summary": [
+{
+"h": "<p>All the code that the agent wrote runs in the container, and also the tests. Never directly on your computer.</p><h3>What to remember</h3><ul><li>Give each container its own name, and stop it in every bad case.</li><li>If Docker is not started, stop and tell the person. The model cannot repair it.</li><li>Test this part with a false <code>run</code> function.</li></ul>"
 }
 ]
 },
@@ -2293,6 +2423,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "One endless loop must not block the others."
+}
+],
+"summary": [
+{
+"h": "<p>Write a function, run the tests, read the error, try again. It is the best place to find the errors of your system.</p><h3>What to remember</h3><ul><li>Give the model the first test that fails, with the expected and the real value.</li><li>Keep hidden tests, because a bad program can pass the public ones.</li><li>Put a time limit for each program.</li></ul>"
 }
 ]
 },
@@ -2390,6 +2525,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "An empty patch is a very frequent error."
 }
+],
+"summary": [
+{
+"h": "<p>In a real project, the difficult part is to find the place. The change is often only a few lines.</p><h3>What to remember</h3><ul><li>First write a small program that shows the error.</li><li>The traceback gives you the file and the line.</li><li>Before you send: the patch is not empty, and the tests are not changed.</li></ul>"
+}
 ]
 },
 "Agent Smith::build::Report success rate, steps and cost": {
@@ -2469,6 +2609,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Without the conditions, nobody can repeat your number."
 }
+],
+"summary": [
+{
+"h": "<p>Say honestly what your agent can do: tasks solved, steps, time, money, and why the others fail.</p><h3>What to remember</h3><ul><li>Give a name to each failure, count them, and repair the most frequent one.</li><li>The worst failure: it said \"finished\", and it was wrong.</li><li>Write the model, the limits and the tasks next to the number.</li></ul>"
+}
 ]
 },
 "Agent Smith::Using AI in your work::From AI concepts to daily use": {
@@ -2547,6 +2692,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Your name is on the commit."
+}
+],
+"summary": [
+{
+"h": "<p>You know how a model works inside, so you can explain the strange things of an AI tool, and avoid them.</p><h3>What to remember</h3><ul><li>It helps the most when checking is much faster than doing.</li><li>It does not know new things. Put the documentation in the message.</li><li>Your name is on the commit, so you answer for the code.</li></ul>"
 }
 ]
 },
@@ -2633,6 +2783,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "A sentence is a wish. A permission is a wall."
 }
+],
+"summary": [
+{
+"h": "<p>The agent does not know what is in your head. Write the goal, the place, the limits, and how to check.</p><h3>What to remember</h3><ul><li>The best end condition is a command that the agent can run.</li><li>Describe the problem, and ask for the reason first. Your own idea can be wrong.</li><li>A sentence is a wish. For what must never happen, use the permissions.</li></ul>"
+}
 ]
 },
 "Agent Smith::Using AI in your work::Keep the context clean": {
@@ -2717,6 +2872,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "An automatic summary can lose a small rule."
+}
+],
+"summary": [
+{
+"h": "<p>The model reads the full conversation again for each message. Old errors make the next answers worse.</p><h3>What to remember</h3><ul><li>One task, one conversation.</li><li>After two wrong answers, start again with a better message.</li><li>In a handover, write the goal, what is done, what <strong>failed</strong>, and the next step.</li></ul>"
 }
 ]
 },
@@ -2814,6 +2974,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "The model can forget a text."
 }
+],
+"summary": [
+{
+"h": "<p>Write one time what you explain again and again. The agent reads it in each new conversation.</p><h3>What to remember</h3><ul><li><strong>Instructions</strong> (<code>AGENTS.md</code>): always read, so keep them short. <strong>Skills:</strong> read only when needed. <strong>Tools:</strong> what it can do.</li><li>The description of a skill must say when to use it.</li><li>A rule that must never fail needs a real protection, like a protected branch.</li></ul>"
+}
 ]
 },
 "Agent Smith::Using AI in your work::Plan first, then small steps": {
@@ -2892,6 +3057,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "It is a save point. If the next step is bad, throw it away."
+}
+],
+"summary": [
+{
+"h": "<p>Look, plan, build, check. A mistake in the plan is cheap, and a mistake in 1,000 lines is not.</p><h3>What to remember</h3><ul><li>Correct the plan before there is any code.</li><li>Do the most dangerous step first.</li><li>Commit after each good step. It is your save point.</li></ul>"
 }
 ]
 },
@@ -2983,6 +3153,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "It knows nothing about your conversation."
 }
+],
+"summary": [
+{
+"h": "<p>Use a helper when it must read a lot and you need only a short answer.</p><h3>What to remember</h3><ul><li>Good work: search in many files, or independent parts.</li><li>The helper knows nothing. Write the goal, the reason, the place and the form of the report.</li><li>Two helpers that write need their own files, or their own copy.</li></ul>"
+}
 ]
 },
 "Agent Smith::Using AI in your work::Check what the AI wrote": {
@@ -3064,6 +3239,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "What you paste leaves your computer."
+}
+],
+"summary": [
+{
+"h": "<p>Code from an AI looks finished, also when it is wrong. You are responsible, so check it.</p><h3>What to remember</h3><ul><li>Run the real program first. Then read the diff, starting with the tests.</li><li>Before you install an unknown library, look if it is real and who makes it.</li><li>Never paste passwords, keys or data of customers.</li></ul>"
 }
 ]
 },
@@ -3149,6 +3329,11 @@ Object.assign(LESSONS, {
 ],
 "see": 5,
 "why": "Repeat with spaces."
+}
+],
+"summary": [
+{
+"h": "<p>Use AI as a teacher, and not as a person who does your exercises. Who does the thinking learns.</p><h3>What to remember</h3><ul><li>Try alone for 15 to 20 minutes. Then ask about the idea, and then for a hint.</li><li>At 42, read the rules of your subject and your campus first. You must explain each line.</li><li>Repeat after 1, 3, 7, 14 and 30 days.</li></ul>"
 }
 ]
 }

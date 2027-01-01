@@ -77,6 +77,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "So you pay the large one only when you need it."
 }
+],
+"summary": [
+{
+"h": "<p>The right model is the cheapest and fastest one that is good enough for your tasks.</p><h3>What to remember</h3><ul><li>Test on your own tasks, and not only with public lists.</li><li>Remove each model that is worse than another one in everything.</li><li>Cascade: the small model tries first, and the large one helps only if a check fails.</li></ul>"
+}
 ]
 },
 "Your own AI product::Serving AI::FastAPI": {
@@ -173,6 +178,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "In a normal <code>def</code>, FastAPI uses another thread."
 }
+],
+"summary": [
+{
+"h": "<p>FastAPI makes a web API from Python functions with types. The types check the requests for you.</p><h3>What to remember</h3><ul><li>A wrong body gives 422, and your function is not called.</li><li><code>Depends</code> gives the model to the function, so a test can replace it. Load the model one time.</li><li>In <code>async def</code>, never do something slow without <code>await</code>. Else the full server waits.</li></ul>"
+}
 ]
 },
 "Your own AI product::Serving AI::Streaming responses": {
@@ -263,6 +273,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "The network cuts the text at any place."
+}
+],
+"summary": [
+{
+"h": "<p>Send each piece of the answer as soon as it exists. The total time is the same, but the user sees something at once.</p><h3>What to remember</h3><ul><li><code>yield</code> gives one piece, and continues later.</li><li>SSE: lines that start with <code>data:</code>, and an empty line at the end of each message.</li><li>The network cuts anywhere. The client must keep the half message for the next time.</li></ul>"
 }
 ]
 },
@@ -366,6 +381,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Else it blocks the others for ever."
 }
+],
+"summary": [
+{
+"h": "<p>For long work, answer at once with a number. A worker does the job later, and the client asks for the state.</p><h3>What to remember</h3><ul><li>States: waiting, working, done, failed.</li><li>A job can run two times, so this must not break anything.</li><li>After some failed tries, put the job on a list of bad jobs.</li></ul>"
+}
 ]
 },
 "Your own AI product::Serving AI::Caching answers": {
@@ -444,6 +464,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "\"Can I return shoes?\" and \"Can I return used shoes?\" are very near."
+}
+],
+"summary": [
+{
+"h": "<p>Save an answer and give it again. It is fast and free, but a bad key gives a wrong answer.</p><h3>What to remember</h3><ul><li>Put in the key everything that can change the answer: question, model, prompt, documents.</li><li>Personal answers: put the user in the key, or do not save them.</li><li>A semantic cache is dangerous, because near questions can have opposite answers.</li></ul>"
 }
 ]
 },
@@ -529,6 +554,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Use the key or the login."
+}
+],
+"summary": [
+{
+"h": "<p>Each user can send only a number of requests in a given time. It protects your money and the other users.</p><h3>What to remember</h3><ul><li>Token bucket: each request takes one, and the bucket fills again slowly.</li><li>When it is empty: code 429, and how long to wait.</li><li>Count also the language tokens, and limit by user, not only by IP address.</li></ul>"
 }
 ]
 },
@@ -632,6 +662,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "You pay for a GPU also when nobody uses it."
 }
+],
+"summary": [
+{
+"h": "<p>vLLM answers many users at the same time on one GPU.</p><h3>What to remember</h3><ul><li>The KV cache keeps the keys and values of the old tokens, so they are not calculated again.</li><li>Continuous batching: a new user takes a place as soon as another one is finished.</li><li>With few requests, an API is cheaper than your own GPU.</li></ul>"
+}
 ]
 },
 "Your own AI product::Running it::Secrets management": {
@@ -710,6 +745,11 @@ Object.assign(LESSONS, {
 ],
 "see": 0,
 "why": "And the real <code>.env</code> is in <code>.gitignore</code>."
+}
+],
+"summary": [
+{
+"h": "<p>A secret opens a door. It must never be in the code, in git or in the browser.</p><h3>What to remember</h3><ul><li>Keep it in <code>.env</code> or in the settings of the server. Put <code>.env</code> in <code>.gitignore</code>.</li><li>The browser asks your server, and only the server calls the model.</li><li>A key that was public is lost: make a new one and stop the old one at once.</li></ul>"
 }
 ]
 },
@@ -790,6 +830,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The risk is only smaller."
 }
+],
+"summary": [
+{
+"h": "<p>The best protection is to not have the data. What you do not save cannot be stolen.</p><h3>What to remember</h3><ul><li>For each piece of data, know why you need it and when you delete it.</li><li>Private data is also in the logs, the cache, the backups and the vectors.</li><li>To hide emails and phones makes the risk smaller, but the text is not anonymous.</li></ul>"
+}
 ]
 },
 "Your own AI product::Running it::Responsible AI": {
@@ -869,6 +914,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Honest limits make more trust than \"99% perfect\"."
 }
+],
+"summary": [
+{
+"h": "<p>Ask who has the problem when the model is wrong, and if it is wrong equally for everybody.</p><h3>What to remember</h3><ul><li>Calculate the results for each group. A good global number can hide a bad one.</li><li>For important decisions, a person decides, and people can complain.</li><li>A model card says what the model is for, and its known errors.</li></ul>"
+}
 ]
 },
 "Your own AI product::Running it::Guardrails": {
@@ -947,6 +997,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Too strict is bad too."
+}
+],
+"summary": [
+{
+"h": "<p>Guardrails are checks in normal code, before and after the model. They stop the worst cases.</p><h3>What to remember</h3><ul><li>Before: length, subject, private data. After: format, citations, forbidden content.</li><li>They do not make the model better.</li><li>Measure the two errors: bad things that pass, and good things that are refused.</li></ul>"
 }
 ]
 },
@@ -1050,6 +1105,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "So your image stays small."
 }
+],
+"summary": [
+{
+"h": "<p>AI apps have huge libraries and huge models. So the order and the place of things are important.</p><h3>What to remember</h3><ul><li>Copy <code>requirements.txt</code> and install before you copy the code. Then the cache works.</li><li>Keep the weights in a volume, and not in the image.</li><li>If another container runs the model, your app does not need PyTorch.</li></ul>"
+}
 ]
 },
 "Your own AI product::Running it::CI/CD": {
@@ -1140,6 +1200,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Look at the numbers, and then give it to all."
 }
+],
+"summary": [
+{
+"h": "<p>After each push, a machine tests the project. If all is green, it puts the new version online. For AI, it also runs the evaluation.</p><h3>What to remember</h3><ul><li>Normal tests use a false model. They are fast, free and always the same.</li><li>The evaluation has a limit for each number. One under its limit stops the release.</li><li>Canary: give the new version to a few users first.</li></ul>"
+}
 ]
 },
 "Your own AI product::Running it::Logging and tracing": {
@@ -1225,6 +1290,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "An error means that somebody did not get an answer."
 }
+],
+"summary": [
+{
+"h": "<p>Write what happens, so you can find one strange answer of yesterday in one minute.</p><h3>What to remember</h3><ul><li>One JSON line for each event, with fields that you can search.</li><li>The same id in all the lines of one request.</li><li>Warning: something failed, but it was repaired. Error: somebody did not get an answer.</li><li>Never write secrets or private data.</li></ul>"
+}
 ]
 },
 "Your own AI product::Running it::Monitoring quality": {
@@ -1303,6 +1373,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "People ask about something that is in no document."
+}
+],
+"summary": [
+{
+"h": "<p>Quality can fall slowly, without any error. So measure it all the time, after the launch too.</p><h3>What to remember</h3><ul><li>Without the right answers, you can follow: 👎, questions asked again, refusals, citations.</li><li>Small numbers move by luck. Look at how many answers you have before you ring the bell.</li><li>Questions with a low search score show which documents are missing.</li></ul>"
 }
 ]
 },
@@ -1389,6 +1464,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "If it helps without a function, remove the function."
 }
+],
+"summary": [
+{
+"h": "<p>Choose the person and the problem before the code. Most products fail because nobody needs them.</p><h3>What to remember</h3><ul><li>Ask about the past: \"When did you have this problem the last time?\"</li><li>The first version does one thing for one type of user.</li><li>For exact calculations, use normal code, and not a language model.</li></ul>"
+}
 ]
 },
 "Your own AI product::build::Build it with RAG or an agent": {
@@ -1468,6 +1548,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "And show the sources as links."
 }
+],
+"summary": [
+{
+"h": "<p>Take the simplest system that is enough: first only a prompt, then RAG, then an agent.</p><h3>What to remember</h3><ul><li>Put a very thin version online on day 1, then replace part after part.</li><li>Show the sources as links.</li><li>👍 and 👎 give you evaluation data for free.</li></ul>"
+}
 ]
 },
 "Your own AI product::build::Write an evaluation set before you launch": {
@@ -1546,6 +1631,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Each surprise is a new case."
+}
+],
+"summary": [
+{
+"h": "<p>Write 30 to 50 real questions with their expected answers, before you improve the prompt.</p><h3>What to remember</h3><ul><li>Add questions without an answer, mistakes, other words and attacks.</li><li>Decide the limits before you see the numbers.</li><li>Look at five people who use it, without helping. Each surprise is a new case.</li></ul>"
 }
 ]
 },
@@ -1638,6 +1728,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "The old one stops only after the new one works."
 }
+],
+"summary": [
+{
+"h": "<p>People open a link, and not a repository with 12 commands. Put it online early.</p><h3>What to remember</h3><ul><li>First a limit of money per day, and a rate limit.</li><li>After each deploy, a smoke test checks the main pages.</li><li>The old version stops only when the new one works.</li></ul>"
+}
 ]
 },
 "Your own AI product::build::Write a clear README and record a short demo": {
@@ -1716,6 +1811,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "Say what you measured, and also what did not work."
+}
+],
+"summary": [
+{
+"h": "<p>In one minute, a person must understand what it is, that it works, and what you did.</p><h3>What to remember</h3><ul><li>Start with one sentence, the link and a picture.</li><li>Your measured numbers and your decisions make you different.</li><li>Demo: 60 to 90 seconds, with the problem, the product and the numbers. Not the installation.</li></ul>"
 }
 ]
 }

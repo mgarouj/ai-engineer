@@ -160,6 +160,12 @@ You should see `(3, 384)`, and the first two sentences nearer to each other than
 - the model cuts it in two vectors
 @ Rules
 > So the size of your chunks must fit.
+### summary
+A text becomes one vector. Texts with a near meaning have near vectors, even without a common word.
+#### What to remember
+- Use the same model for the documents and for the questions.
+- If you change the model, calculate all the vectors again.
+- A text that is too long is cut without an error. So look at the maximum of the model.
 
 ## Cosine similarity
 ### level
@@ -317,6 +323,12 @@ Y = g.normal(size=(1500, 64)); a = time.time(); duplicates(Y, .9); assert time.t
 - no, never
 @ What is a good score?
 > Compare the scores between them, and look at your own examples.
+### summary
+The cosine compares the directions of two vectors, and ignores their lengths.
+#### What to remember
+- 1: same direction. 0: no relation. −1: opposite.
+- Cosine = dot product / (length × length). If the lengths are 1, only the dot product is left.
+- A good score depends on the model. Compare scores with each other.
 
 ## Approximate nearest neighbours (HNSW)
 ### level
@@ -448,6 +460,12 @@ assert work[10] < work[40] < 450, f"You calculated {work[40]:.0f} distances of 6
 - a cluster of servers
 @ Do you need it?
 > Up to about 100,000 vectors, it takes only some milliseconds.
+### summary
+With millions of vectors, do not compare with all of them. Walk in a graph from neighbour to neighbour.
+#### What to remember
+- It is much faster, and it finds almost always the best ones.
+- A bigger `ef_search`: better results, but slower.
+- Up to about 100,000 vectors, the exact search with NumPy is enough.
 
 ## Vector database
 ### level
@@ -628,6 +646,12 @@ s.upsert("q", [0, 0], "", {}); assert [i for i, x in s.query([1, 0], 9)][-1] is 
 - change only their date
 @ A stable id
 > Else your answers come from old texts.
+### summary
+It saves each vector with its text and its metadata, and finds the nearest ones.
+#### What to remember
+- Metadata (file, date, language) is for the filters and for the sources.
+- Filter **before** the search, or maybe nothing is left.
+- When a file changes, delete its old chunks before you add the new ones.
 
 ## pgvector
 ### level
@@ -811,6 +835,12 @@ The first line of the result must be the id 1.
 - with an f-string
 @ Never build SQL with +
 > Else the user can write SQL too. This is SQL injection.
+### summary
+pgvector adds vectors to PostgreSQL. So your users, orders and vectors are in one database.
+#### What to remember
+- `<=>` is the cosine distance: small means near, so order from small to big.
+- The index and the query must use the same type of distance.
+- Give the text of a user as a parameter, never inside the SQL text.
 
 ## Hybrid search
 ### level
@@ -969,6 +999,12 @@ assert mix({"x": 2, "y": 10}, {"z": 1, "y": 0}, 1)[0][0] == "y", "With a weight 
 - use only BM25
 @ Measure on the shop
 > These numbers are for this small project.
+### summary
+Use BM25 for the exact words and embeddings for the meaning, then put the two lists together.
+#### What to remember
+- You cannot add the scores, because they have different scales.
+- RRF uses only the place in each list: add `1 / (60 + place)`.
+- It is not always better. Measure on your own data.
 
 ## Reranking
 ### level
@@ -1105,3 +1141,9 @@ assert len(mmr(q, T, 99, .5)) == 4, "If k is bigger than the table, return all t
 - a longer prompt
 @ Different texts, too
 > It chooses texts that are near the question, but different from each other.
+### summary
+A fast search takes many candidates. Then a slow and precise model puts them in a better order.
+#### What to remember
+- The reranker reads the question and the text together, so it is more precise.
+- It cannot find a text that the first search lost. So the first step needs a good recall.
+- MMR chooses texts that are near the question, but not copies of each other.

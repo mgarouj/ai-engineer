@@ -133,6 +133,12 @@ assert solve("T", Script({"tool": "num"}, c("finish")), T, lambda: (True, ""))["
 - with capital letters
 @ The system message
 > Look at what really went wrong.
+### summary
+Model, tool, result, model, until the work is done or a limit says stop.
+#### What to remember
+- Give the model to the loop from outside. So a test can use a script in its place.
+- A tool `finish` lets your code refuse the end when the tests do not pass.
+- Improve the system message with your traces, and not with ideas.
 
 ## Give it tools to read, write and run code
 ### level
@@ -270,6 +276,12 @@ assert w.search("L", 2) == "b/m.py:3: y = L1\nn.txt:1: L1\n[9 more]" and w.searc
 - in the prompt
 @ Undo
 > If something goes wrong, you throw the copy away.
+### summary
+Six good tools are enough: list, search, read, edit, create, run the tests.
+#### What to remember
+- For an edit, the old text must be in the file exactly one time.
+- Check the syntax directly after each edit.
+- Let the agent work in a copy of the project.
 
 ## Run all code inside a sandbox
 ### level
@@ -424,6 +436,12 @@ assert ok and not mk and not L, "If main is not in files, raise a ValueError bef
 - Docker is faster
 @ Always clean up
 > Use `--rm`, and `docker kill` in every bad case.
+### summary
+All the code that the agent wrote runs in the container, and also the tests. Never directly on your computer.
+#### What to remember
+- Give each container its own name, and stop it in every bad case.
+- If Docker is not started, stop and tell the person. The model cannot repair it.
+- Test this part with a false `run` function.
 
 ## Solve short Python problems (MBPP)
 ### level
@@ -586,6 +604,12 @@ You should see 257 tasks. The version `sanitized` was checked by people. In the 
 - a second model
 @ Typical errors at the start
 > One endless loop must not block the others.
+### summary
+Write a function, run the tests, read the error, try again. It is the best place to find the errors of your system.
+#### What to remember
+- Give the model the first test that fails, with the expected and the real value.
+- Keep hidden tests, because a bad program can pass the public ones.
+- Put a time limit for each program.
 
 ## Try real GitHub issues (SWE-bench)
 ### level
@@ -731,6 +755,12 @@ If the official solution does not pass, the problem is your installation, and no
 - it has many comments
 @ Check before you send it
 > An empty patch is a very frequent error.
+### summary
+In a real project, the difficult part is to find the place. The change is often only a few lines.
+#### What to remember
+- First write a small program that shows the error.
+- The traceback gives you the file and the line.
+- Before you send: the patch is not empty, and the tests are not changed.
 
 ## Report success rate, steps and cost
 ### level
@@ -861,3 +891,9 @@ assert report([D[0], D[2], D[6], D[0] | {"steps": 4}], "Y").strip() == "# Y\n\n-
 - your name
 @ Always write the conditions
 > Without the conditions, nobody can repeat your number.
+### summary
+Say honestly what your agent can do: tasks solved, steps, time, money, and why the others fail.
+#### What to remember
+- Give a name to each failure, count them, and repair the most frequent one.
+- The worst failure: it said "finished", and it was wrong.
+- Write the model, the limits and the tasks next to the number.

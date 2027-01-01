@@ -149,6 +149,12 @@ assert cut("", J) == [] and cut("xyz", J) == ["x", "y", "z"], "An unknown word i
 - yes, if the model is big
 @ Why you must care
 > The space belongs to the start of a token.
+### summary
+A language model reads numbers, and not words. The tokenizer cuts the text into tokens and gives a number to each one.
+#### What to remember
+- A frequent word is one token. A rare word is cut into several pieces.
+- BPE joins the pair of neighbours that comes most often, again and again.
+- The space is a part of the token: `"yes"` and `" yes"` are different.
 
 ## Embeddings
 ### level
@@ -322,6 +328,12 @@ assert analogy("a", "b", "c", B) == "d", "Do not return a, b or c: they are ofte
 - they have the same meaning
 @ Near means "used in the same way"
 > Even opposite words can be near each other.
+### summary
+An embedding is a list of numbers for one token. Tokens that are used in the same way have near lists.
+#### What to remember
+- It is one line of a big table, and the training finds the numbers.
+- The cosine says how near two embeddings are.
+- Near means "used in the same places", and not "same meaning". Even opposite words can be near.
 
 ## Positional encoding
 ### level
@@ -460,6 +472,12 @@ assert same_without_order(["a", "a", "b"], ["a", "b", "b"]) is False, "The numbe
 - it cuts the text into lines
 @ Today: RoPE
 > Then attention depends on the distance between two tokens.
+### summary
+Attention does not see the order of the tokens. So we add the position to each token.
+#### What to remember
+- Without positions, "the dog bites the man" and "the man bites the dog" are the same.
+- A learned table of positions has a last line, so the text cannot be longer.
+- RoPE turns the vectors by an angle. Then the distance between two tokens counts.
 
 ## Attention
 ### level
@@ -624,6 +642,13 @@ e = np.tril(np.exp(s)); assert np.allclose(w2, e / e.sum(1, keepdims=True)) and 
 - nothing changes
 @ Why?
 > The embedding alone is the same in each sentence.
+### summary
+Each token looks at the other tokens, and takes information from those that are important for it.
+#### What to remember
+- Three steps: score, softmax, mix.
+- The weights of one token have a sum of 1.
+- The causal mask hides the future tokens.
+- After attention, the vector of a word depends on its sentence.
 
 ## Queries, keys and values
 ### level
@@ -787,6 +812,12 @@ assert np.shape(r) == (2,) and np.allclose(r, [20, 1]), f"look_up should give th
 - the same number
 @ Price
 > For n tokens there are n × n scores.
+### summary
+Each token makes three vectors: a question (Q), a label (K) and a content (V).
+#### What to remember
+- `softmax(Q @ K.T / √d) @ V` is the full formula of attention.
+- Q and K give the weights, and V gives what is mixed.
+- n tokens give n × n scores, so a text 2 times longer has 4 times more scores.
 
 ## Multi-head attention
 ### level
@@ -955,6 +986,12 @@ assert np.allclose(multi_head(Q, K, V, 1), one(Q, K, V)), "With 1 head, it shoul
 - the tokenizer
 @ The heads of a real model look at different things
 > Often you cannot explain in words what a head does.
+### summary
+Make several small attentions at the same time. Each head can look at something else.
+#### What to remember
+- The numbers are shared: 64 numbers and 4 heads give 16 for each head.
+- The results are put side by side, and then mixed with one more table.
+- Nobody chooses the job of a head. The training finds it.
 
 ## Transformer block
 ### level
@@ -1123,6 +1160,12 @@ assert count_weights(1000, 50, 8, 1) == 1000 * 8 + 50 * 8 + 4 * 64 + (8 * 32 + 3
 - the text of the answer
 @ The full model
 > These scores are the logits.
+### summary
+A transformer is a pile of equal blocks. In each block, the tokens exchange information, and then each token thinks alone.
+#### What to remember
+- Two parts: attention, then a small network (MLP).
+- Around each part: a normalization and a residual connection, `x = x + ...`.
+- At the end, a linear layer gives one score for each token of the vocabulary.
 
 ## Context window
 ### level
@@ -1261,6 +1304,12 @@ for bad in (M(("system", 5), ("user", 90)), M(("user", 101))):
 - it is written in smaller letters
 @ Keep room for the answer
 > Keep room for it. A cut answer is a broken JSON.
+### summary
+The context window is the maximum number of tokens that the model can see at once. What is outside does not exist for it.
+#### What to remember
+- The prompt **and** the answer must fit in it.
+- The model has no memory. Your program sends the old messages again each time.
+- Keep room for the answer, or it is cut.
 
 ## Pretraining and instruction tuning
 ### level
@@ -1394,6 +1443,12 @@ assert P == [1, 2, 3] and A == [4, 0], "Do not change the lists that you receive
 - 7B
 @ Words on the model pages
 > "chat" and "it" are also used. 7B is only the size.
+### summary
+First the model learns to continue texts. Then it learns to answer and to follow orders.
+#### What to remember
+- **Pretraining:** guess the next token, on a huge quantity of text. Nobody writes labels.
+- **Instruction tuning:** examples of questions with good answers.
+- To talk or to follow orders, choose a model with "instruct", "chat" or "it" in its name.
 
 ## Hallucination
 ### level
@@ -1532,3 +1587,9 @@ assert safe_answer("She worked in Paris.", S) == "She worked in Paris." and safe
 - nothing
 @ Constrained is not true
 > The shape is always right, but a value can be false.
+### summary
+The model writes the most probable text, and not the true one. So an answer can look right and be false.
+#### What to remember
+- Give the facts in the prompt, and allow "I do not know".
+- Check the answer with code when you can.
+- A right form, like valid JSON, does not prove that the content is true.

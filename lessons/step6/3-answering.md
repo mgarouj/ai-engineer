@@ -164,6 +164,13 @@ def model(prompt):
 - yes, with a temperature of 1
 @ What helps
 > It only reduces them.
+### summary
+Give the texts to the model, and ask it to answer only from them.
+#### What to remember
+- Put clear borders around each source, and give it a number.
+- Say exactly what to write when the answer is not there.
+- Put the best source first.
+- It reduces invented answers, but it does not stop all of them. Check the answer.
 
 ## Citing sources
 ### level
@@ -310,6 +317,12 @@ assert finish("x [1, 7, 2].", S).startswith("x [1, 2]."), "In a group, remove on
 - none
 @ For the person
 > Number them again, in the order of the answer.
+### summary
+Each fact in the answer shows its source, like `[2]`. So a person, and your code, can check it.
+#### What to remember
+- First check: does this number exist?
+- Second check: is the short quote really in the text?
+- Show only the sources that the answer uses.
 
 ## Evaluation dataset
 ### level
@@ -441,6 +454,12 @@ assert any(split(A, .3, k)[1] != s[1] for k in range(2, 6)) and sorted(s[1]) != 
 - to have easier questions
 @ Two parts
 > Use it only at the end.
+### summary
+A fixed list of questions with their right answers. It gives a number to each change.
+#### What to remember
+- Write the questions before you look at the document, with the words of real users.
+- Save the place in the file, and not the number of the chunk.
+- Keep a second part, and use it only at the end.
 
 ## Recall@k
 ### level
@@ -560,6 +579,12 @@ assert evaluate([("q", F, E)], 3, .9)[0] == 1 and evaluate([("q", F, E)], 2, .25
 - yes, but slow
 @ Read the number
 > Bigger chunks cover more, so keep the limit of the size.
+### summary
+Of all the good sources, how many are in the first k results? It is the first number to look at in RAG.
+#### What to remember
+- If the good text is not found, the model cannot answer.
+- It grows with k, so compare only with the same k.
+- Very big chunks make it look good, and they are useless. Keep the limit of the size.
 
 ## Precision@k and MRR
 ### level
@@ -680,6 +705,12 @@ assert report([(["x", "y", "a"], {"a"})], 2) == {"precision": 0, "recall": 0, "m
 - 0.5
 @ Which one for what?
 > 1 of 5. This is normal, so look at recall and MRR.
+### summary
+Precision@k says how much noise is in the results. MRR says how early the first good one comes.
+#### What to remember
+- Precision@k = good results / k.
+- Reciprocal rank = 1 / place of the first good one. MRR is its average over all the questions.
+- With only one good source, precision@5 cannot be over 0.2. Then look at recall and MRR.
 
 ## LLM as a judge
 ### level
@@ -818,6 +849,12 @@ assert ok, "Without pairs, raise a ValueError."
 - the time
 @ Judge the judge
 > It removes the part of chance: here it is 0.
+### summary
+Another model reads the answer and gives a mark. It is useful for sentences, but it also makes mistakes.
+#### What to remember
+- Ask one clear thing at a time, with few levels.
+- When it compares A and B, ask two times and exchange them.
+- Compare the judge with a person, and use Cohen's kappa to remove the luck.
 
 ## Latency and cost
 ### level
@@ -955,6 +992,12 @@ assert R[0]["model"] == "big", "Do not change the rows."
 - write longer answers
 @ Money
 > The input is big, because of the sources.
+### summary
+A good answer must also be fast and not too expensive. Measure quality, time and money together.
+#### What to remember
+- Writing the answer usually takes the most time. A shorter answer is faster.
+- p95 = 3 seconds: 95% of the people wait less than that. It says more than the mean.
+- In RAG the sources cost the most. Send fewer and shorter chunks.
 
 ## Prompt injection from documents
 ### level
@@ -1091,3 +1134,9 @@ assert [x["t"] for x in m] == [1, 4], f"The user is in all and admin: chunks 1 a
 - the model does not read it
 @ Why not a list of bad words?
 > It finds the easy attacks only. Use it as an alarm.
+### summary
+A document can contain an order, and the model can follow it. The model cannot surely separate data and orders.
+#### What to remember
+- No prompt and no list of bad words stops all the attacks.
+- The strongest protection: no secrets and no dangerous tools for the model.
+- Borders around the texts and checks on the answer help, but they are not a wall.

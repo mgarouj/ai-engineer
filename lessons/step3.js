@@ -83,6 +83,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Two layers of neurons can do it."
 }
+],
+"summary": [
+{
+"h": "<p>A neuron multiplies each input by a weight, adds everything, and adds a bias. It is the line of your first project, with more inputs.</p><h3>What to remember</h3><ul><li><code>z = w1*x1 + w2*x2 + b</code>, or <code>x @ w + b</code>.</li><li>A weight says how important an input is, and in which direction it pushes.</li><li>One neuron can only draw a straight boundary. So it cannot learn XOR.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::Neural networks::Activation functions: sigmoid, tanh, ReLU": {
@@ -172,6 +177,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Its z is negative for every example, so its slope is always 0."
 }
+],
+"summary": [
+{
+"h": "<p>The activation is a curve after each layer. Without it, many layers together are only one straight line.</p><h3>What to remember</h3><ul><li><strong>ReLU:</strong> keeps positive numbers, and gives 0 for the others. The usual choice in the hidden layers.</li><li><strong>Sigmoid:</strong> from 0 to 1. <strong>Tanh:</strong> from −1 to 1. Far from 0, their slope is almost 0, so they learn slowly.</li><li>A dead ReLU gives 0 for every example, and never learns again.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::Neural networks::Layers: input, hidden, output": {
@@ -254,6 +264,11 @@ Object.assign(LESSONS, {
 "see": 0,
 "why": "The input layer has no calculation, and the output layer gives the answer."
 }
+],
+"summary": [
+{
+"h": "<p>A layer is a group of neurons with the same inputs. Its outputs are the inputs of the next layer.</p><h3>What to remember</h3><ul><li>W has the shape (inputs, neurons), and b has one number for each neuron.</li><li>(5, <strong>4</strong>) @ (<strong>4</strong>, 16) gives (5, 16): 5 examples, 16 new features.</li><li>Parameters of a layer = inputs × neurons + neurons.</li><li>The hidden layers build new features. The output layer gives the answer.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::Neural networks::Weight initialization": {
@@ -332,6 +347,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "The 2 in its formula is there because ReLU deletes about half of the values."
+}
+],
+"summary": [
+{
+"h": "<p>Start with small random weights. Their size depends on the number of inputs.</p><h3>What to remember</h3><ul><li>All weights at 0: the neurons of a layer stay equal for ever.</li><li>Too big: the numbers explode. Too small: the signal disappears.</li><li>Use <strong>He</strong> with ReLU, and <strong>Xavier</strong> with tanh or sigmoid. The biases can start at 0.</li></ul>"
 }
 ]
 },
@@ -414,6 +434,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "To predict, only the last one is needed."
+}
+],
+"summary": [
+{
+"h": "<p>Feedforward is the way from the features to the answer, one layer after the other.</p><h3>What to remember</h3><ul><li>In each layer: multiply by W, add b, apply the activation.</li><li>At the end: softmax to choose one class among many.</li><li>During the training, keep the output of each layer, because the backpropagation needs it.</li></ul>"
 }
 ]
 },
@@ -506,6 +531,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "The biggest becomes 0, and nothing explodes."
 }
+],
+"summary": [
+{
+"h": "<p>Softmax changes a list of scores into probabilities. They are all positive, and their sum is 1.</p><h3>What to remember</h3><ul><li>Take <code>exp</code> of each score, then divide by the total.</li><li>The biggest score always gets the biggest probability.</li><li>Subtract the biggest score first. The result is the same, and nothing explodes.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::Neural networks::Cross-entropy loss": {
@@ -596,6 +626,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "log(10) = 2.3. If it is very different, look for a bug."
+}
+],
+"summary": [
+{
+"h": "<p>The cross-entropy looks only at the probability of the right class, and takes −log of it.</p><h3>What to remember</h3><ul><li>Sure and right: almost 0. Sure and wrong: very big.</li><li>With softmax, its slope for the scores is simple: <code>P - Y</code>.</li><li>Before the training, it must be near log(number of classes). Else look for a bug.</li></ul>"
 }
 ]
 },
@@ -688,6 +723,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Along one path you multiply. Between the paths you add."
 }
+],
+"summary": [
+{
+"h": "<p>To know how a weight changes the loss, multiply the slopes along the way from the weight to the loss.</p><h3>What to remember</h3><ul><li>Along one path: <strong>multiply</strong> the slopes.</li><li>Several paths: <strong>add</strong> their results.</li><li>For <code>z = w * x + b</code>, the slope for w is x, and the slope for b is 1.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::Training::Computational graph": {
@@ -772,6 +812,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "The gradients of all its uses must be added."
+}
+],
+"summary": [
+{
+"h": "<p>Draw the calculation as points and arrows. Go forward for the result, and backward for the slopes.</p><h3>What to remember</h3><ul><li>An addition sends the gradient back without a change.</li><li>A multiplication <code>a × b</code> sends gradient × b to a, and gradient × a to b.</li><li>Use <code>+=</code> for the gradients, because one value can be used several times.</li></ul>"
 }
 ]
 },
@@ -886,6 +931,11 @@ Object.assign(LESSONS, {
 "see": 6,
 "why": "Else you go back through the new W, and this is wrong."
 }
+],
+"summary": [
+{
+"h": "<p>Backpropagation is the chain rule from the last layer to the first one. In one pass, it gives the gradient of every weight.</p><h3>What to remember</h3><ul><li>Start with <code>P - Y</code> at the end.</li><li>Gradient of W = (input of the layer).T @ (error of the layer), divided by the number of examples.</li><li>To go to the layer before: multiply by W.T, then by the slope of the activation.</li><li>A gradient always has the same shape as its weight. Change the weights only when all the gradients are ready.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::Training::Batch size": {
@@ -965,6 +1015,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "There are fewer steps, and each one is more precise."
 }
+],
+"summary": [
+{
+"h": "<p>The batch size is the number of examples for one update of the weights.</p><h3>What to remember</h3><ul><li>Steps in one epoch = examples / batch size.</li><li>Small: many steps with noise. Big: few steps, more precise, and more memory.</li><li>Start with 32 or 64. If you change it a lot, test the learning rate again.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::Training::Vanishing and exploding gradients": {
@@ -1043,6 +1098,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "All the gradients are divided by the same factor."
+}
+],
+"summary": [
+{
+"h": "<p>The gradient is multiplied at each layer. After many layers it can become almost 0, or gigantic.</p><h3>What to remember</h3><ul><li>Vanishing: the first layers do not learn. Use ReLU, a good initialization or residual connections.</li><li>Exploding: the loss jumps and becomes <code>nan</code>. Use a smaller learning rate or gradient clipping.</li><li>Clipping makes the gradient shorter, but keeps its direction.</li></ul>"
 }
 ]
 },
@@ -1129,6 +1189,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "With momentum, the steps are longer."
 }
+],
+"summary": [
+{
+"h": "<p>Momentum gives a speed to gradient descent, like a heavy ball. It remembers the steps before.</p><h3>What to remember</h3><ul><li><code>v = beta * v + gradient</code>, then <code>w = w - rate * v</code>. Usual beta: 0.9.</li><li>Steps in the same direction add up, and zigzags cancel.</li><li>The steps are longer, so you often need a smaller learning rate.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::Training::RMSprop": {
@@ -1213,6 +1278,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Momentum is the one that remembers the direction."
+}
+],
+"summary": [
+{
+"h": "<p>RMSprop gives each weight its own step size. It divides the gradient by its usual size.</p><h3>What to remember</h3><ul><li>It remembers the average of the <strong>squares</strong> of the gradients.</li><li>Big gradients get smaller steps, and tiny gradients get bigger steps.</li><li><code>eps</code> is a very small number that stops a division by 0.</li></ul>"
 }
 ]
 },
@@ -1305,6 +1375,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "For some big image models, SGD with momentum finishes better."
 }
+],
+"summary": [
+{
+"h": "<p>Adam is momentum and RMSprop together, with a correction for the first steps.</p><h3>What to remember</h3><ul><li><code>m</code> gives the direction, and <code>v</code> gives the size of the step.</li><li>The correction is needed because m and v start at 0.</li><li>Good first choice: Adam with a learning rate of 0.001.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::Training::Learning curves": {
@@ -1383,6 +1458,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "The loss is more sensitive than the accuracy."
+}
+],
+"summary": [
+{
+"h": "<p>Draw the loss of the training and of the validation after each epoch. The two lines tell you what to change.</p><h3>What to remember</h3><ul><li>The two go down together: good, continue.</li><li>Training goes down and validation goes up: overfitting.</li><li>The two stay high: underfitting.</li><li>The loss can become worse while the accuracy stays the same: the network is more sure of its mistakes.</li></ul>"
 }
 ]
 },
@@ -1469,6 +1549,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Without it, your \"best\" weights are always the last ones."
 }
+],
+"summary": [
+{
+"h": "<p>Stop the training when the validation loss does not improve any more, and keep the best weights.</p><h3>What to remember</h3><ul><li>Follow the <strong>validation</strong> loss, and not the training loss.</li><li>The patience is how many epochs you wait without a better score.</li><li>Make a real copy of the best weights, or they change with the training.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::Training::Dropout": {
@@ -1547,6 +1632,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "Half of the values are 0, so the sum would be too small."
+}
+],
+"summary": [
+{
+"h": "<p>Dropout turns off some neurons at random during the training. So the network cannot count on only some of them.</p><h3>What to remember</h3><ul><li>It helps against overfitting.</li><li>Only in the training. In the prediction, all the neurons work.</li><li>The neurons that stay are divided by (1 − p), to keep the same mean.</li></ul>"
 }
 ]
 },
@@ -1650,6 +1740,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "<code>x.max(dim=1)</code> gives the values and the positions."
 }
+],
+"summary": [
+{
+"h": "<p>A tensor is a NumPy array that can also run on a GPU and calculate its gradients.</p><h3>What to remember</h3><ul><li>Almost the same commands as NumPy, with <code>dim</code> in place of <code>axis</code>.</li><li>Features must be <code>float32</code>, and class numbers must be <code>int64</code>.</li><li><code>x.argmax(dim=1)</code> gives the position of the biggest score in each row.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::PyTorch::Autograd": {
@@ -1740,6 +1835,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "With <code>loss</code>, you keep all the graphs in memory."
+}
+],
+"summary": [
+{
+"h": "<p>You write only the forward calculation. PyTorch remembers it, and <code>backward()</code> calculates all the gradients.</p><h3>What to remember</h3><ul><li><code>requires_grad=True</code> says: I want the gradient of this tensor. It goes in <code>w.grad</code>.</li><li>The gradients are <strong>added</strong>, so put them back to zero before each step.</li><li>Use <code>loss.item()</code> to save the number, and <code>torch.no_grad()</code> when you only predict.</li></ul>"
 }
 ]
 },
@@ -1832,6 +1932,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "This loss does the softmax itself."
 }
+],
+"summary": [
+{
+"h": "<p>Every PyTorch model is a class from <code>nn.Module</code>. The layers are in <code>__init__</code>, and the way of the data is in <code>forward</code>.</p><h3>What to remember</h3><ul><li><code>nn.Linear(4, 16)</code> is <code>x @ W + b</code>, with 4 inputs and 16 outputs.</li><li>Put a list of layers in <code>nn.ModuleList</code> or <code>nn.Sequential</code>. In a normal list, they never learn.</li><li>With <code>nn.CrossEntropyLoss</code>, return the raw scores, without softmax.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::PyTorch::Dataset and DataLoader": {
@@ -1916,6 +2021,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "It puts several examples together in one tensor."
+}
+],
+"summary": [
+{
+"h": "<p>A Dataset knows the examples one by one. A DataLoader makes batches from it.</p><h3>What to remember</h3><ul><li><code>__len__</code> says how many examples there are, and <code>__getitem__</code> gives example number i.</li><li><code>shuffle=True</code> for the training only.</li><li>The data is read only when it is needed, so a very big dataset is possible.</li></ul>"
 }
 ]
 },
@@ -2008,6 +2118,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "If the loss does not go near 0, there is a bug."
 }
+],
+"summary": [
+{
+"h": "<p>The training in PyTorch is always the same five lines. Learn their order by heart.</p><h3>What to remember</h3><ul><li><code>optimizer.zero_grad()</code>, <code>scores = model(x)</code>, <code>loss = loss_fn(scores, y)</code>, <code>loss.backward()</code>, <code>optimizer.step()</code>.</li><li><code>model.train()</code> before the training. <code>model.eval()</code> and <code>torch.no_grad()</code> before the validation.</li><li>If nothing works, try to learn one small batch by heart. If it fails, there is a bug.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::PyTorch::Saving and loading a model": {
@@ -2086,6 +2201,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "<code>torch.load</code> uses pickle. Keep <code>weights_only=True</code>."
+}
+],
+"summary": [
+{
+"h": "<p>Save the <code>state_dict</code>: the name and the values of each weight. The code of the model is not in the file.</p><h3>What to remember</h3><ul><li>To load: build the same model first, then put the weights in it.</li><li>Save also the sizes, the mean and the std.</li><li>A model file of an unknown person can run code. Keep <code>weights_only=True</code>.</li></ul>"
 }
 ]
 },
@@ -2192,6 +2312,11 @@ Object.assign(LESSONS, {
 "see": 6,
 "why": "Try 64, then 32, then 16."
 }
+],
+"summary": [
+{
+"h": "<p>A GPU does thousands of small calculations at the same time. Choose the device, then move the model and each batch to it.</p><h3>What to remember</h3><ul><li>The model and the data must be on the <strong>same device</strong>.</li><li><code>x = x.to(device)</code>: you must keep the result.</li><li><code>CUDA out of memory</code>: make the batch smaller.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::build::Split the dataset into training and validation": {
@@ -2271,6 +2396,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "The mean and the std are computed later, on the training part only."
 }
+],
+"summary": [
+{
+"h": "<p>Cut the data one time, into two files, and never mix them again.</p><h3>What to remember</h3><ul><li>Stratified split: cut each class separately, so the two parts have the same mix.</li><li>Fix the seed, to compare networks on the same split.</li><li>Save the original values. The mean and the std come later, from the training part only.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::build::Write feedforward and backpropagation": {
@@ -2349,6 +2479,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "If the gradients are wrong, the training teaches you nothing."
+}
+],
+"summary": [
+{
+"h": "<p>Write one class that works with any number of layers: a list of weights, and a loop over it.</p><h3>What to remember</h3><ul><li><code>forward</code> keeps the output of each layer, and <code>backward</code> uses them in the other direction.</li><li>All the gradients first, then the update.</li><li>Do the gradient check before you train. It compares your gradients with very small changes of the weights.</li></ul>"
 }
 ]
 },
@@ -2436,6 +2571,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "If a simple model is as good, you do not need a network."
 }
+],
+"summary": [
+{
+"h": "<p>Each epoch: shuffle, go through the small batches, update, then measure on all the data.</p><h3>What to remember</h3><ul><li>Print four numbers: loss and accuracy, for the training and for the validation.</li><li>Standardize the features, or the training is very slow.</li><li>Compare with a logistic regression, to know if the network is useful.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::build::Plot loss and accuracy curves": {
@@ -2514,6 +2654,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Read first, and then change."
+}
+],
+"summary": [
+{
+"h": "<p>Make two charts, loss and accuracy, each with two lines: training and validation.</p><h3>What to remember</h3><ul><li>Use the same color for the training in the two charts, and write the names of the axes.</li><li>First say in one sentence what you see. Then change one thing.</li><li>The distance between the two lines shows the overfitting.</li></ul>"
 }
 ]
 },
@@ -2600,6 +2745,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The tumor is malignant, and the network says benign."
 }
+],
+"summary": [
+{
+"h": "<p>The file must contain everything that the prediction needs: the weights, the sizes, the mean and the std.</p><h3>What to remember</h3><ul><li>Prepare the new data with the <strong>saved</strong> mean and std.</li><li>Keep p away from 0 and 1 before the logarithm.</li><li>For a cancer, the worst mistake is a false negative, so look at the recall too.</li></ul>"
+}
 ]
 },
 "multilayer-perceptron::build::Rebuild the same network in PyTorch to compare": {
@@ -2678,6 +2828,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "You do not need to look anywhere else."
+}
+],
+"summary": [
+{
+"h": "<p>Put your weights in a PyTorch network. If the two give the same numbers, your code is right.</p><h3>What to remember</h3><ul><li>Turn the weights around: <code>W.T</code>, because PyTorch stores (neurons, inputs).</li><li>Compare in this order: scores, loss, gradients, one step.</li><li>The first difference shows you where the bug is.</li></ul>"
 }
 ]
 }

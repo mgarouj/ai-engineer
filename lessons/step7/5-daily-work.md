@@ -134,6 +134,12 @@ assert list(advice({"can_check": True, "private_data": False})) == [], "Nothing 
 - nobody
 @ What stays your work
 > Your name is on the commit.
+### summary
+You know how a model works inside, so you can explain the strange things of an AI tool, and avoid them.
+#### What to remember
+- It helps the most when checking is much faster than doing.
+- It does not know new things. Put the documentation in the message.
+- Your name is on the commit, so you answer for the code.
 
 ## Give a good task to a coding agent
 ### level
@@ -257,6 +263,12 @@ assert list(problems("Goal: g\nFiles: f\nLimits: l\nDone when: faster than 200 m
 - write it in capital letters
 @ Say what it may not do
 > A sentence is a wish. A permission is a wall.
+### summary
+The agent does not know what is in your head. Write the goal, the place, the limits, and how to check.
+#### What to remember
+- The best end condition is a command that the agent can run.
+- Describe the problem, and ask for the reason first. Your own idea can be wrong.
+- A sentence is a wish. For what must never happen, use the permissions.
 
 ## Keep the context clean
 ### level
@@ -378,6 +390,12 @@ assert handover([]) == "Goal: nothing\nDone: nothing\nFailed: nothing\nNext: not
 - in the summary
 @ Summaries lose things
 > An automatic summary can lose a small rule.
+### summary
+The model reads the full conversation again for each message. Old errors make the next answers worse.
+#### What to remember
+- One task, one conversation.
+- After two wrong answers, start again with a better message.
+- In a handover, write the goal, what is done, what **failed**, and the next step.
 
 ## Project instructions and skills
 ### level
@@ -513,6 +531,12 @@ assert list(instructions_for("main.py", ["src/AGENTS.md"])) == [], "A file in a 
 - put it in a skill
 @ Rules that must never fail
 > The model can forget a text.
+### summary
+Write one time what you explain again and again. The agent reads it in each new conversation.
+#### What to remember
+- **Instructions** (`AGENTS.md`): always read, so keep them short. **Skills:** read only when needed. **Tools:** what it can do.
+- The description of a skill must say when to use it.
+- A rule that must never fail needs a real protection, like a protected branch.
 
 ## Plan first, then small steps
 ### level
@@ -632,6 +656,12 @@ for n in (2, 3, 100, 1000):
 - a new branch
 @ A commit is a save point
 > It is a save point. If the next step is bad, throw it away.
+### summary
+Look, plan, build, check. A mistake in the plan is cheap, and a mistake in 1,000 lines is not.
+#### What to remember
+- Correct the plan before there is any code.
+- Do the most dangerous step first.
+- Commit after each good step. It is your save point.
 
 ## Give work to subagents
 ### level
@@ -766,6 +796,12 @@ for a in (("", "A"), ("G", " ")):
 - the model needs a story
 @ The message to a subagent
 > It knows nothing about your conversation.
+### summary
+Use a helper when it must read a lot and you need only a short answer.
+#### What to remember
+- Good work: search in many files, or independent parts.
+- The helper knows nothing. Write the goal, the reason, the place and the form of the report.
+- Two helpers that write need their own files, or their own copy.
 
 ## Check what the AI wrote
 ### level
@@ -891,6 +927,12 @@ assert list(r) == [3, 9], f"The except of line 7 prints the error, so it is fine
 - a question
 @ Private data
 > What you paste leaves your computer.
+### summary
+Code from an AI looks finished, also when it is wrong. You are responsible, so check it.
+#### What to remember
+- Run the real program first. Then read the diff, starting with the tests.
+- Before you install an unknown library, look if it is real and who makes it.
+- Never paste passwords, keys or data of customers.
 
 ## Learn with AI and keep your skills
 ### level
@@ -1009,3 +1051,9 @@ assert "strong" in plan_reviews(K, 30) and list(plan_reviews({}, 5)) == [], "A s
 - never repeat
 @ Remember with spaces
 > Repeat with spaces.
+### summary
+Use AI as a teacher, and not as a person who does your exercises. Who does the thinking learns.
+#### What to remember
+- Try alone for 15 to 20 minutes. Then ask about the idea, and then for a hint.
+- At 42, read the rules of your subject and your campus first. You must explain each line.
+- Repeat after 1, 3, 7, 14 and 30 days.

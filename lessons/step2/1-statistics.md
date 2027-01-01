@@ -129,6 +129,12 @@ assert tuple(summary(["", ""])) == (0, None, None), "With no value, return (0, N
 - nothing, this is normal
 @ What these numbers tell you
 > These simple numbers find impossible values.
+### summary
+Three simple numbers that you look at first in each column. They find missing values, impossible values and wrong units.
+#### What to remember
+- Count only the values that exist.
+- To find the min or the max, start with the **first value**, and not with 0.
+- A minimum or a maximum that is impossible means a mistake in the file.
 
 ## Percentiles and quartiles
 ### level
@@ -241,6 +247,12 @@ for p in (10, 25, 33, 75, 90): assert abs(percentile(v, p) - np.percentile(v, p)
 - the value at position 2
 @ How to compute a percentile
 > This is interpolation.
+### summary
+Sort the values. A percentile tells you the value that has this part of the data below it.
+#### What to remember
+- 25%, 50% and 75% are the quartiles. 50% is the median, the middle.
+- Position = `(n - 1) × p / 100`. Between two positions, take a value between the two: this is interpolation.
+- Strange values almost do not move the median, but they pull the mean.
 
 ## Outliers
 ### level
@@ -359,6 +371,12 @@ assert list(r[0]) == [5, 5, 5, 5] and list(r[1]) == [], "When all values are equ
 - change it to 3
 @ What to do with an outlier
 > It is impossible, so it is a mistake.
+### summary
+An outlier is a value very far from the others. Find it first, then decide: is it a mistake, or is it rare but true?
+#### What to remember
+- IQR = 75% − 25%: the middle half of the data.
+- Usual rule: outside of `Q1 − 1.5 × IQR` and `Q3 + 1.5 × IQR` is an outlier.
+- An impossible value: replace or remove it. A possible value: keep it.
 
 ## Probability basics
 ### level
@@ -471,6 +489,12 @@ assert given(R, g, lambda r: False) is None, "If b is never true, return None."
 - count A in all the cases
 @ Probability when you know something
 > It is the probability of A, given B. This is what a classifier does.
+### summary
+A probability is a number from 0 (never) to 1 (always). A classifier gives you probabilities, and not only an answer.
+#### What to remember
+- "Not A" = 1 − P(A).
+- Two independent events together: multiply their probabilities.
+- P(A | B): look only at the cases where B is true, and count A inside them.
 
 ## Distribution
 ### level
@@ -594,6 +618,12 @@ assert inside(v, 2) == 1, "All the values are inside 2 std. The limits are inclu
 - the value is 3% of the mean
 @ The z-score
 > `z = (x − mean) / std`.
+### summary
+The distribution shows which values are common and which are rare.
+#### What to remember
+- Normal distribution: a bell around the mean. About 68%, 95% and 99.7% of the values are inside 1, 2 and 3 std.
+- z-score = `(x − mean) / std`: how many std a value is from the mean.
+- Two peaks are often two groups mixed together.
 
 ## Correlation
 ### level
@@ -710,3 +740,9 @@ assert correlation([1, 2, 3], [5, 5, 5]) is None, "When one column never changes
 - yes, if there are more than 100 rows
 @ Two warnings
 > It measures only straight lines. Look at the chart too.
+### summary
+The correlation says how much two columns move together in a straight line, from −1 to 1.
+#### What to remember
+- Near 1: together. Near −1: in opposite directions. Near 0: no straight line, but a curve is possible.
+- Two features with a correlation near 1 or −1 say the same thing. Keep one.
+- Correlation is not a cause.

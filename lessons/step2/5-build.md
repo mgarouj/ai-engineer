@@ -111,6 +111,12 @@ assert describe([{"a": "5"}])["a"]["std"] == 0, "With only one value, the std is
 - call `describe()` and change its text
 @ Build it in pieces
 > You can test each piece alone.
+### summary
+Write one small function for each statistic, then use them on each numeric column.
+#### What to remember
+- A column is numeric when each value that exists can become a number.
+- Ignore the holes in all the calculations.
+- Pandas divides by n − 1 for the std. Know which one you use, and why.
 
 ## Draw the histogram, scatter plot and pair plot
 ### level
@@ -251,6 +257,13 @@ assert ax.get_xlabel() and ax.get_ylabel(), "Give a name to both axes."
 - read all the numbers
 @ At the evaluation
 > The point is to see something, and to explain it.
+### summary
+Each chart answers one question of the subject. You must see the answer, and say it in one sentence.
+#### What to remember
+- Histogram: which course is the same for all the houses?
+- Scatter plot: which two features are similar?
+- Pair plot: which features do I give to the model?
+- When your eyes are not sure, use a number.
 
 ## Choose your features and explain why
 ### level
@@ -387,6 +400,12 @@ assert r == {"Astronomy": "keep", "Runes": "similar to Astronomy"}, "The first c
 - yes, the longest one
 @ Do not look for the perfect list
 > Choose one that you can explain.
+### summary
+There are several good lists of features. Choose a short one that you can defend with your charts.
+#### What to remember
+- Remove courses that do not separate the houses, and courses that repeat another one.
+- Remove one course and measure again. If nothing changes, you do not need it.
+- Write each reason in your notes, with its chart.
 
 ## Train one classifier per house
 ### level
@@ -536,6 +555,12 @@ assert s >= .95, f"Your model is right for {s:.1%} of the class. It should be at
 - the model is perfect
 @ Check that it learns
 > This is the cost when it says 0.5 for everybody. Look at the sign, the rate and the scaling.
+### summary
+The order is: fill the holes, standardize, add the column of ones, train four models, save everything.
+#### What to remember
+- The four models use the same X. Only y changes.
+- The file must contain all that the prediction needs: thetas, features, mean, std and medians.
+- A log loss that stays at 0.693 means that the model does not learn.
 
 ## Predict houses and save them to a CSV
 ### level
@@ -669,6 +694,12 @@ assert got == ["Gryffindor", "Slytherin", "Ravenclaw", "Ravenclaw"], f"The house
 - it shows a long Python error
 @ Difficult cases
 > A clear message is always better.
+### summary
+Prepare the new students exactly like the training students, ask the four models, and write the best house.
+#### What to remember
+- Use the saved mean, std and medians. Never calculate new ones.
+- Write exactly one line for each student, and a header.
+- If a file is missing, say it clearly and stop.
 
 ## Reach 98% accuracy
 ### level
@@ -792,3 +823,9 @@ assert s >= .95, f"You have {s:.1%} on new students. You need 95%. Which feature
 - on the 10 best students
 @ Measure honestly
 > 99% on the training data proves nothing.
+### summary
+When the score is low, do not change things at random. Find the reason first.
+#### What to remember
+- Compare with scikit-learn. If it is much better with the same features, search the bug in your code.
+- If the two are low, change the features. The confusion matrix shows where.
+- Measure only on students that the training has not seen.

@@ -125,6 +125,12 @@ assert [list(v) for v in r] == [[1.0], [2.0]], "A row with a missing column must
 - the chart
 @ Prepare the folder
 > So you write the hypothesis one time only.
+### summary
+Before any training, load the data, check it, and look at it. Many problems are visible on the first chart.
+#### What to remember
+- Look for missing values, impossible values and strange points.
+- Decide what the program does with a missing, empty or broken file.
+- Put the functions that the two programs share in one file.
 
 ## Write the training program with gradient descent
 ### level
@@ -234,6 +240,13 @@ assert np.all(np.isfinite(r)) and abs(r[0] + r[1] * 5 - 20) < 1e-6 and r[1] == 0
 - at the number of epochs
 @ How to find a bug
 > The training worked, so the mistake is after it.
+### summary
+The program puts all the pieces in order: read, scale, train, convert the thetas back, save.
+#### What to remember
+- The two thetas start at 0, and change at the same time.
+- Print the cost sometimes: it must go down.
+- If the cost goes down but the line is wrong, look at the conversion back to km.
+- Write the algorithm yourself. Use `np.polyfit` only to check.
 
 ## Save theta0 and theta1 to a file
 ### level
@@ -365,6 +378,12 @@ for text in ("{oops", '{"theta0": 1}', "", "[]"):
 - save it, the prediction will repair it
 @ Difficult cases
 > `math.isfinite` finds this problem.
+### summary
+The file is the only connection between the training program and the prediction program.
+#### What to remember
+- Save the thetas for normal km: then the prediction needs nothing else.
+- If there is no file yet, use 0 and 0.
+- Never save `nan` or `inf`. Test with `math.isfinite`.
 
 ## Write the program that asks for a mileage and gives a price
 ### level
@@ -484,6 +503,12 @@ assert "Estimated price: 7680.00" in run("nan", "60000"), 'float("nan") works wi
 - they are negative
 @ Decide before you code
 > They pass through `float()`, so you must refuse them yourself.
+### summary
+Ask for a mileage, load the thetas, and print the price. The difficult part is to never crash.
+#### What to remember
+- `input()` always gives text. Convert it with `float()` inside a `try`.
+- After a bad input, show a message and ask again.
+- `float("nan")` and `float("inf")` give no error, so refuse them yourself.
 
 ## Bonus: draw the regression line over the data
 ### level
@@ -600,6 +625,12 @@ assert ax.get_xlabel() and ax.get_ylabel() and ax.get_title(), "Add both axis na
 - the axes have no names
 @ What a good chart has
 > There should be about as many points above as below.
+### summary
+Put the cars and the line of the model on one chart. It is the clearest proof that the training works.
+#### What to remember
+- Points for the data, and a line for the model.
+- The vertical distance between a point and the line is the error for this car.
+- A good line has about as many points above as below.
 
 ## Bonus: calculate the precision of your model
 ### level
@@ -702,3 +733,10 @@ assert evaluate([1, 2], [5, 5], 0, 1)["r2"] is None, "When all prices are equal,
 - the price is wrong by 0.7
 @ Prepare your evaluation
 > Compare it with the lazy model that always says the average.
+### summary
+Some numbers together say how good the model is. Each one answers another question.
+#### What to remember
+- **MAE:** the average distance, in the unit of the price.
+- **RMSE:** like the MAE, but big errors count much more.
+- **R²:** how much better you are than the average price.
+- An RMSE much bigger than the MAE says that some guesses are very bad.

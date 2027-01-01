@@ -113,6 +113,12 @@ assert "Speed: 60.0 km/h" in output, "Print exactly: Speed: 60.0 km/h"
 - it gives `"51"`
 @ Change a type
 > Text and numbers do not mix. Convert first: `int("5") + 1`.
+### summary
+A variable is a name for a value. The type says what kind of value it is, and what you can do with it.
+#### What to remember
+- One `=` gives a value. Two `==` ask if two values are equal.
+- `/` gives a decimal number, `//` drops the decimals, and `%` gives the rest.
+- Text and numbers do not mix. Convert first: `int("5")`, `float("2.5")`, `str(5)`.
 
 ## Lists, tuples, dicts, sets
 ### level
@@ -250,6 +256,13 @@ assert unique_count == 2, f"unique_count should be 2, but it is {unique_count}."
 - `a` becomes empty
 @ A common trap
 > Both names point to the same list. Use `a.copy()` for a real copy.
+### summary
+These four types keep many values in one variable. Choose by what you need: an order, a fixed group, a search by key, or no duplicates.
+#### What to remember
+- **list** `[1, 2]`: has an order, and can change. **tuple** `(1, 2)`: has an order, and cannot change.
+- **dict** `{"km": 60000}`: finds a value from a key. `get` gives a second choice when the key is missing.
+- **set** `{1, 2}`: keeps each value one time only.
+- `b = a` does not copy a list: the two names show the same list. Use `a.copy()`.
 
 ## Loops and comprehensions
 ### level
@@ -411,6 +424,13 @@ assert list(big) == [250, 200], f"big should be [250, 200], but it is {big}. Rem
 - `[5, 8]`
 @ Comprehension
 > First keep the values over 4, then double them.
+### summary
+A loop does the same work for many values. A comprehension is a short loop that builds a list.
+#### What to remember
+- The spaces at the start of the line say what is inside the loop.
+- `range(3)` gives 0, 1, 2. It stops before 3.
+- `[p * 2 for p in prices if p > 4]` means: take each p, keep it if it is over 4, and double it.
+- A `while` loop needs something inside that makes its condition false one day.
 
 ## Functions and arguments
 ### level
@@ -552,6 +572,13 @@ assert abs(estimate(10, theta1=2) - 20) < 1e-9, "estimate(10, theta1=2) should b
 - yes, but only one time
 @ Local variables
 > It is local: it lives only inside the function.
+### summary
+A function is a piece of code with a name. Values go in (the arguments), and one result comes out (the return value).
+#### What to remember
+- `def` only defines the function. The parentheses call it: `predict(60000)`.
+- `print` shows a value to a person. `return` gives it back to the program. Without `return`, you get `None`.
+- An argument with a default value can be left out.
+- A variable made inside a function lives only inside it.
 
 ## Type hints
 ### level
@@ -660,6 +687,12 @@ assert h["return"] in (float | None, typing.Optional[float]), "The result is flo
 - it changes "ha" into a number
 @ Hints are not checked at run time
 > Hints are for people and for your editor. `mypy` finds this mistake.
+### summary
+A type hint is a note that says which types go in and which type comes out. It is for people and for your editor.
+#### What to remember
+- `def total(prices: list[float]) -> float:` takes a list of floats and gives back a float.
+- `float | None` means: a float, or nothing.
+- Python does not check the hints when the program runs. A tool like `mypy` does.
 
 ## Modules and imports
 ### level
@@ -782,6 +815,12 @@ assert "mean" in output, "main() must print the result."
 - the file becomes slower to import
 @ A trap
 > Never give your file the name of a module that you use.
+### summary
+A module is a Python file. `import` lets one file use the code of another file, so you write each thing one time.
+#### What to remember
+- `from model import predict` takes one function from `model.py`.
+- `if __name__ == "__main__":` protects the code that must run only when you start this file yourself.
+- Never give your file the name of a module that you use, like `random.py`.
 
 ## venv and pip
 ### level
@@ -881,6 +920,12 @@ assert clean(save).replace(" ", "") in ("pipfreeze>requirements.txt", "pip3freez
 - both of them
 @ What goes to git
 > `.venv` is big, and everybody can create it again from the list.
+### summary
+`pip` installs packages. A venv keeps the packages of each project apart, so two projects do not break each other.
+#### What to remember
+- Create it one time: `python3 -m venv .venv`. Turn it on in each new terminal: `source .venv/bin/activate`.
+- `pip freeze > requirements.txt` writes the list, and `pip install -r requirements.txt` reads it.
+- Commit `requirements.txt`, and never `.venv`.
 
 ## Reading files and CSV
 ### level
@@ -1020,6 +1065,12 @@ assert tuple(map(list, read_data("other.csv"))) == ([1.0], [2.0]), "Your functio
 - the 10 old lines
 @ Write a file
 > `"w"` erases the old content. `"a"` adds at the end.
+### summary
+A CSV file is a table saved as text: one line for each row, and commas between the columns.
+#### What to remember
+- Everything that you read from a file is text. Convert it before any calculation.
+- `with open(...)` closes the file for you, even after an error.
+- `"r"` reads, `"w"` erases and writes, `"a"` adds at the end.
 
 ## Exceptions
 ### level
@@ -1168,6 +1219,12 @@ else:
 - it prints a warning and continues
 @ Raise your own
 > Raise an error when your function cannot work with a value.
+### summary
+An exception is an error while the program runs. If you catch it, you can show a clear message and the program does not crash.
+#### What to remember
+- When a line in `try` fails, Python jumps to `except` and skips the rest of the `try`.
+- Catch only the error that you expect, like `except ValueError:`. An `except:` alone hides your own mistakes.
+- `raise` makes an error yourself, when your function cannot work with a value.
 
 ## Classes and objects
 ### level
@@ -1325,3 +1382,10 @@ assert other.predict(10) == 0, "Two models must not share their parameters. Use 
 - in local variables of `fit`
 @ An object can change
 > The training changes the parameters in `self`, so `predict` can use them later.
+### summary
+A class is a plan, and an object is a thing made from this plan. The object keeps its data together with the functions that use it.
+#### What to remember
+- `self` is the object itself, like `this` in other languages.
+- `__init__` runs when you create the object, and puts the first values in `self`.
+- Each object has its own data: if you change one, the others stay the same.
+- A model is an object: `fit` changes its parameters, and `predict` uses them.

@@ -86,6 +86,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Text and numbers do not mix. Convert first: <code>int(&quot;5&quot;) + 1</code>."
 }
+],
+"summary": [
+{
+"h": "<p>A variable is a name for a value. The type says what kind of value it is, and what you can do with it.</p><h3>What to remember</h3><ul><li>One <code>=</code> gives a value. Two <code>==</code> ask if two values are equal.</li><li><code>/</code> gives a decimal number, <code>//</code> drops the decimals, and <code>%</code> gives the rest.</li><li>Text and numbers do not mix. Convert first: <code>int(&quot;5&quot;)</code>, <code>float(&quot;2.5&quot;)</code>, <code>str(5)</code>.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Python::Lists, tuples, dicts, sets": {
@@ -195,6 +200,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "Both names point to the same list. Use <code>a.copy()</code> for a real copy."
+}
+],
+"summary": [
+{
+"h": "<p>These four types keep many values in one variable. Choose by what you need: an order, a fixed group, a search by key, or no duplicates.</p><h3>What to remember</h3><ul><li><strong>list</strong> <code>[1, 2]</code>: has an order, and can change. <strong>tuple</strong> <code>(1, 2)</code>: has an order, and cannot change.</li><li><strong>dict</strong> <code>{&quot;km&quot;: 60000}</code>: finds a value from a key. <code>get</code> gives a second choice when the key is missing.</li><li><strong>set</strong> <code>{1, 2}</code>: keeps each value one time only.</li><li><code>b = a</code> does not copy a list: the two names show the same list. Use <code>a.copy()</code>.</li></ul>"
 }
 ]
 },
@@ -324,6 +334,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "First keep the values over 4, then double them."
 }
+],
+"summary": [
+{
+"h": "<p>A loop does the same work for many values. A comprehension is a short loop that builds a list.</p><h3>What to remember</h3><ul><li>The spaces at the start of the line say what is inside the loop.</li><li><code>range(3)</code> gives 0, 1, 2. It stops before 3.</li><li><code>[p * 2 for p in prices if p &gt; 4]</code> means: take each p, keep it if it is over 4, and double it.</li><li>A <code>while</code> loop needs something inside that makes its condition false one day.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Python::Functions and arguments": {
@@ -427,6 +442,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "It is local: it lives only inside the function."
 }
+],
+"summary": [
+{
+"h": "<p>A function is a piece of code with a name. Values go in (the arguments), and one result comes out (the return value).</p><h3>What to remember</h3><ul><li><code>def</code> only defines the function. The parentheses call it: <code>predict(60000)</code>.</li><li><code>print</code> shows a value to a person. <code>return</code> gives it back to the program. Without <code>return</code>, you get <code>None</code>.</li><li>An argument with a default value can be left out.</li><li>A variable made inside a function lives only inside it.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Python::Type hints": {
@@ -520,6 +540,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Hints are for people and for your editor. <code>mypy</code> finds this mistake."
 }
+],
+"summary": [
+{
+"h": "<p>A type hint is a note that says which types go in and which type comes out. It is for people and for your editor.</p><h3>What to remember</h3><ul><li><code>def total(prices: list[float]) -&gt; float:</code> takes a list of floats and gives back a float.</li><li><code>float | None</code> means: a float, or nothing.</li><li>Python does not check the hints when the program runs. A tool like <code>mypy</code> does.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Python::Modules and imports": {
@@ -609,6 +634,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Never give your file the name of a module that you use."
+}
+],
+"summary": [
+{
+"h": "<p>A module is a Python file. <code>import</code> lets one file use the code of another file, so you write each thing one time.</p><h3>What to remember</h3><ul><li><code>from model import predict</code> takes one function from <code>model.py</code>.</li><li><code>if __name__ == &quot;__main__&quot;:</code> protects the code that must run only when you start this file yourself.</li><li>Never give your file the name of a module that you use, like <code>random.py</code>.</li></ul>"
 }
 ]
 },
@@ -713,6 +743,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "<code>.venv</code> is big, and everybody can create it again from the list."
+}
+],
+"summary": [
+{
+"h": "<p><code>pip</code> installs packages. A venv keeps the packages of each project apart, so two projects do not break each other.</p><h3>What to remember</h3><ul><li>Create it one time: <code>python3 -m venv .venv</code>. Turn it on in each new terminal: <code>source .venv/bin/activate</code>.</li><li><code>pip freeze &gt; requirements.txt</code> writes the list, and <code>pip install -r requirements.txt</code> reads it.</li><li>Commit <code>requirements.txt</code>, and never <code>.venv</code>.</li></ul>"
 }
 ]
 },
@@ -820,6 +855,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "<code>&quot;w&quot;</code> erases the old content. <code>&quot;a&quot;</code> adds at the end."
 }
+],
+"summary": [
+{
+"h": "<p>A CSV file is a table saved as text: one line for each row, and commas between the columns.</p><h3>What to remember</h3><ul><li>Everything that you read from a file is text. Convert it before any calculation.</li><li><code>with open(...)</code> closes the file for you, even after an error.</li><li><code>&quot;r&quot;</code> reads, <code>&quot;w&quot;</code> erases and writes, <code>&quot;a&quot;</code> adds at the end.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Python::Exceptions": {
@@ -926,6 +966,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Raise an error when your function cannot work with a value."
 }
+],
+"summary": [
+{
+"h": "<p>An exception is an error while the program runs. If you catch it, you can show a clear message and the program does not crash.</p><h3>What to remember</h3><ul><li>When a line in <code>try</code> fails, Python jumps to <code>except</code> and skips the rest of the <code>try</code>.</li><li>Catch only the error that you expect, like <code>except ValueError:</code>. An <code>except:</code> alone hides your own mistakes.</li><li><code>raise</code> makes an error yourself, when your function cannot work with a value.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Python::Classes and objects": {
@@ -1015,6 +1060,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "The training changes the parameters in <code>self</code>, so <code>predict</code> can use them later."
+}
+],
+"summary": [
+{
+"h": "<p>A class is a plan, and an object is a thing made from this plan. The object keeps its data together with the functions that use it.</p><h3>What to remember</h3><ul><li><code>self</code> is the object itself, like <code>this</code> in other languages.</li><li><code>__init__</code> runs when you create the object, and puts the first values in <code>self</code>.</li><li>Each object has its own data: if you change one, the others stay the same.</li><li>A model is an object: <code>fit</code> changes its parameters, and <code>predict</code> uses them.</li></ul>"
 }
 ]
 },
@@ -1131,6 +1181,11 @@ Object.assign(LESSONS, {
 ],
 "see": 7,
 "why": "A notebook is good to explore. Code to import and to give to 42 goes in <code>.py</code> files."
+}
+],
+"summary": [
+{
+"h": "<p>A notebook runs code in small cells and shows each result just below. It is the best place to explore data.</p><h3>What to remember</h3><ul><li>The memory follows the order in which you <strong>run</strong> the cells, and not their order on the page.</li><li>If a result is strange, use Restart and Run All.</li><li>Explore in a notebook. Write the final program in <code>.py</code> files.</li></ul>"
 }
 ]
 },
@@ -1360,6 +1415,11 @@ Object.assign(LESSONS, {
 "see": 6,
 "why": "<code>p &gt; 7000</code> gives True or False, and <code>p[...]</code> keeps the True ones."
 }
+],
+"summary": [
+{
+"h": "<p>An array is a grid of numbers of the same type. The shape tells its size, and most bugs in AI are shape bugs.</p><h3>What to remember</h3><ul><li>The shape is (rows, columns). One row is one example, and one column is one feature.</li><li><code>a[0, 1]</code> is row 0, column 1. <code>a[:, 1]</code> is the full column 1.</li><li><code>a[a &gt; 7000]</code> keeps only the values over 7000.</li><li><code>reshape</code> puts the same numbers in other rows and columns. It gives a new result, and <code>a</code> does not change. <code>-1</code> means \"find this size for me\".</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Data tools::Vectorized operations": {
@@ -1471,6 +1531,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "There is still a loop, but not a slow Python one."
 }
+],
+"summary": [
+{
+"h": "<p>Do the operation on the full array at once. You write no loop: NumPy runs a fast one for you.</p><h3>What to remember</h3><ul><li><code>a * 2</code> changes each number. <code>a + b</code> adds the numbers at the same position.</li><li><code>axis=0</code> goes down and gives one result for each <strong>column</strong>. <code>axis=1</code> goes across and gives one result for each <strong>row</strong>.</li><li>The axis that you write is the one that disappears: (3, 2) with <code>axis=0</code> gives (2,).</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Data tools::Broadcasting": {
@@ -1572,6 +1637,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "This is the dangerous case: the result looks normal, but it is wrong. Print the shapes."
+}
+],
+"summary": [
+{
+"h": "<p>When two shapes are different, NumPy uses the small one again and again until it fits the big one. So you do not write a loop.</p><h3>What to remember</h3><ul><li>A <strong>row</strong> must have one number for each <strong>column</strong> of the table: (3, 2) with (2,).</li><li>A <strong>column</strong> must have one number for each <strong>row</strong> of the table: (3, 2) with (3, 1).</li><li>One number alone always works, like <code>table + 10</code>.</li><li>To check: align the shapes on the right. Each pair must be equal, or one of them must be 1.</li><li>(3,) with (3, 1) gives (3, 3) and no error. Print the shapes when a result looks strange.</li></ul>"
 }
 ]
 },
@@ -1682,6 +1752,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "Drop the row or fill the hole before you train."
 }
+],
+"summary": [
+{
+"h": "<p>A DataFrame is a table with names on its columns. Use Pandas to load, look at, filter and clean real data.</p><h3>What to remember</h3><ul><li>Look at each new dataset first: <code>head()</code>, <code>shape</code>, <code>describe()</code>.</li><li><code>df[&quot;km&quot;]</code> is one column. <code>df[df[&quot;km&quot;] &lt; 50000]</code> keeps the rows where the condition is true.</li><li><code>NaN</code> is a missing value. Drop the row or fill the hole before the training.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Data tools::Matplotlib: scatter and line plots": {
@@ -1776,6 +1851,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Save the chart when it is drawn, but before it is shown."
 }
+],
+"summary": [
+{
+"h": "<p>Draw your data before you train a model. A chart shows a line, a group or a strange value in one second.</p><h3>What to remember</h3><ul><li><code>scatter</code> draws points: use it for data. <code>plot</code> draws a line: use it for a model, or for something that changes over time.</li><li>Everything that you draw before <code>show()</code> is on the same chart.</li><li>Call <code>savefig</code> before <code>show</code>, and write the names and the units on the axes.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Maths::Linear function: slope and intercept": {
@@ -1859,6 +1939,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "y changed by 4 and x changed by 2: 4 / 2 = 2."
+}
+],
+"summary": [
+{
+"h": "<p>A linear function draws a straight line: <code>y = a + b * x</code>. Your first model is exactly this line.</p><h3>What to remember</h3><ul><li><code>a</code>, the intercept, is y when x is 0. It moves the line up or down.</li><li><code>b</code>, the slope, is how much y changes when x grows by 1. It turns the line.</li><li>From two points: slope = change of y / change of x.</li></ul>"
 }
 ]
 },
@@ -1946,6 +2031,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "This is normal. n − 1 is for a small sample of something bigger."
+}
+],
+"summary": [
+{
+"h": "<p>The mean is the center of the values. The std says how far from this center a normal value is.</p><h3>What to remember</h3><ul><li>Variance = the average of the squared distances to the mean. Std = the square root of the variance.</li><li>The std has the same unit as the data, so it is easier to read than the variance.</li><li>Two lists can have the same mean and a very different std.</li><li>NumPy divides by n, and Pandas by n − 1. So their std is a little different.</li></ul>"
 }
 ]
 },
@@ -2051,6 +2141,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Positive: same direction. Negative: opposite directions."
+}
+],
+"summary": [
+{
+"h": "<p>A vector is a list of numbers seen as one object. The dot product of two vectors gives one number, and it is the basic operation of AI.</p><h3>What to remember</h3><ul><li>Multiply position by position, then add everything: <code>[1, 2] · [3, 4]</code> = 3 + 8 = 11.</li><li>A prediction is a dot product: the features with the parameters. The extra 1 is there for theta0.</li><li>Positive: same direction. 0: perpendicular. Negative: opposite directions.</li></ul>"
 }
 ]
 },
@@ -2180,6 +2275,11 @@ Object.assign(LESSONS, {
 "see": 5,
 "why": "So one multiplication gives the price of every car."
 }
+],
+"summary": [
+{
+"h": "<p>It does many dot products at once: each row of the first matrix with each column of the second one.</p><h3>What to remember</h3><ul><li>(5, <strong>3</strong>) @ (<strong>3</strong>, 2) gives (5, 2). The two middle numbers must be equal, and they disappear.</li><li><code>*</code> works position by position. <code>@</code> is the matrix multiplication.</li><li><code>A.T</code> exchanges the rows and the columns.</li><li><code>X @ theta</code> gives the prediction for all the examples in one operation.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Maths::Derivative": {
@@ -2280,6 +2380,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "To go down, always move in the opposite direction of the derivative."
 }
+],
+"summary": [
+{
+"h": "<p>The derivative is the slope of a curve at one point. It tells you in which direction the function goes up.</p><h3>What to remember</h3><ul><li>The derivative of <code>x²</code> is <code>2x</code>. A constant gives 0.</li><li>Chain rule: the slope of the outside times the slope of the inside.</li><li>Positive slope: go left to go down. Negative slope: go right. So always move against the derivative.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Maths::Partial derivative": {
@@ -2358,6 +2463,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "The inside changes by x when theta1 changes."
+}
+],
+"summary": [
+{
+"h": "<p>With many parameters, change only one and freeze the others. The slope that you get is the partial derivative for this one.</p><h3>What to remember</h3><ul><li>There is one partial derivative for each parameter.</li><li>All the other parameters are constants for this calculation.</li><li>For the line: the slope for theta1 has an extra <code>x</code>, because theta1 is multiplied by x.</li></ul>"
 }
 ]
 },
@@ -2449,6 +2559,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "For theta0 it is the average of the errors alone."
 }
+],
+"summary": [
+{
+"h": "<p>The gradient is the list of all the partial derivatives. It points where the function goes up the fastest, so you go the opposite way.</p><h3>What to remember</h3><ul><li>One number for each parameter.</li><li>For theta0: the average of the errors. For theta1: the average of error × x.</li><li>At the bottom of the bowl, the gradient is 0.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::What a model is": {
@@ -2530,6 +2645,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "The answer is a category. For a number, like a price, it is regression."
 }
+],
+"summary": [
+{
+"h": "<p>A model is a function with numbers inside. The training finds good values for these numbers from examples.</p><h3>What to remember</h3><ul><li>Normal program: you write the rule. Machine learning: you give examples, and the program finds the rule.</li><li>Training is slow and done once. Prediction is fast and done often.</li><li>The answer is a number: regression. The answer is a category: classification.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Features and target": {
@@ -2610,6 +2730,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "Near 0 means no straight-line connection. Near −1 or 1 means a strong one."
+}
+],
+"summary": [
+{
+"h": "<p>Features are what you know (X). The target is what you want to guess (y).</p><h3>What to remember</h3><ul><li><code>X</code> has the shape (examples, features), and <code>y</code> has one value for each example.</li><li>Use only features that you know at the moment of the guess. Else it is a data leakage.</li><li>A correlation near −1 or 1 is a strong connection, and near 0 there is no straight line.</li></ul>"
 }
 ]
 },
@@ -2698,6 +2823,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "In code it is <code>y_pred</code>. The real value is <code>y</code>."
 }
+],
+"summary": [
+{
+"h": "<p>The hypothesis is the formula that makes the guess. You choose its form, and the training finds its numbers.</p><h3>What to remember</h3><ul><li>In your project: <code>price = theta0 + theta1 * mileage</code>.</li><li><code>ŷ</code> (in code <code>y_pred</code>) is the guess, and <code>y</code> is the real value.</li><li>If the form is too simple for the data, no training can repair it: this is underfitting.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Parameters (theta0, theta1)": {
@@ -2775,6 +2905,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "The memory of the training program disappears when it ends."
+}
+],
+"summary": [
+{
+"h": "<p>Parameters are the numbers that the training changes. They are everything that the model knows.</p><h3>What to remember</h3><ul><li>theta0 moves the line up or down, and theta1 turns it.</li><li>A hyperparameter, like the learning rate, is different: <strong>you</strong> choose it before the training.</li><li>Save the parameters in a file, or they disappear when the program ends.</li></ul>"
 }
 ]
 },
@@ -2879,6 +3014,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "So gradient descent cannot get stuck in a wrong place."
 }
+],
+"summary": [
+{
+"h": "<p>The cost is one number that says how wrong the model is. To train means to make this number small.</p><h3>What to remember</h3><ul><li>MSE = the average of (guess − real)².</li><li>An error 2 times bigger costs 4 times more.</li><li>RMSE = the square root of the MSE. It has the unit of the target, so people can read it.</li><li>For linear regression, the cost is a bowl with only one bottom.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Gradient descent": {
@@ -2979,6 +3119,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "If theta0 changes first, the step of theta1 is computed with a wrong value."
 }
+],
+"summary": [
+{
+"h": "<p>Look at the slope of the cost, take a small step down, and repeat. This is how almost every model learns.</p><h3>What to remember</h3><ul><li>New theta = theta − learning rate × gradient.</li><li>The minus is there because the gradient points up, and you want to go down.</li><li>Calculate all the gradients first, then change all the thetas at the same time.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::Learning rate": {
@@ -3059,6 +3204,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "The mileage is around 100000, so the gradient is gigantic."
+}
+],
+"summary": [
+{
+"h": "<p>The learning rate is the size of each step. It is the first number to check when a training goes wrong.</p><h3>What to remember</h3><ul><li>Too small: the cost goes down, but very slowly.</li><li>Too big: the cost goes up, and then you see <code>nan</code>. Divide the rate by 10.</li><li>If every rate fails, the features are probably not on a small scale.</li></ul>"
 }
 ]
 },
@@ -3144,6 +3294,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "This is the convergence: you are at the bottom."
+}
+],
+"summary": [
+{
+"h": "<p>One epoch is one pass over all the data. Convergence is the moment when more training changes almost nothing.</p><h3>What to remember</h3><ul><li>Draw the cost at each epoch: this is the learning curve.</li><li>Stop when the curve is flat.</li><li>A flat cost that is not 0 is normal: real points are never perfectly on a line.</li></ul>"
 }
 ]
 },
@@ -3245,6 +3400,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "With a normal mileage, the thetas of the scaled x give an absurd price."
 }
+],
+"summary": [
+{
+"h": "<p>Put the features on a small and similar scale before the training. Else the gradient is gigantic and the training explodes.</p><h3>What to remember</h3><ul><li>Min-max: <code>(x - min) / (max - min)</code> gives values from 0 to 1.</li><li>Standardization: <code>(x - mean) / std</code> gives a mean of 0 and a std of 1.</li><li>Only the unit changes, and not the information.</li><li>After the training, convert the thetas back to normal km. Or save the scale and use it for each new value.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::Machine learning basics::R² score": {
@@ -3325,6 +3485,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "R² is not a percentage of right answers, and you must test on new data."
+}
+],
+"summary": [
+{
+"h": "<p>R² compares your model with a lazy model that always answers the average. It has no unit, so it is easy to read.</p><h3>What to remember</h3><ul><li>1 is perfect, 0 is no better than the average, and negative is worse than the average.</li><li>It is not a percentage of right answers.</li><li>A good R² on the training data proves nothing about new data.</li></ul>"
 }
 ]
 },
@@ -3408,6 +3573,11 @@ Object.assign(LESSONS, {
 "see": 0,
 "why": "So you write the hypothesis one time only."
 }
+],
+"summary": [
+{
+"h": "<p>Before any training, load the data, check it, and look at it. Many problems are visible on the first chart.</p><h3>What to remember</h3><ul><li>Look for missing values, impossible values and strange points.</li><li>Decide what the program does with a missing, empty or broken file.</li><li>Put the functions that the two programs share in one file.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::build::Write the training program with gradient descent": {
@@ -3483,6 +3653,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "The training worked, so the mistake is after it."
+}
+],
+"summary": [
+{
+"h": "<p>The program puts all the pieces in order: read, scale, train, convert the thetas back, save.</p><h3>What to remember</h3><ul><li>The two thetas start at 0, and change at the same time.</li><li>Print the cost sometimes: it must go down.</li><li>If the cost goes down but the line is wrong, look at the conversion back to km.</li><li>Write the algorithm yourself. Use <code>np.polyfit</code> only to check.</li></ul>"
 }
 ]
 },
@@ -3562,6 +3737,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "<code>math.isfinite</code> finds this problem."
+}
+],
+"summary": [
+{
+"h": "<p>The file is the only connection between the training program and the prediction program.</p><h3>What to remember</h3><ul><li>Save the thetas for normal km: then the prediction needs nothing else.</li><li>If there is no file yet, use 0 and 0.</li><li>Never save <code>nan</code> or <code>inf</code>. Test with <code>math.isfinite</code>.</li></ul>"
 }
 ]
 },
@@ -3651,6 +3831,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "They pass through <code>float()</code>, so you must refuse them yourself."
 }
+],
+"summary": [
+{
+"h": "<p>Ask for a mileage, load the thetas, and print the price. The difficult part is to never crash.</p><h3>What to remember</h3><ul><li><code>input()</code> always gives text. Convert it with <code>float()</code> inside a <code>try</code>.</li><li>After a bad input, show a message and ask again.</li><li><code>float(&quot;nan&quot;)</code> and <code>float(&quot;inf&quot;)</code> give no error, so refuse them yourself.</li></ul>"
+}
 ]
 },
 "ft_linear_regression::build::Bonus: draw the regression line over the data": {
@@ -3725,6 +3910,11 @@ Object.assign(LESSONS, {
 ],
 "see": 0,
 "why": "There should be about as many points above as below."
+}
+],
+"summary": [
+{
+"h": "<p>Put the cars and the line of the model on one chart. It is the clearest proof that the training works.</p><h3>What to remember</h3><ul><li>Points for the data, and a line for the model.</li><li>The vertical distance between a point and the line is the error for this car.</li><li>A good line has about as many points above as below.</li></ul>"
 }
 ]
 },
@@ -3804,6 +3994,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "Compare it with the lazy model that always says the average."
+}
+],
+"summary": [
+{
+"h": "<p>Some numbers together say how good the model is. Each one answers another question.</p><h3>What to remember</h3><ul><li><strong>MAE:</strong> the average distance, in the unit of the price.</li><li><strong>RMSE:</strong> like the MAE, but big errors count much more.</li><li><strong>R²:</strong> how much better you are than the average price.</li><li>An RMSE much bigger than the MAE says that some guesses are very bad.</li></ul>"
 }
 ]
 }

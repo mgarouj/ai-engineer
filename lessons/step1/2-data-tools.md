@@ -135,6 +135,12 @@ assert order_1_2_3_2 == 20, "Order 1, 2, 3, 2: the last 5 is added after the mul
 - in text cells
 @ Notebook or .py file?
 > A notebook is good to explore. Code to import and to give to 42 goes in `.py` files.
+### summary
+A notebook runs code in small cells and shows each result just below. It is the best place to explore data.
+#### What to remember
+- The memory follows the order in which you **run** the cells, and not their order on the page.
+- If a result is strange, use Restart and Run All.
+- Explore in a notebook. Write the final program in `.py` files.
 
 ## NumPy arrays and shapes
 ### level
@@ -727,6 +733,13 @@ assert km_column[2, 0] == 150000, "km_column must contain the km."
 - the positions 0 and 1
 @ Choose with a condition
 > `p > 7000` gives True or False, and `p[...]` keeps the True ones.
+### summary
+An array is a grid of numbers of the same type. The shape tells its size, and most bugs in AI are shape bugs.
+#### What to remember
+- The shape is (rows, columns). One row is one example, and one column is one feature.
+- `a[0, 1]` is row 0, column 1. `a[:, 1]` is the full column 1.
+- `a[a > 7000]` keeps only the values over 7000.
+- `reshape` puts the same numbers in other rows and columns. It gives a new result, and `a` does not change. `-1` means "find this size for me".
 
 ## Vectorized operations
 ### level
@@ -911,6 +924,12 @@ assert not any(isinstance(n, (ast.For, ast.While, ast.comprehension)) for n in a
 - the numbers become smaller
 @ How much faster?
 > There is still a loop, but not a slow Python one.
+### summary
+Do the operation on the full array at once. You write no loop: NumPy runs a fast one for you.
+#### What to remember
+- `a * 2` changes each number. `a + b` adds the numbers at the same position.
+- `axis=0` goes down and gives one result for each **column**. `axis=1` goes across and gives one result for each **row**.
+- The axis that you write is the one that disappears: (3, 2) with `axis=0` gives (2,).
 
 ## Broadcasting
 ### level
@@ -1051,6 +1070,14 @@ assert np.allclose(share[0], [1/3, .4, 8/30]), "share is not right yet."
 - NumPy stops with an error
 @ The dangerous case
 > This is the dangerous case: the result looks normal, but it is wrong. Print the shapes.
+### summary
+When two shapes are different, NumPy uses the small one again and again until it fits the big one. So you do not write a loop.
+#### What to remember
+- A **row** must have one number for each **column** of the table: (3, 2) with (2,).
+- A **column** must have one number for each **row** of the table: (3, 2) with (3, 1).
+- One number alone always works, like `table + 10`.
+- To check: align the shapes on the right. Each pair must be equal, or one of them must be 1.
+- (3,) with (3, 1) gives (3, 3) and no error. Print the shapes when a result looks strange.
 
 ## Pandas DataFrame
 ### level
@@ -1208,6 +1235,12 @@ assert n_expensive == 5, f"n_expensive should be 5, but it is {n_expensive}."
 - a text
 @ Missing values
 > Drop the row or fill the hole before you train.
+### summary
+A DataFrame is a table with names on its columns. Use Pandas to load, look at, filter and clean real data.
+#### What to remember
+- Look at each new dataset first: `head()`, `shape`, `describe()`.
+- `df["km"]` is one column. `df[df["km"] < 50000]` keeps the rows where the condition is true.
+- `NaN` is a missing value. Drop the row or fill the hole before the training.
 
 ## Matplotlib: scatter and line plots
 ### level
@@ -1356,3 +1389,9 @@ assert ax.get_legend() is not None and len(ax.get_legend().get_texts()) == 2, "A
 - before you draw the points
 @ Save it
 > Save the chart when it is drawn, but before it is shown.
+### summary
+Draw your data before you train a model. A chart shows a line, a group or a strange value in one second.
+#### What to remember
+- `scatter` draws points: use it for data. `plot` draws a line: use it for a model, or for something that changes over time.
+- Everything that you draw before `show()` is on the same chart.
+- Call `savefig` before `show`, and write the names and the units on the axes.

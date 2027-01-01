@@ -159,6 +159,12 @@ assert (im == keep).all(), "You changed the image that you received."
 - an error
 @ The trap of uint8
 > After 255 it starts again from 0. Convert first, and use `np.clip`.
+### summary
+For a computer, a photo is a table of numbers: (height, width, 3). The three numbers of a pixel are red, green and blue.
+#### What to remember
+- `image[row, column]`: the row comes first.
+- RGB mixes color and light. HSV keeps the color in one number, so it is better to find a color.
+- A `uint8` value goes from 0 to 255, and then starts again at 0. Convert before you calculate.
 
 ## OpenCV basics
 ### level
@@ -322,6 +328,12 @@ assert not red[8:22, 33:39].any(), "The rectangle should be empty inside: only a
 - (channels, width)
 @ x, y or row, column?
 > OpenCV functions use x, y. NumPy uses row, column.
+### summary
+OpenCV (`cv2`) reads, changes and writes images very fast. It has some surprises that you must know.
+#### What to remember
+- It reads the colors as **BGR**, and not RGB. Convert before you show the photo.
+- `cv2.imread` gives `None` if the file does not exist, without an error.
+- OpenCV functions want (width, height). NumPy uses (row, column).
 
 ## Resize and normalize
 ### level
@@ -484,6 +496,13 @@ assert np.allclose(normalize(x, np.zeros(3), np.ones(3)), x), "normalize must us
 - all the images
 @ Normalize
 > It is the same rule as in dslr.
+### summary
+A network needs images of the same size, with small numbers. So resize, and then normalize.
+#### What to remember
+- Divide by 255 to get values from 0 to 1. Then subtract the mean and divide by the std of each channel.
+- 2 times bigger in each direction is 4 times more pixels.
+- To keep the form of the object, add a border or cut a square before you resize.
+- The mean and the std come from the training images only.
 
 ## Blur, mask and contours
 ### level
@@ -667,6 +686,13 @@ assert leaf_box(np.zeros((9, 9), np.uint8)) is None, "For an empty mask, return 
 - blur with size 4
 @ Clean the mask
 > Open removes small white points. Close fills small black holes.
+### summary
+A mask is white where the object is, and black everywhere else. It separates the leaf from the background.
+#### What to remember
+- Blur first, to remove the small noise.
+- Otsu finds a good limit for each photo.
+- Open removes small white points, and close fills small black holes.
+- A contour is the line around a white zone. It gives the size and the position.
 
 ## Image as a tensor
 ### level
@@ -827,3 +853,9 @@ assert (im == keep).all(), "You changed the image that you received."
 - (32, 32, 3)
 @ Make a batch
 > The model always wants a batch: use `unsqueeze(0)`.
+### summary
+PyTorch wants the channels first. So you must move the axes before you give an image to the network.
+#### What to remember
+- OpenCV: (height, width, channels). PyTorch: (channels, height, width). A batch: (N, C, H, W).
+- Use `permute(2, 0, 1)`. Never `reshape`: it destroys the image.
+- For only one photo, add the batch axis with `unsqueeze(0)`.

@@ -83,6 +83,11 @@ Object.assign(LESSONS, {
 "see": 5,
 "why": "Fine-tuning is better for a style or a format."
 }
+],
+"summary": [
+{
+"h": "<p>The model does not know your documents. So search the good texts first, and let the model answer from them.</p><h3>What to remember</h3><ul><li>It is like an exam with an open book.</li><li>All the documents in the prompt is too expensive, and the model can miss the good line.</li><li>Facts that change: RAG. A style or a format: fine-tuning.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Search::Chunking": {
@@ -168,6 +173,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "You need them to show the source, and to measure the search."
 }
+],
+"summary": [
+{
+"h": "<p>Cut the documents into small pieces. The search finds pieces, and only these pieces go in the prompt.</p><h3>What to remember</h3><ul><li>Too big: the search is not precise. Too small: the context is lost.</li><li>Cut at a good place, like a title or an empty line.</li><li>Save the file, the start and the end with each chunk.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Search::Chunk overlap": {
@@ -249,6 +259,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "Each step advances by 0."
+}
+],
+"summary": [
+{
+"h": "<p>Repeat the end of a chunk at the start of the next one. So an idea near the border is complete in one of the two.</p><h3>What to remember</h3><ul><li>Step = size − overlap. 400 and 50 give a step of 350.</li><li>The overlap must be smaller than the size, or the loop never ends.</li><li>Too much overlap makes many copies, and a bigger index.</li></ul>"
 }
 ]
 },
@@ -334,6 +349,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Always have a second solution."
+}
+],
+"summary": [
+{
+"h": "<p>Cut each type of file by its structure: documents by titles and paragraphs, code by functions and classes.</p><h3>What to remember</h3><ul><li><code>ast</code> gives the first and the last line of each function in Python.</li><li>Add the title above a paragraph to its chunk, so it has a subject.</li><li>If a file has an error, cut it by lines.</li></ul>"
 }
 ]
 },
@@ -422,6 +442,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "It cuts the ends of the words."
+}
+],
+"summary": [
+{
+"h": "<p>For each word, save the list of the texts that contain it. Then a search does not read all the texts.</p><h3>What to remember</h3><ul><li>It is like the index at the end of a book.</li><li>Prepare the words of the documents and of the question with the <strong>same</strong> function.</li><li>Stemming cuts the ends of words: <code>refunded</code> becomes <code>refund</code>.</li></ul>"
 }
 ]
 },
@@ -517,6 +542,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "You can also compare two vectors with the cosine."
 }
+],
+"summary": [
+{
+"h": "<p>A word is important when it is often in this text, and rare in the others.</p><h3>What to remember</h3><ul><li>TF: how often in this text. IDF: log(N / n), how rare in all the texts.</li><li>A word that is in every text has an IDF of 0.</li><li>Score of a text = the sum of the TF-IDF of the words of the question.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Search::BM25": {
@@ -601,6 +631,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "It compares words, and not the meaning."
+}
+],
+"summary": [
+{
+"h": "<p>BM25 is TF-IDF with two repairs. It is simple, fast, and still very hard to beat for exact words.</p><h3>What to remember</h3><ul><li>A word that comes 20 times counts only a little more than one time. <code>k1</code> decides this limit.</li><li><code>b</code> says how much the length of the text counts.</li><li>It compares words, and not the meaning. Other words for the same idea are not found.</li></ul>"
 }
 ]
 },
@@ -701,6 +736,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "So the size of your chunks must fit."
 }
+],
+"summary": [
+{
+"h": "<p>A text becomes one vector. Texts with a near meaning have near vectors, even without a common word.</p><h3>What to remember</h3><ul><li>Use the same model for the documents and for the questions.</li><li>If you change the model, calculate all the vectors again.</li><li>A text that is too long is cut without an error. So look at the maximum of the model.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Semantic search::Cosine similarity": {
@@ -792,6 +832,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "Compare the scores between them, and look at your own examples."
 }
+],
+"summary": [
+{
+"h": "<p>The cosine compares the directions of two vectors, and ignores their lengths.</p><h3>What to remember</h3><ul><li>1: same direction. 0: no relation. −1: opposite.</li><li>Cosine = dot product / (length × length). If the lengths are 1, only the dot product is left.</li><li>A good score depends on the model. Compare scores with each other.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Semantic search::Approximate nearest neighbours (HNSW)": {
@@ -871,6 +916,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "Up to about 100,000 vectors, it takes only some milliseconds."
 }
+],
+"summary": [
+{
+"h": "<p>With millions of vectors, do not compare with all of them. Walk in a graph from neighbour to neighbour.</p><h3>What to remember</h3><ul><li>It is much faster, and it finds almost always the best ones.</li><li>A bigger <code>ef_search</code>: better results, but slower.</li><li>Up to about 100,000 vectors, the exact search with NumPy is enough.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Semantic search::Vector database": {
@@ -949,6 +999,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Else your answers come from old texts."
+}
+],
+"summary": [
+{
+"h": "<p>It saves each vector with its text and its metadata, and finds the nearest ones.</p><h3>What to remember</h3><ul><li>Metadata (file, date, language) is for the filters and for the sources.</li><li>Filter <strong>before</strong> the search, or maybe nothing is left.</li><li>When a file changes, delete its old chunks before you add the new ones.</li></ul>"
 }
 ]
 },
@@ -1058,6 +1113,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "Else the user can write SQL too. This is SQL injection."
 }
+],
+"summary": [
+{
+"h": "<p>pgvector adds vectors to PostgreSQL. So your users, orders and vectors are in one database.</p><h3>What to remember</h3><ul><li><code>&lt;=&gt;</code> is the cosine distance: small means near, so order from small to big.</li><li>The index and the query must use the same type of distance.</li><li>Give the text of a user as a parameter, never inside the SQL text.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Semantic search::Hybrid search": {
@@ -1142,6 +1202,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "These numbers are for this small project."
+}
+],
+"summary": [
+{
+"h": "<p>Use BM25 for the exact words and embeddings for the meaning, then put the two lists together.</p><h3>What to remember</h3><ul><li>You cannot add the scores, because they have different scales.</li><li>RRF uses only the place in each list: add <code>1 / (60 + place)</code>.</li><li>It is not always better. Measure on your own data.</li></ul>"
 }
 ]
 },
@@ -1233,6 +1298,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "It chooses texts that are near the question, but different from each other."
+}
+],
+"summary": [
+{
+"h": "<p>A fast search takes many candidates. Then a slow and precise model puts them in a better order.</p><h3>What to remember</h3><ul><li>The reranker reads the question and the text together, so it is more precise.</li><li>It cannot find a text that the first search lost. So the first step needs a good recall.</li><li>MMR chooses texts that are near the question, but not copies of each other.</li></ul>"
 }
 ]
 },
@@ -1336,6 +1406,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "It only reduces them."
 }
+],
+"summary": [
+{
+"h": "<p>Give the texts to the model, and ask it to answer only from them.</p><h3>What to remember</h3><ul><li>Put clear borders around each source, and give it a number.</li><li>Say exactly what to write when the answer is not there.</li><li>Put the best source first.</li><li>It reduces invented answers, but it does not stop all of them. Check the answer.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Citing sources": {
@@ -1427,6 +1502,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Number them again, in the order of the answer."
 }
+],
+"summary": [
+{
+"h": "<p>Each fact in the answer shows its source, like <code>[2]</code>. So a person, and your code, can check it.</p><h3>What to remember</h3><ul><li>First check: does this number exist?</li><li>Second check: is the short quote really in the text?</li><li>Show only the sources that the answer uses.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Evaluation dataset": {
@@ -1505,6 +1585,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Use it only at the end."
+}
+],
+"summary": [
+{
+"h": "<p>A fixed list of questions with their right answers. It gives a number to each change.</p><h3>What to remember</h3><ul><li>Write the questions before you look at the document, with the words of real users.</li><li>Save the place in the file, and not the number of the chunk.</li><li>Keep a second part, and use it only at the end.</li></ul>"
 }
 ]
 },
@@ -1591,6 +1676,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Bigger chunks cover more, so keep the limit of the size."
 }
+],
+"summary": [
+{
+"h": "<p>Of all the good sources, how many are in the first k results? It is the first number to look at in RAG.</p><h3>What to remember</h3><ul><li>If the good text is not found, the model cannot answer.</li><li>It grows with k, so compare only with the same k.</li><li>Very big chunks make it look good, and they are useless. Keep the limit of the size.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Precision@k and MRR": {
@@ -1676,6 +1766,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "1 of 5. This is normal, so look at recall and MRR."
 }
+],
+"summary": [
+{
+"h": "<p>Precision@k says how much noise is in the results. MRR says how early the first good one comes.</p><h3>What to remember</h3><ul><li>Precision@k = good results / k.</li><li>Reciprocal rank = 1 / place of the first good one. MRR is its average over all the questions.</li><li>With only one good source, precision@5 cannot be over 0.2. Then look at recall and MRR.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Answering and measuring::LLM as a judge": {
@@ -1760,6 +1855,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "It removes the part of chance: here it is 0."
+}
+],
+"summary": [
+{
+"h": "<p>Another model reads the answer and gives a mark. It is useful for sentences, but it also makes mistakes.</p><h3>What to remember</h3><ul><li>Ask one clear thing at a time, with few levels.</li><li>When it compares A and B, ask two times and exchange them.</li><li>Compare the judge with a person, and use Cohen's kappa to remove the luck.</li></ul>"
 }
 ]
 },
@@ -1852,6 +1952,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The input is big, because of the sources."
 }
+],
+"summary": [
+{
+"h": "<p>A good answer must also be fast and not too expensive. Measure quality, time and money together.</p><h3>What to remember</h3><ul><li>Writing the answer usually takes the most time. A shorter answer is faster.</li><li>p95 = 3 seconds: 95% of the people wait less than that. It says more than the mean.</li><li>In RAG the sources cost the most. Send fewer and shorter chunks.</li></ul>"
+}
 ]
 },
 "RAG against the machine::Answering and measuring::Prompt injection from documents": {
@@ -1930,6 +2035,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "It finds the easy attacks only. Use it as an alarm."
+}
+],
+"summary": [
+{
+"h": "<p>A document can contain an order, and the model can follow it. The model cannot surely separate data and orders.</p><h3>What to remember</h3><ul><li>No prompt and no list of bad words stops all the attacks.</li><li>The strongest protection: no secrets and no dangerous tools for the model.</li><li>Borders around the texts and checks on the answer help, but they are not a wall.</li></ul>"
 }
 ]
 },
@@ -2016,6 +2126,11 @@ Object.assign(LESSONS, {
 "see": 1,
 "why": "And skip folders like <code>.git</code> and <code>node_modules</code>."
 }
+],
+"summary": [
+{
+"h": "<p>Read the folder, choose the files, and cut each one by its structure.</p><h3>What to remember</h3><ul><li>Structure first, and then the maximum size.</li><li>Do not change the text before you count, or the start and the end are wrong.</li><li>Read only the endings of your list, and skip <code>.git</code> and <code>node_modules</code>.</li></ul>"
+}
 ]
 },
 "RAG against the machine::build::Build and save the search index": {
@@ -2100,6 +2215,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "The rename is one single action."
+}
+],
+"summary": [
+{
+"h": "<p>Do the slow work one time: <code>index</code> builds and saves, and <code>search</code> only loads.</p><h3>What to remember</h3><ul><li>Save the settings with the index, and compare them when you load it.</li><li>Write a temporary file, then rename it. So you never have a broken file.</li><li>JSON is safer than pickle, because a pickle file can run code.</li></ul>"
 }
 ]
 },
@@ -2186,6 +2306,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "The name contains the word already."
 }
+],
+"summary": [
+{
+"h": "<p>Question in, and the k best places out: file, start, end.</p><h3>What to remember</h3><ul><li>Prepare the question with the same function as the texts.</li><li>Skip results that are almost the same place.</li><li>Add the name of the file to its words.</li><li>Always give the same format, and the same order for equal scores.</li></ul>"
+}
 ]
 },
 "RAG against the machine::build::Generate an answer from those sources": {
@@ -2268,6 +2393,11 @@ Object.assign(LESSONS, {
 "see": 0,
 "why": "The same prompt then gives the same answer, almost always."
 }
+],
+"summary": [
+{
+"h": "<p>Question, search, prompt, model, check, answer. The model is only one step of this chain.</p><h3>What to remember</h3><ul><li>Nothing found: say \"I do not know\", without the model.</li><li>A wrong answer: look first if the good text was in the prompt.</li><li>Temperature 0 helps to repeat and compare.</li></ul>"
+}
 ]
 },
 "RAG against the machine::build::Measure recall@5 on code and docs": {
@@ -2346,6 +2476,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "One question is 8%."
+}
+],
+"summary": [
+{
+"h": "<p>Run all the questions, and count how often the right place is in the first 5 results.</p><h3>What to remember</h3><ul><li>Measure code and documents separately, because one mean hides the weaker part.</li><li>Write why each question failed, count the reasons, and repair the biggest one.</li><li>With few questions, one more right answer can be only luck.</li></ul>"
 }
 ]
 },
@@ -2431,6 +2566,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "Hybrid needs more memory, and it is one more part that can break."
+}
+],
+"summary": [
+{
+"h": "<p>The same questions, the same k, and look question by question. Then choose with numbers.</p><h3>What to remember</h3><ul><li>Count the wins and the losses, and not only the mean.</li><li>The sign test says if the difference is probably not luck.</li><li>If the gain is very small, keep the simple search.</li></ul>"
 }
 ]
 }

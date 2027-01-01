@@ -125,6 +125,12 @@ assert math.isclose(cascade(M, "small", "large", 1)["cost"], .2), "If everything
 - the model is trained two times
 @ Two models together
 > So you pay the large one only when you need it.
+### summary
+The right model is the cheapest and fastest one that is good enough for your tasks.
+#### What to remember
+- Test on your own tasks, and not only with public lists.
+- Remove each model that is worse than another one in everything.
+- Cascade: the small model tries first, and the large one helps only if a check fails.
 
 ## FastAPI
 ### level
@@ -302,6 +308,12 @@ assert c.get("/answers/abc").status_code == 422, "The number has the type int, s
 - nothing
 @ `def` or `async def`?
 > In a normal `def`, FastAPI uses another thread.
+### summary
+FastAPI makes a web API from Python functions with types. The types check the requests for you.
+#### What to remember
+- A wrong body gives 422, and your function is not called.
+- `Depends` gives the model to the function, so a test can replace it. Load the model one time.
+- In `async def`, never do something slow without `await`. Else the full server waits.
 
 ## Streaming responses
 ### level
@@ -445,6 +457,12 @@ r = Reader(); assert r.feed(": hello\n\nevent: ping\n\n") == [] and [tuple(x) fo
 - ask the question again
 @ In React
 > The network cuts the text at any place.
+### summary
+Send each piece of the answer as soon as it exists. The total time is the same, but the user sees something at once.
+#### What to remember
+- `yield` gives one piece, and continues later.
+- SSE: lines that start with `data:`, and an empty line at the end of each message.
+- The network cuts anywhere. The client must keep the half message for the next time.
 
 ## Background jobs and queues
 ### level
@@ -616,6 +634,12 @@ RQ works on Linux and macOS. On Windows, use WSL.
 - delete all the queue
 @ What can go wrong
 > Else it blocks the others for ever.
+### summary
+For long work, answer at once with a number. A worker does the job later, and the client asks for the state.
+#### What to remember
+- States: waiting, working, done, failed.
+- A job can run two times, so this must not break anything.
+- After some failed tries, put the job on a list of bad jobs.
 
 ## Caching answers
 ### level
@@ -733,6 +757,12 @@ C = AnswerCache(lambda: 0, 9, 9); C.put("a", "1", user="None"); assert C.get("a"
 - it works only in English
 @ Semantic cache
 > "Can I return shoes?" and "Can I return used shoes?" are very near.
+### summary
+Save an answer and give it again. It is fast and free, but a bad key gives a wrong answer.
+#### What to remember
+- Put in the key everything that can change the answer: question, model, prompt, documents.
+- Personal answers: put the user in the key, or do not save them.
+- A semantic cache is dangerous, because near questions can have opposite answers.
 
 ## Rate limiting
 ### level
@@ -876,6 +906,12 @@ L = Limiter(lambda: 0, 10, .1); L.check("a", 10); assert tuple(L.check("a", 3)) 
 - it is too slow
 @ Who is "a user"?
 > Use the key or the login.
+### summary
+Each user can send only a number of requests in a given time. It protects your money and the other users.
+#### What to remember
+- Token bucket: each request takes one, and the bucket fills again slowly.
+- When it is empty: code 429, and how long to wait.
+- Count also the language tokens, and limit by user, not only by IP address.
 
 ## Model serving (vLLM)
 ### level
@@ -1018,3 +1054,9 @@ The other place is the name of the model: `Qwen/Qwen3-0.6B` for vLLM, and `qwen3
 - two GPUs
 @ When not?
 > You pay for a GPU also when nobody uses it.
+### summary
+vLLM answers many users at the same time on one GPU.
+#### What to remember
+- The KV cache keeps the keys and values of the old tokens, so they are not calculated again.
+- Continuous batching: a new user takes a place as soon as another one is finished.
+- With few requests, an API is cheaper than your own GPU.

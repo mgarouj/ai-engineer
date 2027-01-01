@@ -136,6 +136,12 @@ got.clear(); a = rag("zzz", T, 1, lambda p: got.append(p) or "x"); assert tuple(
 - a higher temperature
 @ RAG or fine-tuning?
 > Fine-tuning is better for a style or a format.
+### summary
+The model does not know your documents. So search the good texts first, and let the model answer from them.
+#### What to remember
+- It is like an exam with an open book.
+- All the documents in the prompt is too expensive, and the model can miss the good line.
+- Facts that change: RAG. A style or a format: fine-tuning.
 
 ## Chunking
 ### level
@@ -269,6 +275,12 @@ for f in Path("shop").rglob("*.*"):
 - the question
 @ Keep the place
 > You need them to show the source, and to measure the search.
+### summary
+Cut the documents into small pieces. The search finds pieces, and only these pieces go in the prompt.
+#### What to remember
+- Too big: the search is not precise. Too small: the context is lost.
+- Cut at a good place, like a title or an empty line.
+- Save the file, the start and the end with each chunk.
 
 ## Chunk overlap
 ### level
@@ -408,6 +420,12 @@ assert smallest_overlap(1000, 100, 100, 250) is None, "An answer longer than a w
 - the chunks are perfect
 @ How much?
 > Each step advances by 0.
+### summary
+Repeat the end of a chunk at the start of the next one. So an idea near the border is complete in one of the two.
+#### What to remember
+- Step = size − overlap. 400 and 50 give a step of 350.
+- The overlap must be smaller than the size, or the loop never ends.
+- Too much overlap makes many copies, and a bigger index.
 
 ## Chunking code vs chunking text
 ### level
@@ -548,6 +566,12 @@ assert "verify_signature" in [n for n, _, _ in split_file("p.py", Path("shop/src
 - delete the file
 @ Other cases
 > Always have a second solution.
+### summary
+Cut each type of file by its structure: documents by titles and paragraphs, code by functions and classes.
+#### What to remember
+- `ast` gives the first and the last line of each function in Python.
+- Add the title above a paragraph to its chunk, so it has a subject.
+- If a file has an error, cut it by lines.
 
 ## Inverted index
 ### level
@@ -703,6 +727,12 @@ j = Index(); assert list(j.find("new")) == [], "Two indexes must not share their
 - `the` is removed
 @ Which words? The most important choice
 > It cuts the ends of the words.
+### summary
+For each word, save the list of the texts that contain it. Then a search does not read all the texts.
+#### What to remember
+- It is like the index at the end of a book.
+- Prepare the words of the documents and of the question with the **same** function.
+- Stemming cuts the ends of words: `refunded` becomes `refund`.
 
 ## TF-IDF
 ### level
@@ -859,6 +889,12 @@ assert list(keywords("A", T, 10)) == ["red", "car"], "Each word one time only, t
 - take its rarest word
 @ From words to a search
 > You can also compare two vectors with the cosine.
+### summary
+A word is important when it is often in this text, and rare in the others.
+#### What to remember
+- TF: how often in this text. IDF: log(N / n), how rare in all the texts.
+- A word that is in every text has an IDF of 0.
+- Score of a text = the sum of the TF-IDF of the words of the question.
 
 ## BM25
 ### level
@@ -1021,3 +1057,9 @@ assert d < 6, f"100 questions on 3000 texts took {d:.1f} s. Count the words in _
 - one with the code of an error
 @ Strong and weak sides
 > It compares words, and not the meaning.
+### summary
+BM25 is TF-IDF with two repairs. It is simple, fast, and still very hard to beat for exact words.
+#### What to remember
+- A word that comes 20 times counts only a little more than one time. `k1` decides this limit.
+- `b` says how much the length of the text counts.
+- It compares words, and not the meaning. Other words for the same idea are not found.

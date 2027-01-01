@@ -129,6 +129,12 @@ assert most_similar == "History", f"most_similar is {most_similar!r}. Compute th
 - the values change
 @ Choose the number of bins
 > Start with 15 or 20, and try others.
+### summary
+A histogram cuts the values into ranges and shows how many values are in each one. It is the picture of one column.
+#### What to remember
+- One bar is one bin, and its height is the number of values.
+- Groups in different places: a useful feature. Groups on top of each other: useless for the classifier.
+- Too few bins hide the form, and too many show only noise.
 
 ## Scatter plot
 ### level
@@ -243,6 +249,12 @@ assert tuple(most_similar(t, ["c", "b", "a"])) == ("c", "a"), "Keep the order of
 - to remove the holes
 @ Add the houses
 > With Potions and Runes, the four houses are almost separated.
+### summary
+A scatter plot shows how two columns are connected: one point for each example.
+#### What to remember
+- A clean line: the two features say the same thing, so keep one.
+- Separate groups of colors: very good for a classifier.
+- Use one color for each category.
 
 ## Pair plot
 ### level
@@ -365,6 +377,12 @@ assert np.allclose(p[:, 0], [10, 20, 40]) and np.allclose(p[:, 1], [1, 2, 3]), "
 - the file is broken
 @ What you should see here
 > A good course shows clean groups.
+### summary
+A pair plot shows all the pairs of columns in one image. It helps you to choose the features.
+#### What to remember
+- The histogram of each column is on the diagonal.
+- The two halves show the same charts, so look at only one half.
+- Look for clean groups. If the colors are mixed everywhere for one column, remove it.
 
 ## Missing values
 ### level
@@ -490,6 +508,12 @@ assert np.allclose(fill(np.array([[np.nan, np.nan]]), [7, 8]), [[7, 8]]), "fill 
 - always 0
 @ Fill with the numbers of the training
 > Save this number with the model.
+### summary
+Real data has holes, written `NaN`. One `NaN` makes each calculation that touches it `NaN` too.
+#### What to remember
+- In the training: remove the rows, or fill the holes.
+- In the prediction: always fill, because every example needs an answer.
+- Fill with the median of the **training** data, and save this number with the model.
 
 ## Encoding categories
 ### level
@@ -606,6 +630,12 @@ assert list(decode(one_hot(["c", "a"], ["a", "b", "c"]), ["a", "b", "c"])) == ["
 - random numbers
 @ Which one to use
 > Here the order is real, so the numbers say something true.
+### summary
+A model needs numbers, so change each category into numbers. But these numbers must not say something false.
+#### What to remember
+- No order, like a house: use one-hot, one column of 0 and 1 for each category.
+- A real order, like small, medium, big: use 0, 1, 2.
+- Use the same encoding for the training and for the prediction.
 
 ## Standardization
 ### level
@@ -715,6 +745,12 @@ assert np.allclose(A, [[1, 100, 7], [3, 300, 7]]), "Do not change the table that
 - nothing, it is a good feature
 @ What about a column that never changes?
 > It brings no information. Remove it, or replace the std by 1.
+### summary
+`(x − mean) / std` gives each column a mean of 0 and a std of 1. Then one learning rate works for all the columns.
+#### What to remember
+- Each column has its own mean and std: `axis=0`.
+- Calculate them on the training data only, save them, and use them for all new data.
+- A column with a std of 0 says nothing. Remove it, or you divide by 0.
 
 ## Feature selection
 ### level
@@ -823,3 +859,9 @@ assert len(s) == 5, "Do not change the dict that you receive."
 - nothing more, so remove one
 @ One column alone is not always enough
 > Look at pairs too, not only at one column.
+### summary
+Keep the columns that help, and remove the others. More columns is not always better.
+#### What to remember
+- A good feature: the groups are far apart, and each group is close together.
+- Remove a feature that is the same for all the groups, and one of two features that say the same thing.
+- Two features that are weak alone can be strong together.

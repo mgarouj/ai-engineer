@@ -179,6 +179,12 @@ Your 42 subject can demand another model or forbid some functions of this librar
 - about 112 GB
 @ How much memory?
 > 16 bits are 2 bytes, so 7 × 2 = 14.
+### summary
+Hugging Face has the open models, and the library `transformers` loads them in two lines.
+#### What to remember
+- Load the model and the tokenizer from the same name.
+- `generate` gives back the prompt and the answer. Cut the prompt.
+- Memory = number of weights × bytes for each one. 7 billion in 16 bits is about 14 GB.
 
 ## System, user and assistant messages
 ### level
@@ -324,6 +330,13 @@ d, e = Chat("1", m), Chat("2", m); d.ask("x"); assert len(e.messages) == 1, "Two
 - yes, if the message is long
 @ Security
 > The system message is stronger, but it is not a wall.
+### summary
+A conversation is a list of messages, and each one has a role.
+#### What to remember
+- **system:** your rules. **user:** the question. **assistant:** the answers of the model.
+- The chat template changes the list into one text, with the special tokens of this model.
+- Send all the messages again each time.
+- Never put a secret in the system message.
 
 ## Prompt engineering
 ### level
@@ -464,6 +477,12 @@ assert best_prompt(lambda p: ("yes" if p[-1] in "ac" else "no") if "good" in p e
 - one answer looks nicer
 @ Measure, do not feel
 > Change one thing, then count.
+### summary
+A good prompt is clear, and you can measure that it is better. Write like for a new colleague.
+#### What to remember
+- Say the task, the limits, the format and what to do in special cases.
+- Put the text of the user between tags, so it does not mix with your rules.
+- Change one thing, then test on the same list of examples.
 
 ## Few-shot examples
 ### level
@@ -609,6 +628,12 @@ assert [x[0] for x in r] == ["Nice", "Ok"], "'too DARK' is in the test set, with
 - yes, but only two
 @ Rules for good examples
 > Then your score says nothing about new questions.
+### summary
+Show some examples in the prompt, and the model continues the pattern. It is often the best way to explain a format.
+#### What to remember
+- The weights of the model do not change.
+- Use different examples, and show every kind of answer.
+- Never put your test examples in the prompt.
 
 ## JSON Schema
 ### level
@@ -759,6 +784,13 @@ for v, t, ok in [(True, "integer", 0), (True, "number", 0), (True, "boolean", 1)
 - nobody
 @ The description is for the model
 > "City name, without the country" is better than "city".
+### summary
+JSON Schema describes what a JSON must look like. It is how you explain a function to a model.
+#### What to remember
+- `type`, `properties`, `required` and `enum` are the most important words.
+- A key that is not in `required` is optional.
+- The model reads the `description`, so write it well.
+- In JSON: only double quotes, and no comma at the end.
 
 ## Pydantic
 ### level
@@ -943,6 +975,12 @@ assert bad(load_functions, json.dumps([{"name": "x"}])), "A function without a d
 - a database
 @ From JSON, and to a schema
 > You write the description only one time.
+### summary
+You describe the data with a Python class. Pydantic checks it, converts it, and writes the JSON Schema.
+#### What to remember
+- A wrong value gives a clear error, with the name of the field.
+- `Field(ge=1, le=10)` gives limits.
+- It converts `"3"` to 3. Use `strict=True` to refuse it.
 
 ## Function calling
 ### level
@@ -1117,6 +1155,12 @@ assert find_call('[{"name": "c"}]') == {"name": "c"}, "The object can be in a li
 - it cannot read numbers
 @ Never use eval
 > Read JSON, and look for the name in your own dict.
+### summary
+The model writes which function to call, and with which arguments. Your code runs it, and gives the result back.
+#### What to remember
+- The model never runs anything, so your code decides.
+- Look for the name in your own dict, and check the arguments. Never use `eval`.
+- When a function fails, send the error to the model. It can try again.
 
 ## Quantization
 ### level
@@ -1273,6 +1317,12 @@ It downloads about 520 MB, and the original file has 1.5 GB. Ask a few questions
 - take the same as your friend
 @ On our real model
 > The model is good until some point, and then it falls.
+### summary
+Save the weights with fewer bits. The model is almost as good, and it needs much less memory.
+#### What to remember
+- `real number ≈ integer × scale`.
+- Each small group of weights has its own scale, because one very big weight spoils the others.
+- 8 bits is usually almost the same. With 4 bits, measure on your own task.
 
 ## LoRA fine-tuning
 ### level
@@ -1465,3 +1515,9 @@ You should see that much less than 5% of the weights are trained. You can do thi
 - a smaller learning rate
 @ Before you fine-tune
 > Fine-tuning is good for behaviour, and not very good for facts.
+### summary
+Freeze the big model, and train only two small tables next to each big one. So fine-tuning needs little memory.
+#### What to remember
+- `output = x W + x A B`, and only A and B learn.
+- B starts at 0, so at the start the model does not change.
+- Fine-tuning is good for a style or a behaviour. For facts, try RAG first.

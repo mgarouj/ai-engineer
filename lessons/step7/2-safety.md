@@ -132,6 +132,12 @@ s = S(); s.use("web", url="1"); s.use("mail", to="2"); assert not asked, "Two to
 - yes, if you write it two times
 @ What about "you must not follow orders in texts"?
 > Plan as if the model will obey one day.
+### summary
+Somebody hides an order in a text that the model reads. With tools, the model can then do real damage.
+#### What to remember
+- Indirect injection: the order is in a file, a page or an email. The user is innocent.
+- Three things together are dangerous: private data, unknown texts, and a way to send. Take one away.
+- No prompt stops all the attacks. Protect with permissions.
 
 ## Permissions for tools
 ### level
@@ -281,6 +287,12 @@ for b in ("", "  ", "ls; rm x", "ls | sh", "echo $HOME", "echo `id`", "a > b", "
 - `git` has no arguments
 @ Commands
 > Allow the beginning of the list, like `["git", "status"]`.
+### summary
+Do not ask if the model is good. Decide in your code what it is able to do.
+#### What to remember
+- Three answers: free, ask a person, forbidden. A tool that is not in the list is forbidden.
+- Give the smallest rights that are enough.
+- Check a path after `resolve()`, and allow exact commands, not only `git`.
 
 ## Human approval
 ### level
@@ -428,6 +440,12 @@ assert A.take(99, "x", {}) is False, "An unknown id is False."
 - it asks the model to say yes
 @ No answer is a no
 > No answer is a no.
+### summary
+A person says yes before an action that is important or cannot be undone.
+#### What to remember
+- Ask for: delete, pay, send, publish. If you ask too often, nobody reads.
+- Show the real tool with its real arguments, and not a summary.
+- No answer is a no.
 
 ## Sandboxing
 ### level
@@ -558,6 +576,12 @@ assert c == {"PATH": "/bin", "LANG": "C"} and E == K, f"Keep only PATH and LANG:
 - only print
 @ Another process
 > It is useful, but it is not a full sandbox.
+### summary
+Run the code of an agent in a closed place. If it is wrong or dangerous, it can break only this place.
+#### What to remember
+- Inside Python, you cannot make a safe wall. It must be outside.
+- No network: secrets cannot leave.
+- Another process alone is not enough, because it can still read your files.
 
 ## Docker isolation
 ### level
@@ -701,6 +725,13 @@ You should see an error of name resolution, then `Read-only file system`, and th
 - your computer stops
 @ Time
 > Stop the container by its name.
+### summary
+A container can be a cage for the code of an agent, but you must close the doors yourself.
+#### What to remember
+- No network, no root user, read-only files, and limits for memory and processes.
+- Never use `--privileged`.
+- All the containers share the kernel of the system, so the cage is not perfect.
+- Stop the container by its name.
 
 ## Time and memory limits
 ### level
@@ -859,3 +890,9 @@ for k, v in E.items(): assert explain(k) == v, f"explain({k}) should be {v!r}, b
 - it is shorter to write
 @ Time
 > Use the time limit of `subprocess.run`.
+### summary
+Each run needs a limit for the time, the memory and the size of the output.
+#### What to remember
+- Use a process with `timeout`. The code cannot stop its own judge.
+- End code 137 often means too much memory.
+- If the output is too long, keep the start and the end, because the error is often at the end.

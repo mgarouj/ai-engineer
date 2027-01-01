@@ -77,6 +77,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "API, login, database, page and tests."
 }
+],
+"summary": [
+{
+"h": "<p>An AI engineer mostly builds products with existing models. But each company means something else, so read the tasks of the offer.</p><h3>What to remember</h3><ul><li>Look at the work of each day, and not at the title.</li><li>You have most of the \"must\" list: apply.</li><li>Your web experience counts, because an AI product is mostly normal software.</li></ul>"
+}
 ]
 },
 "Get the job::Get the interview::CV and GitHub": {
@@ -161,6 +166,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Most people open only one."
+}
+],
+"summary": [
+{
+"h": "<p>A person reads your CV in less than a minute. Your projects are the proof of what you can do.</p><h3>What to remember</h3><ul><li>A strong line: a verb, what it does for somebody, a number, and the tools.</li><li>Write the honest number, with how you measured it.</li><li>Pin your two best repositories, with a good README.</li></ul>"
 }
 ]
 },
@@ -247,6 +257,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "A real company does not ask for this."
 }
+],
+"summary": [
+{
+"h": "<p>Applying is like a training: try, measure, change one thing.</p><h3>What to remember</h3><ul><li>The strongest way is usually somebody who knows you.</li><li>Your numbers show where to work: no answer, the CV. Lost after the first talk, the way you speak about yourself.</li><li>A company that wants money from you is not a real offer.</li></ul>"
+}
 ]
 },
 "Get the job::Talk in the interview::The steps of the interviews": {
@@ -324,6 +339,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "To ask is a part of the job."
+}
+],
+"summary": [
+{
+"h": "<p>There are several rounds, and each one has its own question behind it. Prepare for this question.</p><h3>What to remember</h3><ul><li>Say how you measured. \"It worked well\" is the weakest answer.</li><li>Ask before you use AI in a live coding.</li><li>If you do not understand, ask. It is a part of the job.</li></ul>"
 }
 ]
 },
@@ -410,6 +430,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "They want to see how you think."
 }
+],
+"summary": [
+{
+"h": "<p>A good answer is short and has a form: what, why, how, limit. Then stop.</p><h3>What to remember</h3><ul><li>About 130 words are one minute.</li><li>Give one small example.</li><li>If you do not know: say it, and say how you would find out.</li></ul>"
+}
 ]
 },
 "Get the job::Talk in the interview::Tell the story of a project": {
@@ -488,6 +513,11 @@ Object.assign(LESSONS, {
 ],
 "see": 4,
 "why": "Say \"we\" for the team."
+}
+],
+"summary": [
+{
+"h": "<p>Prepare two projects, two minutes for each. The difficult moment is the heart of the story.</p><h3>What to remember</h3><ul><li>Order: the problem, what you built, the difficult moment, the result with a number.</li><li>Say \"I\" for your part, and \"we\" for the team.</li><li>For a 42 project, tell <strong>your</strong> problem, because the subject is the same for everybody.</li></ul>"
 }
 ]
 },
@@ -574,6 +604,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "Two or three days are normal."
 }
+],
+"summary": [
+{
+"h": "<p>Prepare five true stories. They fit many questions.</p><h3>What to remember</h3><ul><li>Order: situation, action, result, lesson. The action is the biggest part.</li><li>For a mistake, choose a real one, and say what you changed after it.</li><li>You can ask for some days before you answer an offer.</li></ul>"
+}
 ]
 },
 "Get the job::Technical rounds::Live coding: text and data": {
@@ -652,6 +687,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Taking a hint well is a good sign."
+}
+],
+"summary": [
+{
+"h": "<p>They look at the way you work, and not only at the last line. So speak while you think.</p><h3>What to remember</h3><ul><li>Repeat the problem, and ask about empty input, size and equal values.</li><li>Write the simple solution first, test it, then make it better.</li><li>Useful tools: <code>dict</code>, <code>Counter</code>, <code>heapq.nlargest</code>.</li><li>If you are stuck, say what you know and what is missing.</li></ul>"
 }
 ]
 },
@@ -732,6 +772,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Use a case that you know as a test."
 }
+],
+"summary": [
+{
+"h": "<p>Write a small piece of a model with NumPy. The shapes are your best help.</p><h3>What to remember</h3><ul><li>Write the shape next to each line.</li><li>Subtract the maximum before <code>exp</code>.</li><li>Test with a case that you know: 4 classes and no knowledge give ln 4 = 1.386.</li></ul>"
+}
 ]
 },
 "Get the job::Technical rounds::AI system design": {
@@ -810,6 +855,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "A user may only find documents that they can open."
+}
+],
+"summary": [
+{
+"h": "<p>There is no one right solution. They look at how you ask, choose, calculate and measure.</p><h3>What to remember</h3><ul><li>First ask: who uses it, which data, how many requests?</li><li>Draw the simplest system, then add a part only with a reason.</li><li>Check the permissions of the user before the search.</li><li>Say how you measure the quality, the time and the cost.</li></ul>"
 }
 ]
 },
@@ -896,6 +946,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "The errors after it are only its results."
 }
+],
+"summary": [
+{
+"h": "<p>Follow an order of checks, and do not guess. Cut the system in parts, and find the first part that is wrong.</p><h3>What to remember</h3><ul><li>Look at 20 real cases first. Then ask: what changed?</li><li>The right text is in the sources: the problem is the prompt or the model. It is not there: the problem is the search.</li><li>For an agent, find the first wrong step in the trace.</li></ul>"
+}
 ]
 },
 "Get the job::Technical rounds::Take-home task": {
@@ -981,6 +1036,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "4 to 8 hours are normal."
 }
+],
+"summary": [
+{
+"h": "<p>Build a small thing, measure it, and explain your decisions. This is better than many functions.</p><h3>What to remember</h3><ul><li>It must start with the commands of the README.</li><li>Write the test questions before you improve the system.</li><li>Say what does not work, and what you would do next.</li><li>4 to 8 hours are normal. For a full week, ask for a shorter version.</li></ul>"
+}
 ]
 },
 "Get the job::build::Write your CV for this job": {
@@ -1059,6 +1119,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "And your full address is not needed."
+}
+],
+"summary": [
+{
+"h": "<p>One page, for one type of job, with a real offer open next to you.</p><h3>What to remember</h3><ul><li>Use the words of the offer, if they are true for you.</li><li>Cut the words that prove nothing, like \"motivated\".</li><li>One column and normal letters, because a program can read it first.</li><li>Never write your passport number.</li></ul>"
 }
 ]
 },
@@ -1139,6 +1204,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "Prepare 60 seconds, and three tested questions."
 }
+],
+"summary": [
+{
+"h": "<p>Two projects that start, that have numbers, and where you know the reason for each decision.</p><h3>What to remember</h3><ul><li>One near the job, and one that shows that you know the base.</li><li>Search for keys in the full history of git.</li><li>Keep a video of the demo, for the day without internet.</li></ul>"
+}
 ]
 },
 "Get the job::build::Practice the questions on every topic": {
@@ -1218,6 +1288,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "If you know a better reason, use yours."
 }
+],
+"summary": [
+{
+"h": "<p>Practice 20 minutes each day for two weeks, and say your answers aloud.</p><h3>What to remember</h3><ul><li>Speak first, and then open the good answer.</li><li>Learn the points, and not the sentences.</li><li>Repeat the weak questions more often.</li></ul>"
+}
 ]
 },
 "Get the job::build::Do a mock interview with a person": {
@@ -1293,6 +1368,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "And one moment that they did not understand."
+}
+],
+"summary": [
+{
+"h": "<p>A person shows you what a page cannot. Do at least two before the first real interview.</p><h3>What to remember</h3><ul><li>A friend is enough. They do not need to know AI.</li><li>After a mistake, continue.</li><li>Good feedback: one thing to keep, one thing to change, and one moment that was not clear.</li></ul>"
 }
 ]
 },
@@ -1378,6 +1458,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "And read the contract calmly."
+}
+],
+"summary": [
+{
+"h": "<p>Apply before you feel ready. Each interview gives you real questions to learn from.</p><h3>What to remember</h3><ul><li>Write down the questions in the hour after it.</li><li>After a no, ask one time, politely: \"What should I learn to be a better fit?\"</li><li>In the first job, the people who teach you count a lot.</li></ul>"
 }
 ]
 }

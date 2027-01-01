@@ -140,6 +140,12 @@ assert (y == keep).all(), "You changed labels."
 - both parts
 @ Only in the training
 > The validation must look like the real world.
+### summary
+When one class has many more photos than another, the network forgets the small class. And the accuracy hides it.
+#### What to remember
+- Look at the recall of **each** class.
+- Repair it with class weights, by showing the small classes more often, or with augmentation.
+- Balance the training part only. The validation stays like the real world.
 
 ## Data augmentation
 ### level
@@ -338,6 +344,12 @@ assert (im == keep).all(), "You changed the image that you received."
 - after the split, all the images
 @ The two rules
 > Two versions of one leaf in the two parts is a leak.
+### summary
+Make new training images by small changes: turn, mirror, change the light. The label stays the same.
+#### What to remember
+- It helps against overfitting, because the network almost never sees the same photo two times.
+- Ask for each change: is the label still right? For rust, do not change the color a lot.
+- Split first. Then augment only the training part.
 
 ## Experiment tracking
 ### level
@@ -486,6 +498,12 @@ os.remove("zz.jsonl")
 - round the numbers
 @ Change one thing at a time
 > With a small validation part, the score moves by luck.
+### summary
+For each run, save the settings and the result, by program. Else you cannot repeat your best run.
+#### What to remember
+- Save: settings, seed, scores, time, weights.
+- Change only one thing at a time, or you do not know what helped.
+- A small difference can be luck. Try several seeds.
 
 ## Transfer learning
 ### level
@@ -684,6 +702,12 @@ assert accuracy(m, X, y) > .7, "The accuracy on the training photos should be mo
 - without any normalization
 @ Prepare the photos in the same way
 > Else the network receives numbers that it does not know.
+### summary
+Take a network that already learned on many photos, and train only a new last layer for your task.
+#### What to remember
+- Borders, colors and circles are useful for almost every image.
+- Freeze the old weights, replace the last layer, and train it.
+- Prepare your photos exactly like in the first training: same size, same mean, same std.
 
 ## Fine-tuning a pretrained model
 ### level
@@ -865,6 +889,12 @@ assert r[-1] < r[0] * .65, f"The loss should go down clearly. It goes from {r[0]
 - only the first layer
 @ Which layers?
 > With many photos, you can fine-tune everything.
+### summary
+After the new layer is trained, unfreeze some old layers and train them a little, with a small learning rate.
+#### What to remember
+- First the new layer alone. Its big first gradients would destroy the old weights.
+- The old layers get a rate about 10 times smaller.
+- Few photos: train only the last layer. Many photos: you can train more layers.
 
 ## Grad-CAM: see what the model looks at
 ### level
@@ -1058,3 +1088,9 @@ assert np.allclose(r, c, atol=1e-3), "The values are not right for a real networ
 - the training photos
 @ How to use it
 > They teach you the most.
+### summary
+Grad-CAM draws a heatmap that shows which zones of the photo decided the answer.
+#### What to remember
+- It uses the last convolution: it knows what is there, and still where.
+- If the background is hot, the model learned the wrong thing, even with a good accuracy.
+- Start with the photos that the model got wrong.

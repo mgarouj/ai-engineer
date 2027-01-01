@@ -178,6 +178,12 @@ assert np.allclose(border_strength(a), np.sqrt(v ** 2 + h ** 2)), "Use sqrt(v² 
 - OpenCV
 @ In a network, nobody writes the filters
 > The first layers usually find borders and colors.
+### summary
+A small table of weights, the filter, moves over the image. At each place, it says how well the zone matches.
+#### What to remember
+- One step: multiply the weights with the pixels under them, and add everything.
+- The same weights are used everywhere, so there are few of them, and they find a spot at any place.
+- You do not choose the numbers of the filters. Gradient descent finds them.
 
 ## Stride and padding
 ### level
@@ -315,6 +321,12 @@ assert (a == keep).all(), "You changed the image that you received."
 - to have more channels
 @ The problem without padding
 > Without padding, each 3 × 3 filter removes 2 rows and 2 columns.
+### summary
+Padding adds zeros around the image. Stride is how far the filter moves at each step. Together they decide the size of the result.
+#### What to remember
+- Output = `(size + 2 × padding − kernel) // stride + 1`.
+- Kernel 3 with padding 1 and stride 1 keeps the size.
+- Stride 2 makes the image 2 times smaller in each direction.
 
 ## Feature maps
 ### level
@@ -452,6 +464,12 @@ assert [receptive_field(n) for n in (1, 2, 3, 10)] == [3, 5, 7, 21], f"After 1, 
 - they see the original photo
 @ Deeper means bigger zones
 > This zone is the receptive field. It grows with each layer.
+### summary
+Each filter gives one image, the feature map. It shows where the filter found its pattern.
+#### What to remember
+- Number of filters = number of maps = channels of the next layer.
+- The number of weights does not depend on the size of the photo.
+- Deep layers see a bigger zone of the photo (the receptive field), so they find bigger things.
 
 ## Pooling
 ### level
@@ -597,6 +615,12 @@ assert (x == keep).all(), "You changed x."
 - one map per photo
 @ Global average pooling
 > Then the network accepts photos of any size.
+### summary
+Pooling makes the maps smaller. Max pooling keeps only the biggest number of each small square.
+#### What to remember
+- A 2 × 2 pooling divides the height and the width by 2.
+- It has no weights.
+- Global average pooling gives one number for each map, so the photo can have any size.
 
 ## CNN architecture
 ### level
@@ -777,6 +801,12 @@ assert l.item() < .3, f"The network cannot learn a very simple difference (red o
 - softmax, convolution, pooling
 @ The typical block
 > Find the features first, and then make the maps smaller.
+### summary
+A CNN is a chain of blocks that find features and make the maps smaller. At the end, Linear layers choose the class.
+#### What to remember
+- Usual block: convolution, batch norm, ReLU, pooling.
+- The maps become smaller, and the number of channels grows.
+- The first Linear layer needs channels × height × width inputs. Change it if the size of the photos changes.
 
 ## Batch normalization
 ### level
@@ -933,6 +963,12 @@ assert (x == keep).all(), "You changed x."
 - 64
 @ Practical points
 > Very small batches give bad means.
+### summary
+Batch norm gives each channel a mean of 0 and a std of 1 inside the network. So the training is faster and more stable.
+#### What to remember
+- After that, two learned numbers can choose another scale.
+- In the training it uses the batch. In the prediction it uses saved averages, so call `model.eval()`.
+- It does not work well with very small batches.
 
 ## Residual connections (ResNet)
 ### level
@@ -1093,3 +1129,9 @@ assert all(p.grad is not None for p in b.parameters()), "Some layers are created
 - remove it
 @ When the shapes are different
 > You can only add two tensors with the same shape.
+### summary
+Add the input of a block to its output: `F(x) + x`. The block learns only what to change.
+#### What to remember
+- The `+ x` gives the gradient a direct way back. So very deep networks can learn.
+- The two tensors must have the same shape. If not, use a 1 × 1 convolution on x.
+- To change nothing, the block only has to give 0.

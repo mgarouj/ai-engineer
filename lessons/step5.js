@@ -83,6 +83,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The space belongs to the start of a token."
 }
+],
+"summary": [
+{
+"h": "<p>A language model reads numbers, and not words. The tokenizer cuts the text into tokens and gives a number to each one.</p><h3>What to remember</h3><ul><li>A frequent word is one token. A rare word is cut into several pieces.</li><li>BPE joins the pair of neighbours that comes most often, again and again.</li><li>The space is a part of the token: <code>&quot;yes&quot;</code> and <code>&quot; yes&quot;</code> are different.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::How language models work::Embeddings": {
@@ -177,6 +182,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Even opposite words can be near each other."
 }
+],
+"summary": [
+{
+"h": "<p>An embedding is a list of numbers for one token. Tokens that are used in the same way have near lists.</p><h3>What to remember</h3><ul><li>It is one line of a big table, and the training finds the numbers.</li><li>The cosine says how near two embeddings are.</li><li>Near means \"used in the same places\", and not \"same meaning\". Even opposite words can be near.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::How language models work::Positional encoding": {
@@ -261,6 +271,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Then attention depends on the distance between two tokens."
+}
+],
+"summary": [
+{
+"h": "<p>Attention does not see the order of the tokens. So we add the position to each token.</p><h3>What to remember</h3><ul><li>Without positions, \"the dog bites the man\" and \"the man bites the dog\" are the same.</li><li>A learned table of positions has a last line, so the text cannot be longer.</li><li>RoPE turns the vectors by an angle. Then the distance between two tokens counts.</li></ul>"
 }
 ]
 },
@@ -352,6 +367,11 @@ Object.assign(LESSONS, {
 ],
 "see": 0,
 "why": "The embedding alone is the same in each sentence."
+}
+],
+"summary": [
+{
+"h": "<p>Each token looks at the other tokens, and takes information from those that are important for it.</p><h3>What to remember</h3><ul><li>Three steps: score, softmax, mix.</li><li>The weights of one token have a sum of 1.</li><li>The causal mask hides the future tokens.</li><li>After attention, the vector of a word depends on its sentence.</li></ul>"
 }
 ]
 },
@@ -447,6 +467,11 @@ Object.assign(LESSONS, {
 "see": 4,
 "why": "For n tokens there are n × n scores."
 }
+],
+"summary": [
+{
+"h": "<p>Each token makes three vectors: a question (Q), a label (K) and a content (V).</p><h3>What to remember</h3><ul><li><code>softmax(Q @ K.T / √d) @ V</code> is the full formula of attention.</li><li>Q and K give the weights, and V gives what is mixed.</li><li>n tokens give n × n scores, so a text 2 times longer has 4 times more scores.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::How language models work::Multi-head attention": {
@@ -535,6 +560,11 @@ Object.assign(LESSONS, {
 "see": 1,
 "why": "Often you cannot explain in words what a head does."
 }
+],
+"summary": [
+{
+"h": "<p>Make several small attentions at the same time. Each head can look at something else.</p><h3>What to remember</h3><ul><li>The numbers are shared: 64 numbers and 4 heads give 16 for each head.</li><li>The results are put side by side, and then mixed with one more table.</li><li>Nobody chooses the job of a head. The training finds it.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::How language models work::Transformer block": {
@@ -620,6 +650,11 @@ Object.assign(LESSONS, {
 "see": 1,
 "why": "These scores are the logits."
 }
+],
+"summary": [
+{
+"h": "<p>A transformer is a pile of equal blocks. In each block, the tokens exchange information, and then each token thinks alone.</p><h3>What to remember</h3><ul><li>Two parts: attention, then a small network (MLP).</li><li>Around each part: a normalization and a residual connection, <code>x = x + ...</code>.</li><li>At the end, a linear layer gives one score for each token of the vocabulary.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::How language models work::Context window": {
@@ -698,6 +733,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Keep room for it. A cut answer is a broken JSON."
+}
+],
+"summary": [
+{
+"h": "<p>The context window is the maximum number of tokens that the model can see at once. What is outside does not exist for it.</p><h3>What to remember</h3><ul><li>The prompt <strong>and</strong> the answer must fit in it.</li><li>The model has no memory. Your program sends the old messages again each time.</li><li>Keep room for the answer, or it is cut.</li></ul>"
 }
 ]
 },
@@ -784,6 +824,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "\"chat\" and \"it\" are also used. 7B is only the size."
 }
+],
+"summary": [
+{
+"h": "<p>First the model learns to continue texts. Then it learns to answer and to follow orders.</p><h3>What to remember</h3><ul><li><strong>Pretraining:</strong> guess the next token, on a huge quantity of text. Nobody writes labels.</li><li><strong>Instruction tuning:</strong> examples of questions with good answers.</li><li>To talk or to follow orders, choose a model with \"instruct\", \"chat\" or \"it\" in its name.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::How language models work::Hallucination": {
@@ -862,6 +907,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "The shape is always right, but a value can be false."
+}
+],
+"summary": [
+{
+"h": "<p>The model writes the most probable text, and not the true one. So an answer can look right and be false.</p><h3>What to remember</h3><ul><li>Give the facts in the prompt, and allow \"I do not know\".</li><li>Check the answer with code when you can.</li><li>A right form, like valid JSON, does not prove that the content is true.</li></ul>"
 }
 ]
 },
@@ -947,6 +997,11 @@ Object.assign(LESSONS, {
 ],
 "see": 1,
 "why": "A logit can be negative or bigger than 1. A probability cannot."
+}
+],
+"summary": [
+{
+"h": "<p>The model gives one score for each token of its vocabulary. Your program chooses the next token from these scores.</p><h3>What to remember</h3><ul><li>To continue the text, use the last line: <code>logits[0, -1]</code>.</li><li>Softmax changes the logits into probabilities.</li><li>Put a logit to −∞, and this token can never be chosen.</li></ul>"
 }
 ]
 },
@@ -1036,6 +1091,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "A smaller first choice can lead to a better full sentence."
 }
+],
+"summary": [
+{
+"h": "<p>Always take the token with the best score, add it to the text, and repeat.</p><h3>What to remember</h3><ul><li>The same question always gives the same answer, so it is easy to test.</li><li>Good for JSON, function calls and exact answers.</li><li>It does not look further than one token, so it can miss a better sentence.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::Generating text::Temperature, top-k, top-p": {
@@ -1121,6 +1181,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "You do not want variety here."
 }
+],
+"summary": [
+{
+"h": "<p>For variety, draw the next token at random with the probabilities of the model. Three settings control the risk.</p><h3>What to remember</h3><ul><li><strong>Temperature:</strong> near 0 is almost greedy, and high is more free.</li><li><strong>top-k:</strong> keep the k best tokens. <strong>top-p:</strong> keep the best tokens until their sum reaches p.</li><li>For a story, take some variety. For data and JSON, use greedy.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::Generating text::Stop tokens": {
@@ -1202,6 +1267,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "It can be in two tokens: <code>&quot;E&quot;</code> and <code>&quot;ND&quot;</code>."
+}
+],
+"summary": [
+{
+"h": "<p>The model says that it is finished with a special token. Your loop must look for it and stop.</p><h3>What to remember</h3><ul><li>Without a stop, the model continues with text that has no sense.</li><li><code>finish_reason</code>: <code>&quot;stop&quot;</code> means complete, and <code>&quot;length&quot;</code> means that the answer is cut.</li><li>Look for a stop text in the full new text, because it can be in two tokens.</li></ul>"
 }
 ]
 },
@@ -1287,6 +1357,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "A machine with fixed states cannot count without a limit."
+}
+],
+"summary": [
+{
+"h": "<p>A machine with states and rules. It is always in one state, and each new sign chooses the next one.</p><h3>What to remember</h3><ul><li>No rule for a sign: the text is wrong.</li><li>The end is good only in a final state. <code>3.</code> is not wrong, but it is not finished.</li><li>It tells you what is allowed next. For objects inside objects, you also need a stack.</li></ul>"
 }
 ]
 },
@@ -1378,6 +1453,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "The constraint decides the form, and not the truth."
+}
+],
+"summary": [
+{
+"h": "<p>Before each choice, forbid every token that breaks the format. Then the result always has the right form.</p><h3>What to remember</h3><ul><li>Put the logits of the forbidden tokens to −∞, then take the best one.</li><li>A token is allowed if <code>text + token</code> is still the start of a good answer.</li><li>It guarantees the form, and never the truth.</li></ul>"
 }
 ]
 },
@@ -1481,6 +1561,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "16 bits are 2 bytes, so 7 × 2 = 14."
 }
+],
+"summary": [
+{
+"h": "<p>Hugging Face has the open models, and the library <code>transformers</code> loads them in two lines.</p><h3>What to remember</h3><ul><li>Load the model and the tokenizer from the same name.</li><li><code>generate</code> gives back the prompt and the answer. Cut the prompt.</li><li>Memory = number of weights × bytes for each one. 7 billion in 16 bits is about 14 GB.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::Using models::System, user and assistant messages": {
@@ -1566,6 +1651,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The system message is stronger, but it is not a wall."
 }
+],
+"summary": [
+{
+"h": "<p>A conversation is a list of messages, and each one has a role.</p><h3>What to remember</h3><ul><li><strong>system:</strong> your rules. <strong>user:</strong> the question. <strong>assistant:</strong> the answers of the model.</li><li>The chat template changes the list into one text, with the special tokens of this model.</li><li>Send all the messages again each time.</li><li>Never put a secret in the system message.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::Using models::Prompt engineering": {
@@ -1650,6 +1740,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Change one thing, then count."
+}
+],
+"summary": [
+{
+"h": "<p>A good prompt is clear, and you can measure that it is better. Write like for a new colleague.</p><h3>What to remember</h3><ul><li>Say the task, the limits, the format and what to do in special cases.</li><li>Put the text of the user between tags, so it does not mix with your rules.</li><li>Change one thing, then test on the same list of examples.</li></ul>"
 }
 ]
 },
@@ -1739,6 +1834,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Then your score says nothing about new questions."
 }
+],
+"summary": [
+{
+"h": "<p>Show some examples in the prompt, and the model continues the pattern. It is often the best way to explain a format.</p><h3>What to remember</h3><ul><li>The weights of the model do not change.</li><li>Use different examples, and show every kind of answer.</li><li>Never put your test examples in the prompt.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::Using models::JSON Schema": {
@@ -1823,6 +1923,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "\"City name, without the country\" is better than \"city\"."
+}
+],
+"summary": [
+{
+"h": "<p>JSON Schema describes what a JSON must look like. It is how you explain a function to a model.</p><h3>What to remember</h3><ul><li><code>type</code>, <code>properties</code>, <code>required</code> and <code>enum</code> are the most important words.</li><li>A key that is not in <code>required</code> is optional.</li><li>The model reads the <code>description</code>, so write it well.</li><li>In JSON: only double quotes, and no comma at the end.</li></ul>"
 }
 ]
 },
@@ -1912,6 +2017,11 @@ Object.assign(LESSONS, {
 "see": 1,
 "why": "You write the description only one time."
 }
+],
+"summary": [
+{
+"h": "<p>You describe the data with a Python class. Pydantic checks it, converts it, and writes the JSON Schema.</p><h3>What to remember</h3><ul><li>A wrong value gives a clear error, with the name of the field.</li><li><code>Field(ge=1, le=10)</code> gives limits.</li><li>It converts <code>&quot;3&quot;</code> to 3. Use <code>strict=True</code> to refuse it.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::Using models::Function calling": {
@@ -1990,6 +2100,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "Read JSON, and look for the name in your own dict."
+}
+],
+"summary": [
+{
+"h": "<p>The model writes which function to call, and with which arguments. Your code runs it, and gives the result back.</p><h3>What to remember</h3><ul><li>The model never runs anything, so your code decides.</li><li>Look for the name in your own dict, and check the arguments. Never use <code>eval</code>.</li><li>When a function fails, send the error to the model. It can try again.</li></ul>"
 }
 ]
 },
@@ -2087,6 +2202,11 @@ Object.assign(LESSONS, {
 "see": 1,
 "why": "The model is good until some point, and then it falls."
 }
+],
+"summary": [
+{
+"h": "<p>Save the weights with fewer bits. The model is almost as good, and it needs much less memory.</p><h3>What to remember</h3><ul><li><code>real number ≈ integer × scale</code>.</li><li>Each small group of weights has its own scale, because one very big weight spoils the others.</li><li>8 bits is usually almost the same. With 4 bits, measure on your own task.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::Using models::LoRA fine-tuning": {
@@ -2183,6 +2303,11 @@ Object.assign(LESSONS, {
 "see": 2,
 "why": "Fine-tuning is good for behaviour, and not very good for facts."
 }
+],
+"summary": [
+{
+"h": "<p>Freeze the big model, and train only two small tables next to each big one. So fine-tuning needs little memory.</p><h3>What to remember</h3><ul><li><code>output = x W + x A B</code>, and only A and B learn.</li><li>B starts at 0, so at the start the model does not change.</li><li>Fine-tuning is good for a style or a behaviour. For facts, try RAG first.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::build::Load the small model and read its logits": {
@@ -2266,6 +2391,11 @@ Object.assign(LESSONS, {
 ],
 "see": 2,
 "why": "If you encode again, the tokens can change."
+}
+],
+"summary": [
+{
+"h": "<p>Make one small function: text in, scores out. All the project uses it.</p><h3>What to remember</h3><ul><li>Load the model one time, at the start.</li><li>Add a new token by its number to the list of ids. Do not encode the text again.</li><li>If this page and your subject are different, follow the subject.</li></ul>"
 }
 ]
 },
@@ -2351,6 +2481,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "The model chooses with the descriptions."
+}
+],
+"summary": [
+{
+"h": "<p>Read the file of the functions, check it, and use it for the prompt and for the rules.</p><h3>What to remember</h3><ul><li>Never write the name of a function in your code. The file can change.</li><li>Give a clear message if the file is missing or broken.</li><li>A good description says how this function is different from the others.</li></ul>"
 }
 ]
 },
@@ -2443,6 +2578,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "The result is the same as if you test all of them."
 }
+],
+"summary": [
+{
+"h": "<p>Write a rule that says: is this text still the start of a right call? Then the model cannot break the JSON.</p><h3>What to remember</h3><ul><li>The fixed parts have only one right text. In a hole, the type decides.</li><li>If only one text is possible, add it yourself, without the model.</li><li>To go faster, try the best tokens first, and stop at the first one that is allowed.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::build::Pick the right function for each request": {
@@ -2527,6 +2667,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "Then test again on all your requests."
+}
+],
+"summary": [
+{
+"h": "<p>The rule gives the possible names, and the model chooses between them.</p><h3>What to remember</h3><ul><li>The name is finished only when the closing quote comes.</li><li>If no function is right, the rule still forces one. Know this problem, and say it.</li><li>If the choice is wrong, improve the descriptions first.</li></ul>"
 }
 ]
 },
@@ -2613,6 +2758,11 @@ Object.assign(LESSONS, {
 "see": 3,
 "why": "3.5 is a number, but not an integer."
 }
+],
+"summary": [
+{
+"h": "<p>Fill each hole with a value from the request. The type of the function decides what is allowed.</p><h3>What to remember</h3><ul><li>number: digits, <code>-</code> and one point. integer: no point. string: until the closing quote.</li><li>A number has no closing sign. It ends when the best token starts with <code>,</code> or <code>}</code>.</li><li>The rule gives the right type. Only a test shows if the value is right.</li></ul>"
+}
 ]
 },
 "Call Me Maybe::build::Test with empty, strange and wrong requests": {
@@ -2697,6 +2847,11 @@ Object.assign(LESSONS, {
 ],
 "see": 3,
 "why": "You will see if a file or a dependency is missing."
+}
+],
+"summary": [
+{
+"h": "<p>One bad request must never stop the program. Test the ugly cases before somebody else does.</p><h3>What to remember</h3><ul><li>Put the <code>try</code> around each request, and not around all of them.</li><li>Write the expected result before you run the test.</li><li>At the end: delete the output, and run everything in a clean folder.</li></ul>"
 }
 ]
 }

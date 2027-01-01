@@ -9,7 +9,8 @@ Lesson:  "## Concept name" exactly as on the roadmap, then parts:
          ### overview, ### course,
          ### solved (the exercise, with ```begin: the code at the start, without the answer), ### plan, ### solution (both are hidden at first),
          ### steps (only before a hard practice), ### practice (with ```starter and ```tests), ### hints (a list),
-         ### real (only when the page uses an imitation), ### quiz
+         ### real (only when the page uses an imitation), ### quiz,
+         ### summary (the end of the page: the main idea in one or two sentences, then "#### What to remember" and a short list)
 Steps:   small exercises. Each one is "#### title", text, then ```starter, ```tests and ```answer.
          Never put the answer of the practice in them: use other data.
 Quiz:    "? question", then "+ right answer" (one), "- wrong answer" (two or more),
@@ -27,7 +28,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 LEVELS = ["good to know", "important", "very important"]
-PARTS = ["level", "overview", "course", "solved", "plan", "solution", "steps", "practice", "hints", "real", "quiz"]
+PARTS = ["level", "overview", "course", "solved", "plan", "solution", "steps", "practice", "hints", "real", "quiz", "summary"]
 
 def inline(t):
     codes = []
@@ -131,6 +132,7 @@ def build(step):
                 elif part == "steps": lesson[part] = steps(content, f"{f.name}, {name}")
                 else: lesson[part] = [inline(l[2:]) for l in content.strip().split("\n")] if part == "hints" else blocks(content, lesson)
             if "level" not in lesson: sys.exit(f"{f.name}, {name}: the level is absent")
+            if "summary" not in lesson: sys.exit(f"{f.name}, {name}: the summary is absent")
             if "solved" in lesson and not {"begin", "plan", "solution"} <= lesson.keys(): sys.exit(f"{f.name}, {name}: the exercise needs begin, plan and solution")
             if "practice" in lesson and not ("starter" in lesson and "tests" in lesson): sys.exit(f"{f.name}, {name}: practice needs starter and tests")
             lessons[f"{project}::{group}::{name.strip()}"] = lesson

@@ -107,6 +107,12 @@ assert list(f) == [1, 5, 10, 11], f"Lines 1, 5, 10 and 11. (monkey contains 'key
 - nothing
 @ Rule 1: never in the code
 > And the real `.env` is in `.gitignore`.
+### summary
+A secret opens a door. It must never be in the code, in git or in the browser.
+#### What to remember
+- Keep it in `.env` or in the settings of the server. Put `.env` in `.gitignore`.
+- The browser asks your server, and only the server calls the model.
+- A key that was public is lost: make a new one and stop the old one at once.
 
 ## Privacy and user data
 ### level
@@ -236,6 +242,12 @@ assert list(e) == [1, 9], f"The chat of day 69 is 31 days old: delete. Day 70 is
 - yes, if you do it two times
 @ Hide before you send
 > The risk is only smaller.
+### summary
+The best protection is to not have the data. What you do not save cannot be stolen.
+#### What to remember
+- For each piece of data, know why you need it and when you delete it.
+- Private data is also in the logs, the cache, the backups and the vectors.
+- To hide emails and phones makes the risk smaller, but the text is not anonymous.
 
 ## Responsible AI
 ### level
@@ -351,6 +363,12 @@ c["data"] = "some data"; del c["not for"]; c["contact"] = ""; assert list(card_p
 - the private data
 @ Say the limits
 > Honest limits make more trust than "99% perfect".
+### summary
+Ask who has the problem when the model is wrong, and if it is wrong equally for everybody.
+#### What to remember
+- Calculate the results for each group. A good global number can hide a bad one.
+- For important decisions, a person decides, and people can complain.
+- A model card says what the model is for, and its known errors.
 
 ## Guardrails
 ### level
@@ -485,6 +503,12 @@ assert m == {"missed": .5, "refused": .5} and measure(short, [], []) == {"missed
 - old users and new users
 @ Too strict is bad too
 > Too strict is bad too.
+### summary
+Guardrails are checks in normal code, before and after the model. They stop the worst cases.
+#### What to remember
+- Before: length, subject, private data. After: format, citations, forbidden content.
+- They do not make the model better.
+- Measure the two errors: bad things that pass, and good things that are refused.
 
 ## Docker for AI apps
 ### level
@@ -635,6 +659,12 @@ docker images my-app
 - the address of the model
 @ Size
 > So your image stays small.
+### summary
+AI apps have huge libraries and huge models. So the order and the place of things are important.
+#### What to remember
+- Copy `requirements.txt` and install before you copy the code. Then the cache works.
+- Keep the weights in a volume, and not in the image.
+- If another container runs the model, your app does not need PyTorch.
 
 ## CI/CD
 ### level
@@ -774,6 +804,12 @@ The numbers after `@` (like `checkout@v7`) are versions, and they change. Look a
 - a copy of the database
 @ When it goes online
 > Look at the numbers, and then give it to all.
+### summary
+After each push, a machine tests the project. If all is green, it puts the new version online. For AI, it also runs the evaluation.
+#### What to remember
+- Normal tests use a false model. They are fast, free and always the same.
+- The evaluation has a limit for each number. One under its limit stops the release.
+- Canary: give the new version to a few users first.
 
 ## Logging and tracing
 ### level
@@ -921,6 +957,13 @@ assert r == {"a": "m", "b": "s"}, f"0 ms is a real value for b. You have {r}."
 - debug
 @ Levels
 > An error means that somebody did not get an answer.
+### summary
+Write what happens, so you can find one strange answer of yesterday in one minute.
+#### What to remember
+- One JSON line for each event, with fields that you can search.
+- The same id in all the lines of one request.
+- Warning: something failed, but it was repaired. Error: somebody did not get an answer.
+- Never write secrets or private data.
 
 ## Monitoring quality
 ### level
@@ -1055,3 +1098,9 @@ assert [tuple(x) for x in m] == [("a", 2), ("b", 2), ("d", 1)], f"0.5 is not und
 - the price of the model
 @ Drift
 > People ask about something that is in no document.
+### summary
+Quality can fall slowly, without any error. So measure it all the time, after the launch too.
+#### What to remember
+- Without the right answers, you can follow: 👎, questions asked again, refusals, citations.
+- Small numbers move by luck. Look at how many answers you have before you ring the bell.
+- Questions with a low search score show which documents are missing.

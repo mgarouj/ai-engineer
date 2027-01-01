@@ -153,6 +153,12 @@ You should see the version, and then `tensor([[2., 4.], [6., 8.]])`. If this wor
 - `x.sort()`
 @ max gives two things
 > `x.max(dim=1)` gives the values and the positions.
+### summary
+A tensor is a NumPy array that can also run on a GPU and calculate its gradients.
+#### What to remember
+- Almost the same commands as NumPy, with `dim` in place of `axis`.
+- Features must be `float32`, and class numbers must be `int64`.
+- `x.argmax(dim=1)` gives the position of the biggest score in each row.
 
 ## Autograd
 ### level
@@ -287,6 +293,12 @@ assert abs(r[0] - 2) < .01 and abs(r[1] - 1) < .01, f"The line is y = 2x + 1, bu
 - `loss.backward()`
 @ Leave the graph
 > With `loss`, you keep all the graphs in memory.
+### summary
+You write only the forward calculation. PyTorch remembers it, and `backward()` calculates all the gradients.
+#### What to remember
+- `requires_grad=True` says: I want the gradient of this tensor. It goes in `w.grad`.
+- The gradients are **added**, so put them back to zero before each step.
+- Use `loss.item()` to save the number, and `torch.no_grad()` when you only predict.
 
 ## nn.Module
 ### level
@@ -452,6 +464,12 @@ assert torch.allclose(d(x), d(x)), "After model.eval() the result should always 
 - the name of the class
 @ No softmax at the end
 > This loss does the softmax itself.
+### summary
+Every PyTorch model is a class from `nn.Module`. The layers are in `__init__`, and the way of the data is in `forward`.
+#### What to remember
+- `nn.Linear(4, 16)` is `x @ W + b`, with 4 inputs and 16 outputs.
+- Put a list of layers in `nn.ModuleList` or `nn.Sequential`. In a normal list, they never learn.
+- With `nn.CrossEntropyLoss`, return the raw scores, without softmax.
 
 ## Dataset and DataLoader
 ### level
@@ -613,6 +631,12 @@ assert Y.dtype == torch.int64, f"The labels of a batch should be int64, but they
 - the full dataset
 @ A DataLoader
 > It puts several examples together in one tensor.
+### summary
+A Dataset knows the examples one by one. A DataLoader makes batches from it.
+#### What to remember
+- `__len__` says how many examples there are, and `__getitem__` gives example number i.
+- `shuffle=True` for the training only.
+- The data is read only when it is needed, so a very big dataset is possible.
 
 ## Training loop
 ### level
@@ -818,6 +842,12 @@ assert abs(accuracy(m, X, 1 - y) - (1 - a)) < 1e-6, "accuracy does not compare w
 - train for one day
 @ When it does not learn
 > If the loss does not go near 0, there is a bug.
+### summary
+The training in PyTorch is always the same five lines. Learn their order by heart.
+#### What to remember
+- `optimizer.zero_grad()`, `scores = model(x)`, `loss = loss_fn(scores, y)`, `loss.backward()`, `optimizer.step()`.
+- `model.train()` before the training. `model.eval()` and `torch.no_grad()` before the validation.
+- If nothing works, try to learn one small batch by heart. If it fails, there is a bug.
 
 ## Saving and loading a model
 ### level
@@ -962,6 +992,12 @@ assert [tuple(p.shape) for p in load_model("t2.pth")[0].parameters()][0] == (5, 
 - it works only on a GPU
 @ Be careful with files from other people
 > `torch.load` uses pickle. Keep `weights_only=True`.
+### summary
+Save the `state_dict`: the name and the values of each weight. The code of the model is not in the file.
+#### What to remember
+- To load: build the same model first, then put the weights in it.
+- Save also the sizes, the mean and the std.
+- A model file of an unknown person can run code. Keep `weights_only=True`.
 
 ## Training on a GPU
 ### level
@@ -1144,3 +1180,9 @@ print(device)
 - add a layer
 @ Out of memory
 > Try 64, then 32, then 16.
+### summary
+A GPU does thousands of small calculations at the same time. Choose the device, then move the model and each batch to it.
+#### What to remember
+- The model and the data must be on the **same device**.
+- `x = x.to(device)`: you must keep the result.
+- `CUDA out of memory`: make the batch smaller.

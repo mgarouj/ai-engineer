@@ -150,6 +150,12 @@ for n, o in ((200, 40), (2000, 200)):
 - only the biggest ones
 @ Which files?
 > And skip folders like `.git` and `node_modules`.
+### summary
+Read the folder, choose the files, and cut each one by its structure.
+#### What to remember
+- Structure first, and then the maximum size.
+- Do not change the text before you count, or the start and the end are wrong.
+- Read only the endings of your list, and skip `.git` and `node_modules`.
 
 ## Build and save the search index
 ### level
@@ -281,6 +287,12 @@ assert Index.load("ix/i.json", {"size": 9}).table == x.table, "If the saving fai
 - close the program quickly
 @ Save without breaking
 > The rename is one single action.
+### summary
+Do the slow work one time: `index` builds and saves, and `search` only loads.
+#### What to remember
+- Save the settings with the index, and compare them when you load it.
+- Write a temporary file, then rename it. So you never have a broken file.
+- JSON is safer than pickle, because a pickle file can run code.
 
 ## Return the best sources for a question
 ### level
@@ -424,6 +436,13 @@ assert ok, "k = 0 should raise a ValueError."
 - add more spaces
 @ Help the search
 > The name contains the word already.
+### summary
+Question in, and the k best places out: file, start, end.
+#### What to remember
+- Prepare the question with the same function as the texts.
+- Skip results that are almost the same place.
+- Add the name of the file to its words.
+- Always give the same format, and the same order for equal scores.
 
 ## Generate an answer from those sources
 ### level
@@ -564,6 +583,12 @@ for s, l in ((lambda q, k: [], 100), (se, 3)): assert answer("Q?", s, X, M(), 3,
 - to write faster
 @ The full way
 > The same prompt then gives the same answer, almost always.
+### summary
+Question, search, prompt, model, check, answer. The model is only one step of this chain.
+#### What to remember
+- Nothing found: say "I do not know", without the model.
+- A wrong answer: look first if the good text was in the prompt.
+- Temperature 0 helps to repeat and compare.
 
 ## Measure recall@5 on code and docs
 ### level
@@ -686,6 +711,12 @@ r = measure(se, [], 5); assert r == {"docs": None, "code": None, "all": None, "m
 - the dataset is wrong
 @ Small datasets
 > One question is 8%.
+### summary
+Run all the questions, and count how often the right place is in the first 5 results.
+#### What to remember
+- Measure code and documents separately, because one mean hides the weaker part.
+- Write why each question failed, count the reasons, and repair the biggest one.
+- With few questions, one more right answer can be only luck.
 
 ## Compare BM25 with hybrid search
 ### level
@@ -840,3 +871,9 @@ assert t.strip() == "| method | recall@1 | recall@5 |\n|---|---|---|\n| a | 0.00
 - both, one after the other
 @ The price of the better one
 > Hybrid needs more memory, and it is one more part that can break.
+### summary
+The same questions, the same k, and look question by question. Then choose with numbers.
+#### What to remember
+- Count the wins and the losses, and not only the mean.
+- The sign test says if the difference is probably not luck.
+- If the gain is very small, keep the simple search.

@@ -112,6 +112,12 @@ assert z[1] <= 0, "NOT: with the input 1, the answer must be no. Try a negative 
 - the bias is always 0
 @ One neuron is not enough
 > Two layers of neurons can do it.
+### summary
+A neuron multiplies each input by a weight, adds everything, and adds a bias. It is the line of your first project, with more inputs.
+#### What to remember
+- `z = w1*x1 + w2*x2 + b`, or `x @ w + b`.
+- A weight says how important an input is, and in which direction it pushes.
+- One neuron can only draw a straight boundary. So it cannot learn XOR.
 
 ## Activation functions: sigmoid, tanh, ReLU
 ### level
@@ -243,6 +249,12 @@ for name, f, want in [("sigmoid", sigmoid, s), ("sigmoid_slope", sigmoid_slope, 
 - a neuron of the output layer
 @ A dead ReLU
 > Its z is negative for every example, so its slope is always 0.
+### summary
+The activation is a curve after each layer. Without it, many layers together are only one straight line.
+#### What to remember
+- **ReLU:** keeps positive numbers, and gives 0 for the others. The usual choice in the hidden layers.
+- **Sigmoid:** from 0 to 1. **Tanh:** from −1 to 1. Far from 0, their slope is almost 0, so they learn slowly.
+- A dead ReLU gives 0 for every example, and never learns again.
 
 ## Layers: input, hidden, output
 ### level
@@ -368,6 +380,13 @@ assert can_connect([z(4, 2)]) is True, "One layer alone is always fine."
 - they only copy the inputs
 @ The three kinds
 > The input layer has no calculation, and the output layer gives the answer.
+### summary
+A layer is a group of neurons with the same inputs. Its outputs are the inputs of the next layer.
+#### What to remember
+- W has the shape (inputs, neurons), and b has one number for each neuron.
+- (5, **4**) @ (**4**, 16) gives (5, 16): 5 examples, 16 new features.
+- Parameters of a layer = inputs × neurons + neurons.
+- The hidden layers build new features. The output layer gives the answer.
 
 ## Weight initialization
 ### level
@@ -507,6 +526,12 @@ assert not np.array_equal(init_network([4, 16, 2], 5)[0][0], r[0][0]), "Another 
 - zeros
 @ The two famous rules
 > The 2 in its formula is there because ReLU deletes about half of the values.
+### summary
+Start with small random weights. Their size depends on the number of inputs.
+#### What to remember
+- All weights at 0: the neurons of a layer stay equal for ever.
+- Too big: the numbers explode. Too small: the signal disappears.
+- Use **He** with ReLU, and **Xavier** with tanh or sigmoid. The biases can start at 0.
 
 ## Feedforward
 ### level
@@ -650,6 +675,12 @@ for i, (W, b) in enumerate(L):
 - to make the prediction faster
 @ Keep the values in the middle
 > To predict, only the last one is needed.
+### summary
+Feedforward is the way from the features to the answer, one layer after the other.
+#### What to remember
+- In each layer: multiply by W, add b, apply the activation.
+- At the end: softmax to choose one class among many.
+- During the training, keep the output of each layer, because the backpropagation needs it.
 
 ## Softmax
 ### level
@@ -774,6 +805,12 @@ assert np.array_equal(np.asarray(predict(np.array([[2., 1., -1.], [0., 5., 1.], 
 - remove the biggest class
 @ The overflow problem
 > The biggest becomes 0, and nothing explodes.
+### summary
+Softmax changes a list of scores into probabilities. They are all positive, and their sum is 1.
+#### What to remember
+- Take `exp` of each score, then divide by the total.
+- The biggest score always gets the biggest probability.
+- Subtract the biggest score first. The result is the same, and nothing explodes.
 
 ## Cross-entropy loss
 ### level
@@ -927,3 +964,9 @@ assert np.allclose(g, (P - np.eye(3)[y]) / 3), "The gradient is (P - Y) / n, whe
 - about 10
 @ A first check
 > log(10) = 2.3. If it is very different, look for a bug.
+### summary
+The cross-entropy looks only at the probability of the right class, and takes −log of it.
+#### What to remember
+- Sure and right: almost 0. Sure and wrong: very big.
+- With softmax, its slope for the scores is simple: `P - Y`.
+- Before the training, it must be near log(number of classes). Else look for a bug.

@@ -103,6 +103,12 @@ assert line_from((1, 2), (1, 5)) is None, "The same x twice must give None."
 - 5
 @ Find the line from two points
 > y changed by 4 and x changed by 2: 4 / 2 = 2.
+### summary
+A linear function draws a straight line: `y = a + b * x`. Your first model is exactly this line.
+#### What to remember
+- `a`, the intercept, is y when x is 0. It moves the line up or down.
+- `b`, the slope, is how much y changes when x grows by 1. It turns the line.
+- From two points: slope = change of y / change of x.
 
 ## Mean, variance, standard deviation
 ### level
@@ -223,6 +229,13 @@ assert std([7, 7, 7]) == 0, "When all values are equal, the std is 0."
 - one of them has a bug
 @ Divide by n or by n − 1?
 > This is normal. n − 1 is for a small sample of something bigger.
+### summary
+The mean is the center of the values. The std says how far from this center a normal value is.
+#### What to remember
+- Variance = the average of the squared distances to the mean. Std = the square root of the variance.
+- The std has the same unit as the data, so it is easier to read than the variance.
+- Two lists can have the same mean and a very different std.
+- NumPy divides by n, and Pandas by n − 1. So their std is a little different.
 
 ## Vectors and dot product
 ### level
@@ -365,6 +378,12 @@ assert f == [2, 3], "Do not change the features list of the caller. Build a new 
 - they go in opposite directions
 @ Length and direction
 > Positive: same direction. Negative: opposite directions.
+### summary
+A vector is a list of numbers seen as one object. The dot product of two vectors gives one number, and it is the basic operation of AI.
+#### What to remember
+- Multiply position by position, then add everything: `[1, 2] · [3, 4]` = 3 + 8 = 11.
+- A prediction is a dot product: the features with the parameters. The extra 1 is there for theta0.
+- Positive: same direction. 0: perpendicular. Negative: opposite directions.
 
 ## Matrix multiplication
 ### level
@@ -553,6 +572,13 @@ assert np.allclose(predict_all(np.array([[1, 1]]), np.array([1, 2, 3])), [6]), "
 - one theta
 @ Predict all cars at once
 > So one multiplication gives the price of every car.
+### summary
+It does many dot products at once: each row of the first matrix with each column of the second one.
+#### What to remember
+- (5, **3**) @ (**3**, 2) gives (5, 2). The two middle numbers must be equal, and they disappear.
+- `*` works position by position. `@` is the matrix multiplication.
+- `A.T` exchanges the rows and the columns.
+- `X @ theta` gives the prediction for all the examples in one operation.
 
 ## Derivative
 ### level
@@ -714,6 +740,12 @@ assert df(2) == 14 and df(-1) == -4, "df is not right yet. Do each part of f alo
 - nowhere, you are at the bottom
 @ What the sign tells you
 > To go down, always move in the opposite direction of the derivative.
+### summary
+The derivative is the slope of a curve at one point. It tells you in which direction the function goes up.
+#### What to remember
+- The derivative of `x²` is `2x`. A constant gives 0.
+- Chain rule: the slope of the outside times the slope of the inside.
+- Positive slope: go left to go down. Negative slope: go right. So always move against the derivative.
 
 ## Partial derivative
 ### level
@@ -828,6 +860,12 @@ for t0, t1, x, y in [(1, 2, 3, 5), (0, 0, 2, 4), (-1, .5, 4, 3)]:
 - 2 · x
 @ The one you need for your project
 > The inside changes by x when theta1 changes.
+### summary
+With many parameters, change only one and freeze the others. The slope that you get is the partial derivative for this one.
+#### What to remember
+- There is one partial derivative for each parameter.
+- All the other parameters are constants for this calculation.
+- For the line: the slope for theta1 has an extra `x`, because theta1 is multiplied by x.
 
 ## Gradient
 ### level
@@ -975,3 +1013,9 @@ assert abs(g[0]) < 1e-9 and abs(g[1]) < 1e-9, "With t0 = 0 and t1 = 2 the line i
 - the biggest error
 @ The gradient of your model
 > For theta0 it is the average of the errors alone.
+### summary
+The gradient is the list of all the partial derivatives. It points where the function goes up the fastest, so you go the opposite way.
+#### What to remember
+- One number for each parameter.
+- For theta0: the average of the errors. For theta1: the average of error × x.
+- At the bottom of the bowl, the gradient is 0.

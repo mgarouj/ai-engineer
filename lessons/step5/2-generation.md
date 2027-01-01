@@ -147,6 +147,12 @@ assert ok, "If no token is left, raise a ValueError. Softmax would give nan."
 - it sorts them
 @ From scores to probabilities
 > A logit can be negative or bigger than 1. A probability cannot.
+### summary
+The model gives one score for each token of its vocabulary. Your program chooses the next token from these scores.
+#### What to remember
+- To continue the text, use the last line: `logits[0, -1]`.
+- Softmax changes the logits into probabilities.
+- Put a logit to −∞, and this token can never be chosen.
 
 ## Greedy decoding
 ### level
@@ -284,6 +290,12 @@ assert list(beam(U, "s", 3, 3)[0]) == ["c", "x", "z"], "With a width of 3, the p
 - it knows only short words
 @ When greedy misses the best sentence
 > A smaller first choice can lead to a better full sentence.
+### summary
+Always take the token with the best score, add it to the text, and repeat.
+#### What to remember
+- The same question always gives the same answer, so it is easy to test.
+- Good for JSON, function calls and exact answers.
+- It does not look further than one token, so it can miss a better sentence.
 
 ## Temperature, top-k, top-p
 ### level
@@ -438,6 +450,12 @@ assert int(draw(np.array([0.0, 1.0]), 0.0)) == 1, "A token with the probability 
 - T = 2
 @ Which settings?
 > You do not want variety here.
+### summary
+For variety, draw the next token at random with the probabilities of the model. Three settings control the risk.
+#### What to remember
+- **Temperature:** near 0 is almost greedy, and high is more free.
+- **top-k:** keep the k best tokens. **top-p:** keep the best tokens until their sum reaches p.
+- For a story, take some variety. For data and JSON, use greedy.
 
 ## Stop tokens
 ### level
@@ -565,6 +583,12 @@ r, n = play([0], 5); assert tuple(r) == ("", "stop"), "The end token can come fi
 - in the prompt
 @ The trap: a stop text can be in two tokens
 > It can be in two tokens: `"E"` and `"ND"`.
+### summary
+The model says that it is finished with a special token. Your loop must look for it and stop.
+#### What to remember
+- Without a stop, the model continues with text that has no sense.
+- `finish_reason`: `"stop"` means complete, and `"length"` means that the answer is cut.
+- Look for a stop text in the full new text, because it can be in two tokens.
 
 ## Finite-state machine
 ### level
@@ -717,6 +741,12 @@ for t, w in C.items():
 - a machine cannot read quotes
 @ The limit
 > A machine with fixed states cannot count without a limit.
+### summary
+A machine with states and rules. It is always in one state, and each new sign chooses the next one.
+#### What to remember
+- No rule for a sign: the text is wrong.
+- The end is good only in a final state. `3.` is not wrong, but it is not finished.
+- It tells you what is allowed next. For objects inside objects, you also need a stack.
 
 ## Constrained decoding
 ### level
@@ -883,3 +913,9 @@ assert constrained(lambda t: [1, 1, 1], ["y", "e", "s"], st, 3) == "yes", "The l
 - nothing
 @ Which tokens are allowed?
 > The constraint decides the form, and not the truth.
+### summary
+Before each choice, forbid every token that breaks the format. Then the result always has the right form.
+#### What to remember
+- Put the logits of the forbidden tokens to −∞, then take the best one.
+- A token is allowed if `text + token` is still the start of a good answer.
+- It guarantees the form, and never the truth.

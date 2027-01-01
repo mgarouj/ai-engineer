@@ -1,7 +1,7 @@
 /* Shows one lesson. The address says which: lesson.html#1/variables-and-types
    lesson.html#guide shows the page "Before you start". */
 let shown = 0; // the step of this lesson: it gives the colors and the drawing
-const PARTS = [["overview", "Overview"], ["diagram", "Diagram"], ["course", "Course"], ["solved", "Exercise"], ["steps", "Small steps"], ["practice", "Your turn"], ["real", "On your computer"], ["quiz", "Quiz"]];
+const PARTS = [["overview", "Overview"], ["diagram", "Diagram"], ["course", "Course"], ["solved", "Exercise"], ["steps", "Small steps"], ["practice", "Your turn"], ["real", "On your computer"], ["quiz", "Quiz"], ["summary", "Summary"]];
 
 function blocksHTML(blocks) { // a block is { h: html } or { c: code }
   return (blocks || []).map((b) => b.h ?? `<div data-code="${esc(b.c)}"></div>`).join("");

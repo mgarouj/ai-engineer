@@ -137,6 +137,12 @@ assert list(problems(G + " word" * 40)) == ["too long"] and list(problems("I nee
 - only the design
 @ Make it small
 > If it helps without a function, remove the function.
+### summary
+Choose the person and the problem before the code. Most products fail because nobody needs them.
+#### What to remember
+- Ask about the past: "When did you have this problem the last time?"
+- The first version does one thing for one type of user.
+- For exact calculations, use normal code, and not a language model.
 
 ## Build it with RAG or an agent
 ### level
@@ -270,6 +276,12 @@ n = len(S); assert fb(2).status_code == 404 and fb(99).status_code == 404 and fb
 - the law asks for it
 @ The page
 > And show the sources as links.
+### summary
+Take the simplest system that is enough: first only a prompt, then RAG, then an agent.
+#### What to remember
+- Put a very thin version online on day 1, then replace part after part.
+- Show the sources as links.
+- 👍 and 👎 give you evaluation data for free.
 
 ## Write an evaluation set before you launch
 ### level
@@ -388,6 +400,12 @@ assert tuple(launch({"a": (29, 100), "b": (0, 1)}, {"a": .29})) == (True, []), "
 - answer for them
 @ Real users at the end
 > Each surprise is a new case.
+### summary
+Write 30 to 50 real questions with their expected answers, before you improve the prompt.
+#### What to remember
+- Add questions without an answer, mistakes, other words and attacks.
+- Decide the limits before you see the numbers.
+- Look at five people who use it, without helping. Each surprise is a new case.
 
 ## Deploy it with a public link
 ### level
@@ -524,6 +542,12 @@ B = DayBudget(.3, lambda: 0); assert [B.spend(.1) for _ in range(4)] == [True, T
 - an empty page
 @ Two versions at the same time
 > The old one stops only after the new one works.
+### summary
+People open a link, and not a repository with 12 commands. Put it online early.
+#### What to remember
+- First a limit of money per day, and a rate limit.
+- After each deploy, a smoke test checks the main pages.
+- The old version stops only when the new one works.
 
 ## Write a clear README and record a short demo
 ### level
@@ -651,3 +675,9 @@ assert "late" in check_demo([]) and "too short" in check_demo([]), "An empty dem
 - change the subject
 @ Prepare the questions of an interview
 > Say what you measured, and also what did not work.
+### summary
+In one minute, a person must understand what it is, that it works, and what you did.
+#### What to remember
+- Start with one sentence, the link and a picture.
+- Your measured numbers and your decisions make you different.
+- Demo: 60 to 90 seconds, with the problem, the product and the numbers. Not the installation.

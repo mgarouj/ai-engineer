@@ -191,6 +191,12 @@ a = c.scores([1, 2, 7]); a[0] = -np.inf; assert np.allclose(c.scores([1, 2, 7]),
 - replace the last token
 @ A trap: encode again, or continue?
 > If you encode again, the tokens can change.
+### summary
+Make one small function: text in, scores out. All the project uses it.
+#### What to remember
+- Load the model one time, at the start.
+- Add a new token by its number to the list of ids. Do not encode the text again.
+- If this page and your subject are different, follow the subject.
 
 ## Describe the functions with a schema
 ### level
@@ -324,6 +330,12 @@ for x, why in [({"name": "greet", "arguments": {"a": 1, "b": 2}}, "another name"
 - nothing, the name is enough
 @ A good description for a model
 > The model chooses with the descriptions.
+### summary
+Read the file of the functions, check it, and use it for the prompt and for the rules.
+#### What to remember
+- Never write the name of a function in your code. The file can change.
+- Give a clear message if the file is missing or broken.
+- A good description says how this function is different from the others.
 
 ## Block every token that breaks the JSON
 ### level
@@ -478,6 +490,12 @@ for b in ['{"name": "dance', "Sure", '{"name": "add_numbers", "arguments": {"b"'
 - make the prompt longer
 @ Speed
 > The result is the same as if you test all of them.
+### summary
+Write a rule that says: is this text still the start of a right call? Then the model cannot break the JSON.
+#### What to remember
+- The fixed parts have only one right text. In a hole, the type decides.
+- If only one text is possible, add it yourself, without the model.
+- To go faster, try the best tokens first, and stop at the first one that is allowed.
 
 ## Pick the right function for each request
 ### level
@@ -639,6 +657,12 @@ assert ok, "Without functions, raise a ValueError."
 - the number of tokens
 @ Improve the choice
 > Then test again on all your requests.
+### summary
+The rule gives the possible names, and the model chooses between them.
+#### What to remember
+- The name is finished only when the closing quote comes.
+- If no function is right, the rule still forces one. Know this problem, and say it.
+- If the choice is wrong, improve the descriptions first.
 
 ## Extract arguments with the right types
 ### level
@@ -822,6 +846,12 @@ s = write_string(sc, W, P.format("Reverse the word 'house'") + '{"name": "revers
 - there is no difference
 @ integer, number, boolean
 > 3.5 is a number, but not an integer.
+### summary
+Fill each hole with a value from the request. The type of the function decides what is allowed.
+#### What to remember
+- number: digits, `-` and one point. integer: no point. string: until the closing quote.
+- A number has no closing sign. It ends when the best token starts with `,` or `}`.
+- The rule gives the right type. Only a test shows if the value is right.
 
 ## Test with empty, strange and wrong requests
 ### level
@@ -993,3 +1023,9 @@ for t in ("[{", '{"prompt": "ok"}', ""):
 - add a new function
 @ Before the correction
 > You will see if a file or a dependency is missing.
+### summary
+One bad request must never stop the program. Test the ugly cases before somebody else does.
+#### What to remember
+- Put the `try` around each request, and not around all of them.
+- Write the expected result before you run the test.
+- At the end: delete the output, and run everything in a clean folder.

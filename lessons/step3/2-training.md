@@ -118,6 +118,12 @@ for q in [(.5, .1, 2., 1.), (-1., .3, .7, 0.), (.2, 0., -1.5, .5), (1., 1., 0., 
 - keep the biggest
 @ When there are several paths
 > Along one path you multiply. Between the paths you add.
+### summary
+To know how a weight changes the loss, multiply the slopes along the way from the weight to the loss.
+#### What to remember
+- Along one path: **multiply** the slopes.
+- Several paths: **add** their results.
+- For `z = w * x + b`, the slope for w is x, and the slope for b is 1.
 
 ## Computational graph
 ### level
@@ -276,6 +282,12 @@ assert L.data == 9 and w.grad == -12 and b.grad == -6, "The gradient is wrong fo
 - it keeps the gradient positive
 @ One value used two times
 > The gradients of all its uses must be added.
+### summary
+Draw the calculation as points and arrows. Go forward for the result, and backward for the slopes.
+#### What to remember
+- An addition sends the gradient back without a change.
+- A multiplication `a × b` sends gradient × b to a, and gradient × a to b.
+- Use `+=` for the gradients, because one value can be used several times.
 
 ## Backpropagation
 ### level
@@ -497,6 +509,13 @@ for k in (3, 2, 1, 0):
 - before the forward pass
 @ The most common mistakes
 > Else you go back through the new W, and this is wrong.
+### summary
+Backpropagation is the chain rule from the last layer to the first one. In one pass, it gives the gradient of every weight.
+#### What to remember
+- Start with `P - Y` at the end.
+- Gradient of W = (input of the layer).T @ (error of the layer), divided by the number of examples.
+- To go to the layer before: multiply by W.T, then by the slope of the activation.
+- A gradient always has the same shape as its weight. Change the weights only when all the gradients are ready.
 
 ## Batch size
 ### level
@@ -622,6 +641,12 @@ assert [len(q) for _, q in batches(X, y, 5, rng, drop_last=True)] == [5, 5], "Wi
 - the validation split
 @ Batch size and learning rate
 > There are fewer steps, and each one is more precise.
+### summary
+The batch size is the number of examples for one update of the weights.
+#### What to remember
+- Steps in one epoch = examples / batch size.
+- Small: many steps with noise. Big: few steps, more precise, and more memory.
+- Start with 32 or 64. If you change it a lot, test the learning rate again.
 
 ## Vanishing and exploding gradients
 ### level
@@ -758,6 +783,12 @@ assert diagnose([o * 1e-7, np.array([np.inf])]) == "exploding", "Check exploding
 - it changes the direction
 @ Gradient clipping
 > All the gradients are divided by the same factor.
+### summary
+The gradient is multiplied at each layer. After many layers it can become almost 0, or gigantic.
+#### What to remember
+- Vanishing: the first layers do not learn. Use ReLU, a good initialization or residual connections.
+- Exploding: the loss jumps and becomes `nan`. Use a smaller learning rate or gradient clipping.
+- Clipping makes the gradient shorter, but keeps its direction.
 
 ## Momentum
 ### level
@@ -886,6 +917,12 @@ assert np.allclose(x, [-1]), "A new optimizer must start with a speed of 0. Keep
 - a beta of 1
 @ Be careful
 > With momentum, the steps are longer.
+### summary
+Momentum gives a speed to gradient descent, like a heavy ball. It remembers the steps before.
+#### What to remember
+- `v = beta * v + gradient`, then `w = w - rate * v`. Usual beta: 0.9.
+- Steps in the same direction add up, and zigzags cancel.
+- The steps are longer, so you often need a smaller learning rate.
 
 ## RMSprop
 ### level
@@ -1009,6 +1046,12 @@ assert np.isfinite(w).all(), "With a gradient of 0 you get nan. Add eps after th
 - the direction of the last steps
 @ Momentum and RMSprop are different
 > Momentum is the one that remembers the direction.
+### summary
+RMSprop gives each weight its own step size. It divides the gradient by its usual size.
+#### What to remember
+- It remembers the average of the **squares** of the gradients.
+- Big gradients get smaller steps, and tiny gradients get bigger steps.
+- `eps` is a very small number that stops a division by 0.
 
 ## Adam
 ### level
@@ -1152,6 +1195,12 @@ assert np.allclose(x, [.999]), "The default rate should be 0.001."
 - no, it almost never works
 @ Is Adam always the best?
 > For some big image models, SGD with momentum finishes better.
+### summary
+Adam is momentum and RMSprop together, with a correction for the first steps.
+#### What to remember
+- `m` gives the direction, and `v` gives the size of the step.
+- The correction is needed because m and v start at 0.
+- Good first choice: Adam with a learning rate of 0.001.
 
 ## Learning curves
 ### level
@@ -1267,6 +1316,13 @@ assert best_epoch([.5, .2, .2]) == 2, "If two epochs are equal, take the first o
 - this is impossible
 @ Loss or accuracy?
 > The loss is more sensitive than the accuracy.
+### summary
+Draw the loss of the training and of the validation after each epoch. The two lines tell you what to change.
+#### What to remember
+- The two go down together: good, continue.
+- Training goes down and validation goes up: overfitting.
+- The two stay high: underfitting.
+- The loss can become worse while the accuracy stays the same: the network is more sure of its mistakes.
 
 ## Early stopping
 ### level
@@ -1407,6 +1463,12 @@ assert e == 3, "A loss that is nan is not better."
 - to make them smaller
 @ Copy the weights!
 > Without it, your "best" weights are always the last ones.
+### summary
+Stop the training when the validation loss does not improve any more, and keep the best weights.
+#### What to remember
+- Follow the **validation** loss, and not the training loss.
+- The patience is how many epochs you wait without a better score.
+- Make a real copy of the best weights, or they change with the training.
 
 ## Dropout
 ### level
@@ -1537,3 +1599,9 @@ assert np.array_equal(Dropout(0).forward(A), A), "With p = 0, nothing is turned 
 - to make more noise
 @ Why divide by 1 − p?
 > Half of the values are 0, so the sum would be too small.
+### summary
+Dropout turns off some neurons at random during the training. So the network cannot count on only some of them.
+#### What to remember
+- It helps against overfitting.
+- Only in the training. In the prediction, all the neurons work.
+- The neurons that stay are divided by (1 − p), to keep the same mean.

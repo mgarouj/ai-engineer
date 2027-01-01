@@ -117,6 +117,12 @@ assert match({"must": [], "nice": ["x"]}, []) == {"score": 1.0, "missing": [], "
 - it does not help
 @ What you bring from web development
 > API, login, database, page and tests.
+### summary
+An AI engineer mostly builds products with existing models. But each company means something else, so read the tasks of the offer.
+#### What to remember
+- Look at the work of each day, and not at the title.
+- You have most of the "must" list: apply.
+- Your web experience counts, because an AI product is mostly normal software.
 
 ## CV and GitHub
 ### level
@@ -231,6 +237,12 @@ assert list(r) == ["d", "e", "b", "c"], f"d has 2 topics. Then e (link and numbe
 - none
 @ Your GitHub
 > Most people open only one.
+### summary
+A person reads your CV in less than a minute. Your projects are the proof of what you can do.
+#### What to remember
+- A strong line: a verb, what it does for somebody, a number, and the tools.
+- Write the honest number, with how you measured it.
+- Pin your two best repositories, with a good README.
 
 ## Find and apply
 ### level
@@ -349,3 +361,9 @@ assert list(r) == ["a", "c", "e"], f"e was sent exactly 10 days ago, f only 9. d
 - send your bank data
 @ Be careful with strange offers
 > A real company does not ask for this.
+### summary
+Applying is like a training: try, measure, change one thing.
+#### What to remember
+- The strongest way is usually somebody who knows you.
+- Your numbers show where to work: no answer, the CV. Lost after the first talk, the way you speak about yourself.
+- A company that wants money from you is not a real offer.

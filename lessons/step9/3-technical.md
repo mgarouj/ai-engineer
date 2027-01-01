@@ -150,6 +150,13 @@ for _ in range(60):
 - delete everything
 @ If you are stuck
 > Taking a hint well is a good sign.
+### summary
+They look at the way you work, and not only at the last line. So speak while you think.
+#### What to remember
+- Repeat the problem, and ask about empty input, size and equal values.
+- Write the simple solution first, test it, then make it better.
+- Useful tools: `dict`, `Counter`, `heapq.nlargest`.
+- If you are stuck, say what you know and what is missing.
 
 ## Live coding: models from zero
 ### level
@@ -289,6 +296,12 @@ assert [int(i) for i in r] == [1, 4, 2, 0], f"The length does not count, so 1 an
 - 4
 @ Test with a case that you know
 > Use a case that you know as a test.
+### summary
+Write a small piece of a model with NumPy. The shapes are your best help.
+#### What to remember
+- Write the shape next to each line.
+- Subtract the maximum before `exp`.
+- Test with a case that you know: 4 classes and no knowledge give ln 4 = 1.386.
 
 ## AI system design
 ### level
@@ -418,6 +431,13 @@ assert route(0.7, 0.001, 0.02) == 0.007 and route(0.7, 0.001, 0.02, 0.002) == 0.
 - never
 @ Words that they want to hear, with a reason
 > A user may only find documents that they can open.
+### summary
+There is no one right solution. They look at how you ask, choose, calculate and measure.
+#### What to remember
+- First ask: who uses it, which data, how many requests?
+- Draw the simplest system, then add a part only with a reason.
+- Check the permissions of the user before the search.
+- Say how you measure the quality, the time and the cost.
 
 ## Find the problem in an AI system
 ### level
@@ -543,6 +563,12 @@ assert reason({(o, o): 0.9, (n, o): 0.89, (o, n): 0.95, (n, n): 0.2}) is None, "
 - the longest one
 @ Cut an agent in the middle
 > The errors after it are only its results.
+### summary
+Follow an order of checks, and do not guess. Cut the system in parts, and find the first part that is wrong.
+#### What to remember
+- Look at 20 real cases first. Then ask: what changed?
+- The right text is in the sources: the problem is the prompt or the model. It is not there: the problem is the search.
+- For an agent, find the first wrong step in the trace.
 
 ## Take-home task
 ### level
@@ -665,3 +691,10 @@ r = evaluate([Q("n2", None)], F.get, ans); assert r["recall"] is None and r["rig
 - say nothing, and stop
 @ Protect yourself
 > 4 to 8 hours are normal.
+### summary
+Build a small thing, measure it, and explain your decisions. This is better than many functions.
+#### What to remember
+- It must start with the commands of the README.
+- Write the test questions before you improve the system.
+- Say what does not work, and what you would do next.
+- 4 to 8 hours are normal. For a full week, ask for a shorter version.
