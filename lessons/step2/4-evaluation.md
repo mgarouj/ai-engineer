@@ -17,6 +17,7 @@ So you cut your data into parts **before** the training.
 
 Why two parts for testing? If you try 50 versions and keep the best on the validation, you chose it a little by luck. The test part has not been used for any choice, so it tells the truth.
 #### Shuffle, then cut
+**Example: 80% to train, 20% to test**
 ```python
 import numpy as np
 
@@ -27,6 +28,13 @@ cut = int(n * 0.8)
 print("train:", order[:cut])
 print("test: ", order[cut:])
 ```
+```output
+train: [4 6 2 7 3 5 9 0]
+test:  [8 1]
+```
+**Explanation:**
+- `permutation` mixes the 10 positions.
+- `cut` is 10 × 0.8 = 8. So 8 students go to the training and 2 to the test.
 If the file is sorted by house and you do not shuffle, the test part could contain only one house.
 #### The seed
 `default_rng(0)` always gives the same "random" order. The number 0 is the **seed**. With a fixed seed you can run your program again and get the same result. This is important to compare two versions.
@@ -66,6 +74,9 @@ for label in (0, 1):
     test.extend(positions[:len(positions) // 5])
 # 20 patients, and exactly 2 are sick
 print("in the test:", len(test), "| sick:", y[test].sum())
+```
+```output
+in the test: 20 | sick: 2
 ```
 ### practice
 Write `split(X, y, test_part, seed)`. It returns `(X_train, X_test, y_train, y_test)`.
@@ -149,6 +160,8 @@ It is one of the most common mistakes, even for professionals. No error message 
 ```
 #### See it with pure noise
 Here the labels are random, so nobody can do better than about 50%. But if we choose the "best" features with all the data, the result looks good:
+
+**Example: a good score that is false**
 ```python
 import numpy as np
 
@@ -168,6 +181,15 @@ def accuracy(choose_on):
 print("features chosen with ALL the data:", accuracy(np.arange(60)))
 print("features chosen with the train part:", accuracy(np.arange(40)))
 ```
+```output
+features chosen with ALL the data: 0.95
+features chosen with the train part: 0.55
+```
+**Explanation:**
+- The labels are random: the true score can only be about 0.5.
+- In the first line, the 20 features were chosen with all the students, also the ones of the test. The score is 0.95, and it is false.
+- In the second line, they were chosen with the training part only. We see 0.55: the truth.
+- `np.argsort(link)[-20:]` gives the positions of the 20 biggest values.
 The first number is a lie. The test students helped to choose the features.
 #### A good reflex
 If your result is too beautiful, for example 100% on the first try, do not celebrate. Look for a leak.
@@ -190,6 +212,9 @@ features = {"age": "", "blood test": "", "department": ""}
 features = {"age": "before", "blood test": "before", "department": "after"}
 # keep only what we know before the answer
 print([name for name, when in features.items() if when == "before"])
+```
+```output
+['age', 'blood test']
 ```
 ### practice
 This code has a leak. Correct `prepare(train, test)`. It receives two NumPy tables with `np.nan` in the holes, and returns both tables filled and standardized.
@@ -259,6 +284,7 @@ important
 It is the number that `dslr` uses to judge you. It is simple, but it can also hide a very bad model.
 ### course
 #### One line of code
+**Example 1: count the right answers**
 ```python
 import numpy as np
 
@@ -267,8 +293,17 @@ guess = np.array(["G", "R", "S", "G", "H"])
 print(real == guess)
 print("accuracy:", (real == guess).mean())
 ```
+```output
+[ True  True  True False  True]
+accuracy: 0.8
+```
+**Explanation:**
+- `real == guess` compares position by position. Only the fourth one is wrong.
+- The mean counts True as 1: 4 / 5 = 0.8.
 #### When it lies
 100 patients, 5 are sick. This "model" always says healthy:
+
+**Example 2: a good accuracy that means nothing**
 ```python
 import numpy as np
 
@@ -277,6 +312,13 @@ guess = np.zeros(100, dtype=int)
 print("accuracy:", (real == guess).mean())
 print("sick people found:", ((real == 1) & (guess == 1)).sum())
 ```
+```output
+accuracy: 0.95
+sick people found: 0
+```
+**Explanation:**
+- `np.zeros(100)` says healthy for the 100 patients. It is right for 95 of them: 0.95.
+- We count the patients who are sick **and** found: 0.
 95% accuracy, and it finds nobody. When one category is very common, accuracy is not enough. The next lessons give better tools.
 #### Always compare with the lazy model
 The lazy model always answers the most common category. If it has 95%, your 96% is not impressive. In your project the four houses have similar sizes, so the lazy model has only about 30%.
@@ -303,6 +345,10 @@ for mistakes in (8, 9):
     accuracy = (n - mistakes) / n
     # is it at least 98%?
     print(mistakes, "mistakes:", accuracy, accuracy >= 0.98)
+```
+```output
+8 mistakes: 0.98 True
+9 mistakes: 0.9775 False
 ```
 ### practice
 Write two functions, with normal Python lists:
@@ -372,6 +418,7 @@ Accuracy says **how many** mistakes. The **confusion matrix** says **which** one
 It is a table. The rows are the real categories, and the columns are the guesses. The right answers are on the diagonal.
 ### course
 #### Read one
+**Example: who is called what?**
 ```python
 import pandas as pd
 
@@ -379,6 +426,17 @@ real = ["G", "G", "G", "R", "R", "S", "S", "S"]
 guess = ["G", "G", "R", "R", "R", "S", "S", "G"]
 print(pd.crosstab(pd.Series(real, name="real"), pd.Series(guess, name="guess")))
 ```
+```output
+guess  G  R  S
+real
+G      2  1  0
+R      0  2  0
+S      1  0  2
+```
+**Explanation:**
+- Each row is the real house, and each column is the guess.
+- The numbers from the top left to the bottom right are the right answers: 2, 2 and 2.
+- All the other numbers are mistakes. Here there are two.
 Read the row G: 2 are right, and 1 was called R. The column G shows everybody who was called G: 2 real ones, and 1 student from S.
 #### With two categories, the cells have names
 | | Guess: yes | Guess: no |
@@ -419,6 +477,9 @@ guess = [1, 0, 1, 0, 1, 0, 0]
 pairs = Counter(zip(real, guess))
 # read the four counters
 print("TP", pairs[1, 1], "FN", pairs[1, 0], "FP", pairs[0, 1], "TN", pairs[0, 0])
+```
+```output
+TP 2 FN 1 FP 1 TN 3
 ```
 ### practice
 Write two functions:
@@ -491,28 +552,47 @@ They tell you much more than accuracy, above all when one category is rare.
 ### course
 #### Why is accuracy not enough?
 1000 people take a test, and 10 of them are sick. A lazy model says "not sick" to everybody:
+
+**Example 1: the lazy model**
 ```python
 people, sick = 1000, 10
-right = people - sick              # it is right for all the others
+right = people - sick
 print("accuracy:", right / people)
 print("sick people that it found:", 0, "of", sick)
 ```
+```output
+accuracy: 0.99
+sick people that it found: 0 of 10
+```
+**Explanation:**
+- It says "not sick" to everybody, so it is right for the 990 healthy people: 990 / 1000 = 0.99.
+- But it finds 0 of the 10 sick people.
 The accuracy is 99%, and the model is useless. It never finds what you look for. Precision and recall look only at the "yes", so they show the problem immediately.
 #### The formulas
 ```text
 precision = TP / (TP + FP)      of all the "yes" that the model said
 recall    = TP / (TP + FN)      of all the real "yes"
 ```
+**Example 2: calculate the two numbers**
 ```python
 TP, FP, FN = 8, 2, 12
 print("precision:", TP / (TP + FP))
 print("recall:   ", TP / (TP + FN))
 ```
+```output
+precision: 0.8
+recall:    0.4
+```
+**Explanation:**
+- Precision: 8 / (8 + 2) = 0.8. When the model says yes, it is right 8 times of 10.
+- Recall: 8 / (8 + 12) = 0.4. It finds 8 of the 20 real cases.
 This model is careful. When it says yes, you can trust it (80%). But it misses more than half of the cases (40%).
 #### A fishing net
 A net with big holes catches only big fish: everything in it is good (high precision), but many fish escape (low recall). A very fine net catches all the fish (high recall), and also shoes and bottles (low precision).
 #### You can exchange one for the other
 Move the limit of the probability:
+
+**Example 3: move the limit**
 ```python
 import numpy as np
 
@@ -523,6 +603,14 @@ for limit in (0.25, 0.5, 0.75):
     tp = (yes & (real == 1)).sum()
     print(f"limit {limit}: precision {tp / yes.sum():.2f}, recall {tp / 4:.2f}")
 ```
+```output
+limit 0.25: precision 0.67, recall 1.00
+limit 0.5: precision 0.75, recall 0.75
+limit 0.75: precision 1.00, recall 0.50
+```
+**Explanation:**
+- With 0.25, the model says yes 6 times. It finds the 4 real cases, but 2 answers are wrong: 4 / 6 = 0.67.
+- With 0.75, it says yes only 2 times. The two are right, but it misses 2 cases: 2 / 4 = 0.5.
 A higher limit gives more precision and less recall.
 #### With four houses
 Compute both for each house. "Yes" means "it is this house", and "no" means one of the three others.
@@ -558,6 +646,10 @@ spam, called_spam, both = 20, 15, 12
 print("precision", both / called_spam)
 # the right ones among the real spam emails
 print("recall   ", both / spam)
+```
+```output
+precision 0.8
+recall    0.6
 ```
 ### practice
 Write `precision_recall(real, guess, label)`. `label` is the category that counts as "yes". Return `(precision, recall)`.
@@ -626,11 +718,20 @@ F1 = 2 × precision × recall / (precision + recall)
 ```
 #### Why not a normal average?
 Take a model that always says yes: the recall is 1, and the precision can be 0.01.
+
+**Example: F1 is hard to trick**
 ```python
 precision, recall = 0.01, 1.0
 print("average:", (precision + recall) / 2)
 print("F1:     ", round(2 * precision * recall / (precision + recall), 3))
 ```
+```output
+average: 0.505
+F1:      0.02
+```
+**Explanation:**
+- The normal average is (0.01 + 1) / 2 = 0.505. It looks acceptable.
+- F1 is 2 × 0.01 × 1 / 1.01 = 0.02. One bad number is enough to make F1 bad.
 The average says 0.5, "not too bad". F1 says 0.02, which is the truth. This kind of average is called the **harmonic mean**, and it stays near the smaller number.
 #### For many categories
 Compute F1 for each house, then take the average. This is the **macro F1**. Each house has the same importance, even a small one.
@@ -667,6 +768,10 @@ def f1(p, r):
 print("A", round(f1(0.9, 0.5), 3))
 # model B
 print("B", round(f1(0.7, 0.7), 3))
+```
+```output
+A 0.643
+B 0.7
 ```
 ### practice
 Write two functions:
@@ -740,6 +845,7 @@ Think of two students before an exam. The first one learns the answers of the ol
 
 You want the second student. A model is useful only for data that it has **never seen**: you already know the answers of the training data. So a perfect score on the training data is not good news. It is a reason to check.
 #### See the three cases
+**Example: too simple, good, too complex**
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
@@ -757,6 +863,13 @@ for ax, degree in zip(axes, (1, 3, 12)):
     ax.set_title(f"degree {degree}")
 plt.show()
 ```
+```output
+picture: overfitting-and-underfitting-1.png | too simple, good, too complex
+```
+**Explanation:**
+- `degree` is the number of curves that the line may take.
+- `polyfit` finds the curve, and `polyval` calculates its height at each place.
+- `set_ylim(-2, 2)` uses the same height for the three charts, so you can compare them.
 Degree 1 is too simple. Degree 3 follows the shape. Degree 12 passes through almost all the points, and does crazy things between them.
 #### How to know which one you have
 Compare the error on the train part and on the validation part.
@@ -801,6 +914,12 @@ for name, (train, val) in models.items():
     print(name, "gap", round(train - val, 2))
 # the validation accuracy decides, not the training
 print("best on new data:", max(models, key=lambda m: models[m][1]))
+```
+```output
+A gap 0.01
+B gap 0.27
+C gap 0.01
+best on new data: C
 ```
 ### practice
 Find the best degree for a curve. `best_degree(x, y, x_val, y_val, degrees)`:
@@ -887,6 +1006,8 @@ For L2, the gradient gets one more part:
 gradient = X.T @ error / m  +  lambda / m × theta
 ```
 Do **not** do this for theta0. It only moves the model up and down, so it should stay free.
+
+**Example: keep theta small**
 ```python
 import numpy as np
 
@@ -903,6 +1024,16 @@ for lam in (0, 0.1, 1, 10):
         theta -= 0.3 * g
     print("lambda", lam, "theta1", round(theta[1], 3))
 ```
+```output
+lambda 0 theta1 6.63
+lambda 0.1 theta1 2.277
+lambda 1 theta1 1.007
+lambda 10 theta1 0.241
+```
+**Explanation:**
+- `lam` is the strength of the penalty. `g[1:]` changes only theta1, and not theta0.
+- With 0, theta1 goes up to 6.63. With 10, it stays at 0.241.
+- A bigger lambda gives smaller thetas, so a calmer model.
 Without regularization, theta1 never stops growing here: the data is perfectly separated, so the model always wants to be more sure.
 #### How to choose lambda
 Try 0, 0.01, 0.1, 1, 10. Take the best on the **validation** part. Always standardize first, or the price is not fair between the columns.
@@ -938,6 +1069,10 @@ extra = lam / m * theta
 extra[0] = 0
 # print what we add
 print("gradient +", extra)
+```
+```output
+cost + 2.5
+gradient + [ 0.   0.6 -0.8]
 ```
 ### practice
 Write `gradient(X, y, theta, lam)` for logistic regression with L2. `X` has the column of ones, and theta0 is not regularized.
@@ -1007,6 +1142,7 @@ With only one split, you can be lucky or unlucky. **Cross-validation** makes sev
 In **k-fold** cross-validation, you cut the data into k parts. Each part is the test once, while the others are the training.
 ### course
 #### The k turns
+**Example: five turns**
 ```python
 import numpy as np
 
@@ -1017,6 +1153,17 @@ for i in range(5):
     train = np.concatenate([folds[j] for j in range(5) if j != i])
     print("turn", i, "test", test, "train", train)
 ```
+```output
+turn 0 test [4 6] train [2 7 3 5 9 0 8 1]
+turn 1 test [2 7] train [4 6 3 5 9 0 8 1]
+turn 2 test [3 5] train [4 6 2 7 9 0 8 1]
+turn 3 test [9 0] train [4 6 2 7 3 5 8 1]
+turn 4 test [8 1] train [4 6 2 7 3 5 9 0]
+```
+**Explanation:**
+- `array_split(order, 5)` cuts the 10 students in 5 groups of 2.
+- In turn 0, students 4 and 6 are the test, and the 8 others are the training.
+- `np.concatenate` joins the 4 other groups in one array.
 Every student is in the test exactly once. So every student is used, and none is ever judged by a model that has seen them.
 #### Read the result
 Give the mean **and** the std of the k results. `0.98 ± 0.01` is a solid model. `0.90 ± 0.12` depends on luck.
@@ -1043,6 +1190,10 @@ n, k, lambdas = 150, 5, 4
 print("test", n // k, "train", n - n // k)
 # k models for each value, then one final model
 print("models", k * lambdas, "+ 1 final")
+```
+```output
+test 30 train 120
+models 20 + 1 final
 ```
 ### practice
 Write `cross_validate(X, y, k, train_and_score, seed)`.
@@ -1127,6 +1278,8 @@ In `dslr` you must write the algorithm yourself. But you can use scikit-learn **
 | `transform(X)` | changes the data, for example a scaler |
 
 The first run on this page takes longer, because the library is big.
+
+**Example 1: a classifier in a few lines**
 ```python
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -1142,9 +1295,19 @@ model.fit(X_train, y_train)
 print("accuracy:", model.score(X_test, y_test))
 print(model.predict(X_test[:3]))
 ```
+```output
+accuracy: 0.9787234042553191
+['Ravenclaw' 'Hufflepuff' 'Gryffindor']
+```
+**Explanation:**
+- `train_test_split` keeps 25% for the test. `stratify=y` keeps the same mix of houses in the two parts.
+- `fit` trains the model, and `score` gives the accuracy: about 98%.
+- `predict(X_test[:3])` gives the house of the first 3 students of the test.
 It accepts the names of the houses directly, and it handles the four categories alone.
 #### The pipeline: no more leaks
 A **pipeline** connects the steps. When you call `fit`, each step learns on the train part only. When you call `predict`, it uses what it has learned.
+
+**Example 2: all the steps in one object**
 ```python
 import pandas as pd
 from sklearn.impute import SimpleImputer
@@ -1154,13 +1317,24 @@ from sklearn.model_selection import cross_val_score, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-df = pd.read_csv("students.csv")          # with the holes
+df = pd.read_csv("students.csv")
 X, y = df[["Potions", "Runes", "Flying"]], df["House"]
 model = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression())
 scores = cross_val_score(model, X, y, cv=5)
 print(scores.round(3), "mean", scores.mean().round(3))
 print(confusion_matrix(y, cross_val_predict(model, X, y, cv=5)))
 ```
+```output
+[1.    1.    0.925 1.    0.975] mean 0.98
+[[49  0  1  0]
+ [ 1 42  0  0]
+ [ 0  0 54  1]
+ [ 0  0  1 51]]
+```
+**Explanation:**
+- `SimpleImputer` fills the holes with the median, `StandardScaler` scales, and then the model is trained.
+- `cv=5` means 5 turns, so we get 5 scores. Their mean is 0.98.
+- In the matrix, the numbers from the top left to the bottom right are the right answers. Only 4 students are wrong.
 #### Use it to check your own code
 If your logistic regression has 60% and scikit-learn has 98% with the same features, you have a bug. If both have 60%, the problem is in your features.
 ### solved
@@ -1210,6 +1384,12 @@ def score(columns):
 for columns in (["History"], ["Potions"], ["Potions", "Runes"], ["Potions", "Runes", "Flying"]):
     # print the score of each group
     print(columns, score(columns))
+```
+```output
+['History'] 0.301
+['Potions'] 0.613
+['Potions', 'Runes'] 0.989
+['Potions', 'Runes', 'Flying'] 0.984
 ```
 ### practice
 Write `build_model()`. It returns a pipeline that is **not trained yet**: fill the holes with the median, standardize, then a logistic regression.

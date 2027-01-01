@@ -13,6 +13,7 @@ Everything else in the project uses this small function: **text in, scores out**
 - The subject can give you a small class for the model. Look first at its methods: text → tokens, tokens → logits, and where the vocabulary is.
 - Loading takes seconds. Do it **one time**, not for each request.
 #### The base
+**Example: the first token of the answer**
 ```python
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -33,6 +34,16 @@ z = reader.scores("<|system|>Answer with a function call.<|end|><|user|>Add 2 an
 for i in z.argsort()[::-1][:4]:
     print(f"{reader.vocabulary[i]!r:12} {z[i]:.2f}")
 ```
+```output
+'{"'         15.45
+'Sure'       13.47
+'Here'       12.32
+' {"'        5.37
+```
+**Explanation:**
+- `Reader` loads the model and the tokenizer one time.
+- `scores` gives one number for each token of the vocabulary.
+- `argsort()[::-1][:4]` gives the 4 best. `{"` is the first one, but "Sure" is not far.
 `vocabulary` is the list of all the texts of the tokens. You will test each of them against your rules, so calculate it only once.
 #### A trap: encode again, or continue?
 If you add a text and encode everything again, the tokens can change: `"ad"` + `"d"` can become the single token `"add"`. It usually works, but the clean way is to keep the **list of ids** and to append the new one.
@@ -96,6 +107,11 @@ def log_probability(prompt, answer):
 for city in [" Lima", " Paris", " Oslo"]:
     # the biggest number wins
     print(city, round(log_probability("The capital of Peru is", city), 2))
+```
+```output
+ Lima -0.0
+ Paris -12.27
+ Oslo -12.75
 ```
 ### practice
 `tokenizer` and `model` are ready.
@@ -208,6 +224,7 @@ The program receives a file with the functions: name, description, parameters an
 2. in your rules, so only a right call is possible
 ### course
 #### An example of a file
+**Example 1: read the list of functions**
 ```python
 import json
 
@@ -218,9 +235,19 @@ text = """[
 for f in json.loads(text):
     print(f"{f['name']:12} {', '.join(p + ': ' + d['type'] for p, d in f['parameters'].items())}")
 ```
+```output
+add_numbers  a: number, b: number
+greet        name: string
+```
+**Explanation:**
+- `json.loads` gives a list of dicts, one for each function.
+- `f['parameters'].items()` gives each argument and its description.
+- `:12` writes the name on 12 places, so the lines are aligned.
 The keys in your subject can be different (for example `parameters` in another form, or a type for the result). Write **one** function that reads the file, and gives your own clean objects to the rest of the program. If the format changes, you change only one place.
 #### Do not trust the file
 The correction can use other files than yours: an empty list, a missing key, broken JSON, no file at all. Your program must say what is wrong, and not stop with a long Python error.
+
+**Example 2: say what is wrong**
 ```python
 import json
 from pathlib import Path
@@ -237,6 +264,14 @@ Path("bad.json").write_text('[{"name": "add_numbers",}]')
 print(read_json("bad.json"))
 print(read_json("nothing.json"))
 ```
+```output
+(None, 'bad.json: broken JSON, line 1: Illegal trailing comma before end of object')
+(None, 'nothing.json: this file does not exist')
+```
+**Explanation:**
+- The function always gives two things: the data and the message of the error. One of them is `None`.
+- `bad.json` has a comma too much, and the message gives the line.
+- `nothing.json` does not exist, and we get another clear message.
 #### Never write a function name in your code
 Your code must not contain `if name == "add_numbers"`. With other functions in the file, it must still work. The definitions are **data**.
 #### A good description for a model
@@ -269,6 +304,10 @@ def signature(f):
 print(signature({"name": "greet", "description": "Say hello to a person.", "parameters": {"name": {"type": "string"}}}))
 # no argument
 print(signature({"name": "now", "description": "The time.", "parameters": {}}))
+```
+```output
+greet(name: string) - Say hello to a person.
+now() - The time.
 ```
 ### practice
 1. `load(text)`: return `(functions, problems)`. `functions` is the list of the good functions, `problems` a list of messages. A good function is an object with: `name` (a text that is not empty, and not used before), `description` (a text), `parameters` (an object where each value has a `type`: number, integer, string or boolean). One bad function gives one message or more, but the others stay. Broken JSON, or not a list, gives `([], [one message])`.
@@ -351,6 +390,8 @@ For `add_numbers`, the text is always:
 {"name": "add_numbers", "arguments": {"a": [number], "b": [number]}}
 ```
 There are **fixed parts** and **holes**. In a fixed part, only one text is right. In a hole, the type decides.
+
+**Example 1: fixed parts and holes**
 ```python
 def parts(f):
     out, before = [], '{"name": "' + f["name"] + '", "arguments": {'
@@ -362,9 +403,19 @@ def parts(f):
 print(parts({"name": "add_numbers", "parameters": {"a": "number", "b": "number"}}))
 print(parts({"name": "now", "parameters": {}}))
 ```
+```output
+['{"name": "add_numbers", "arguments": {"a": ', 'number', ', "b": ', 'number', '}}']
+['{"name": "now", "arguments": {}}']
+```
+**Explanation:**
+- The first part has everything until the first value. `number` is a hole: here the model writes.
+- With two arguments, we get 5 parts.
+- `now` has no arguments, so there is only one fixed part.
 In the list, the places 0, 2, 4… are fixed texts, and 1, 3… are holes. You decide the spaces: always the same form is easier.
 #### Compare a fixed part
 Three cases, when you compare the rest of the text with a fixed part:
+
+**Example 2: three possible cases**
 ```python
 def compare(rest, fixed):
     if rest.startswith(fixed): return "go on after it"
@@ -374,6 +425,15 @@ def compare(rest, fixed):
 for rest in ['{"name": "greet", "ar', '{"nam', '{"nome']:
     print(f"{rest!r:26} {compare(rest, '{\"name\": \"greet\"')}")
 ```
+```output
+'{"name": "greet", "ar'    go on after it
+'{"nam'                    not finished
+'{"nome'                   wrong
+```
+**Explanation:**
+- First text: the fixed part is complete, and there is more after it. Go on.
+- Second text: it is the start of the fixed part, so it is not finished.
+- Third text: `nome` is not `name`, so it is wrong.
 #### Do you need the model for the fixed parts?
 No! When only one text is possible, add it yourself. It is faster, and the result is the same. The model is only necessary for the name and the values. You can start with the simple way (the rule for everything), and do this later.
 #### Speed
@@ -425,6 +485,15 @@ def number_end(text, i):
 for t in ["12, ", "12", "-", "3.", "3.5}", "x", "007,"]:
     # {t!r} shows the text with its quotes
     print(f"{t!r:7} {number_end(t, 0)!r}")
+```
+```output
+'12, '  2
+'12'    'not finished'
+'-'     'not finished'
+'3.'    'not finished'
+'3.5}'  3
+'x'     'wrong'
+'007,'  1
 ```
 ### practice
 1. `string_end(text, i)`: the same for a text in quotes that starts at place `i`. After a `\`, only `"`, `\`, `n` and `t` are allowed. A real new line is wrong.
@@ -505,6 +574,8 @@ The rule says which names exist. The **model** says which one is right for the r
 ### course
 #### Start the answer for the model
 You know that the answer starts with `{"name": "`. Write it yourself, after the prompt. The model cannot say "Sure!" any more:
+
+**Example 1: write the start of the answer yourself**
 ```python
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -520,6 +591,13 @@ prompt = "<|system|>Answer with a function call.<|end|><|user|>Can you add 4 and
 print("empty answer: ", best_three(prompt))
 print("answer started:", best_three(prompt + '{"name": "'))
 ```
+```output
+empty answer:  ['Sure', 'Here', '{"']
+answer started: ['add_numbers', 'square_root', 'multiply_numbers']
+```
+**Explanation:**
+- With an empty answer, the best token is "Sure". We do not want it.
+- We write `{"name": "` ourselves. Now the three best tokens are all names of functions.
 #### When is the name finished?
 Imagine two functions: `get_weather` and `get_weather_now`. After the text `get_weather`, both are possible. The name is finished only when the **closing quote** comes. So compare with `name + '"'`, not with `name`.
 #### And if no function is right?
@@ -528,6 +606,8 @@ With the rule, the model **must** take a name, also for "Tell me a joke". The JS
 - Look at the probability of the choice. If it is low, or if two names are close, say it.
 - Add a function `none` or `unknown`, if the subject allows it.
 - At least, know that this problem exists, and explain it at your correction.
+
+**Example 2: the chance of each function**
 ```python
 import numpy as np
 import torch
@@ -544,6 +624,18 @@ for request in ["What is 4 plus 9?", "Will it rain in Oslo?", "Say hello to Zoe"
     p = np.exp(first - first.max()); p /= p.sum()
     print(f"{request:24}", "  ".join(f"{NAMES[i]} {p[i]:.2f}" for i in np.argsort(-p)[:3]))
 ```
+```output
+What is 4 plus 9?        add_numbers 1.00  square_root 0.00  greet 0.00
+Will it rain in Oslo?    get_weather 1.00  reverse_text 0.00  add_numbers 0.00
+Say hello to Zoe         greet 1.00  reverse_text 0.00  add_numbers 0.00
+Tell me a joke           get_weather 1.00  reverse_text 0.00  square_root 0.00
+4 9                      add_numbers 1.00  greet 0.00  get_weather 0.00
+```
+**Explanation:**
+- `z` has the scores of the next token. We keep only the first token of each name.
+- Softmax changes these scores into probabilities.
+- The first three requests are right.
+- "Tell me a joke" has no good function, but the model still gives 1.00 to one of them. So a high number does not mean that it is right.
 Here each name starts with a different token, so the first token is enough. In general, it is not.
 #### Improve the choice
 If the model takes the wrong function: improve the descriptions, add an example to the prompt, then test again on all your requests. One change at a time.
@@ -584,6 +676,11 @@ def allowed(text):
 for text in ["", "get_weather", "get_weather_now"]:
     # after get_weather, the quote and _now are both possible
     print(f"{text!r:18} {allowed(text)}")
+```
+```output
+''                 ['get_']
+'get_weather'      ['_now', '"', '",']
+'get_weather_now'  ['"', '",']
 ```
 ### practice
 `tokenizer`, `model` and `prompt_of` are ready.
@@ -673,6 +770,7 @@ The function is chosen. Now fill each hole with a value of the request. The type
 The type of the function decides, not the taste of the model.
 ### course
 #### The model likes texts too much
+**Example 1: numbers written as texts**
 ```python
 import json
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -689,10 +787,19 @@ print(answer)
 a = json.loads(answer)["arguments"]
 print("a + b =", a["a"] + a["b"])
 ```
+```output
+{"name": "add_numbers", "arguments": {"a": "61", "b": "32"}}
+a + b = 6132
+```
+**Explanation:**
+- The JSON is correct, but `"61"` has quotes: it is a text.
+- `"61" + "32"` puts the two texts together: 6132. The right answer is 93.
 The JSON is perfect, but the values are texts, and Python puts them one after the other. With a rule for numbers, the quote is forbidden, and this cannot happen.
 #### When does a value stop?
 - **A text:** at the first `"` that is not after a `\`. One token can contain the quote **and** more: `"}}` or `",`. Keep only the part before the quote.
 - **A number:** there is no closing sign. When the number is complete, allow also the tokens that start with `,` or `}`. If one of them is the best, stop, and do not add it.
+
+**Example 2: can this token come next?**
 ```python
 import re
 
@@ -707,6 +814,20 @@ def may_follow(value, token):
 for value, token in [("", "1"), ("12", "}}"), ("", "}}"), ("3.", ","), ("3", "."), ("3.5", "."), ("12", " 4")]:
     print(f"{value!r:6} + {token!r:5} -> {may_follow(value, token)}")
 ```
+```output
+''     + '1'   -> add
+'12'   + '}}'  -> stop
+''     + '}}'  -> no
+'3.'   + ','   -> no
+'3'    + '.'   -> add
+'3.5'  + '.'   -> no
+'12'   + ' 4'  -> no
+```
+**Explanation:**
+- `FULL` is a complete number, and `START` is the start of a number.
+- "12" is complete and `}}` comes, so we stop.
+- "3." is not complete, so a comma is refused.
+- "3.5" has a point already, so a second one is refused.
 #### The space
 Many tokens start with a space: `" 7"`. If your form already has the space after `:`, then `" 7"` gives two spaces. Choose one way: write the form without the last space, and accept one space at the start of the value. Our tiny model was trained with `": 7"`, so the token `" 7"` is natural for it. If you force `"7"`, the model sees tokens that it does not know, and it can make errors.
 #### integer, number, boolean
@@ -767,6 +888,10 @@ def cut_string(tokens):
 print(cut_string(["hel", "lo", '"}}']))
 # a text with quotes inside
 print(cut_string(['say \\', '"hi\\', '"', '", ']))
+```
+```output
+hello
+say "hi"
 ```
 ### practice
 `scores(text)` gives an array with the scores of the next token, and `vocabulary` the texts of the tokens.
@@ -874,6 +999,7 @@ The rule: **one bad request must never stop the program**, and the others must b
 
 Write the expected result for each one **before** you run it.
 #### What does our model do?
+**Example 1: strange requests**
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -887,9 +1013,23 @@ for request in ["", "Tell me a joke", "What is the sum of -5 and 0?", "Add 12345
     except Exception as e:
         print(f"{request!r:32} {type(e).__name__}: {e}")
 ```
+```output
+''                               {"name": "add_numbers function call: {"a": "2, "b": -4}}
+'Tell me a joke'                 {"name": "get_weather", "arguments": {"city": "Lk Stockholm"}}
+'What is the sum of -5 and 0?'   {"name": "add_numbers", "arguments": {"a": -5, "b": 0}}
+'Add 1234567 and 1'              {"name": "add_numbers", "arguments": {"a": 12345, "b": 1}}
+'Add 2 and 3 and greet Ali'      {"name": "add_numbers", "arguments": {"a": 2, "b": 3 1li"}}
+'Say hello to'                   {"name": "greet", "arguments": {"name": "Ame"}}
+```
+**Explanation:**
+- For an empty request, the model writes broken JSON.
+- For a joke, it chooses the weather with a city that does not exist.
+- For 1234567, it copies only 12345. So you must check the values too.
 The tiny model never says "I cannot". For a strange request, it invents a call, or it breaks the JSON. Your rules repair the form, but not the sense. Your tests must show you this, so that you can talk about it.
 #### Catch errors at the right place
 Put the `try` around **one** request, not around the full loop. And write what happened: an error that nobody sees is the worst one.
+
+**Example 2: one error does not stop the others**
 ```python
 def work(x):
     return 10 / x
@@ -902,6 +1042,13 @@ for x in [5, 0, 2]:
         results.append({"input": x, "error": f"{type(e).__name__}: {e}"})
 print(results)
 ```
+```output
+[{'input': 5, 'result': 2.0}, {'input': 0, 'error': 'ZeroDivisionError: division by zero'}, {'input': 2, 'result': 5.0}]
+```
+**Explanation:**
+- The `try` is inside the loop, around one value.
+- 10 / 0 gives an error. We save its name and its message in the results.
+- The loop continues, and 10 / 2 = 5.0 is calculated.
 #### Before the correction
 - Delete the output file, and run the program again from zero.
 - Run on another computer, or in a clean folder. Is everything in your dependencies file?
@@ -949,6 +1096,11 @@ def report(results, expected):
 # three tests: right, wrong argument, no function
 report([{"name": "add", "arguments": {"a": 3.0}}, {"name": "add", "arguments": {"a": 4}}, {"error": "empty"}],
        [{"name": "add", "arguments": {"a": 3}}, {"name": "add", "arguments": {"a": 5}}, {"name": "greet", "arguments": {}}])
+```
+```output
+look at: {'name': 'add', 'arguments': {'a': 4}} expected: {'name': 'add', 'arguments': {'a': 5}}
+look at: {'error': 'empty'} expected: {'name': 'greet', 'arguments': {}}
+right function: 2 of 3, all right: 1 of 3
 ```
 ### practice
 Write the outside of the program: `process(text, make_call, functions)`.

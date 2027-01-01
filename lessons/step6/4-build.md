@@ -21,6 +21,8 @@ rag/
 Each file does one thing, so you can test it alone.
 #### Which files?
 A real project contains images, build folders and lock files. Choose by a list of endings, and skip some folders:
+
+**Example: choose the files**
 ```python
 from pathlib import Path
 
@@ -34,6 +36,27 @@ def files(folder):
 for f in files("shop"):
     print(f.as_posix())
 ```
+```output
+shop/docs/accounts.md
+shop/docs/api.md
+shop/docs/faq.md
+shop/docs/install.md
+shop/docs/orders.md
+shop/docs/payments.md
+shop/docs/refunds.md
+shop/docs/shipping.md
+shop/src/auth.py
+shop/src/cart.py
+shop/src/emails.py
+shop/src/payments.py
+shop/src/shipping.py
+shop/src/stock.py
+```
+**Explanation:**
+- `f.suffix` is the end of the name. We keep only `.py` and `.md`.
+- `SKIP & set(f.parts)` is not empty when a folder of the path is in the list. Then we jump over the file.
+- `yield` gives one file, and then it continues with the next one.
+- `as_posix()` writes the path with `/`.
 #### Read them safely
 - Always `encoding="utf-8"`. A strange file must not stop everything: catch `UnicodeDecodeError` and continue.
 - Do not change the text (no `strip`, no replacement of new lines), or your places are wrong. In Python, `open(..., newline="")` keeps `\r\n`.
@@ -83,6 +106,9 @@ def pack(parts, limit):
 
 # 12 + 30 + 45 = 87, then 160 is cut
 print(pack([12, 30, 45, 160, 20], 100))
+```
+```output
+[87, 100, 60, 20]
 ```
 ### practice
 Write `split_project(folder, size, overlap)`: a list of dicts `{"file", "start", "end", "text"}`.
@@ -170,6 +196,8 @@ Reading and counting all the files is slow, so do it one time. The command `inde
 - the **settings**: size, overlap, name of the embedding model, version
 
 Without the settings, you can load an old index with a new program and get strange results without an error.
+
+**Example 1: save the index as text**
 ```python
 import json
 
@@ -179,6 +207,14 @@ again = json.loads(text)
 print(again == index, len(text), "characters")
 print(json.loads(json.dumps({1: "a"})), "<- be careful: the keys of JSON are always texts")
 ```
+```output
+True 101 characters
+{'1': 'a'} <- be careful: the keys of JSON are always texts
+```
+**Explanation:**
+- `dumps` makes a text and `loads` reads it again. `==` says that nothing is lost.
+- We also save the settings, to know how the index was made.
+- In the last line, the key 1 became `'1'`: JSON changes numbers into texts when they are keys.
 Cut the names in the code into words too: `loadUserData` becomes load, user, data. Use the same function for the questions, or the words will not match.
 #### JSON, pickle, SQLite?
 - **JSON:** easy to read, safe, a bit big.
@@ -186,6 +222,8 @@ Cut the names in the code into words too: `loadUserData` becomes load, user, dat
 - **SQLite:** good if the index is big: you read only the lines that you need. It even has a BM25 search (FTS5).
 #### Save without breaking
 If the program stops in the middle of the writing, the file is broken. Write to a temporary file, and then rename it. The rename is one single action.
+
+**Example 2: write the file safely**
 ```python
 import json, os
 
@@ -197,6 +235,14 @@ def save(data, path):
 save({"a": 1}, "index.json")
 print(open("index.json").read(), os.path.exists("index.json.tmp"))
 ```
+```output
+{"a": 1} False
+```
+**Explanation:**
+- We write everything in `index.json.tmp` first.
+- `os.replace` gives it the real name in one action.
+- If the program stops in the middle, the old file is still good.
+- The last False says that the temporary file is gone.
 #### Show the progress
 For thousands of files, show a bar (`tqdm`) and the time at the end. Your subject can give a maximum time.
 ### solved
@@ -217,6 +263,9 @@ chunks, words, characters = 2000, 80, 11
 entries = 2000 * 80
 # 11 characters for each entry, in millions of bytes
 print(entries, "entries,", entries * 11 / 1e6, "MB")
+```
+```output
+160000 entries, 1.76 MB
 ```
 ### practice
 Write the class `Index`:
@@ -304,6 +353,8 @@ The result must be clean: no double text, always the same format, and ready for 
 ### course
 #### A fixed format
 Another program reads your result. So give it a fixed form, for example with Pydantic:
+
+**Example 1: give the result a fixed form**
 ```python
 from pydantic import BaseModel, Field
 
@@ -319,6 +370,22 @@ class Result(BaseModel):
 result = Result(question="Which port?", sources=[Source(file="docs/install.md", start=0, end=400)])
 print(result.model_dump_json(indent=1))
 ```
+```output
+{
+ "question": "Which port?",
+ "sources": [
+  {
+   "file": "docs/install.md",
+   "start": 0,
+   "end": 400
+  }
+ ]
+}
+```
+**Explanation:**
+- `Source` has a file and two places. `ge=0` means 0 or more, and `gt=0` means more than 0.
+- `list[Source]` is a list of these objects.
+- `model_dump_json(indent=1)` writes all of it as JSON.
 #### Prepare the question like the texts
 Use the **same** function `words` for both. If the index has "verify" and "signature", the question `verify_signature` must be cut in the same way.
 #### Help the search
@@ -328,6 +395,8 @@ Look at your failures, and try things one by one:
 - Remove very common words from the question ("how", "the", "does").
 - Stemming: `refunded` → `refund`.
 - Different settings (k1, b) for code and for documents.
+
+**Example 2: add the name of the file**
 ```python
 import re
 
@@ -339,6 +408,13 @@ def with_name(chunk):
 
 print(with_name({"file": "docs/refunds.md", "text": "We give the money back."}))
 ```
+```output
+['docs', 'refunds', 'md', 'we', 'give', 'the', 'money', 'back']
+```
+**Explanation:**
+- `words` makes small letters and takes the words and the numbers.
+- We put the words of the name before the words of the text.
+- The text does not have the word refunds, but the name has it. So the search can find it now.
 #### Double results
 With an overlap, two neighbours can say almost the same. For the k places, more **different** places give a better chance. A simple rule: skip a chunk if more than half of it is already covered by a better one.
 ### solved
@@ -367,6 +443,9 @@ for name, (f, a, b) in chunks.items():
         chosen.append(name)
 # C is not there: A covers most of it
 print(chosen)
+```
+```output
+['A', 'B', 'D']
 ```
 ### practice
 Write `search(chunks, question, k, folder=None)` with BM25 (k1 = 1.5, b = 0.75).
@@ -453,6 +532,7 @@ Now the parts meet: question → search → prompt → model → checked answer 
 The model is only **one** step. The code around it decides what happens if something is wrong.
 ### course
 #### The full way
+**Example: the full way of a question**
 ```python
 from pathlib import Path
 from fake_llm import Reader
@@ -460,7 +540,7 @@ from fake_llm import Reader
 files = {f.as_posix()[5:]: f.read_text() for f in Path("shop/docs").glob("*.md")}
 model = Reader()
 
-def search(question, k):                                      # a very simple one, use yours
+def search(question, k):
     words = {w for w in question.lower().strip("?").split() if len(w) > 3}
     return sorted(files, key=lambda f: -len(words & set(files[f].lower().split())))[:k]
 
@@ -472,6 +552,16 @@ def answer(question):
 for q in ("How many characters must a password have?", "Which port does the server use?", "Who won the football match?"):
     print(q, "->", *answer(q))
 ```
+```output
+How many characters must a password have? -> A password has at least 12 characters [2]. ['docs/refunds.md', 'docs/accounts.md']
+Which port does the server use? -> The server listens on port 8080 [1]. ['docs/install.md', 'docs/api.md']
+Who won the football match? -> I do not know. ['docs/install.md', 'docs/orders.md']
+```
+**Explanation:**
+- `search` counts the common words with more than 3 letters, and gives 2 files.
+- `answer` puts the files in the prompt with their numbers, and asks the program.
+- For the password, the good source is number 2: accounts.md.
+- Nothing speaks about football, so it says "I do not know".
 Remember: `Reader` copies a sentence. With a real model, you get real sentences, and also real errors. Use temperature 0, so you can repeat a result and compare it.
 #### What can go wrong?
 | Problem | What the code does |
@@ -510,6 +600,12 @@ cases = [("not in the sources", "search"), ("there, but not used", "model"), ("c
 for case, place in cases:
     # print the two together
     print(f"{case:22} -> {place}")
+```
+```output
+not in the sources     -> search
+there, but not used    -> model
+cut in the middle      -> chunks
+does not exist         -> model must refuse
 ```
 ### practice
 Write `answer(question, search, texts, model, k=5, limit=2000)`.
@@ -599,6 +695,7 @@ Now measure. Run all the questions of your dataset, and see how often the right 
 Look at code and documents **separately**: they often need different settings.
 ### course
 #### The report
+**Example: a report with the errors**
 ```python
 import json, re
 from collections import defaultdict
@@ -608,7 +705,7 @@ texts = {f.relative_to("shop").as_posix(): f.read_text() for f in Path("shop").r
 chunks = [(n, i, min(i + 300, len(t))) for n, t in texts.items() for i in range(0, max(len(t) - 60, 1), 240)]
 words = lambda t: set(re.findall(r"[a-z]+|\d+", t.lower()))
 
-def search(question, k):                                       # simple: the number of common words. Use yours!
+def search(question, k):
     q = words(question)
     return sorted(chunks, key=lambda c: -len(q & words(texts[c[0]][c[1]:c[2]])))[:k]
 
@@ -621,6 +718,22 @@ for item in json.loads(Path("shop/questions.json").read_text()):
 for kind, r in results.items():
     print(f"{kind}: recall@5 = {sum(r) / len(r):.2f}  ({sum(r)} of {len(r)})")
 ```
+```output
+missed: docs/refunds.md - Which items can never be returned?
+missed: src/cart.py - Which exception is raised when the cart is full?
+missed: src/shipping.py - Which function says that a package has disappeared?
+missed: src/auth.py - Which function blocks a user after too many wrong logins?
+missed: src/auth.py - How is the link to reset a password made?
+missed: src/stock.py - What does reserve do when there are not enough products?
+missed: src/emails.py - How long does the program wait before it sends an email again?
+docs: recall@5 = 0.92  (11 of 12)
+code: recall@5 = 0.50  (6 of 12)
+```
+**Explanation:**
+- `any(...)` is True if one of the 5 chunks has the full answer.
+- The results go in two lists: one for the code and one for the documents.
+- We print the questions that were missed. They show you what to repair.
+- This search is very simple. Yours must be better.
 #### Read the failures
 For each missed question, write **why**: other words? the answer is cut? another chunk with the same words is better? Then count the reasons, and repair the biggest one first.
 #### One change at a time
@@ -657,6 +770,9 @@ import math
 total, now, target = 12, 0.58, 0.8
 # the questions that we need (rounded up), minus the questions that we have
 print(math.ceil(target * total) - round(now * total), "more questions")
+```
+```output
+3 more questions
 ```
 ### practice
 Write `measure(search, dataset, k, share=0.5)`.
@@ -725,6 +841,7 @@ important
 You have two searches: BM25, and the mix with embeddings. Which one do you ship? Do not guess: the same questions, the same k, and compare question by question.
 ### course
 #### The table
+**Example 1: BM25 against hybrid**
 ```python
 import json, math, re
 from collections import Counter
@@ -762,9 +879,25 @@ for item, a, b in zip(items, A, B):
     if (a <= 3) != (b <= 3):
         print("different:", item["question"], a, "->", b)
 ```
+```output
+recall@1: bm25 11 of 24, hybrid 13 of 24
+recall@3: bm25 19 of 24, hybrid 21 of 24
+recall@5: bm25 20 of 24, hybrid 23 of 24
+different: How much is the delivery to an island? 7 -> 3
+different: What does reserve do when there are not enough products? 11 -> 3
+different: Which code runs every minute? 3 -> 4
+different: How long does the program wait before it sends an email again? 4 -> 1
+```
+**Explanation:**
+- Each list has the place of the right chunk for the 24 questions. 999 means: not found.
+- `sum(a <= k for a in A)` counts the questions where the place is k or better.
+- Hybrid is better on the three lines: 13, 21 and 23.
+- At the end, we print only the questions where one is in the first 3 and the other is not.
 The last lines are the most useful: they show **where** the two are different.
 #### Is the difference real?
 Look only at the questions where the two are different. If hybrid wins 5 and loses 1, is it luck? Imagine a coin: how often does a coin give 5 or more of 6 on one side? This is the **sign test**:
+
+**Example 2: is it luck?**
 ```python
 from math import comb
 
@@ -777,6 +910,17 @@ def p_value(wins, losses):
 for w, l in [(5, 1), (3, 0), (12, 2), (50, 30)]:
     print(f"{w} wins, {l} losses: p = {p_value(w, l):.3f}")
 ```
+```output
+5 wins, 1 losses: p = 0.219
+3 wins, 0 losses: p = 0.250
+12 wins, 2 losses: p = 0.013
+50 wins, 30 losses: p = 0.033
+```
+**Explanation:**
+- `comb(n, i)` counts in how many ways a coin can win i times of n.
+- We add the chances of this result and of the stronger ones, and we take it 2 times, for the two sides.
+- 5 to 1 gives 0.219: a coin does it often, so it proves nothing.
+- 12 to 2 gives 0.013: this is rare, so it is probably not luck.
 A small p (often under 0.05) means: it is probably not luck. 5 to 1 looks good, but it is not sure yet.
 #### The price of the better one
 Hybrid needs an embedding model: more memory, some milliseconds, and a new part that can break. If the gain is very small, the simple search is the better engineering choice. Write your decision and the reason in the README. In the evaluation at 42, you will have to explain it.
@@ -806,6 +950,10 @@ print("recall:", 150 / 200, "->", 162 / 200)
 # the probability of 16 wins or more (or 16 losses or more) by luck alone. Under 0.05:
 # the difference is probably real
 print("p =", round(2 * sum(comb(n, i) for i in range(wins, n + 1)) / 2 ** n, 3))
+```
+```output
+recall: 0.75 -> 0.81
+p = 0.012
 ```
 ### practice
 `places` is a list with one entry per question: the place of the right source (1, 2, …), or `None` if it was not found. All the lists are for the same questions, in the same order.

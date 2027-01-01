@@ -9,25 +9,34 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A photo is an array</h3><p>The shape is (height, width, channels). The numbers go from 0 (nothing) to 255 (maximum), and their type is <code>uint8</code>.</p>"
+"h": "<h3>A photo is an array</h3><p>The shape is (height, width, channels). The numbers go from 0 (nothing) to 255 (maximum), and their type is <code>uint8</code>.</p><p><strong>Example 1: an image is an array</strong></p>"
 },
 {
 "c": "import matplotlib.pyplot as plt\nimport numpy as np\n\nimage = (plt.imread(\"leaf.png\")[:, :, :3] * 255).astype(np.uint8)\nprint(image.shape, image.dtype)\nprint(\"top left pixel:  \", image[0, 0])\nprint(\"one leaf pixel:  \", image[100, 120])\nplt.imshow(image)\nplt.show()"
 },
 {
-"h": "<p>The leaf pixel has a big number in the middle: it is green. In <code>image[100, 120]</code>, the <strong>row comes first</strong>, then the column.</p><p>All the leaf photos of this step are drawings made by a program. They are not real plants, but the work is the same as with your real photos.</p><h3>Look at one channel</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(192, 256, 3) uint8\ntop left pixel:   [167 166 171]\none leaf pixel:   [ 53 104  42]</pre><img src=\"assets/outputs/pixels-channels-and-color-spaces-1.png\" width=\"607\" height=\"459\" alt=\"an image is an array\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>plt.imread</code> gives numbers from 0 to 1. <code>[:, :, :3]</code> keeps red, green and blue. <code>* 255</code> and <code>uint8</code> give whole numbers from 0 to 255.</li><li>The shape says: 192 pixels high, 256 pixels wide, 3 colors.</li><li>The pixel at the top left has three numbers that are almost equal: it is gray.</li><li>At row 100 and column 120, green (104) is the biggest.</li></ul><p>The leaf pixel has a big number in the middle: it is green. In <code>image[100, 120]</code>, the <strong>row comes first</strong>, then the column.</p><p>All the leaf photos of this step are drawings made by a program. They are not real plants, but the work is the same as with your real photos.</p><h3>Look at one channel</h3><p><strong>Example 2: one picture for each color</strong></p>"
 },
 {
 "c": "import matplotlib.pyplot as plt\n\nimage = plt.imread(\"leaf.png\")[:, :, :3]\nfigure, axes = plt.subplots(1, 3, figsize=(10, 3))\nfor i, name in enumerate([\"red\", \"green\", \"blue\"]):\n    axes[i].imshow(image[:, :, i], cmap=\"gray\", vmin=0, vmax=1)\n    axes[i].set_title(name)\n    axes[i].axis(\"off\")\nplt.show()"
 },
 {
-"h": "<p>A light place means \"a lot of this color\". The brown spots are light in the red channel. This is how a program can find them.</p><h3>Gray images</h3><p>A gray image has one number per pixel. The eye sees green better than blue, so the three channels do not have the same weight: <code>gray = 0.299 × red + 0.587 × green + 0.114 × blue</code></p><h3>HSV: the color in one number</h3><p>In RGB, a dark green and a light green have very different numbers. HSV separates the color from the light:</p><div class=\"scroll\"><table><tr><th>Letter</th><th>Meaning</th></tr><tr><td>H, hue</td><td>which color: red, yellow, green, blue...</td></tr><tr><td>S, saturation</td><td>strong color, or almost gray</td></tr><tr><td>V, value</td><td>dark or light</td></tr></table></div><p>With HSV, \"find the green parts\" is only a condition on H, even when the photo is dark.</p><h3>The trap of uint8</h3><p>A <code>uint8</code> cannot be more than 255. If you go past the end, it starts again from 0, without any error:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/pixels-channels-and-color-spaces-2.png\" width=\"874\" height=\"233\" alt=\"one picture for each color\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>image[:, :, i]</code> takes one channel: 0 is red, 1 is green, 2 is blue.</li><li><code>cmap=&quot;gray&quot;</code> draws it in gray. <code>vmin=0, vmax=1</code> uses the same scale for the three pictures.</li><li><code>axis(&quot;off&quot;)</code> hides the numbers around the picture.</li></ul><p>A light place means \"a lot of this color\". The brown spots are light in the red channel. This is how a program can find them.</p><h3>Gray images</h3><p>A gray image has one number per pixel. The eye sees green better than blue, so the three channels do not have the same weight: <code>gray = 0.299 × red + 0.587 × green + 0.114 × blue</code></p><h3>HSV: the color in one number</h3><p>In RGB, a dark green and a light green have very different numbers. HSV separates the color from the light:</p><div class=\"scroll\"><table><tr><th>Letter</th><th>Meaning</th></tr><tr><td>H, hue</td><td>which color: red, yellow, green, blue...</td></tr><tr><td>S, saturation</td><td>strong color, or almost gray</td></tr><tr><td>V, value</td><td>dark or light</td></tr></table></div><p>With HSV, \"find the green parts\" is only a condition on H, even when the photo is dark.</p><h3>The trap of uint8</h3><p>A <code>uint8</code> cannot be more than 255. If you go past the end, it starts again from 0, without any error:</p><p><strong>Example 3: a pixel that is too big</strong></p>"
 },
 {
 "c": "import numpy as np\n\npixel = np.array([250], dtype=np.uint8)\nprint(pixel + np.uint8(10))\nprint(np.clip(pixel.astype(int) + 10, 0, 255).astype(np.uint8))"
 },
 {
-"h": "<p>So convert before you calculate, use <code>np.clip</code>, then convert back.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[4]\n[255]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>250 + 10 = 260, but a <code>uint8</code> stops at 255. It starts again from 0, and we get 4: almost black.</li><li>In the second line, <code>astype(int)</code> gives more space. Then <code>np.clip</code> cuts 260 at 255.</li></ul><p>So convert before you calculate, use <code>np.clip</code>, then convert back.</p>"
 }
 ],
 "begin": "import matplotlib.pyplot as plt\n\nimage = plt.imread(\"leaf.png\")[:, :, :3]\n\n# write your code here\n",
@@ -44,6 +53,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# to draw charts\nimport matplotlib.pyplot as plt\n\n# read the photo, and keep only red, green and blue\nimage = plt.imread(\"leaf.png\")[:, :, :3]\n# one table for each channel\nred, green, blue = image[:, :, 0], image[:, :, 1], image[:, :, 2]\n# True where green is bigger than both others\nis_green = (green > red) & (green > blue)\n# the mean of True and False is the share\nprint(is_green.shape, f\"{is_green.mean():.1%} of the photo is green\")\n# show the True places in white\nplt.imshow(is_green, cmap=\"gray\")\n# show the image\nplt.show()"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(192, 256) 34.3% of the photo is green</pre><img src=\"assets/outputs/pixels-channels-and-color-spaces-solution.png\" width=\"607\" height=\"459\" alt=\"Pixels, channels and color spaces\" loading=\"lazy\"></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef to_gray(image):\n    pass\n\ndef brighter(image, amount):\n    pass\n\ndef flip_channels(image):\n    pass\n\n\nimage = np.array([[[255, 0, 0], [0, 255, 0], [10, 20, 250]]], dtype=np.uint8)\nprint(to_gray(image))\nprint(brighter(image, 20))\nprint(flip_channels(image))\n",
@@ -105,19 +117,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Read a file</h3>"
+"h": "<h3>Read a file</h3><p><strong>Example 1: read an image with OpenCV</strong></p>"
 },
 {
 "c": "import cv2\n\nimage = cv2.imread(\"leaf.png\")\nprint(image.shape, image.dtype)\nprint(\"a file that does not exist:\", cv2.imread(\"nothing.png\"))"
 },
 {
-"h": "<p>Two traps on two lines:</p><ul><li>If the file does not exist, OpenCV gives <strong>no error</strong>. It returns <code>None</code>, and your program stops later with a strange message. So test for <code>None</code> directly.</li><li>OpenCV reads the channels in the order <strong>blue, green, red</strong> (BGR), not RGB.</li></ul><h3>BGR and RGB</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(192, 256, 3) uint8\na file that does not exist: None</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>cv2</code> is the name of OpenCV in Python.</li><li>The image is an array with the shape (192, 256, 3).</li><li>For a file that does not exist, there is no error. You get <code>None</code>, and the program breaks later. So always check it.</li></ul><p>Two traps on two lines:</p><ul><li>If the file does not exist, OpenCV gives <strong>no error</strong>. It returns <code>None</code>, and your program stops later with a strange message. So test for <code>None</code> directly.</li><li>OpenCV reads the channels in the order <strong>blue, green, red</strong> (BGR), not RGB.</li></ul><h3>BGR and RGB</h3><p><strong>Example 2: the wrong colors</strong></p>"
 },
 {
 "c": "import cv2\nimport matplotlib.pyplot as plt\n\nbgr = cv2.imread(\"leaf.png\")\nrgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)\nfigure, axes = plt.subplots(1, 2, figsize=(9, 3.4))\naxes[0].imshow(bgr); axes[0].set_title(\"forgotten: still BGR\")\naxes[1].imshow(rgb); axes[1].set_title(\"converted to RGB\")\nplt.show()"
 },
 {
-"h": "<p>The spots became blue on the left. A simple rule: convert to RGB just after <code>imread</code>, and back to BGR just before <code>imwrite</code>.</p><h3>The other functions of every day</h3><div class=\"scroll\"><table><tr><th>Command</th><th>What it does</th></tr><tr><td><code>cv2.cvtColor(image, cv2.COLOR_RGB2HSV)</code></td><td>change the color space</td></tr><tr><td><code>cv2.resize(image, (width, height))</code></td><td>change the size</td></tr><tr><td><code>cv2.imwrite(&quot;new.png&quot;, bgr)</code></td><td>save a file</td></tr><tr><td><code>cv2.rectangle(image, (x1, y1), (x2, y2), color, 2)</code></td><td>draw a rectangle, <strong>in</strong> the image</td></tr><tr><td><code>cv2.circle(image, (x, y), radius, color, -1)</code></td><td>draw a full circle, <strong>in</strong> the image</td></tr></table></div><p>In OpenCV, the hue goes from 0 to <strong>179</strong>, not to 360: it must fit in a <code>uint8</code>. Green is near 60.</p><h3>x, y or row, column?</h3><p>This is the most common mistake:</p><ul><li>NumPy: <code>image[row, column]</code>, so <code>image[y, x]</code></li><li>OpenCV functions: <code>(x, y)</code> and <code>(width, height)</code></li></ul><h3>Cut a part</h3><p>A cut is only a NumPy slice: <code>image[top:bottom, left:right]</code>. A slice shares the memory of the photo. Use <code>.copy()</code> if you want to draw on it.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/opencv-basics-2.png\" width=\"836\" height=\"332\" alt=\"the wrong colors\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>OpenCV gives blue, green, red. Matplotlib wants red, green, blue.</li><li>On the left we forgot to convert, so red and blue are exchanged.</li><li><code>cvtColor(bgr, cv2.COLOR_BGR2RGB)</code> puts them in the right order.</li></ul><p>The spots became blue on the left. A simple rule: convert to RGB just after <code>imread</code>, and back to BGR just before <code>imwrite</code>.</p><h3>The other functions of every day</h3><div class=\"scroll\"><table><tr><th>Command</th><th>What it does</th></tr><tr><td><code>cv2.cvtColor(image, cv2.COLOR_RGB2HSV)</code></td><td>change the color space</td></tr><tr><td><code>cv2.resize(image, (width, height))</code></td><td>change the size</td></tr><tr><td><code>cv2.imwrite(&quot;new.png&quot;, bgr)</code></td><td>save a file</td></tr><tr><td><code>cv2.rectangle(image, (x1, y1), (x2, y2), color, 2)</code></td><td>draw a rectangle, <strong>in</strong> the image</td></tr><tr><td><code>cv2.circle(image, (x, y), radius, color, -1)</code></td><td>draw a full circle, <strong>in</strong> the image</td></tr></table></div><p>In OpenCV, the hue goes from 0 to <strong>179</strong>, not to 360: it must fit in a <code>uint8</code>. Green is near 60.</p><h3>x, y or row, column?</h3><p>This is the most common mistake:</p><ul><li>NumPy: <code>image[row, column]</code>, so <code>image[y, x]</code></li><li>OpenCV functions: <code>(x, y)</code> and <code>(width, height)</code></li></ul><h3>Cut a part</h3><p>A cut is only a NumPy slice: <code>image[top:bottom, left:right]</code>. A slice shares the memory of the photo. Use <code>.copy()</code> if you want to draw on it.</p>"
 }
 ],
 "begin": "import cv2\nimport matplotlib.pyplot as plt\n\nimage = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB)\n\n# write your code here\n",
@@ -134,6 +152,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# OpenCV, for the images\nimport cv2\n# to draw charts\nimport matplotlib.pyplot as plt\n\n# read the photo, and change BGR into RGB\nimage = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB)\n# a copy, so the photo itself does not change\ndrawn = image.copy()\n# center, radius, red, and a line of 2 pixels\ncv2.circle(drawn, (104, 133), 22, (255, 0, 0), 2)\n# rows (y) first, then columns (x): 40 pixels on each side\npart = image[93:173, 64:144]\n# two images side by side\nfigure, axes = plt.subplots(1, 2, figsize=(9, 3.4))\n# the photo with the circle\naxes[0].imshow(drawn)\n# the part alone\naxes[1].imshow(part)\n# show them\nplt.show()\n# 80 × 80 pixels, 3 channels\nprint(part.shape)"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(80, 80, 3)</pre><img src=\"assets/outputs/opencv-basics-solution.png\" width=\"798\" height=\"339\" alt=\"OpenCV basics\" loading=\"lazy\"></div></div>"
 }
 ],
 "starter": "import cv2\n\ndef load(path):\n    pass\n\ndef cut(image, x, y, width, height):\n    pass\n\ndef mark(image, x, y, width, height):\n    pass\n\n\nimage = load(\"leaf.png\")\nprint(image)\n",
@@ -195,19 +216,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Resize</h3>"
+"h": "<h3>Resize</h3><p><strong>Example 1: the same leaf in three sizes</strong></p>"
 },
 {
 "c": "import cv2\nimport matplotlib.pyplot as plt\n\nimage = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB)\nfigure, axes = plt.subplots(1, 3, figsize=(10, 3.4))\nfor ax, size in zip(axes, (128, 32, 12)):\n    small = cv2.resize(image, (size, size), interpolation=cv2.INTER_AREA)\n    ax.imshow(small)\n    ax.set_title(f\"{size} x {size}\")\nplt.show()"
 },
 {
-"h": "<p>With 12 × 12 pixels, you still see something brown, but not the rings. Which disease is it? You cannot know, and neither can the network. A bigger size keeps more details, but 2 times more in each direction means <strong>4 times more pixels</strong> to calculate.</p><p>Common choices are 128, 224 or 256. The lessons use 32, because your browser does the calculations.</p><h3>Which interpolation?</h3><ul><li>To make an image smaller: <code>cv2.INTER_AREA</code>. It takes the mean of each zone.</li><li>To make it bigger: <code>cv2.INTER_LINEAR</code> or <code>cv2.INTER_CUBIC</code>.</li></ul><h3>Do not crush the photo</h3><p><code>leaf.png</code> is 256 wide and 192 high. A resize to a square changes the shape of the leaf. You have two other ways:</p><ul><li><strong>cut</strong> a square in the middle (you can lose a part of the leaf)</li><li><strong>add a border</strong> to make a square, then resize</li></ul><p>If all your photos already have the same shape, a simple resize is fine.</p><h3>Normalize</h3><ol><li>Convert to <code>float32</code> and divide by 255: the values are now from 0 to 1.</li><li>Often, also remove the mean of each channel and divide by its std. Compute them on the <strong>training images only</strong>.</li></ol>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/resize-and-normalize-1.png\" width=\"914\" height=\"321\" alt=\"the same leaf in three sizes\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>cv2.resize</code> wants (width, height).</li><li><code>INTER_AREA</code> is the good choice to make an image smaller: it takes the mean of the pixels.</li><li>With fewer pixels, the small details disappear.</li></ul><p>With 12 × 12 pixels, you still see something brown, but not the rings. Which disease is it? You cannot know, and neither can the network. A bigger size keeps more details, but 2 times more in each direction means <strong>4 times more pixels</strong> to calculate.</p><p>Common choices are 128, 224 or 256. The lessons use 32, because your browser does the calculations.</p><h3>Which interpolation?</h3><ul><li>To make an image smaller: <code>cv2.INTER_AREA</code>. It takes the mean of each zone.</li><li>To make it bigger: <code>cv2.INTER_LINEAR</code> or <code>cv2.INTER_CUBIC</code>.</li></ul><h3>Do not crush the photo</h3><p><code>leaf.png</code> is 256 wide and 192 high. A resize to a square changes the shape of the leaf. You have two other ways:</p><ul><li><strong>cut</strong> a square in the middle (you can lose a part of the leaf)</li><li><strong>add a border</strong> to make a square, then resize</li></ul><p>If all your photos already have the same shape, a simple resize is fine.</p><h3>Normalize</h3><ol><li>Convert to <code>float32</code> and divide by 255: the values are now from 0 to 1.</li><li>Often, also remove the mean of each channel and divide by its std. Compute them on the <strong>training images only</strong>.</li></ol><p><strong>Example 2: prepare all the photos</strong></p>"
 },
 {
 "c": "import glob\n\nimport cv2\nimport numpy as np\n\npaths = sorted(glob.glob(\"leaves/*/*.png\"))\nphotos = np.stack([cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2RGB) for p in paths])\nx = photos.astype(np.float32) / 255\nprint(\"shape:\", x.shape)\nprint(\"mean of R, G, B:\", x.mean(axis=(0, 1, 2)).round(3))\nprint(\"std of R, G, B: \", x.std(axis=(0, 1, 2)).round(3))"
 },
 {
-"h": "<p><code>axis=(0, 1, 2)</code> means: over all photos, all rows and all columns. Only the channels stay.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>shape: (140, 64, 64, 3)\nmean of R, G, B: [0.567 0.618 0.546]\nstd of R, G, B:  [0.191 0.121 0.236]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>glob.glob(&quot;leaves/*/*.png&quot;)</code> finds all the PNG files in the folders. <code>np.stack</code> puts the photos in one array.</li><li>The shape means: 140 photos, 64 × 64 pixels, 3 colors.</li><li><code>/ 255</code> changes the numbers from 0–255 to 0–1.</li><li>The mean of green is the biggest (0.618), because these are leaves.</li></ul><p><code>axis=(0, 1, 2)</code> means: over all photos, all rows and all columns. Only the channels stay.</p>"
 }
 ],
 "begin": "import cv2\nimport matplotlib.pyplot as plt\n\nimage = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB)\n\n# write your code here\n",
@@ -224,6 +251,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# OpenCV, for the images\nimport cv2\n# to draw charts\nimport matplotlib.pyplot as plt\n\n# read the photo, and change BGR into RGB\nimage = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB)\n# the size of the photo\nheight, width = image.shape[:2]\n# the side of the square is the longest side\nside = max(height, width)\n# half of what is absent, above and on the left\ntop, left = (side - height) // 2, (side - width) // 2\n# add the border on the four sides, in gray\nsquare = cv2.copyMakeBorder(image, top, side - height - top, left, side - width - left, cv2.BORDER_CONSTANT, value=(128, 128, 128))\n# the size before and after\nprint(image.shape, \"->\", square.shape)\n# draw it\nplt.imshow(square)\n# show it\nplt.show()"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(192, 256, 3) -&gt; (256, 256, 3)</pre><img src=\"assets/outputs/resize-and-normalize-solution.png\" width=\"474\" height=\"459\" alt=\"Resize and normalize\" loading=\"lazy\"></div></div>"
 }
 ],
 "starter": "import cv2\nimport numpy as np\n\ndef prepare(image, size):\n    pass\n\ndef channel_stats(images):\n    pass\n\ndef normalize(images, mean, std):\n    pass\n\n\nimage = cv2.imread(\"leaf.png\")\nprint(prepare(image, 64))\n",
@@ -285,31 +315,43 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Blur first</h3><p>A photo has <strong>noise</strong>: small random differences between neighbours. A blur replaces each pixel by a mean of its neighbours, and the noise disappears.</p>"
+"h": "<h3>Blur first</h3><p>A photo has <strong>noise</strong>: small random differences between neighbours. A blur replaces each pixel by a mean of its neighbours, and the noise disappears.</p><p><strong>Example 1: before and after a blur</strong></p>"
 },
 {
 "c": "import cv2\nimport matplotlib.pyplot as plt\n\nimage = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB)\nfigure, axes = plt.subplots(1, 2, figsize=(9, 3.4))\naxes[0].imshow(image[60:120, 120:200]); axes[0].set_title(\"original\")\naxes[1].imshow(cv2.GaussianBlur(image, (7, 7), 0)[60:120, 120:200]); axes[1].set_title(\"blur 7 x 7\")\nplt.show()"
 },
 {
-"h": "<p>The size of the blur must be odd: 3, 5, 7... With a size that is too big, the small spots disappear too.</p><h3>A mask from the color</h3><p>The background is almost gray, so its <strong>saturation</strong> is low. The leaf has a strong color.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/blur-mask-and-contours-1.png\" width=\"819\" height=\"332\" alt=\"before and after a blur\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>[60:120, 120:200]</code> cuts a small part of the photo, to see it better.</li><li><code>(7, 7)</code> means: each pixel becomes a mean of the 7 × 7 pixels around it. The near ones count more.</li><li>On the right, the small random points are gone.</li></ul><p>The size of the blur must be odd: 3, 5, 7... With a size that is too big, the small spots disappear too.</p><h3>A mask from the color</h3><p>The background is almost gray, so its <strong>saturation</strong> is low. The leaf has a strong color.</p><p><strong>Example 2: separate the leaf from the background</strong></p>"
 },
 {
 "c": "import cv2\nimport matplotlib.pyplot as plt\n\nimage = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB)\nsaturation = cv2.cvtColor(cv2.GaussianBlur(image, (5, 5), 0), cv2.COLOR_RGB2HSV)[:, :, 1]\nlimit, mask = cv2.threshold(saturation, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nprint(\"limit found by Otsu:\", limit)\nfigure, axes = plt.subplots(1, 3, figsize=(11, 3))\naxes[0].imshow(saturation, cmap=\"gray\"); axes[0].set_title(\"saturation\")\naxes[1].imshow(mask, cmap=\"gray\"); axes[1].set_title(\"mask\")\naxes[2].imshow(cv2.bitwise_and(image, image, mask=mask)); axes[2].set_title(\"leaf only\")\nplt.show()"
 },
 {
-"h": "<p><strong>Otsu</strong> looks at the histogram and finds the best limit between the two groups. So you do not write a number that works for only one photo.</p><h3>A mask between two colors</h3><p><code>cv2.inRange(hsv, low, high)</code> keeps the pixels between two colors:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>limit found by Otsu: 78.0</pre><img src=\"assets/outputs/blur-mask-and-contours-2.png\" width=\"1008\" height=\"277\" alt=\"separate the leaf from the background\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>In HSV, channel 1 is the saturation: how strong the color is.</li><li><code>threshold</code> gives a mask: 255 (white) over the limit, and 0 (black) under it. Otsu found the limit 78.</li><li><code>bitwise_and(..., mask=mask)</code> keeps the photo where the mask is white.</li></ul><p><strong>Otsu</strong> looks at the histogram and finds the best limit between the two groups. So you do not write a number that works for only one photo.</p><h3>A mask between two colors</h3><p><code>cv2.inRange(hsv, low, high)</code> keeps the pixels between two colors:</p><p><strong>Example 3: count the green pixels</strong></p>"
 },
 {
 "c": "import cv2\nimport numpy as np\n\nhsv = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2HSV)\ngreen = cv2.inRange(hsv, np.array([35, 60, 30]), np.array([90, 255, 255]))\nprint(\"green pixels:\", int((green > 0).sum()))"
 },
 {
-"h": "<h3>Clean the mask</h3><ul><li><strong>Open</strong> (<code>cv2.MORPH_OPEN</code>) removes small white points.</li><li><strong>Close</strong> (<code>cv2.MORPH_CLOSE</code>) fills small black holes.</li></ul><h3>Contours</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>green pixels: 15806</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>low</code> and <code>high</code> have three numbers: the color, the saturation and the light.</li><li>The color must be between 35 and 90: these are the greens of OpenCV.</li><li><code>(green &gt; 0).sum()</code> counts the pixels that are inside: 15806.</li></ul><h3>Clean the mask</h3><ul><li><strong>Open</strong> (<code>cv2.MORPH_OPEN</code>) removes small white points.</li><li><strong>Close</strong> (<code>cv2.MORPH_CLOSE</code>) fills small black holes.</li></ul><h3>Contours</h3><p><strong>Example 4: find the leaf and measure it</strong></p>"
 },
 {
 "c": "import cv2\n\nimage = cv2.imread(\"leaf.png\")\nsaturation = cv2.cvtColor(cv2.GaussianBlur(image, (5, 5), 0), cv2.COLOR_BGR2HSV)[:, :, 1]\nmask = cv2.threshold(saturation, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]\ncontours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nleaf = max(contours, key=cv2.contourArea)\nprint(\"zones found:\", len(contours))\nprint(\"area of the leaf:\", cv2.contourArea(leaf))\nprint(\"box (x, y, width, height):\", cv2.boundingRect(leaf))"
 },
 {
-"h": "<p><code>max(..., key=cv2.contourArea)</code> takes the biggest zone. The small ones are noise.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>zones found: 1\narea of the leaf: 18513.0\nbox (x, y, width, height): (28, 28, 185, 144)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>findContours</code> gives the line around each white zone. Here there is only one: the leaf.</li><li><code>contourArea</code> is its area in pixels: 18513.</li><li><code>boundingRect</code> gives the smallest box around it. It starts at (28, 28), and it is 185 wide and 144 high.</li></ul><p><code>max(..., key=cv2.contourArea)</code> takes the biggest zone. The small ones are noise.</p>"
 }
 ],
 "begin": "import cv2\nimport matplotlib.pyplot as plt\nimport numpy as np\n\nimage = cv2.imread(\"leaf.png\")\n\n# write your code here\n",
@@ -326,6 +368,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# OpenCV, for the images\nimport cv2\n# to draw charts\nimport matplotlib.pyplot as plt\n# NumPy, for the arrays\nimport numpy as np\n\n# read the photo\nimage = cv2.imread(\"leaf.png\")\n# blur it to remove the noise, then go to HSV\nhsv = cv2.cvtColor(cv2.GaussianBlur(image, (5, 5), 0), cv2.COLOR_BGR2HSV)\n# the leaf has strong colors: Otsu finds the limit\nleaf = cv2.threshold(hsv[:, :, 1], 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]\n# the pixels with a green color\ngreen = cv2.inRange(hsv, np.array([30, 0, 0]), np.array([95, 255, 255]))\n# in the leaf, but not green\nspots = cv2.bitwise_and(leaf, cv2.bitwise_not(green))\n# remove the very small points\nspots = cv2.morphologyEx(spots, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))\n# the line around each zone\ncontours, _ = cv2.findContours(spots, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n# count only the zones that are big enough\nprint(\"zones:\", len([c for c in contours if cv2.contourArea(c) > 50]))\n# sick pixels divided by leaf pixels\nprint(f\"sick part: {(spots > 0).sum() / (leaf > 0).sum():.1%}\")\n# draw the spots\nplt.imshow(spots, cmap=\"gray\")\n# show them\nplt.show()"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>zones: 3\nsick part: 16.3%</pre><img src=\"assets/outputs/blur-mask-and-contours-solution.png\" width=\"607\" height=\"459\" alt=\"Blur, mask and contours\" loading=\"lazy\"></div></div>"
 }
 ],
 "starter": "import cv2\nimport numpy as np\n\ndef leaf_mask(image):\n    pass\n\ndef leaf_box(mask):\n    pass\n\n\nimage = cv2.cvtColor(cv2.imread(\"leaves/Apple_rust/001.png\"), cv2.COLOR_BGR2RGB)\nmask = leaf_mask(image)\nif mask is not None:\n    print(mask.shape, leaf_box(mask))\n",
@@ -387,19 +432,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>permute changes the order of the axes</h3>"
+"h": "<h3>permute changes the order of the axes</h3><p><strong>Example 1: from a photo to a tensor</strong></p>"
 },
 {
 "c": "import cv2\nimport torch\n\nimage = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB)\nx = torch.from_numpy(image)\nprint(x.shape, x.dtype)\nx = x.permute(2, 0, 1)\nprint(x.shape)\nx = x.float() / 255\nprint(x.dtype, x.max().item() <= 1)"
 },
 {
-"h": "<p>Read <code>permute(2, 0, 1)</code> like this: \"the new first axis is the old axis 2, then the old 0, then the old 1\".</p><h3>Never use reshape for this</h3><p><code>reshape</code> can give the right shape, but it does <strong>not</strong> move the axes. It reads all the numbers in a row and cuts them again. The image is destroyed, and there is no error:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>torch.Size([192, 256, 3]) torch.uint8\ntorch.Size([3, 192, 256])\ntorch.float32 True</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>OpenCV gives (height, width, channels). PyTorch wants the channels first.</li><li><code>permute(2, 0, 1)</code> changes (192, 256, 3) into (3, 192, 256).</li><li><code>.float() / 255</code> gives decimals from 0 to 1. The last True says that nothing is over 1.</li></ul><p>Read <code>permute(2, 0, 1)</code> like this: \"the new first axis is the old axis 2, then the old 0, then the old 1\".</p><h3>Never use reshape for this</h3><p><code>reshape</code> can give the right shape, but it does <strong>not</strong> move the axes. It reads all the numbers in a row and cuts them again. The image is destroyed, and there is no error:</p><p><strong>Example 2: permute and reshape are different</strong></p>"
 },
 {
 "c": "import cv2\nimport matplotlib.pyplot as plt\nimport torch\n\nimage = torch.from_numpy(cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB))\nheight, width, channels = image.shape\ngood = image.permute(2, 0, 1)\nbad = image.reshape(channels, height, width)\nprint(\"the same shape:\", good.shape == bad.shape)\nfigure, axes = plt.subplots(1, 2, figsize=(9, 3.4))\naxes[0].imshow(good[0], cmap=\"gray\"); axes[0].set_title(\"permute: the red channel\")\naxes[1].imshow(bad[0], cmap=\"gray\"); axes[1].set_title(\"reshape: destroyed\")\nplt.show()"
 },
 {
-"h": "<p>The network trains with these destroyed images too, but it learns almost nothing. So always look at one image after your preparation.</p><h3>Make a batch</h3><ul><li>many images: <code>torch.stack([x1, x2, x3])</code> gives (3, C, H, W)</li><li>only one image: <code>x.unsqueeze(0)</code> gives (1, C, H, W)</li></ul><p>The model always wants a batch, even for one photo.</p><h3>Back to an image</h3><p>To show a tensor with matplotlib, do the way back: <code>x.permute(1, 2, 0)</code>.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>the same shape: True</pre><img src=\"assets/outputs/image-as-a-tensor-2.png\" width=\"836\" height=\"332\" alt=\"permute and reshape are different\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The two results have the same shape, so a test of the shape finds nothing.</li><li>On the left, <code>permute</code> moved the axes: you see the leaf.</li><li>On the right, <code>reshape</code> only cut the numbers in another way: the picture is destroyed.</li></ul><p>The network trains with these destroyed images too, but it learns almost nothing. So always look at one image after your preparation.</p><h3>Make a batch</h3><ul><li>many images: <code>torch.stack([x1, x2, x3])</code> gives (3, C, H, W)</li><li>only one image: <code>x.unsqueeze(0)</code> gives (1, C, H, W)</li></ul><p>The model always wants a batch, even for one photo.</p><h3>Back to an image</h3><p>To show a tensor with matplotlib, do the way back: <code>x.permute(1, 2, 0)</code>.</p>"
 }
 ],
 "begin": "import glob\n\nimport cv2\nimport torch\n\nfolders = sorted(glob.glob(\"leaves/*\"))\nprint(folders)\n\n# write your code here\n",
@@ -416,6 +467,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# to find files by their name\nimport glob\n\n# OpenCV, for the images\nimport cv2\n# PyTorch, for the tensors and the networks\nimport torch\n\n# the photos go here\ntensors = []\n# take each folder, so each class\nfor folder in sorted(glob.glob(\"leaves/*\")):\n    # the first photo, in RGB\n    image = cv2.cvtColor(cv2.imread(f\"{folder}/001.png\"), cv2.COLOR_BGR2RGB)\n    # channels first, then numbers from 0 to 1\n    tensors.append(torch.from_numpy(image).permute(2, 0, 1).float() / 255)\n# put them together, with one new axis at the front\nbatch = torch.stack(tensors)\n# (photos, 3, height, width)\nprint(batch.shape, batch.dtype)\n# check the values\nprint(f\"from {batch.min().item():.2f} to {batch.max().item():.2f}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>torch.Size([4, 3, 64, 64]) torch.float32\nfrom 0.09 to 1.00</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\nimport torch\n\ndef to_tensor(image):\n    pass\n\ndef to_image(tensor):\n    pass\n\ndef to_batch(images):\n    pass\n\n\nimage = np.zeros((4, 6, 3), dtype=np.uint8)\nimage[0, 5] = (255, 0, 0)\nprint(to_tensor(image))\n",
@@ -477,31 +531,43 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Why not a normal layer?</h3><p>A photo of 224 × 224 with 3 colors has 150,528 numbers. One Linear layer with 100 neurons would need <strong>15 million weights</strong>. And a spot on the left would have other weights than the same spot on the right: the network must learn each position again.</p><p>A filter of 3 × 3 has 9 weights per channel, and it finds the spot everywhere.</p><h3>One step by hand</h3><p>Put the filter on a zone of the same size, multiply each pair, and add:</p>"
+"h": "<h3>Why not a normal layer?</h3><p>A photo of 224 × 224 with 3 colors has 150,528 numbers. One Linear layer with 100 neurons would need <strong>15 million weights</strong>. And a spot on the left would have other weights than the same spot on the right: the network must learn each position again.</p><p>A filter of 3 × 3 has 9 weights per channel, and it finds the spot everywhere.</p><h3>One step by hand</h3><p>Put the filter on a zone of the same size, multiply each pair, and add:</p><p><strong>Example 1: a filter by hand</strong></p>"
 },
 {
 "c": "import numpy as np\n\nzone = np.array([[10, 10, 90],\n                 [10, 10, 90],\n                 [10, 10, 90]])\nkernel = np.array([[-1, 0, 1],\n                   [-1, 0, 1],\n                   [-1, 0, 1]])\nprint(\"on a border:\", (zone * kernel).sum())\nprint(\"on a flat zone:\", (np.full((3, 3), 50) * kernel).sum())"
 },
 {
-"h": "<p>This filter calculates \"right minus left\". On a flat zone the result is 0. On a vertical border it is big. So it is a detector of vertical borders.</p><h3>On a real photo</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>on a border: 240\non a flat zone: 0</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>On the border, each row gives 10 × (-1) + 10 × 0 + 90 × 1 = 80. Three rows give 240.</li><li><code>np.full((3, 3), 50)</code> is a zone where everything is 50. Each row gives -50 + 50 = 0.</li></ul><p>This filter calculates \"right minus left\". On a flat zone the result is 0. On a vertical border it is big. So it is a detector of vertical borders.</p><h3>On a real photo</h3><p><strong>Example 2: three filters on the leaf</strong></p>"
 },
 {
 "c": "import cv2\nimport matplotlib.pyplot as plt\nimport numpy as np\n\ngray = cv2.imread(\"leaf.png\", cv2.IMREAD_GRAYSCALE).astype(np.float32)\nkernels = {\n    \"vertical borders\": np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], np.float32),\n    \"horizontal borders\": np.array([[-1, -1, -1], [0, 0, 0], [1, 1, 1]], np.float32),\n    \"blur\": np.full((3, 3), 1 / 9, np.float32),\n}\nfigure, axes = plt.subplots(1, 3, figsize=(12, 3.2))\nfor ax, (name, kernel) in zip(axes, kernels.items()):\n    result = cv2.filter2D(gray, -1, kernel)\n    ax.imshow(np.abs(result), cmap=\"gray\")\n    ax.set_title(name)\n    ax.axis(\"off\")\nplt.show()"
 },
 {
-"h": "<h3>In a network, nobody writes the filters</h3><p>The numbers of the filters are <strong>weights</strong>. They start at random, and gradient descent finds them, exactly like the weights of a Linear layer. The first layers usually find borders and colors. The next layers find corners, circles, and parts of objects.</p><h3>In PyTorch</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/convolution-and-filters-2.png\" width=\"1044\" height=\"270\" alt=\"three filters on the leaf\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>filter2D</code> moves the filter over the full photo. <code>-1</code> means: keep the same type of numbers.</li><li><code>np.abs</code> removes the minus, because a border can go from light to dark or from dark to light.</li><li>In the blur, each of the 9 pixels counts for 1/9: it is a mean.</li></ul><h3>In a network, nobody writes the filters</h3><p>The numbers of the filters are <strong>weights</strong>. They start at random, and gradient descent finds them, exactly like the weights of a Linear layer. The first layers usually find borders and colors. The next layers find corners, circles, and parts of objects.</p><h3>In PyTorch</h3><p><strong>Example 3: a layer of filters</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\nlayer = nn.Conv2d(in_channels=3, out_channels=8, kernel_size=3)\nx = torch.rand(1, 3, 32, 32)\nprint(layer(x).shape)\nprint(\"weights:\", layer.weight.shape, \"bias:\", layer.bias.shape)"
 },
 {
-"h": "<p>The result has 8 channels, one for each filter. It has 30 × 30 pixels and not 32 × 32, because the filter cannot go out of the image. The next lesson explains this.</p><h3>See it move</h3><p>A filter works in the same way on a simple row of numbers. This one calculates \"right minus left\", with only 2 weights:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>torch.Size([1, 8, 30, 30])\nweights: torch.Size([8, 3, 3, 3]) bias: torch.Size([8])</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>3 channels go in, and 8 filters give 8 channels.</li><li>The weights are (8, 3, 3, 3): 8 filters, each one with 3 channels of 3 × 3.</li><li>There is one bias for each filter: 8.</li></ul><p>The result has 8 channels, one for each filter. It has 30 × 30 pixels and not 32 × 32, because the filter cannot go out of the image. The next lesson explains this.</p><h3>See it move</h3><p>A filter works in the same way on a simple row of numbers. This one calculates \"right minus left\", with only 2 weights:</p><p><strong>Example 4: a filter on a row of numbers</strong></p>"
 },
 {
 "c": "import numpy as np\n\nrow = np.array([0, 0, 5, 5, 0])\nkernel = np.array([-1, 1])\nfor i in range(len(row) - 1):\n    zone = row[i:i + 2]\n    print(\"place\", i, zone, \"->\", (zone * kernel).sum())"
 },
 {
-"h": "<p>The result is 0 where nothing changes, 5 where the light starts, and −5 where it stops. The same two weights worked at every place.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Data</th><th>Convolution?</th><th>Why</th></tr><tr><td>photos, medical images, video</td><td>yes</td><td>near pixels belong together, and the object can be anywhere</td></tr><tr><td>sound</td><td>yes</td><td>the same sound can come at each moment</td></tr><tr><td>a table with age, price, km</td><td>no</td><td>the order of the columns means nothing, so \"near\" has no sense</td></tr><tr><td>text</td><td>rarely today</td><td>attention does it better (step 5)</td></tr></table></div><p>The rule: use it when <strong>neighbours matter</strong>, and when the same pattern can appear in different places.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>place 0 [0 0] -&gt; 0\nplace 1 [0 5] -&gt; 5\nplace 2 [5 5] -&gt; 0\nplace 3 [5 0] -&gt; -5</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>row[i:i + 2]</code> takes two neighbours.</li><li>At place 1, we have 0 and 5: 0 × (-1) + 5 × 1 = 5. The light goes up.</li><li>At place 3, we have 5 and 0: -5. The light goes down.</li></ul><p>The result is 0 where nothing changes, 5 where the light starts, and −5 where it stops. The same two weights worked at every place.</p><h3>When do you use it?</h3><div class=\"scroll\"><table><tr><th>Data</th><th>Convolution?</th><th>Why</th></tr><tr><td>photos, medical images, video</td><td>yes</td><td>near pixels belong together, and the object can be anywhere</td></tr><tr><td>sound</td><td>yes</td><td>the same sound can come at each moment</td></tr><tr><td>a table with age, price, km</td><td>no</td><td>the order of the columns means nothing, so \"near\" has no sense</td></tr><tr><td>text</td><td>rarely today</td><td>attention does it better (step 5)</td></tr></table></div><p>The rule: use it when <strong>neighbours matter</strong>, and when the same pattern can appear in different places.</p>"
 }
 ],
 "begin": "import torch\nimport torch.nn.functional as F\n\nimage = torch.tensor([[1., 2, 0], [0, 1, 3], [2, 1, 1]])\nkernel = torch.tensor([[1., 0], [0, 1]])\n\n# write your code here\n",
@@ -521,6 +587,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\nimport torch.nn.functional as F\n\n# the image\nimage = torch.tensor([[1., 2, 0], [0, 1, 3], [2, 1, 1]])\n# the filter\nkernel = torch.tensor([[1., 0], [0, 1]])\n# conv2d wants (batch, channels, height, width), so add two axes of size 1\n# put the filter on each place, multiply and add\nprint(F.conv2d(image.reshape(1, 1, 3, 3), kernel.reshape(1, 1, 2, 2)).reshape(2, 2))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>tensor([[2., 5.],\n        [1., 2.]])</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef convolve(image, kernel):\n    pass\n\ndef border_strength(image):\n    pass\n\n\nimage = np.array([[1, 2, 0], [0, 1, 3], [2, 1, 1]])\nkernel = np.array([[1, 0], [0, 1]])\nprint(convolve(image, kernel))\n",
@@ -582,13 +651,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The problem without padding</h3><p>A 3 × 3 filter has no place on the last column: it would go out. So each layer removes 2 rows and 2 columns. After 10 layers, 20 are gone. The pixels near the border are also used less than the others.</p><p>With <code>padding=1</code>, you add one line of zeros on each side. For a 3 × 3 filter, the size stays the same.</p>"
+"h": "<h3>The problem without padding</h3><p>A 3 × 3 filter has no place on the last column: it would go out. So each layer removes 2 rows and 2 columns. After 10 layers, 20 are gone. The pixels near the border are also used less than the others.</p><p>With <code>padding=1</code>, you add one line of zeros on each side. For a 3 × 3 filter, the size stays the same.</p><p><strong>Example: three ways to move the filter</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\nx = torch.rand(1, 3, 32, 32)\nfor padding, stride in [(0, 1), (1, 1), (1, 2)]:\n    layer = nn.Conv2d(3, 8, kernel_size=3, stride=stride, padding=padding)\n    print(f\"padding {padding}, stride {stride}:\", tuple(layer(x).shape))"
 },
 {
-"h": "<h3>Stride: go faster</h3><p>With <code>stride=2</code>, the filter jumps 2 pixels. The result is 2 times smaller in each direction, so the next layers have 4 times less work.</p><h3>The formula</h3><p>For one direction: <code>output = (n + 2 × padding − kernel) // stride + 1</code></p><p><code>//</code> cuts the decimals. When the last step does not fit, it is lost.</p><div class=\"scroll\"><table><tr><th>n</th><th>kernel</th><th>padding</th><th>stride</th><th>output</th></tr><tr><td>32</td><td>3</td><td>0</td><td>1</td><td>30</td></tr><tr><td>32</td><td>3</td><td>1</td><td>1</td><td>32</td></tr><tr><td>32</td><td>3</td><td>1</td><td>2</td><td>16</td></tr><tr><td>224</td><td>7</td><td>3</td><td>2</td><td>112</td></tr></table></div><p>The last line is the first layer of ResNet.</p><h3>To keep the size</h3><p>With a stride of 1 and an odd filter, use <code>padding = kernel // 2</code>: 1 for a 3 × 3 filter, 2 for 5 × 5. This is one reason why the filters almost always have an odd size.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>padding 0, stride 1: (1, 8, 30, 30)\npadding 1, stride 1: (1, 8, 32, 32)\npadding 1, stride 2: (1, 8, 16, 16)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>No padding: the filter cannot go out, so 32 becomes 30.</li><li><code>padding=1</code> adds a line of zeros around the image, so the size stays 32.</li><li><code>stride=2</code> moves by 2 pixels, so the size is cut in half: 16.</li></ul><h3>Stride: go faster</h3><p>With <code>stride=2</code>, the filter jumps 2 pixels. The result is 2 times smaller in each direction, so the next layers have 4 times less work.</p><h3>The formula</h3><p>For one direction: <code>output = (n + 2 × padding − kernel) // stride + 1</code></p><p><code>//</code> cuts the decimals. When the last step does not fit, it is lost.</p><div class=\"scroll\"><table><tr><th>n</th><th>kernel</th><th>padding</th><th>stride</th><th>output</th></tr><tr><td>32</td><td>3</td><td>0</td><td>1</td><td>30</td></tr><tr><td>32</td><td>3</td><td>1</td><td>1</td><td>32</td></tr><tr><td>32</td><td>3</td><td>1</td><td>2</td><td>16</td></tr><tr><td>224</td><td>7</td><td>3</td><td>2</td><td>112</td></tr></table></div><p>The last line is the first layer of ResNet.</p><h3>To keep the size</h3><p>With a stride of 1 and an odd filter, use <code>padding = kernel // 2</code>: 1 for a 3 × 3 filter, 2 for 5 × 5. This is one reason why the filters almost always have an odd size.</p>"
 }
 ],
 "begin": "import torch\nfrom torch import nn\n\nx = torch.rand(1, 1, 64, 64)\n\n# write your code here\n",
@@ -605,6 +677,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\n\n# 1 photo, 1 channel, 64 × 64\nx = torch.rand(1, 1, 64, 64)\n# the three layers\nfor layer in [nn.Conv2d(1, 1, 5, padding=2), nn.Conv2d(1, 1, 3, padding=1, stride=2), nn.Conv2d(1, 1, 3)]:\n    # go through the layer\n    x = layer(x)\n    # look at the size: 64, then 32, then 30\n    print(tuple(x.shape))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(1, 1, 64, 64)\n(1, 1, 32, 32)\n(1, 1, 30, 30)</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef output_size(n, kernel, stride=1, padding=0):\n    pass\n\ndef same_padding(kernel):\n    pass\n\ndef convolve(image, kernel, stride=1, padding=0):\n    pass\n\n\nprint(output_size(32, 3), output_size(32, 3, stride=2, padding=1))\nprint(convolve(np.ones((4, 4)), np.ones((3, 3)), padding=1))\n",
@@ -666,19 +741,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A filter looks at all the channels</h3><p>The input has 3 channels (red, green, blue), so one filter is not 3 × 3 but <strong>3 × 3 × 3</strong>. It adds the results of the three channels, then the bias. One filter gives one map.</p>"
+"h": "<h3>A filter looks at all the channels</h3><p>The input has 3 channels (red, green, blue), so one filter is not 3 × 3 but <strong>3 × 3 × 3</strong>. It adds the results of the three channels, then the bias. One filter gives one map.</p><p><strong>Example 1: one map for each filter</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\nlayer = nn.Conv2d(3, 16, kernel_size=3, padding=1)\nprint(\"weights:\", tuple(layer.weight.shape), \"= (filters, input channels, height, width)\")\nprint(\"maps:   \", tuple(layer(torch.rand(1, 3, 32, 32)).shape))"
 },
 {
-"h": "<h3>Count the parameters</h3><p><code>parameters = filters × (input channels × kernel × kernel + 1)</code></p><p>The + 1 is the bias. For the layer above: 16 × (3 × 9 + 1) = 448. This number does <strong>not</strong> depend on the size of the photo.</p><h3>Look at the maps of a trained network</h3><p><code>pretrained</code> is a small file of this page. It contains a network that already learned to recognize simple drawings.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>weights: (16, 3, 3, 3) = (filters, input channels, height, width)\nmaps:    (1, 16, 32, 32)</pre></div></div>"
 },
 {
-"c": "import matplotlib.pyplot as plt\nimport torch\nfrom leaf_tools import load_folder\nfrom pretrained import small_net\n\nX, y, names = load_folder(\"leaves\", 32)\nmodel = small_net().eval()\nphoto = X[y == 0][3]\nwith torch.no_grad():\n    maps = model.features[:3](photo.unsqueeze(0))[0]      # convolution, batch norm, ReLU\nfigure, axes = plt.subplots(1, 9, figsize=(14, 2))\naxes[0].imshow(photo.permute(1, 2, 0))\naxes[0].set_title(\"photo\")\nfor i in range(8):\n    axes[i + 1].imshow(maps[i], cmap=\"gray\")\n    axes[i + 1].set_title(f\"map {i}\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.show()"
+"h": "<p><strong>Explanation:</strong></p><ul><li>We ask for 16 filters, so 16 maps come out.</li><li>Each filter has 3 × 3 numbers for each of the 3 colors.</li><li>The size stays 32 × 32, because we use <code>padding=1</code>.</li></ul><h3>Count the parameters</h3><p><code>parameters = filters × (input channels × kernel × kernel + 1)</code></p><p>The + 1 is the bias. For the layer above: 16 × (3 × 9 + 1) = 448. This number does <strong>not</strong> depend on the size of the photo.</p><h3>Look at the maps of a trained network</h3><p><code>pretrained</code> is a small file of this page. It contains a network that already learned to recognize simple drawings.</p><p><strong>Example 2: what 8 filters see</strong></p>"
 },
 {
-"h": "<p>Some maps show the borders, others show one color. Some are almost empty for this photo.</p><h3>Deeper means bigger zones</h3><p>A pixel in the first maps comes from 3 × 3 pixels of the photo. A pixel in the second layer looks at 3 × 3 pixels of the first maps, so at <strong>5 × 5</strong> pixels of the photo. This zone is the <strong>receptive field</strong>. It grows with each layer, and even faster after a layer that makes the maps smaller.</p><p>This is why the first layers find borders, and the last layers can find a full spot.</p>"
+"c": "import matplotlib.pyplot as plt\nimport torch\nfrom leaf_tools import load_folder\nfrom pretrained import small_net\n\nX, y, names = load_folder(\"leaves\", 32)\nmodel = small_net().eval()\nphoto = X[y == 0][3]\nwith torch.no_grad():\n    maps = model.features[:3](photo.unsqueeze(0))[0]\nfigure, axes = plt.subplots(1, 9, figsize=(14, 2))\naxes[0].imshow(photo.permute(1, 2, 0))\naxes[0].set_title(\"photo\")\nfor i in range(8):\n    axes[i + 1].imshow(maps[i], cmap=\"gray\")\n    axes[i + 1].set_title(f\"map {i}\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.show()"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/feature-maps-2.png\" width=\"1215\" height=\"157\" alt=\"what 8 filters see\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>X[y == 0][3]</code> is one photo of class 0.</li><li><code>model.features[:3]</code> runs only the first three layers of the network.</li><li><code>unsqueeze(0)</code> adds an axis for the batch: the model wants a group of photos, even for one. <code>[0]</code> takes it away again.</li><li>Each small picture is one map: white means that the filter found its form there.</li></ul><p>Some maps show the borders, others show one color. Some are almost empty for this photo.</p><h3>Deeper means bigger zones</h3><p>A pixel in the first maps comes from 3 × 3 pixels of the photo. A pixel in the second layer looks at 3 × 3 pixels of the first maps, so at <strong>5 × 5</strong> pixels of the photo. This zone is the <strong>receptive field</strong>. It grows with each layer, and even faster after a layer that makes the maps smaller.</p><p>This is why the first layers find borders, and the last layers can find a full spot.</p>"
 }
 ],
 "begin": "from torch import nn\n\n# write your code here\n",
@@ -695,6 +776,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the tools that we need\nfrom torch import nn\n\n# the three layers\nmodel = nn.Sequential(nn.Conv2d(3, 16, 3), nn.Conv2d(16, 32, 3), nn.Conv2d(32, 64, 3))\n# take each layer\nfor layer in model:\n    # inputs × outputs × 3 × 3, plus one bias for each output\n    print(sum(p.numel() for p in layer.parameters()))\n# the sum of all of them\nprint(\"total:\", sum(p.numel() for p in model.parameters()))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>448\n4640\n18496\ntotal: 23584</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef conv_layer(x, W, b):\n    pass\n\ndef count_parameters(inputs, filters, kernel):\n    pass\n\ndef receptive_field(layers):\n    pass\n\n\nrng = np.random.default_rng(0)\nprint(conv_layer(rng.random((3, 6, 6)), rng.random((4, 3, 3, 3)), np.zeros(4)))\nprint(count_parameters(3, 16, 3), receptive_field(2))\n",
@@ -756,19 +840,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Max pooling</h3>"
+"h": "<h3>Max pooling</h3><p><strong>Example 1: make a map smaller</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\nx = torch.tensor([[1., 3, 2, 0], [4, 2, 1, 1], [0, 0, 5, 6], [1, 2, 7, 8]]).reshape(1, 1, 4, 4)\nprint(nn.MaxPool2d(2)(x))\nprint(nn.AvgPool2d(2)(x))"
 },
 {
-"h": "<ul><li><strong>Max:</strong> the strongest signal of the zone. Used between the layers.</li><li><strong>Average:</strong> the mean of the zone.</li></ul><h3>Why do we use it?</h3><ol><li><strong>Less work:</strong> 4 times fewer numbers after each pooling.</li><li><strong>Bigger zones:</strong> the next 3 × 3 filter sees 2 times more of the photo.</li><li><strong>Small moves do not matter:</strong> if the spot moves by one pixel, the result is often the same.</li></ol><p>Pooling has <strong>no weights</strong>. It has nothing to learn. The number of channels does not change.</p><h3>Global average pooling</h3><p>At the end of the network, you can take the mean of each <strong>whole</strong> map. From (N, 32, 4, 4) you get (N, 32): one number per map.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>tensor([[[[4., 2.],\n          [2., 8.]]]])\ntensor([[[[2.5000, 1.0000],\n          [0.7500, 6.5000]]]])</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The 4 × 4 map is cut in four squares of 2 × 2.</li><li>The first square is 1, 3, 4, 2. Its maximum is 4, and its mean is 2.5.</li><li>So 16 numbers become 4.</li><li><strong>Max:</strong> the strongest signal of the zone. Used between the layers.</li><li><strong>Average:</strong> the mean of the zone.</li></ul><h3>Why do we use it?</h3><ol><li><strong>Less work:</strong> 4 times fewer numbers after each pooling.</li><li><strong>Bigger zones:</strong> the next 3 × 3 filter sees 2 times more of the photo.</li><li><strong>Small moves do not matter:</strong> if the spot moves by one pixel, the result is often the same.</li></ol><p>Pooling has <strong>no weights</strong>. It has nothing to learn. The number of channels does not change.</p><h3>Global average pooling</h3><p>At the end of the network, you can take the mean of each <strong>whole</strong> map. From (N, 32, 4, 4) you get (N, 32): one number per map.</p><p><strong>Example 2: from maps to one row</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\nx = torch.rand(8, 32, 4, 4)\nprint(\"flatten:       \", tuple(nn.Flatten()(x).shape))\nprint(\"global average:\", tuple(x.mean(dim=(2, 3)).shape))\nprint(\"with a layer:  \", tuple(nn.AdaptiveAvgPool2d(1)(x).shape))"
 },
 {
-"h": "<p>The advantage: the last Linear layer is small, and the network accepts photos of any size. With a flatten, the size of the photo is fixed.</p><h3>The gradient</h3><p>In the backward pass, only the pixel that was the maximum receives the gradient. The three others get 0, because changing them a little changes nothing.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>flatten:        (8, 512)\nglobal average: (8, 32)\nwith a layer:   (8, 32, 1, 1)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>Flatten</code> puts all the numbers of a photo in one row: 32 × 4 × 4 = 512.</li><li><code>mean(dim=(2, 3))</code> takes the mean of each map, so 32 numbers are left.</li><li><code>AdaptiveAvgPool2d(1)</code> does the same, but it keeps two axes of size 1.</li></ul><p>The advantage: the last Linear layer is small, and the network accepts photos of any size. With a flatten, the size of the photo is fixed.</p><h3>The gradient</h3><p>In the backward pass, only the pixel that was the maximum receives the gradient. The three others get 0, because changing them a little changes nothing.</p>"
 }
 ],
 "begin": "import torch\nfrom torch import nn\n\nx = torch.rand(1, 1, 32, 32)\n\n# write your code here\n",
@@ -785,6 +875,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\n\n# 1 photo, 1 channel, 32 × 32\nx = torch.rand(1, 1, 32, 32)\n# three times\nfor _ in range(3):\n    # keep the biggest of each 2 × 2 square\n    x = nn.MaxPool2d(2)(x)\n    # the size, and how many numbers stay\n    print(tuple(x.shape), x.numel(), \"numbers\")\n# with an odd size, the last row and column are lost\nprint(\"odd size:\", tuple(nn.MaxPool2d(2)(torch.rand(1, 1, 5, 5)).shape))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(1, 1, 16, 16) 256 numbers\n(1, 1, 8, 8) 64 numbers\n(1, 1, 4, 4) 16 numbers\nodd size: (1, 1, 2, 2)</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef max_pool(x, size=2):\n    pass\n\ndef global_average(x):\n    pass\n\ndef max_pool_backward(x, gradient):\n    pass\n\n\nx = np.array([[[1, 3, 2, 0], [4, 2, 1, 1], [0, 0, 5, 6], [1, 2, 7, 8]]])\nprint(max_pool(x))\nprint(global_average(x))\nprint(max_pool_backward(x, np.array([[[10, 20], [30, 40]]])))\n",
@@ -846,19 +939,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The typical block</h3><p><code>Conv2d → BatchNorm2d → ReLU → MaxPool2d</code></p><p>The next lesson explains the batch norm. The other three you know already.</p>"
+"h": "<h3>The typical block</h3><p><code>Conv2d → BatchNorm2d → ReLU → MaxPool2d</code></p><p>The next lesson explains the batch norm. The other three you know already.</p><p><strong>Example 1: follow the size through the network</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\ndef block(inputs, outputs):\n    return nn.Sequential(\n        nn.Conv2d(inputs, outputs, 3, padding=1),\n        nn.BatchNorm2d(outputs),\n        nn.ReLU(),\n        nn.MaxPool2d(2),\n    )\n\nmodel = nn.Sequential(\n    block(3, 8),\n    block(8, 16),\n    block(16, 32),\n    nn.Flatten(),\n    nn.Linear(32 * 4 * 4, 4),\n)\nx = torch.rand(2, 3, 32, 32)\nfor layer in model:\n    x = layer(x)\n    print(f\"{type(layer).__name__:11} {tuple(x.shape)}\")\nprint(\"parameters:\", sum(p.numel() for p in model.parameters()))"
 },
 {
-"h": "<h3>Read the shapes</h3><ul><li>Each block divides the height and the width by 2: 32 → 16 → 8 → 4.</li><li>The channels go 3 → 8 → 16 → 32. We lose the exact position, but we know more about <strong>what</strong> is there.</li><li><code>32 * 4 * 4</code> = channels × height × width at the end. If you change the size of the photos, you must change this number.</li></ul><p>If the number is wrong, PyTorch says <code>mat1 and mat2 shapes cannot be multiplied (2x512 and 128x4)</code>. The first pair shows the right number: 512.</p><h3>No softmax at the end</h3><p>The model returns 4 raw scores. <code>CrossEntropyLoss</code> does the softmax itself, like in the last step.</p><h3>Does it work on the leaves?</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Sequential  (2, 8, 16, 16)\nSequential  (2, 16, 8, 8)\nSequential  (2, 32, 4, 4)\nFlatten     (2, 512)\nLinear      (2, 4)\nparameters: 8196</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>Each block finds features, then <code>MaxPool2d(2)</code> cuts the size in half: 32, 16, 8, 4.</li><li>The number of channels grows: 3, 8, 16, 32.</li><li>At the end, 512 numbers go in the last layer, and 4 scores come out: one for each class.</li></ul><h3>Read the shapes</h3><ul><li>Each block divides the height and the width by 2: 32 → 16 → 8 → 4.</li><li>The channels go 3 → 8 → 16 → 32. We lose the exact position, but we know more about <strong>what</strong> is there.</li><li><code>32 * 4 * 4</code> = channels × height × width at the end. If you change the size of the photos, you must change this number.</li></ul><p>If the number is wrong, PyTorch says <code>mat1 and mat2 shapes cannot be multiplied (2x512 and 128x4)</code>. The first pair shows the right number: 512.</p><h3>No softmax at the end</h3><p>The model returns 4 raw scores. <code>CrossEntropyLoss</code> does the softmax itself, like in the last step.</p><h3>Does it work on the leaves?</h3><p><strong>Example 2: train it on the leaves</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\nfrom leaf_tools import accuracy, load_folder, split, train\n\ndef block(a, b):\n    return nn.Sequential(nn.Conv2d(a, b, 3, padding=1), nn.BatchNorm2d(b), nn.ReLU(), nn.MaxPool2d(2))\n\ntorch.manual_seed(1)\nX, y, names = load_folder(\"leaves\", 32)\ntraining, validation = split(y)\nmodel = nn.Sequential(block(3, 8), block(8, 16), block(16, 32), nn.Flatten(), nn.Linear(512, 4))\nlosses = train(model, X[training], y[training], epochs=15)\nprint(\"first and last loss:\", round(losses[0], 3), round(losses[-1], 3))\nprint(\"training accuracy:  \", round(accuracy(model, X[training], y[training]), 2))\nprint(\"validation accuracy:\", round(accuracy(model, X[validation], y[validation]), 2))"
 },
 {
-"h": "<p><code>leaf_tools</code> contains the training loop of step 3, to keep the example short. You will write it yourself in the project. The validation part has only 28 photos here, so one photo changes the score by 3.6%.</p><h3>Famous architectures</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Year</th><th>The idea</th></tr><tr><td>LeNet</td><td>1998</td><td>first CNN in real use, for written digits</td></tr><tr><td>AlexNet</td><td>2012</td><td>bigger, on a GPU, with ReLU and dropout</td></tr><tr><td>VGG</td><td>2014</td><td>only 3 × 3 filters, many layers</td></tr><tr><td>ResNet</td><td>2015</td><td>residual connections, more than 100 layers</td></tr><tr><td>EfficientNet</td><td>2019</td><td>a good balance between depth, width and size</td></tr></table></div>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>first and last loss: 1.708 0.305\ntraining accuracy:   0.9\nvalidation accuracy: 0.86</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>losses[0]</code> is the first loss and <code>losses[-1]</code> is the last one. It goes from 1.708 to 0.305: the network learns.</li><li>It is right for 90% of the training photos, and for 86% of the new ones.</li></ul><p><code>leaf_tools</code> contains the training loop of step 3, to keep the example short. You will write it yourself in the project. The validation part has only 28 photos here, so one photo changes the score by 3.6%.</p><h3>Famous architectures</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Year</th><th>The idea</th></tr><tr><td>LeNet</td><td>1998</td><td>first CNN in real use, for written digits</td></tr><tr><td>AlexNet</td><td>2012</td><td>bigger, on a GPU, with ReLU and dropout</td></tr><tr><td>VGG</td><td>2014</td><td>only 3 × 3 filters, many layers</td></tr><tr><td>ResNet</td><td>2015</td><td>residual connections, more than 100 layers</td></tr><tr><td>EfficientNet</td><td>2019</td><td>a good balance between depth, width and size</td></tr></table></div>"
 }
 ],
 "begin": "size, channels = 128, [16, 32, 64, 128, 128]\n\n# write your code here\n",
@@ -875,6 +974,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the start size, and the maps of each block\nsize, channels = 128, [16, 32, 64, 128, 128]\n# take each block\nfor c in channels:\n    # each block divides the size by 2\n    size //= 2\n    # look at the size\n    print(f\"{c} maps of {size} x {size}\")\n# flatten keeps all the places, the average keeps one number for each map\nprint(\"flatten:\", channels[-1] * size * size, \" global average:\", channels[-1])"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>16 maps of 64 x 64\n32 maps of 32 x 32\n64 maps of 16 x 16\n128 maps of 8 x 8\n128 maps of 4 x 4\nflatten: 2048  global average: 128</pre></div></div>"
 }
 ],
 "starter": "import torch\nfrom torch import nn\n\nclass LeafNet(nn.Module):\n    def __init__(self, classes):\n        super().__init__()\n\n    def forward(self, x):\n        pass\n\ndef parameters(model):\n    pass\n\n\nmodel = LeafNet(4)\nprint(model(torch.rand(2, 3, 32, 32)))\nprint(parameters(model))\n",
@@ -936,19 +1038,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The problem</h3><p>You standardize the input of the network. But after some layers, the numbers can again be very big or very small. And when the first layers change, everything changes for the next layers.</p><h3>The calculation</h3><p>For each channel, over all the images of the batch and all the pixels:</p><ol><li>mean and variance of the channel</li><li><code>z = (x − mean) / sqrt(variance + eps)</code></li><li><code>output = weight × z + bias</code></li></ol><p>In point 3, <code>weight</code> and <code>bias</code> are two <strong>learned</strong> numbers per channel. They start at 1 and 0. So the network can choose another scale if it needs one.</p>"
+"h": "<h3>The problem</h3><p>You standardize the input of the network. But after some layers, the numbers can again be very big or very small. And when the first layers change, everything changes for the next layers.</p><h3>The calculation</h3><p>For each channel, over all the images of the batch and all the pixels:</p><ol><li>mean and variance of the channel</li><li><code>z = (x − mean) / sqrt(variance + eps)</code></li><li><code>output = weight × z + bias</code></li></ol><p>In point 3, <code>weight</code> and <code>bias</code> are two <strong>learned</strong> numbers per channel. They start at 1 and 0. So the network can choose another scale if it needs one.</p><p><strong>Example 1: three channels with the same scale</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\ntorch.manual_seed(0)\nx = torch.randn(16, 3, 8, 8) * torch.tensor([1., 50., 0.01]).reshape(1, 3, 1, 1) + 5\nlayer = nn.BatchNorm2d(3)\nout = layer(x)\nprint(\"std of each channel, before:\", x.std(dim=(0, 2, 3)))\nprint(\"std of each channel, after: \", out.std(dim=(0, 2, 3)))"
 },
 {
-"h": "<p>The third channel stays a little under 1, because of <code>eps</code>: its variance is very small.</p><h3>Training and prediction are different</h3><p>During the training, the mean comes from the batch. But for a prediction, you often have <strong>one</strong> photo. The result must not depend on the other photos in the batch.</p><p>So during the training, the layer also keeps a moving average of the mean and of the variance: <code>running_mean</code> and <code>running_var</code>. In evaluation mode, it uses these numbers.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>std of each channel, before: tensor([9.8364e-01, 5.0949e+01, 9.8606e-03])\nstd of each channel, after:  tensor([1.0005, 1.0005, 0.9527], grad_fn=&lt;SqrtBackward0&gt;)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>We multiply the channels by 1, 50 and 0.01, so their scales are very different.</li><li><code>reshape(1, 3, 1, 1)</code> gives one number to each channel.</li><li>After the layer, the three stds are about 1.</li></ul><p>The third channel stays a little under 1, because of <code>eps</code>: its variance is very small.</p><h3>Training and prediction are different</h3><p>During the training, the mean comes from the batch. But for a prediction, you often have <strong>one</strong> photo. The result must not depend on the other photos in the batch.</p><p>So during the training, the layer also keeps a moving average of the mean and of the variance: <code>running_mean</code> and <code>running_var</code>. In evaluation mode, it uses these numbers.</p><p><strong>Example 2: training mode and evaluation mode</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\ntorch.manual_seed(0)\nlayer = nn.BatchNorm2d(1)\nfor _ in range(50):\n    layer(torch.randn(32, 1, 4, 4) * 2 + 10)\nprint(\"running mean:\", layer.running_mean, \"variance:\", layer.running_var)\n\none = torch.full((1, 1, 4, 4), 14.)\nprint(\"training mode:  \", layer(one)[0, 0, 0, 0].item())\nlayer.eval()\nprint(\"evaluation mode:\", round(layer(one)[0, 0, 0, 0].item(), 2))"
 },
 {
-"h": "<p>In training mode, the photo is compared with itself: the result is always 0, and the information is lost. In evaluation mode, 14 is about 2 std above the mean, which is right.</p><p><strong>If you forget <code>model.eval()</code>, your predictions are wrong.</strong> With a CNN, this is one of the most common bugs.</p><h3>Practical points</h3><ul><li>The order is usually Conv → BatchNorm → ReLU.</li><li>The bias of the convolution is not useful before a batch norm. You can write <code>bias=False</code>.</li><li>Very small batches (1 to 4) give bad means. Use 16 or more if you can.</li></ul>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>running mean: tensor([9.9618]) variance: tensor([3.9317])\ntraining mode:   0.0\nevaluation mode: 1.93</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>We show 50 batches with a mean of 10 and a std of 2. The layer remembers 9.96 and a variance of 3.93 (2 × 2 = 4).</li><li>Then we give one image where every pixel is 14.</li><li>In training mode it gives 0, and this is useless.</li><li>In evaluation mode it gives about (14 - 10) / 2 = 2.</li></ul><p>In training mode, the photo is compared with itself: the result is always 0, and the information is lost. In evaluation mode, 14 is about 2 std above the mean, which is right.</p><p><strong>If you forget <code>model.eval()</code>, your predictions are wrong.</strong> With a CNN, this is one of the most common bugs.</p><h3>Practical points</h3><ul><li>The order is usually Conv → BatchNorm → ReLU.</li><li>The bias of the convolution is not useful before a batch norm. You can write <code>bias=False</code>.</li><li>Very small batches (1 to 4) give bad means. Use 16 or more if you can.</li></ul>"
 }
 ],
 "begin": "import torch\nfrom torch import nn\n\nx = torch.tensor([2., 4., 4., 6.]).reshape(4, 1, 1, 1)\n\n# write your code here\n",
@@ -965,6 +1073,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\n\n# 4 photos, 1 channel, 1 × 1 pixel\nx = torch.tensor([2., 4., 4., 6.]).reshape(4, 1, 1, 1)\n# subtract the mean 4, divide by the std: the weight is 1 and the bias is 0\nprint(nn.BatchNorm2d(1)(x).reshape(4))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>tensor([-1.4142,  0.0000,  0.0000,  1.4142], grad_fn=&lt;ReshapeBackward0&gt;)</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\nclass BatchNorm:\n    def __init__(self, channels, momentum=0.1, eps=1e-5):\n        pass\n\n    def forward(self, x, training):\n        pass\n\n\nlayer = BatchNorm(1)\nx = np.array([2.0, 4, 4, 6]).reshape(4, 1, 1, 1)\nprint(layer.forward(x, training=True))\n",
@@ -1026,25 +1137,31 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The strange problem</h3><p>More layers should be better. But in 2015, a normal network with 56 layers was worse than one with 20 layers, <strong>even on the training data</strong>. So it was not overfitting: the training itself did not work well.</p><p>A block that should change nothing must learn to copy its input exactly. With convolutions and ReLU, this is difficult. With <code>F(x) + x</code>, it is easy: F only has to give 0.</p><h3>The gradient has a free road</h3><p>The derivative of <code>F(x) + x</code> is <code>F&#x27;(x) + 1</code>. Even if F'(x) is almost 0, the gradient still passes, thanks to the 1.</p>"
+"h": "<h3>The strange problem</h3><p>More layers should be better. But in 2015, a normal network with 56 layers was worse than one with 20 layers, <strong>even on the training data</strong>. So it was not overfitting: the training itself did not work well.</p><p>A block that should change nothing must learn to copy its input exactly. With convolutions and ReLU, this is difficult. With <code>F(x) + x</code>, it is easy: F only has to give 0.</p><h3>The gradient has a free road</h3><p>The derivative of <code>F(x) + x</code> is <code>F&#x27;(x) + 1</code>. Even if F'(x) is almost 0, the gradient still passes, thanks to the 1.</p><p><strong>Example 1: the gradient after 30 layers</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\ndef first_gradient(residual, layers=30):\n    torch.manual_seed(0)\n    x = torch.randn(4, 16, requires_grad=True)\n    h = x\n    for _ in range(layers):\n        change = torch.tanh(nn.Linear(16, 16)(h)) * 0.5\n        h = h + change if residual else change\n    h.sum().backward()\n    return x.grad.abs().mean().item()\n\nprint(f\"30 layers, normal:   {first_gradient(False):.1e}\")\nprint(f\"30 layers, residual: {first_gradient(True):.1e}\")"
 },
 {
-"h": "<p>In the normal network, the first layer receives almost nothing: the vanishing gradient of step 3.</p><h3>The block of ResNet</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>30 layers, normal:   4.0e-18\n30 layers, residual: 1.6e+00</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>.1e</code> writes a small number in a short way: <code>4.0e-18</code> has 17 zeros after the point.</li><li>Without the <code>+ x</code>, almost nothing arrives at the first layer.</li><li>With it, the gradient is 1.6: the first layer can learn.</li></ul><p>In the normal network, the first layer receives almost nothing: the vanishing gradient of step 3.</p><h3>The block of ResNet</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>x ──► conv 3×3 ─► batch norm ─► ReLU ─► conv 3×3 ─► batch norm ──► + ──► ReLU ──►\n └───────────────────────── the same x ─────────────────────────────┘</pre></div></div>"
 },
 {
-"h": "<p>The second ReLU comes <strong>after</strong> the sum.</p><h3>When the shapes are different</h3><p>You can only add two tensors with the same shape. If the block changes the number of channels or the size, x must change too. A convolution of <strong>1 × 1</strong> does this: it mixes the channels, pixel by pixel. With <code>stride=2</code>, it also divides the size.</p>"
+"h": "<p>The second ReLU comes <strong>after</strong> the sum.</p><h3>When the shapes are different</h3><p>You can only add two tensors with the same shape. If the block changes the number of channels or the size, x must change too. A convolution of <strong>1 × 1</strong> does this: it mixes the channels, pixel by pixel. With <code>stride=2</code>, it also divides the size.</p><p><strong>Example 2: change the shape of x</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\nx = torch.rand(2, 16, 8, 8)\nprint(tuple(nn.Conv2d(16, 32, kernel_size=1, stride=2)(x).shape))"
 },
 {
-"h": "<h3>ResNet-18</h3><p>The famous small version: one first layer, then 8 blocks of 2 convolutions, then a global average and one Linear layer. 1 + 16 + 1 = 18 layers with weights, 11.7 million parameters. You will reuse it in the lesson about transfer learning.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(2, 32, 4, 4)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>A 1 × 1 filter looks at one pixel at a time. It changes the channels from 16 to 32.</li><li><code>stride=2</code> cuts the size in half: 8 becomes 4.</li></ul><h3>ResNet-18</h3><p>The famous small version: one first layer, then 8 blocks of 2 convolutions, then a global average and one Linear layer. 1 + 16 + 1 = 18 layers with weights, 11.7 million parameters. You will reuse it in the lesson about transfer learning.</p>"
 }
 ],
 "begin": "import torch\nfrom torch import nn\n\nx = torch.tensor([[1., 2., 3.]])\n\n# write your code here\n",
@@ -1061,6 +1178,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\n\n# the input\nx = torch.tensor([[1., 2., 3.]])\n# the function F of the block\nf = nn.Linear(3, 3)\n# no gradient is needed here\nwith torch.no_grad():\n    # all the weights at 0\n    f.weight.zero_()\n    # the bias at 0\n    f.bias.zero_()\n    # without the shortcut, everything is lost\n    print(\"normal:  \", f(x))\n    # with the shortcut, the input comes out unchanged\n    print(\"residual:\", f(x) + x)"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>normal:   tensor([[0., 0., 0.]])\nresidual: tensor([[1., 2., 3.]])</pre></div></div>"
 }
 ],
 "starter": "import torch\nfrom torch import nn\n\nclass ResidualBlock(nn.Module):\n    def __init__(self, inputs, outputs, stride=1):\n        super().__init__()\n\n    def forward(self, x):\n        pass\n\n\nx = torch.rand(2, 8, 16, 16)\nprint(ResidualBlock(8, 8)(x))\nprint(ResidualBlock(8, 16, stride=2)(x))\n",
@@ -1122,19 +1242,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Why does the network do this?</h3><p>The loss is a mean over all the examples. If rust is only 10% of the photos, always saying \"not rust\" costs very little.</p>"
+"h": "<h3>Why does the network do this?</h3><p>The loss is a mean over all the examples. If rust is only 10% of the photos, always saying \"not rust\" costs very little.</p><p><strong>Example 1: a good accuracy that hides a problem</strong></p>"
 },
 {
-"c": "import numpy as np\n\ncounts = {\"healthy\": 60, \"Black_rot\": 36, \"scab\": 28, \"rust\": 16}\ntotal = sum(counts.values())\nfor name, n in counts.items():\n    print(f\"{name:10} {n:3}  {n / total:.0%}\")\n\nright = {\"healthy\": 60, \"Black_rot\": 34, \"scab\": 26, \"rust\": 0}      # a bad model: it never says rust\nprint(\"accuracy:\", round(sum(right.values()) / total, 2))\nrecalls = [right[k] / counts[k] for k in counts]\nprint(\"mean recall:\", round(float(np.mean(recalls)), 2))"
+"c": "import numpy as np\n\ncounts = {\"healthy\": 60, \"Black_rot\": 36, \"scab\": 28, \"rust\": 16}\ntotal = sum(counts.values())\nfor name, n in counts.items():\n    print(f\"{name:10} {n:3}  {n / total:.0%}\")\n\nright = {\"healthy\": 60, \"Black_rot\": 34, \"scab\": 26, \"rust\": 0}\nprint(\"accuracy:\", round(sum(right.values()) / total, 2))\nrecalls = [right[k] / counts[k] for k in counts]\nprint(\"mean recall:\", round(float(np.mean(recalls)), 2))"
 },
 {
-"h": "<p>86% looks good, but every plant with rust is missed. So look at the <strong>recall of each class</strong>, or at their mean, also called balanced accuracy.</p><h3>Three solutions</h3><div class=\"scroll\"><table><tr><th>Solution</th><th>How</th><th>Attention</th></tr><tr><td>Collect more photos</td><td>the best one</td><td>slow and expensive</td></tr><tr><td><strong>Oversampling</strong></td><td>show the photos of the small classes many times</td><td>the network can learn these few photos by heart</td></tr><tr><td><strong>Augmentation</strong></td><td>make new versions of the small classes</td><td>the topic of the next lesson</td></tr><tr><td><strong>Class weights</strong></td><td>an error on a small class costs more</td><td>the loss is less stable</td></tr></table></div><p>Undersampling, which means throwing away photos of the big classes, is also possible. But you lose data.</p><h3>Class weights in PyTorch</h3><p>A common formula: <code>weight = total / (number of classes × count)</code>. A class with an average size gets 1.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>healthy     60  43%\nBlack_rot   36  26%\nscab        28  20%\nrust        16  11%\naccuracy: 0.86\nmean recall: 0.72</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>.0%</code> writes a part as a percentage: 60 / 140 = 43%.</li><li>This model never says rust, but its accuracy is still 86%.</li><li>The recall of rust is 0, so the mean recall is only 72%. This number shows the problem.</li></ul><p>86% looks good, but every plant with rust is missed. So look at the <strong>recall of each class</strong>, or at their mean, also called balanced accuracy.</p><h3>Three solutions</h3><div class=\"scroll\"><table><tr><th>Solution</th><th>How</th><th>Attention</th></tr><tr><td>Collect more photos</td><td>the best one</td><td>slow and expensive</td></tr><tr><td><strong>Oversampling</strong></td><td>show the photos of the small classes many times</td><td>the network can learn these few photos by heart</td></tr><tr><td><strong>Augmentation</strong></td><td>make new versions of the small classes</td><td>the topic of the next lesson</td></tr><tr><td><strong>Class weights</strong></td><td>an error on a small class costs more</td><td>the loss is less stable</td></tr></table></div><p>Undersampling, which means throwing away photos of the big classes, is also possible. But you lose data.</p><h3>Class weights in PyTorch</h3><p>A common formula: <code>weight = total / (number of classes × count)</code>. A class with an average size gets 1.</p><p><strong>Example 2: a weight for each class</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\ncounts = torch.tensor([60., 36, 28, 16])\nweights = counts.sum() / (len(counts) * counts)\nprint(weights)\nloss_function = nn.CrossEntropyLoss(weight=weights)"
 },
 {
-"h": "<h3>Only in the training</h3><p>Balance the <strong>training</strong> part. Do not touch the validation part: it must look like the real world. And cut the data <strong>before</strong> the oversampling. If not, copies of the same photo are in the two parts, and your score is false.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>tensor([0.5833, 0.9722, 1.2500, 2.1875])</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>For healthy: 140 / (4 × 60) = 0.58. For rust: 140 / (4 × 16) = 2.19.</li><li>So a mistake on rust costs almost 4 times more than a mistake on healthy.</li><li>We give these weights to the loss function.</li></ul><h3>Only in the training</h3><p>Balance the <strong>training</strong> part. Do not touch the validation part: it must look like the real world. And cut the data <strong>before</strong> the oversampling. If not, copies of the same photo are in the two parts, and your score is false.</p>"
 }
 ],
 "begin": "counts = [900, 100]\n\n# write your code here\n",
@@ -1151,6 +1277,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# healthy, sick\ncounts = [900, 100]\n# all the photos\ntotal = sum(counts)\n# 90%, and it finds no sick leaf\nprint(\"always healthy:\", counts[0] / total)\n# the rare class gets the bigger weight\nprint(\"weights:\", [round(total / (len(counts) * n), 2) for n in counts])"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>always healthy: 0.9\nweights: [0.56, 5.0]</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef class_weights(labels):\n    pass\n\ndef oversample(labels, seed=0):\n    pass\n\ndef mean_recall(labels, guesses):\n    pass\n\n\nlabels = np.array([0, 0, 0, 0, 0, 1, 1, 2])\nprint(class_weights(labels))\nprint(oversample(labels))\nprint(mean_recall(labels, np.zeros(8, dtype=int)))\n",
@@ -1212,13 +1341,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The classic transformations</h3>"
+"h": "<h3>The classic transformations</h3><p><strong>Example: seven versions of one photo</strong></p>"
 },
 {
 "c": "import cv2\nimport matplotlib.pyplot as plt\nimport numpy as np\n\nimage = cv2.cvtColor(cv2.imread(\"leaves/Apple_Black_rot/002.png\"), cv2.COLOR_BGR2RGB)\nheight, width = image.shape[:2]\ncenter = (width / 2, height / 2)\n\ndef move(matrix):\n    return cv2.warpAffine(image, matrix, (width, height), borderMode=cv2.BORDER_REPLICATE)\n\nversions = {\n    \"original\": image,\n    \"flip\": image[:, ::-1],\n    \"rotate 30\": move(cv2.getRotationMatrix2D(center, 30, 1)),\n    \"zoom\": move(cv2.getRotationMatrix2D(center, 0, 1.4)),\n    \"shear\": move(np.float32([[1, 0.25, -8], [0, 1, 0]])),\n    \"light\": cv2.convertScaleAbs(image, alpha=1.3),\n    \"blur\": cv2.GaussianBlur(image, (5, 5), 0),\n}\nfigure, axes = plt.subplots(1, 7, figsize=(14, 2.3))\nfor ax, (name, version) in zip(axes, versions.items()):\n    ax.imshow(version)\n    ax.set_title(name)\n    ax.axis(\"off\")\nplt.show()"
 },
 {
-"h": "<p><code>warpAffine</code> moves the pixels with a small matrix. <code>BORDER_REPLICATE</code> fills the empty corners with the color of the border. Without it, the corners are black, and the network could learn \"black corner = augmented class\".</p><h3>Does the label stay right?</h3><p>Ask this question for <strong>each</strong> transformation:</p><ul><li>A mirror is fine for leaves. For letters it is wrong: b becomes d.</li><li>Changing the light is fine. Changing the <strong>color</strong> too much is dangerous here: orange spots are the sign of rust.</li><li>A strong zoom can cut the spots out. Then the leaf looks healthy, but the label says sick.</li></ul><h3>On the fly, or in files?</h3><ul><li><strong>On the fly:</strong> a new random version at each epoch, in the Dataset. The disk stays small, and the network never sees exactly the same photo.</li><li><strong>In files:</strong> you make the images one time and save them. Your project asks for this, to balance the classes.</li></ul><h3>The two rules</h3><ol><li>Only the <strong>training</strong> images. Never the validation images.</li><li>Cut the data first, then augment. Two versions of the same leaf in the two parts is a data leak.</li></ol>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/data-augmentation-1.png\" width=\"1215\" height=\"190\" alt=\"seven versions of one photo\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>image[:, ::-1]</code> reads the columns from right to left: a mirror.</li><li><code>getRotationMatrix2D(center, 30, 1)</code> turns the photo by 30 degrees. With 0 degrees and 1.4, it only zooms.</li><li><code>alpha=1.3</code> makes each pixel 1.3 times lighter.</li><li>It is still the same leaf with the same disease, so the class does not change.</li></ul><p><code>warpAffine</code> moves the pixels with a small matrix. <code>BORDER_REPLICATE</code> fills the empty corners with the color of the border. Without it, the corners are black, and the network could learn \"black corner = augmented class\".</p><h3>Does the label stay right?</h3><p>Ask this question for <strong>each</strong> transformation:</p><ul><li>A mirror is fine for leaves. For letters it is wrong: b becomes d.</li><li>Changing the light is fine. Changing the <strong>color</strong> too much is dangerous here: orange spots are the sign of rust.</li><li>A strong zoom can cut the spots out. Then the leaf looks healthy, but the label says sick.</li></ul><h3>On the fly, or in files?</h3><ul><li><strong>On the fly:</strong> a new random version at each epoch, in the Dataset. The disk stays small, and the network never sees exactly the same photo.</li><li><strong>In files:</strong> you make the images one time and save them. Your project asks for this, to balance the classes.</li></ul><h3>The two rules</h3><ol><li>Only the <strong>training</strong> images. Never the validation images.</li><li>Cut the data first, then augment. Two versions of the same leaf in the two parts is a data leak.</li></ol>"
 }
 ],
 "begin": "import numpy as np\nimport torch\nfrom torch import nn\nfrom leaf_tools import accuracy, load_folder, train\n\ndef block(a, b):\n    return nn.Sequential(nn.Conv2d(a, b, 3, padding=1), nn.BatchNorm2d(b), nn.ReLU(), nn.MaxPool2d(2))\n\nX, y, names = load_folder(\"leaves\", 32)\norder = np.random.default_rng(0).permutation(len(X))\nfew, others = torch.tensor(order[:70]), torch.tensor(order[70:])\n\n# write your code here\n",
@@ -1235,6 +1367,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\nfrom leaf_tools import accuracy, load_folder, train\n\n# one block of the network\ndef block(a, b):\n    # filter, normalize, activate, divide the size by 2\n    return nn.Sequential(nn.Conv2d(a, b, 3, padding=1), nn.BatchNorm2d(b), nn.ReLU(), nn.MaxPool2d(2))\n\n# the photos as tensors\nX, y, names = load_folder(\"leaves\", 32)\n# mix the positions\norder = np.random.default_rng(0).permutation(len(X))\n# 70 photos to train, 70 to test\nfew, others = torch.tensor(order[:70]), torch.tensor(order[70:])\n# without, then with augmentation\nfor augment in (False, True):\n    # the same start for both\n    torch.manual_seed(0)\n    # three blocks, then the answer for 4 classes\n    model = nn.Sequential(block(3, 8), block(8, 16), block(16, 16), nn.Flatten(), nn.Linear(256, 4))\n    # train it\n    train(model, X[few], y[few], epochs=25, augment=augment)\n    # accuracy on the photos it knows, and on the others\n    a, b = accuracy(model, X[few], y[few]), accuracy(model, X[others], y[others])\n    # compare the two lines\n    print(f\"augmentation {augment!s:5}  training {a:.2f}  others {b:.2f}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>augmentation False  training 1.00  others 0.67\naugmentation True   training 0.83  others 0.74</pre></div></div>"
 },
 {
 "h": "<p>The accuracy on the other photos, for the seeds 0, 1, 2 and 3:</p><div class=\"scroll\"><table><tr><th></th><th>25 epochs</th><th>70 epochs</th></tr><tr><td>without augmentation</td><td>0.67, 0.79, 0.67, 0.74</td><td>0.73, 0.81, 0.77, 0.79</td></tr><tr><td>with augmentation</td><td>0.74, 0.89, 0.87, 0.91</td><td>0.97, 0.99, 1.00, 1.00</td></tr></table></div><p>Two things to learn. Without augmentation, the training accuracy is quickly 1.00, and more epochs help only a little: there is nothing new to see. With augmentation, the training is <strong>harder</strong>, so it needs <strong>more epochs</strong>. If you stop too early, you may think that augmentation does not help.</p>"
@@ -1299,19 +1434,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>What to save</h3><div class=\"scroll\"><table><tr><th>Save</th><th>Why</th></tr><tr><td>all the settings: rate, batch, epochs, size, seed</td><td>to do the same run again</td></tr><tr><td>the results: loss and accuracy, training and validation</td><td>to compare</td></tr><tr><td>the time and the date</td><td>a slow model can be a bad choice</td></tr><tr><td>the file of the weights</td><td>to use the best model</td></tr><tr><td>the version of the code (git commit)</td><td>the code changes too</td></tr></table></div><h3>The simplest way: one line per run</h3><p>The format <strong>JSON Lines</strong> has one JSON object on each line. To add a run, open the file with <code>&quot;a&quot;</code> (append): the old lines stay.</p>"
+"h": "<h3>What to save</h3><div class=\"scroll\"><table><tr><th>Save</th><th>Why</th></tr><tr><td>all the settings: rate, batch, epochs, size, seed</td><td>to do the same run again</td></tr><tr><td>the results: loss and accuracy, training and validation</td><td>to compare</td></tr><tr><td>the time and the date</td><td>a slow model can be a bad choice</td></tr><tr><td>the file of the weights</td><td>to use the best model</td></tr><tr><td>the version of the code (git commit)</td><td>the code changes too</td></tr></table></div><h3>The simplest way: one line per run</h3><p>The format <strong>JSON Lines</strong> has one JSON object on each line. To add a run, open the file with <code>&quot;a&quot;</code> (append): the old lines stay.</p><p><strong>Example 1: one line for each run</strong></p>"
 },
 {
 "c": "import json\n\nruns = [\n    {\"rate\": 0.01, \"epochs\": 20, \"augment\": False, \"val_accuracy\": 0.82},\n    {\"rate\": 0.003, \"epochs\": 20, \"augment\": False, \"val_accuracy\": 0.86},\n    {\"rate\": 0.003, \"epochs\": 20, \"augment\": True, \"val_accuracy\": 0.93},\n]\nfor run in runs:\n    with open(\"runs.jsonl\", \"a\") as f:\n        f.write(json.dumps(run) + \"\\n\")\n\nprint(open(\"runs.jsonl\").read())"
 },
 {
-"h": "<h3>Read them with Pandas</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>{&quot;rate&quot;: 0.01, &quot;epochs&quot;: 20, &quot;augment&quot;: false, &quot;val_accuracy&quot;: 0.82}\n{&quot;rate&quot;: 0.003, &quot;epochs&quot;: 20, &quot;augment&quot;: false, &quot;val_accuracy&quot;: 0.86}\n{&quot;rate&quot;: 0.003, &quot;epochs&quot;: 20, &quot;augment&quot;: true, &quot;val_accuracy&quot;: 0.93}</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>json.dumps(run)</code> changes the dict into a text, and <code>&quot;\\n&quot;</code> goes to the next line.</li><li><code>&quot;a&quot;</code> adds at the end, so the old runs stay.</li><li><code>False</code> of Python becomes <code>false</code> in JSON.</li></ul><h3>Read them with Pandas</h3><p><strong>Example 2: the best run on top</strong></p>"
 },
 {
 "c": "import json\nimport pandas as pd\n\nrows = [{\"rate\": 0.01, \"augment\": False, \"val_accuracy\": 0.82}, {\"rate\": 0.003, \"augment\": True, \"val_accuracy\": 0.93}]\nwith open(\"runs.jsonl\", \"w\") as f:\n    f.writelines(json.dumps(r) + \"\\n\" for r in rows)\n\ntable = pd.read_json(\"runs.jsonl\", lines=True)\nprint(table.sort_values(\"val_accuracy\", ascending=False))"
 },
 {
-"h": "<h3>Change one thing at a time</h3><p>If you change the rate <strong>and</strong> the augmentation, and the score goes up, you do not know why. And before you say \"better\", try 3 seeds: with a small validation part, the score can move by several points by luck.</p><h3>Tools</h3><p><strong>TensorBoard</strong>, <strong>MLflow</strong> and <strong>Weights &amp; Biases</strong> do the same thing with a web page and charts. The idea is the same: settings, results, files. Start with a simple file, and take a tool when you need one.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>    rate  augment  val_accuracy\n1  0.003     True          0.93\n0  0.010    False          0.82</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>lines=True</code> says: there is one JSON on each line.</li><li><code>ascending=False</code> sorts from big to small, so 0.93 comes first.</li><li>The numbers 1 and 0 on the left are the old positions of the rows.</li></ul><h3>Change one thing at a time</h3><p>If you change the rate <strong>and</strong> the augmentation, and the score goes up, you do not know why. And before you say \"better\", try 3 seeds: with a small validation part, the score can move by several points by luck.</p><h3>Tools</h3><p><strong>TensorBoard</strong>, <strong>MLflow</strong> and <strong>Weights &amp; Biases</strong> do the same thing with a web page and charts. The idea is the same: settings, results, files. Start with a simple file, and take a tool when you need one.</p>"
 }
 ],
 "begin": "import pandas as pd\n\nruns = pd.DataFrame({\n    \"rate\": [0.003, 0.003, 0.003, 0.01, 0.01, 0.01],\n    \"seed\": [0, 1, 2, 0, 1, 2],\n    \"val_accuracy\": [0.93, 0.89, 0.92, 0.91, 0.87, 0.89],\n})\n\n# write your code here\n",
@@ -1328,6 +1469,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# Pandas, for the tables\nimport pandas as pd\n\n# one row for each training\nruns = pd.DataFrame({\n    \"rate\": [0.003, 0.003, 0.003, 0.01, 0.01, 0.01],\n    \"seed\": [0, 1, 2, 0, 1, 2],\n    \"val_accuracy\": [0.93, 0.89, 0.92, 0.91, 0.87, 0.89],\n})\n# for each rate: mean, std and number of runs. Compare the difference with the std\nprint(runs.groupby(\"rate\")[\"val_accuracy\"].agg([\"mean\", \"std\", \"count\"]).round(3))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>        mean    std  count\nrate\n0.003  0.913  0.021      3\n0.010  0.890  0.020      3</pre></div></div>"
 }
 ],
 "starter": "import json\nfrom datetime import datetime\n\ndef log_run(path, settings, results):\n    pass\n\ndef read_runs(path):\n    pass\n\ndef best_run(path, name):\n    pass\n\n\nlog_run(\"runs.jsonl\", {\"rate\": 0.01, \"seed\": 0}, {\"val_accuracy\": 0.82})\nprint(read_runs(\"runs.jsonl\"))\n",
@@ -1395,19 +1539,25 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>from torchvision import models\n\nweights = models.ResNet18_Weights.DEFAULT\nmodel = models.resnet18(weights=weights)      # downloads about 45 MB, one time\nfor p in model.parameters():\n    p.requires_grad = False                    # freeze everything\nmodel.fc = nn.Linear(model.fc.in_features, 8)  # a new last layer for your 8 classes</pre></div></div>"
 },
 {
-"h": "<p>This page cannot download ResNet. So it has its own small pretrained network. It learned to recognize 6 kinds of <strong>drawings</strong>: blots, crosses, dots, plain, rings and stripes. It never saw a leaf.</p>"
+"h": "<p>This page cannot download ResNet. So it has its own small pretrained network. It learned to recognize 6 kinds of <strong>drawings</strong>: blots, crosses, dots, plain, rings and stripes. It never saw a leaf.</p><p><strong>Example 1: look at the model that we borrow</strong></p>"
 },
 {
 "c": "from pretrained import KINDS, small_net\n\nmodel = small_net()\nprint(model)\nprint(KINDS)"
 },
 {
-"h": "<p>Like in ResNet, the last layer is called <code>fc</code>.</p><h3>Three steps</h3><ol><li><strong>Freeze</strong> the old weights: <code>requires_grad = False</code>. They get no gradient, so the optimizer does not change them.</li><li><strong>Replace the last layer.</strong> The new one has your number of classes, and random weights.</li><li><strong>Train only the new layer.</strong></li></ol>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>SmallNet(\n  (features): Sequential(\n    (0): Conv2d(3, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n    (1): BatchNorm2d(8, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)\n    (2): ReLU()\n    (3): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)\n    (4): Conv2d(8, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n    (5): BatchNorm2d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)\n    (6): ReLU()\n    (7): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)\n    (8): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n    (9): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)\n    (10): ReLU()\n    (11): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)\n  )\n  (fc): Linear(in_features=32, out_features=6, bias=True)\n)\n[&#x27;blots&#x27;, &#x27;crosses&#x27;, &#x27;dots&#x27;, &#x27;plain&#x27;, &#x27;rings&#x27;, &#x27;stripes&#x27;]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>features</code> is the part that finds the forms. We keep it.</li><li>The last layer, <code>fc</code>, chooses between the kinds of drawings. We will replace it.</li><li><code>KINDS</code> has the names of these drawings.</li></ul><p>Like in ResNet, the last layer is called <code>fc</code>.</p><h3>Three steps</h3><ol><li><strong>Freeze</strong> the old weights: <code>requires_grad = False</code>. They get no gradient, so the optimizer does not change them.</li><li><strong>Replace the last layer.</strong> The new one has your number of classes, and random weights.</li><li><strong>Train only the new layer.</strong></li></ol><p><strong>Example 2: freeze, then replace the last layer</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\nfrom pretrained import small_net\n\nmodel = small_net()\nfor p in model.parameters():\n    p.requires_grad = False\nmodel.fc = nn.Linear(model.fc.in_features, 4)\ntrainable = sum(p.numel() for p in model.parameters() if p.requires_grad)\ntotal = sum(p.numel() for p in model.parameters())\nprint(f\"we train {trainable} of {total} numbers\")"
 },
 {
-"h": "<p>The new layer has <code>requires_grad = True</code> by default. So freeze first, then replace.</p><h3>Prepare the photos in the same way</h3><p>Use the same size, the same order of the channels and the same normalization as in the first training. For ImageNet: RGB, mean <code>[0.485, 0.456, 0.406]</code> and std <code>[0.229, 0.224, 0.225]</code>. If you forget this, the network receives numbers that it does not know.</p><h3>The trap of the batch norm</h3><p>A frozen batch norm still changes its running mean in training mode: these are not parameters. To freeze it completely, keep the frozen part in <code>eval()</code> mode.</p><h3>When do you use it?</h3><p>Almost always, when you work with images or text. The question is how much of the network you train:</p><div class=\"scroll\"><table><tr><th>Your data</th><th>What to do</th></tr><tr><td>few images, normal photos</td><td>freeze everything, and train only the last layer</td></tr><tr><td>some thousands of images</td><td>train the last layer first, then the last blocks too (next lesson)</td></tr><tr><td>very different images, for example from a microscope</td><td>train more layers, because the old ones help less</td></tr><tr><td>millions of images and many GPUs</td><td>you can start from zero</td></tr></table></div><p>Look at your subject before you use it. Some projects ask you to build the network yourself.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>we train 132 of 6276 numbers</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>requires_grad = False</code> freezes a weight: the training does not change it.</li><li><code>in_features</code> is the number of inputs of the old layer: 32. So the new one has 32 × 4 + 4 = 132 numbers.</li><li>We train only 132 numbers of 6276.</li></ul><p>The new layer has <code>requires_grad = True</code> by default. So freeze first, then replace.</p><h3>Prepare the photos in the same way</h3><p>Use the same size, the same order of the channels and the same normalization as in the first training. For ImageNet: RGB, mean <code>[0.485, 0.456, 0.406]</code> and std <code>[0.229, 0.224, 0.225]</code>. If you forget this, the network receives numbers that it does not know.</p><h3>The trap of the batch norm</h3><p>A frozen batch norm still changes its running mean in training mode: these are not parameters. To freeze it completely, keep the frozen part in <code>eval()</code> mode.</p><h3>When do you use it?</h3><p>Almost always, when you work with images or text. The question is how much of the network you train:</p><div class=\"scroll\"><table><tr><th>Your data</th><th>What to do</th></tr><tr><td>few images, normal photos</td><td>freeze everything, and train only the last layer</td></tr><tr><td>some thousands of images</td><td>train the last layer first, then the last blocks too (next lesson)</td></tr><tr><td>very different images, for example from a microscope</td><td>train more layers, because the old ones help less</td></tr><tr><td>millions of images and many GPUs</td><td>you can start from zero</td></tr></table></div><p>Look at your subject before you use it. Some projects ask you to build the network yourself.</p>"
 }
 ],
 "begin": "import numpy as np\nimport torch\nfrom torch import nn\nfrom leaf_tools import accuracy, load_folder, train\nfrom pretrained import small_net\n\nX, y, names = load_folder(\"leaves\", 32)\nrng = np.random.default_rng(0)\n\n# write your code here\n",
@@ -1424,6 +1574,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\nfrom leaf_tools import accuracy, load_folder, train\nfrom pretrained import small_net\n\n# the photos as tensors\nX, y, names = load_folder(\"leaves\", 32)\n# a generator with a fixed start\nrng = np.random.default_rng(0)\n# 5 random photos of each class\nfew = np.concatenate([rng.permutation(np.flatnonzero(y.numpy() == c))[:5] for c in range(4)])\n# all the other photos, for the test\nothers = np.setdiff1d(np.arange(len(y)), few)\n# arrays into tensors\nfew, others = torch.tensor(few), torch.tensor(others)\n\n# the two ways\nfor name in (\"from zero\", \"transfer\"):\n    # the same start for both\n    torch.manual_seed(0)\n    # with the learned weights, or with random ones\n    model = small_net(weights=name == \"transfer\")\n    # only for the transfer\n    if name == \"transfer\":\n        # take all the weights\n        for p in model.parameters():\n            # they do not change any more\n            p.requires_grad = False\n    # a new last layer for our 4 classes\n    model.fc = nn.Linear(32, 4)\n    # train it, each way with a rate that fits\n    train(model, X[few], y[few], epochs=100, rate=0.03 if name == \"transfer\" else 0.003, freeze_norm=name == \"transfer\")\n    # compare on the photos that it never saw\n    print(f\"{name:10} accuracy on {len(others)} other photos: {accuracy(model, X[others], y[others]):.2f}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>from zero  accuracy on 120 other photos: 0.48\ntransfer   accuracy on 120 other photos: 0.79</pre></div></div>"
 }
 ],
 "starter": "import torch\nfrom torch import nn\nfrom pretrained import small_net\n\ndef make_model(classes):\n    pass\n\ndef trainable(model):\n    pass\n\ndef train_head(model, X, y, steps=100, rate=0.02):\n    pass\n\n\nmodel = make_model(4)\nprint(model)\n",
@@ -1485,13 +1638,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The order matters</h3><ol><li><strong>First, only the new layer.</strong> Its weights are random, so its first gradients are big. If the old layers can move now, these gradients destroy them.</li><li><strong>Then unfreeze</strong> the last layers, or everything.</li><li><strong>Train with a small rate.</strong> You want to adjust, not to start again.</li></ol><h3>Which layers?</h3><p>The first layers find borders and colors: useful everywhere. The last layers are more special to the old task. So we often unfreeze <strong>from the end</strong>.</p><div class=\"scroll\"><table><tr><th>Your data</th><th>What to do</th></tr><tr><td>few photos, similar task</td><td>only the last layer</td></tr><tr><td>few photos, very different task</td><td>the last layer, and strong augmentation</td></tr><tr><td>many photos, similar task</td><td>fine-tune everything, small rate</td></tr><tr><td>many photos, very different task</td><td>fine-tune everything, or train from zero</td></tr></table></div><h3>Two learning rates</h3><p>PyTorch optimizers accept <strong>groups</strong> of parameters. Each group has its own rate:</p>"
+"h": "<h3>The order matters</h3><ol><li><strong>First, only the new layer.</strong> Its weights are random, so its first gradients are big. If the old layers can move now, these gradients destroy them.</li><li><strong>Then unfreeze</strong> the last layers, or everything.</li><li><strong>Train with a small rate.</strong> You want to adjust, not to start again.</li></ol><h3>Which layers?</h3><p>The first layers find borders and colors: useful everywhere. The last layers are more special to the old task. So we often unfreeze <strong>from the end</strong>.</p><div class=\"scroll\"><table><tr><th>Your data</th><th>What to do</th></tr><tr><td>few photos, similar task</td><td>only the last layer</td></tr><tr><td>few photos, very different task</td><td>the last layer, and strong augmentation</td></tr><tr><td>many photos, similar task</td><td>fine-tune everything, small rate</td></tr><tr><td>many photos, very different task</td><td>fine-tune everything, or train from zero</td></tr></table></div><h3>Two learning rates</h3><p>PyTorch optimizers accept <strong>groups</strong> of parameters. Each group has its own rate:</p><p><strong>Example: two learning rates</strong></p>"
 },
 {
 "c": "import torch\nfrom pretrained import small_net\n\nmodel = small_net()\noptimizer = torch.optim.Adam([\n    {\"params\": model.features.parameters(), \"lr\": 0.0003},\n    {\"params\": model.fc.parameters(), \"lr\": 0.003},\n])\nfor group in optimizer.param_groups:\n    print(group[\"lr\"], sum(p.numel() for p in group[\"params\"]))"
 },
 {
-"h": "<p>Common: a rate 10 times smaller for the old layers.</p><h3>Keep the batch norm calm</h3><p>With small batches, keep the batch norm layers in <code>eval()</code> mode during the fine-tuning. Their running means come from a very big dataset. Your 16 photos would only add noise.</p><h3>Slow down at the end</h3><p>A smaller rate in the last epochs gives a more stable result. In PyTorch, a <strong>scheduler</strong> does this for you, for example <code>torch.optim.lr_scheduler.CosineAnnealingLR</code>. By hand, it is one line: <code>group[&quot;lr&quot;] /= 6</code>.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>0.0003 6144\n0.003 198</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The old layers move slowly, with 0.0003, because they already know something.</li><li>The last layer moves 10 times faster, with 0.003.</li><li>The print shows the rate of each group, and how many numbers it has.</li></ul><p>Common: a rate 10 times smaller for the old layers.</p><h3>Keep the batch norm calm</h3><p>With small batches, keep the batch norm layers in <code>eval()</code> mode during the fine-tuning. Their running means come from a very big dataset. Your 16 photos would only add noise.</p><h3>Slow down at the end</h3><p>A smaller rate in the last epochs gives a more stable result. In PyTorch, a <strong>scheduler</strong> does this for you, for example <code>torch.optim.lr_scheduler.CosineAnnealingLR</code>. By hand, it is one line: <code>group[&quot;lr&quot;] /= 6</code>.</p>"
 }
 ],
 "begin": "import torch\nfrom torch import nn\nfrom leaf_tools import accuracy, load_folder, split, train\nfrom pretrained import small_net\n\ntorch.manual_seed(0)\nX, y, names = load_folder(\"leaves\", 32)\ntraining, validation = split(y, part=0.4)\n\n# write your code here\n",
@@ -1508,6 +1664,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\nfrom leaf_tools import accuracy, load_folder, split, train\nfrom pretrained import small_net\n\n# the same random numbers each time\ntorch.manual_seed(0)\n# the photos as tensors\nX, y, names = load_folder(\"leaves\", 32)\n# cut the photos in two parts\ntraining, validation = split(y, part=0.4)\n# the pretrained network, with all its weights fixed\nmodel = small_net().requires_grad_(False)\n# a new last layer, this one can learn\nmodel.fc = nn.Linear(32, 4)\n# train only this layer\ntrain(model, X[training], y[training], epochs=25, rate=0.02, freeze_norm=True)\n# the first result\nprint(\"only the last layer:\", round(accuracy(model, X[validation], y[validation]), 3))\n\n# now all the weights can learn\nmodel.requires_grad_(True)\n# train again, with a rate 10 times smaller, to protect what it knows\ntrain(model, X[training], y[training], epochs=25, rate=0.002, freeze_norm=True)\n# compare with the first result\nprint(\"after fine-tuning:  \", round(accuracy(model, X[validation], y[validation]), 3))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>only the last layer: 0.855\nafter fine-tuning:   0.909</pre></div></div>"
 }
 ],
 "starter": "import torch\nfrom torch import nn\nfrom pretrained import small_net\n\ndef unfreeze_last(model, n):\n    pass\n\ndef make_optimizer(model, body_rate, head_rate):\n    pass\n\ndef fine_tune(model, X, y, optimizer, epochs, batch=16, seed=0):\n    pass\n\n\nmodel = small_net()\nmodel.fc = nn.Linear(32, 4)\nunfreeze_last(model, 4)\nprint([p.requires_grad for p in model.parameters()])\nprint(make_optimizer(model, 0.0003, 0.003))\n",
@@ -1569,19 +1728,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A famous problem</h3><p>A network separated wolves from dogs very well. Then people looked at the heatmaps: it only looked at the <strong>snow</strong> behind the wolves. In your dataset, a disease photographed always on the same table gives the same problem.</p><h3>The idea</h3><p>The last convolution layer still knows <strong>where</strong> things are, and it already knows <strong>what</strong> they are. For each of its maps, ask: \"if this map becomes stronger, how much does the score of the class go up?\" This is a gradient.</p><ol><li>Forward, and keep the last maps A: (channels, height, width).</li><li>Backward from the <strong>score of one class</strong>, and take the gradient of A.</li><li>The mean of the gradient over each map gives its importance: one weight per map.</li><li>Add the maps, multiplied by their weights.</li><li>ReLU: keep only what pushes <strong>for</strong> the class.</li><li>Divide by the maximum, and resize to the size of the photo.</li></ol><h3>The gradient of a layer in the middle</h3><p>PyTorch does not keep it, to save memory. Ask for it with <code>retain_grad()</code>:</p>"
+"h": "<h3>A famous problem</h3><p>A network separated wolves from dogs very well. Then people looked at the heatmaps: it only looked at the <strong>snow</strong> behind the wolves. In your dataset, a disease photographed always on the same table gives the same problem.</p><h3>The idea</h3><p>The last convolution layer still knows <strong>where</strong> things are, and it already knows <strong>what</strong> they are. For each of its maps, ask: \"if this map becomes stronger, how much does the score of the class go up?\" This is a gradient.</p><ol><li>Forward, and keep the last maps A: (channels, height, width).</li><li>Backward from the <strong>score of one class</strong>, and take the gradient of A.</li><li>The mean of the gradient over each map gives its importance: one weight per map.</li><li>Add the maps, multiplied by their weights.</li><li>ReLU: keep only what pushes <strong>for</strong> the class.</li><li>Divide by the maximum, and resize to the size of the photo.</li></ol><h3>The gradient of a layer in the middle</h3><p>PyTorch does not keep it, to save memory. Ask for it with <code>retain_grad()</code>:</p><p><strong>Example 1: keep a gradient in the middle</strong></p>"
 },
 {
 "c": "import torch\n\nx = torch.tensor([2.0], requires_grad=True)\nmiddle = x * 3\nmiddle.retain_grad()\n(middle ** 2).sum().backward()\nprint(\"gradient of the middle:\", middle.grad)"
 },
 {
-"h": "<h3>On a leaf</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>gradient of the middle: tensor([12.])</pre></div></div>"
 },
 {
-"c": "import cv2\nimport matplotlib.pyplot as plt\nimport torch\nfrom torch import nn\nfrom leaf_tools import load_folder, train\nfrom pretrained import small_net\n\ntorch.manual_seed(0)\nX, y, names = load_folder(\"leaves\", 32)\nmodel = small_net().requires_grad_(False)\nmodel.fc = nn.Linear(32, 4)\ntrain(model, X, y, epochs=15, rate=0.02, freeze_norm=True)\nmodel.requires_grad_(True)\ntrain(model, X, y, epochs=15, rate=0.002, freeze_norm=True)\nmodel.eval()\n\nfigure, axes = plt.subplots(2, 4, figsize=(11, 5.6))\nfor column, label in enumerate([0, 0, 2, 3]):\n    photo = X[y == label][column + 1]\n    maps = model.features[:-1](photo.unsqueeze(0))      # stop before the last pooling: the maps are 8 x 8\n    maps.retain_grad()\n    scores = model.fc(model.features[-1](maps).mean(dim=(2, 3)))\n    scores[0, label].backward()\n    weights = maps.grad.mean(dim=(2, 3), keepdim=True)\n    heat = torch.relu((weights * maps).sum(dim=1))[0].detach()\n    heat = cv2.resize((heat / (heat.max() + 1e-8)).numpy(), (32, 32))\n    axes[0, column].imshow(photo.permute(1, 2, 0))\n    axes[0, column].set_title(names[label])\n    axes[1, column].imshow(photo.permute(1, 2, 0))\n    axes[1, column].imshow(heat, cmap=\"jet\", alpha=0.5)\nfor ax in axes.flat:\n    ax.axis(\"off\")\nplt.show()"
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>middle</code> is 2 × 3 = 6, and then we take its square.</li><li>Without <code>retain_grad()</code>, PyTorch would throw this gradient away.</li><li>The slope of middle² is 2 × 6 = 12.</li></ul><h3>On a leaf</h3><p><strong>Example 2: where does the model look?</strong></p>"
 },
 {
-"h": "<p>The heatmap has only 8 × 8 values, so it is not precise. It says \"around here\", not \"this pixel\".</p><p>In the first three photos, the hot zone is on the spots. In the last one, a part of the heat is on the background, over the leaf. This is exactly what you want to find: here, the answer can be right for a bad reason.</p><h3>How to use it</h3><ul><li>Look at <strong>wrong</strong> answers first. They teach you the most.</li><li>Look at the heatmap for the class that the model chose, and for the right class.</li><li>It is an indication, not a proof. A good heatmap does not mean that the model is good.</li></ul>"
+"c": "import cv2\nimport matplotlib.pyplot as plt\nimport torch\nfrom torch import nn\nfrom leaf_tools import load_folder, train\nfrom pretrained import small_net\n\ntorch.manual_seed(0)\nX, y, names = load_folder(\"leaves\", 32)\nmodel = small_net().requires_grad_(False)\nmodel.fc = nn.Linear(32, 4)\ntrain(model, X, y, epochs=15, rate=0.02, freeze_norm=True)\nmodel.requires_grad_(True)\ntrain(model, X, y, epochs=15, rate=0.002, freeze_norm=True)\nmodel.eval()\n\nfigure, axes = plt.subplots(2, 4, figsize=(11, 5.6))\nfor column, label in enumerate([0, 0, 2, 3]):\n    photo = X[y == label][column + 1]\n    maps = model.features[:-1](photo.unsqueeze(0))\n    maps.retain_grad()\n    scores = model.fc(model.features[-1](maps).mean(dim=(2, 3)))\n    scores[0, label].backward()\n    weights = maps.grad.mean(dim=(2, 3), keepdim=True)\n    heat = torch.relu((weights * maps).sum(dim=1))[0].detach()\n    heat = cv2.resize((heat / (heat.max() + 1e-8)).numpy(), (32, 32))\n    axes[0, column].imshow(photo.permute(1, 2, 0))\n    axes[0, column].set_title(names[label])\n    axes[1, column].imshow(photo.permute(1, 2, 0))\n    axes[1, column].imshow(heat, cmap=\"jet\", alpha=0.5)\nfor ax in axes.flat:\n    ax.axis(\"off\")\nplt.show()"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/grad-cam-see-what-the-model-looks-at-2.png\" width=\"959\" height=\"507\" alt=\"where does the model look?\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>We train the last layer, then the full model. After that, we look at four photos.</li><li><code>scores[0, label].backward()</code> asks: which parts of the maps push this class up?</li><li><code>heat</code> is one picture of the important places. We divide by its maximum to have values from 0 to 1.</li><li><code>alpha=0.5</code> puts it half transparent over the photo. Red is where the model looks the most.</li></ul><p>The heatmap has only 8 × 8 values, so it is not precise. It says \"around here\", not \"this pixel\".</p><p>In the first three photos, the hot zone is on the spots. In the last one, a part of the heat is on the background, over the leaf. This is exactly what you want to find: here, the answer can be right for a bad reason.</p><h3>How to use it</h3><ul><li>Look at <strong>wrong</strong> answers first. They teach you the most.</li><li>Look at the heatmap for the class that the model chose, and for the right class.</li><li>It is an indication, not a proof. A good heatmap does not mean that the model is good.</li></ul>"
 }
 ],
 "begin": "import torch\n\nmaps = torch.tensor([[[4., 0], [0, 0]], [[0, 0], [0, 3]]])\ngradients = torch.stack([torch.full((2, 2), 0.5), torch.full((2, 2), -1.0)])\n\n# write your code here\n",
@@ -1601,6 +1766,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n\n# the two maps\nmaps = torch.tensor([[[4., 0], [0, 0]], [[0, 0], [0, 3]]])\n# their gradients\ngradients = torch.stack([torch.full((2, 2), 0.5), torch.full((2, 2), -1.0)])\n# the mean gradient of each map is its weight: 0.5 and −1\nweights = gradients.mean(dim=(1, 2), keepdim=True)\n# weight × map, add them, and relu removes the negative places\nheat = torch.relu((weights * maps).sum(dim=0))\n# divide by the max, so the result is between 0 and 1\nprint(heat / heat.max())"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>tensor([[1., 0.],\n        [0., 0.]])</pre></div></div>"
 }
 ],
 "starter": "import cv2\nimport numpy as np\nimport torch\n\ndef grad_cam(features, head, photo, label):\n    pass\n\n\nfrom pretrained import small_net\nfrom leaf_tools import load_folder\n\nX, y, names = load_folder(\"leaves\", 32)\nmodel = small_net().eval()\nhead = lambda maps: model.fc(maps.mean(dim=(2, 3)))\nprint(grad_cam(model.features, head, X[0], 4))\n",
@@ -1668,19 +1836,25 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>leaves/\n  Apple_Black_rot/   001.png  002.png ...\n  Apple_healthy/     001.png  002.png ...\n  Apple_rust/\n  Apple_scab/</pre></div></div>"
 },
 {
-"h": "<p>There is no CSV file. The name of the folder is the class. This is a very common format, and <code>torchvision.datasets.ImageFolder</code> reads it directly.</p><h3>Go through folders with pathlib</h3>"
+"h": "<p>There is no CSV file. The name of the folder is the class. This is a very common format, and <code>torchvision.datasets.ImageFolder</code> reads it directly.</p><h3>Go through folders with pathlib</h3><p><strong>Example 1: count the files of each folder</strong></p>"
 },
 {
 "c": "from pathlib import Path\n\nroot = Path(\"leaves\")\nfor folder in sorted(root.iterdir()):\n    if folder.is_dir():\n        files = sorted(folder.iterdir())\n        print(folder.name, len(files), \"files, first:\", files[0].name)"
 },
 {
-"h": "<p>Always use <code>sorted</code>. The order of the files is different from one computer to another, and the class numbers must always be the same.</p><h3>Draw the distribution</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Apple_Black_rot 36 files, first: 001.png\nApple_healthy 60 files, first: 001.png\nApple_rust 16 files, first: 001.png\nApple_scab 28 files, first: 001.png</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>iterdir()</code> gives what is inside a folder, and <code>is_dir()</code> keeps only the folders.</li><li><code>folder.name</code> is the name of the class.</li><li>Healthy has 60 photos and rust has only 16: the classes are not balanced.</li></ul><p>Always use <code>sorted</code>. The order of the files is different from one computer to another, and the class numbers must always be the same.</p><h3>Draw the distribution</h3><p><strong>Example 2: bars and a pie</strong></p>"
 },
 {
 "c": "import matplotlib.pyplot as plt\n\ncounts = {\"Apple_healthy\": 60, \"Apple_Black_rot\": 36, \"Apple_scab\": 28, \"Apple_rust\": 16}\nfigure, (left, right) = plt.subplots(1, 2, figsize=(11, 4))\nbars = left.barh(list(counts), list(counts.values()), color=\"#3b7dd8\")\nleft.bar_label(bars, padding=4)\nleft.invert_yaxis()\nleft.margins(x=0.12)\nleft.set_xlabel(\"images\")\nright.pie(list(counts.values()), labels=list(counts), autopct=\"%.0f%%\")\nplt.tight_layout()\nplt.show()"
 },
 {
-"h": "<p>The subject usually asks for a pie chart and a bar chart. The bars are easier to compare. Read your subject for the exact names and options.</p><h3>Look at the photos too</h3><p>A count is not enough. Open 20 photos of each class. Look for photos in the wrong folder, black photos, copies. And ask yourself: can <strong>I</strong> see the difference between the classes?</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/show-how-many-images-each-class-has-2.png\" width=\"1178\" height=\"428\" alt=\"bars and a pie\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>barh</code> draws horizontal bars, and <code>bar_label</code> writes the number next to each one.</li><li><code>invert_yaxis()</code> puts the first class on top.</li><li><code>autopct=&quot;%.0f%%&quot;</code> writes the percentage on the pie, without decimals.</li></ul><p>The subject usually asks for a pie chart and a bar chart. The bars are easier to compare. Read your subject for the exact names and options.</p><h3>Look at the photos too</h3><p>A count is not enough. Open 20 photos of each class. Look for photos in the wrong folder, black photos, copies. And ask yourself: can <strong>I</strong> see the difference between the classes?</p>"
 }
 ],
 "begin": "from collections import Counter\nfrom pathlib import Path\n\nENDINGS = {\".png\", \".jpg\", \".jpeg\"}\n\ndef count(root):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(count(\"leaves\"))\nprint(count(\"leaves/Apple_rust\"))\n",
@@ -1697,6 +1871,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the tools that we need\nfrom collections import Counter\nfrom pathlib import Path\n\n# the endings of image files\nENDINGS = {\".png\", \".jpg\", \".jpeg\"}\n\n# root is the path that the user gives\ndef count(root):\n    # rglob looks in all the folders below. The class is the name of the folder of the\n    # photo\n    return Counter(p.parent.name for p in Path(root).rglob(\"*\") if p.suffix.lower() in ENDINGS)\n\n# the full dataset\nprint(count(\"leaves\"))\n# one class alone works too\nprint(count(\"leaves/Apple_rust\"))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Counter({&#x27;Apple_healthy&#x27;: 60, &#x27;Apple_Black_rot&#x27;: 36, &#x27;Apple_scab&#x27;: 28, &#x27;Apple_rust&#x27;: 16})\nCounter({&#x27;Apple_rust&#x27;: 16})</pre></div></div>"
 }
 ],
 "starter": "from pathlib import Path\nimport matplotlib.pyplot as plt\n\ndef count_images(folder):\n    pass\n\ndef imbalance(counts):\n    pass\n\ndef plot_distribution(counts):\n    pass\n\n\ncounts = count_images(\"leaves\")\nprint(counts)\n",
@@ -1758,19 +1935,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Why this order is so important</h3><p>Imagine that you augment first. <code>001.png</code> goes to the training, and <code>001_flip.png</code> goes to the validation. The network already saw this leaf. Your score is 98%, but it is false. In the evaluation, with new photos, you fall to 80%.</p><p>This is a <strong>data leak</strong>, the same problem as in your first project.</p>"
+"h": "<h3>Why this order is so important</h3><p>Imagine that you augment first. <code>001.png</code> goes to the training, and <code>001_flip.png</code> goes to the validation. The network already saw this leaf. Your score is 98%, but it is false. In the evaluation, with new photos, you fall to 80%.</p><p>This is a <strong>data leak</strong>, the same problem as in your first project.</p><p><strong>Example 1: the same leaf on the two sides</strong></p>"
 },
 {
 "c": "import random\n\nfiles = [f\"{i:03}.png\" for i in range(100)]\naugmented = files + [f.replace(\".png\", \"_flip.png\") for f in files]\nrandom.seed(0)\nrandom.shuffle(augmented)\nvalidation, training = augmented[:40], augmented[40:]\nseen = {f[:3] for f in training}\nleaked = sum(f[:3] in seen for f in validation)\nprint(f\"{leaked} of {len(validation)} validation images are leaves of the training\")"
 },
 {
-"h": "<h3>Keep the original files clean</h3><p>Never write in the folder of the dataset. Make a new folder, for example <code>augmented/</code>. Then you can delete it and start again.</p><h3>Good names</h3><p><code>001.png</code> → <code>001_flip.png</code>, <code>001_rotate.png</code>, <code>001_light.png</code>. You can see which transformation it is, and which original. The subject asks for 6 types of augmentation, for example flip, rotation, skew, shear, crop and distortion. Read your subject for its exact list.</p><h3>How many are missing?</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>30 of 40 validation images are leaves of the training</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>{i:03}</code> writes the number with 3 places: 000, 001.</li><li>We make the flips first, and then we mix and cut. This is the mistake.</li><li><code>f[:3]</code> is the number of the leaf. 30 of the 40 validation images show a leaf that is also in the training.</li><li>So the score would be too good. Cut first, and then make the new images.</li></ul><h3>Keep the original files clean</h3><p>Never write in the folder of the dataset. Make a new folder, for example <code>augmented/</code>. Then you can delete it and start again.</p><h3>Good names</h3><p><code>001.png</code> → <code>001_flip.png</code>, <code>001_rotate.png</code>, <code>001_light.png</code>. You can see which transformation it is, and which original. The subject asks for 6 types of augmentation, for example flip, rotation, skew, shear, crop and distortion. Read your subject for its exact list.</p><h3>How many are missing?</h3><p><strong>Example 2: how many images to add</strong></p>"
 },
 {
 "c": "counts = {\"Apple_Black_rot\": 29, \"Apple_healthy\": 48, \"Apple_rust\": 13, \"Apple_scab\": 22}\ntarget = max(counts.values())\nfor name, n in counts.items():\n    print(f\"{name:16} {n:3} + {target - n}\")"
 },
 {
-"h": "<p>If rust has 13 images and needs 35 more, each photo needs almost 3 new versions. If you must make 10 versions of each photo, the class stays poor: many images, but few different leaves.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Apple_Black_rot   29 + 19\nApple_healthy     48 + 0\nApple_rust        13 + 35\nApple_scab        22 + 26</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>max(counts.values())</code> is the biggest class: 48.</li><li>Each class needs 48 minus its own count. Rust needs 48 - 13 = 35.</li></ul><p>If rust has 13 images and needs 35 more, each photo needs almost 3 new versions. If you must make 10 versions of each photo, the class stays poor: many images, but few different leaves.</p>"
 }
 ],
 "begin": "def work_list(files, transformations, missing):\n    pass          # write your code here, in place of pass\n\n\n# try it\nfor pair in work_list([\"001.png\", \"002.png\", \"003.png\"], [\"flip\", \"rotate\", \"light\"], 5):\n    print(pair)\n",
@@ -1787,6 +1970,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# files, names of the transformations, and how many images are absent\ndef work_list(files, transformations, missing):\n    # the number of transformations\n    n = len(transformations)\n    # first each file one time, then again with the next transformation\n    pairs = [(f, transformations[(i + turn) % n]) for turn in range(n) for i, f in enumerate(files)]\n    # do we need more than what is possible?\n    if missing > len(pairs):\n        # say it clearly, and do not make copies\n        raise ValueError(f\"only {len(pairs)} different images are possible\")\n    # only as many as we need\n    return pairs[:missing]\n\n# an example\nfor pair in work_list([\"001.png\", \"002.png\", \"003.png\"], [\"flip\", \"rotate\", \"light\"], 5):\n    # print each pair\n    print(pair)"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(&#x27;001.png&#x27;, &#x27;flip&#x27;)\n(&#x27;002.png&#x27;, &#x27;rotate&#x27;)\n(&#x27;003.png&#x27;, &#x27;light&#x27;)\n(&#x27;001.png&#x27;, &#x27;rotate&#x27;)\n(&#x27;002.png&#x27;, &#x27;light&#x27;)</pre></div></div>"
 }
 ],
 "starter": "import shutil\nfrom pathlib import Path\nimport cv2\n\ndef split_files(folder, part=0.2, seed=0):\n    pass\n\ndef balance(files, output):\n    pass\n\n\nparts = split_files(\"leaves\")\nprint(parts)\n",
@@ -1848,19 +2034,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>From the photo to six pictures</h3>"
+"h": "<h3>From the photo to six pictures</h3><p><strong>Example 1: six pictures from one leaf</strong></p>"
 },
 {
 "c": "import cv2\nimport matplotlib.pyplot as plt\nimport numpy as np\n\nimage = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB)\nblur = cv2.GaussianBlur(image, (5, 5), 0)\nsaturation = cv2.cvtColor(blur, cv2.COLOR_RGB2HSV)[:, :, 1]\n_, mask = cv2.threshold(saturation, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\ncontours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nleaf = max(contours, key=cv2.contourArea)\n\nonly_leaf = image.copy()\nonly_leaf[mask == 0] = 255\nshape = image.copy()\ncv2.drawContours(shape, [leaf], -1, (255, 0, 255), 2)\nx, y, w, h = cv2.boundingRect(leaf)\ncv2.rectangle(shape, (x, y), (x + w, y + h), (0, 0, 255), 2)\npoints = image.copy()\nfor px, py in leaf[:: max(1, len(leaf) // 30), 0]:\n    cv2.circle(points, (int(px), int(py)), 3, (255, 0, 0), -1)\n\npictures = {\"original\": image, \"blur\": blur, \"mask\": mask, \"leaf only\": only_leaf, \"contour and box\": shape, \"points on the contour\": points}\nfigure, axes = plt.subplots(2, 3, figsize=(11, 6))\nfor ax, (name, picture) in zip(axes.flat, pictures.items()):\n    ax.imshow(picture, cmap=\"gray\")\n    ax.set_title(name)\n    ax.axis(\"off\")\nplt.show()"
 },
 {
-"h": "<p>Your subject shows six transformations of this kind. Many students use the library <strong>PlantCV</strong>, which is made for plants. It is based on OpenCV, so you already know the ideas.</p><h3>The histogram of colors</h3><p>How many pixels have each value? Count only inside the mask, or the background hides everything.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/extract-features-from-the-leaves-1.png\" width=\"959\" height=\"529\" alt=\"six pictures from one leaf\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The mask separates the leaf: where it is 0, we paint the pixel white with 255.</li><li>In <code>drawContours</code>, <code>-1</code> means all the contours, and <code>2</code> is the width of the line.</li><li><code>leaf[:: max(1, len(leaf) // 30), 0]</code> takes about 30 points of the contour.</li><li>In <code>circle</code>, <code>-1</code> means: fill the circle.</li></ul><p>Your subject shows six transformations of this kind. Many students use the library <strong>PlantCV</strong>, which is made for plants. It is based on OpenCV, so you already know the ideas.</p><h3>The histogram of colors</h3><p>How many pixels have each value? Count only inside the mask, or the background hides everything.</p><p><strong>Example 2: the colors of the leaf</strong></p>"
 },
 {
 "c": "import cv2\nimport matplotlib.pyplot as plt\n\nimage = cv2.cvtColor(cv2.imread(\"leaf.png\"), cv2.COLOR_BGR2RGB)\nsaturation = cv2.cvtColor(image, cv2.COLOR_RGB2HSV)[:, :, 1]\nmask = (saturation > 90).astype(\"uint8\")\nfor channel, color in enumerate([\"red\", \"green\", \"blue\"]):\n    plt.plot(cv2.calcHist([image], [channel], mask, [256], [0, 256]), color=color, label=color)\nplt.xlabel(\"value of the pixel\")\nplt.ylabel(\"pixels\")\nplt.legend()\nplt.show()"
 },
 {
-"h": "<p>The small hill of red on the right comes from the brown spots.</p><h3>A mask is not always easy</h3><p>With the real photos, the shadow of the leaf can enter the mask, and the light changes. Try your program on 20 photos of each class, not only on one.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/extract-features-from-the-leaves-2.png\" width=\"638\" height=\"475\" alt=\"the colors of the leaf\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>calcHist</code> counts how many pixels have each value, from 0 to 255.</li><li>The mask keeps only the pixels with a strong color, so the background is not counted.</li><li>We draw one line for each color: red, green and blue.</li></ul><p>The small hill of red on the right comes from the brown spots.</p><h3>A mask is not always easy</h3><p>With the real photos, the shadow of the leaf can enter the mask, and the light changes. Try your program on 20 photos of each class, not only on one.</p>"
 }
 ],
 "begin": "import cv2\nimport numpy as np\n\nnames = [\"Apple_healthy\", \"Apple_Black_rot\", \"Apple_rust\", \"Apple_scab\"]          # leaves/Apple_rust/001.png\n\n# write your code here\n",
@@ -1877,6 +2069,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# OpenCV, for the images\nimport cv2\n# NumPy, for the arrays\nimport numpy as np\n\n# the four classes\nfor name in [\"Apple_healthy\", \"Apple_Black_rot\", \"Apple_rust\", \"Apple_scab\"]:\n    # the result of each photo\n    shares = []\n    # 15 photos of each class\n    for i in range(1, 16):\n        # read the photo in RGB\n        image = cv2.cvtColor(cv2.imread(f\"leaves/{name}/{i:03}.png\"), cv2.COLOR_BGR2RGB)\n        # the leaf has strong colors, the background has not\n        leaf = cv2.cvtColor(image, cv2.COLOR_RGB2HSV)[:, :, 1] > 80\n        # astype(int) avoids errors with small whole numbers\n        red, green = image[:, :, 0].astype(int), image[:, :, 1].astype(int)\n        # brown: red is almost as big as green, or bigger. Then the share of the leaf\n        shares.append(((red > 0.88 * green) & leaf).sum() / leaf.sum())\n    # compare the four classes\n    print(f\"{name:16} brown: mean {np.mean(shares):5.1%}  median {np.median(shares):5.1%}  biggest {max(shares):5.1%}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Apple_healthy    brown: mean  6.8%  median  0.0%  biggest 100.0%\nApple_Black_rot  brown: mean 19.0%  median 16.0%  biggest 89.1%\nApple_rust       brown: mean  6.4%  median  6.2%  biggest  8.7%\nApple_scab       brown: mean  1.5%  median  0.8%  biggest  5.6%</pre></div></div>"
 }
 ],
 "starter": "import cv2\nimport numpy as np\n\ndef leaf_features(image):\n    pass\n\ndef is_sick(features):\n    pass\n\n\nfor name in [\"Apple_healthy\", \"Apple_Black_rot\", \"Apple_rust\", \"Apple_scab\"]:\n    image = cv2.cvtColor(cv2.imread(f\"leaves/{name}/001.png\"), cv2.COLOR_BGR2RGB)\n    print(name, leaf_features(image))\n",
@@ -1938,19 +2133,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The parts of the program</h3><ol><li>Split, then balance the training part (last two lessons)</li><li>Read the images: RGB, one size, from 0 to 1, shape (N, 3, H, W)</li><li>Create the network, the loss function and the optimizer</li><li>At each epoch: train, then measure on the validation part</li><li>Keep the weights of the best epoch</li><li>Save the weights <strong>and</strong> the names of the classes <strong>and</strong> the size of the images</li></ol><h3>Images from files, batch by batch</h3><p>Here, 140 small images fit in memory. Your real dataset does not. A <code>Dataset</code> reads each file only when it is needed:</p>"
+"h": "<h3>The parts of the program</h3><ol><li>Split, then balance the training part (last two lessons)</li><li>Read the images: RGB, one size, from 0 to 1, shape (N, 3, H, W)</li><li>Create the network, the loss function and the optimizer</li><li>At each epoch: train, then measure on the validation part</li><li>Keep the weights of the best epoch</li><li>Save the weights <strong>and</strong> the names of the classes <strong>and</strong> the size of the images</li></ol><h3>Images from files, batch by batch</h3><p>Here, 140 small images fit in memory. Your real dataset does not. A <code>Dataset</code> reads each file only when it is needed:</p><p><strong>Example 1: read the photos when we need them</strong></p>"
 },
 {
 "c": "from pathlib import Path\nimport cv2\nimport torch\nfrom torch.utils.data import DataLoader, Dataset\n\nclass Leaves(Dataset):\n    def __init__(self, folder, size):\n        self.files = sorted(Path(folder).glob(\"*/*.png\"))\n        self.names = sorted({f.parent.name for f in self.files})\n        self.size = size\n\n    def __len__(self):\n        return len(self.files)\n\n    def __getitem__(self, i):\n        path = self.files[i]\n        image = cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2RGB)\n        image = cv2.resize(image, (self.size, self.size), interpolation=cv2.INTER_AREA)\n        return torch.tensor(image).permute(2, 0, 1).float() / 255, self.names.index(path.parent.name)\n\ndata = Leaves(\"leaves\", 32)\nimages, labels = next(iter(DataLoader(data, batch_size=16, shuffle=True)))\nprint(len(data), data.names)\nprint(tuple(images.shape), labels)"
 },
 {
-"h": "<p>With real photos on your computer, add <code>num_workers=4</code> to the DataLoader: other processes read the files, while the network learns.</p><h3>The best epoch</h3><p>The validation accuracy goes up and down. The last epoch is not always the best one. Keep a <strong>copy</strong> of the weights each time the score is better:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>140 [&#x27;Apple_Black_rot&#x27;, &#x27;Apple_healthy&#x27;, &#x27;Apple_rust&#x27;, &#x27;Apple_scab&#x27;]\n(16, 3, 32, 32) tensor([1, 0, 3, 0, 0, 0, 0, 3, 2, 1, 0, 3, 2, 1, 0, 3])</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>self.names</code> is the sorted list of the folders, so the class number is always the same.</li><li><code>__getitem__</code> opens one photo, resizes it, and gives the tensor and the number of its class.</li><li>There are 140 photos. One batch has 16 of them, and each label is a number from 0 to 3.</li></ul><p>With real photos on your computer, add <code>num_workers=4</code> to the DataLoader: other processes read the files, while the network learns.</p><h3>The best epoch</h3><p>The validation accuracy goes up and down. The last epoch is not always the best one. Keep a <strong>copy</strong> of the weights each time the score is better:</p><p><strong>Example 2: a real copy of the weights</strong></p>"
 },
 {
 "c": "import copy\nimport torch\nfrom torch import nn\n\nmodel = nn.Linear(2, 1)\nnot_a_copy = model.state_dict()\nreal_copy = copy.deepcopy(model.state_dict())\nwith torch.no_grad():\n    model.weight += 100\nprint(\"state_dict() moves with the model:\", not_a_copy[\"weight\"])\nprint(\"deepcopy stays:                   \", real_copy[\"weight\"])"
 },
 {
-"h": "<p>Without <code>deepcopy</code>, your \"best weights\" are always the last ones.</p><h3>A small lie in this score</h3><p>You choose the epoch <strong>with</strong> the validation part, so this score is a little too optimistic. For an honest number, keep a third part, the <strong>test</strong>, and use it one time at the end.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>state_dict() moves with the model: tensor([[ 99.4348, 100.7056]])\ndeepcopy stays:                    tensor([[-0.5652,  0.7056]])</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>We save the weights in two ways, then we add 100 to the weights of the model.</li><li><code>state_dict()</code> shows the new weights: it is a window on the model, and not a copy.</li><li><code>deepcopy</code> still has the old ones. This is what we want.</li></ul><p>Without <code>deepcopy</code>, your \"best weights\" are always the last ones.</p><h3>A small lie in this score</h3><p>You choose the epoch <strong>with</strong> the validation part, so this score is a little too optimistic. For an honest number, keep a third part, the <strong>test</strong>, and use it one time at the end.</p>"
 }
 ],
 "begin": "import torch\nfrom torch import nn\n\ndef make_network(classes):\n    return nn.Sequential(nn.Conv2d(3, 8, 3), nn.BatchNorm2d(8), nn.ReLU(), nn.MaxPool2d(2), nn.Flatten(), nn.Linear(8 * 15 * 15, classes))\n\nnames = [\"Apple_healthy\", \"Apple_rust\"]\nmodel = make_network(len(names)).eval()\n\n# write your code here\n",
@@ -1967,6 +2168,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\n\n# build the network for this number of classes\ndef make_network(classes):\n    # one block, then the answer\n    return nn.Sequential(nn.Conv2d(3, 8, 3), nn.BatchNorm2d(8), nn.ReLU(), nn.MaxPool2d(2), nn.Flatten(), nn.Linear(8 * 15 * 15, classes))\n\n# the names of the classes\nnames = [\"Apple_healthy\", \"Apple_rust\"]\n# eval: the network is used, not trained\nmodel = make_network(len(names)).eval()\n# save the weights, and also the names and the size of the photos\ntorch.save({\"weights\": model.state_dict(), \"names\": names, \"size\": 32}, \"model.pt\")\n\n# read the file again\nsaved = torch.load(\"model.pt\")\n# the same network, with the number of classes of the file\nother = make_network(len(saved[\"names\"]))\n# put the saved weights in it\nother.load_state_dict(saved[\"weights\"])\n# this one is used too, not trained\nother.eval()\n# one false photo with the right size\nx = torch.rand(1, 3, saved[\"size\"], saved[\"size\"])\n# no gradient is needed to use a network\nwith torch.no_grad():\n    # the two answers must be the same\n    print(model(x), other(x))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>tensor([[ 0.0533, -0.0643]]) tensor([[ 0.0533, -0.0643]])</pre></div></div>"
 }
 ],
 "starter": "import copy\nimport torch\nfrom torch import nn\n\ndef fit(model, X, y, X_val, y_val, epochs, rate=0.003, batch=16, seed=0):\n    pass\n\ndef save_model(path, model, names, size):\n    pass\n\n\nfrom leaf_tools import load_folder, split\n\nX, y, names = load_folder(\"leaves\", 32)\ntraining, validation = split(y)\nmodel = nn.Sequential(\n    nn.Conv2d(3, 8, 3, padding=1), nn.BatchNorm2d(8), nn.ReLU(), nn.MaxPool2d(4),\n    nn.Flatten(), nn.Linear(512, 4),\n)\nhistory = fit(model, X[training], y[training], X[validation], y[validation], epochs=5)\nprint(history)\n",
@@ -2028,13 +2232,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The same preparation, step by step</h3><div class=\"scroll\"><table><tr><th>Step</th><th>If you forget it</th></tr><tr><td>BGR → RGB</td><td>orange rust becomes blue</td></tr><tr><td>the same size</td><td>an error, or other answers</td></tr><tr><td>divide by 255</td><td>the numbers are 255 times too big</td></tr><tr><td><code>permute</code> to (3, H, W)</td><td>an error, or a destroyed image</td></tr><tr><td>add the batch axis</td><td>an error about the shape</td></tr><tr><td><code>model.eval()</code></td><td>the batch norm uses this one photo</td></tr></table></div><p>The best solution: <strong>one function</strong>, imported by the two programs. Then they cannot be different.</p><h3>From scores to a probability</h3>"
+"h": "<h3>The same preparation, step by step</h3><div class=\"scroll\"><table><tr><th>Step</th><th>If you forget it</th></tr><tr><td>BGR → RGB</td><td>orange rust becomes blue</td></tr><tr><td>the same size</td><td>an error, or other answers</td></tr><tr><td>divide by 255</td><td>the numbers are 255 times too big</td></tr><tr><td><code>permute</code> to (3, H, W)</td><td>an error, or a destroyed image</td></tr><tr><td>add the batch axis</td><td>an error about the shape</td></tr><tr><td><code>model.eval()</code></td><td>the batch norm uses this one photo</td></tr></table></div><p>The best solution: <strong>one function</strong>, imported by the two programs. Then they cannot be different.</p><h3>From scores to a probability</h3><p><strong>Example: the name and the probability</strong></p>"
 },
 {
 "c": "import torch\n\nnames = [\"Black_rot\", \"healthy\", \"rust\", \"scab\"]\nscores = torch.tensor([[0.3, 4.1, 1.2, 2.0]])\nprobabilities = torch.softmax(scores, dim=1)[0]\nbest = int(probabilities.argmax())\nprint(names[best], f\"{probabilities[best].item():.1%}\")"
 },
 {
-"h": "<h3>Be careful with this number</h3><p>98% does not mean \"right 98 times out of 100\". Networks are often too sure. And if you give a photo of a cat, the network still answers one of the 4 diseases: it has no answer \"I do not know\".</p><h3>Show the result</h3><p>The subject asks for the original photo, the transformed photo, and the prediction. Put the two photos side by side, and the name of the class under them. Read your subject for the exact form.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>healthy 83.3%</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>softmax</code> changes the 4 scores into probabilities. <code>[0]</code> takes the first photo.</li><li><code>argmax</code> gives the position of the biggest one: 1, so healthy.</li><li><code>.1%</code> writes 0.833 as 83.3%.</li></ul><h3>Be careful with this number</h3><p>98% does not mean \"right 98 times out of 100\". Networks are often too sure. And if you give a photo of a cat, the network still answers one of the 4 diseases: it has no answer \"I do not know\".</p><h3>Show the result</h3><p>The subject asks for the original photo, the transformed photo, and the prediction. Put the two photos side by side, and the name of the class under them. Read your subject for the exact form.</p>"
 }
 ],
 "begin": "import torch\nfrom torch import nn\nfrom leaf_tools import accuracy, load_folder, train\n\ntorch.manual_seed(0)\nX, y, names = load_folder(\"leaves\", 32)\n\n# write your code here\n",
@@ -2051,6 +2258,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\nfrom leaf_tools import accuracy, load_folder, train\n\n# the same random numbers each time\ntorch.manual_seed(0)\n# the photos as tensors, in RGB\nX, y, names = load_folder(\"leaves\", 32)\n# two blocks, then the answer for 4 classes\nmodel = nn.Sequential(\n    nn.Conv2d(3, 8, 3, padding=1), nn.BatchNorm2d(8), nn.ReLU(), nn.MaxPool2d(2),\n    nn.Conv2d(8, 16, 3, padding=1), nn.BatchNorm2d(16), nn.ReLU(), nn.MaxPool2d(2),\n    nn.Flatten(), nn.Linear(1024, 4),\n)\n# train it\ntrain(model, X, y, epochs=12)\n# prepared in the right way\nprint(\"with RGB:\", round(accuracy(model, X, y), 2))\n# flip(1) turns the channels around: RGB becomes BGR\nprint(\"with BGR:\", round(accuracy(model, X.flip(1), y), 2))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>with RGB: 0.74\nwith BGR: 0.43</pre></div></div>"
 },
 {
 "h": "<p>These are the training photos, so the first number is too optimistic. Here we only compare the two.</p>"
@@ -2115,13 +2325,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A method, not luck</h3><p>Do not change things at random. Compare the <strong>training</strong> and the <strong>validation</strong> accuracy:</p><div class=\"scroll\"><table><tr><th>Training</th><th>Validation</th><th>The problem</th><th>What to do</th></tr><tr><td>70%</td><td>68%</td><td>the network did not learn enough</td><td>more epochs, a bigger network, another rate</td></tr><tr><td>99%</td><td>80%</td><td>overfitting</td><td>augmentation, more photos, dropout</td></tr><tr><td>95%</td><td>94%</td><td>none</td><td>stop, and save the model</td></tr><tr><td>60%</td><td>85%</td><td>strange</td><td>look for a bug, for example no <code>eval()</code></td></tr></table></div><h3>Look at the errors</h3><p>The confusion matrix shows which classes are exchanged:</p>"
+"h": "<h3>A method, not luck</h3><p>Do not change things at random. Compare the <strong>training</strong> and the <strong>validation</strong> accuracy:</p><div class=\"scroll\"><table><tr><th>Training</th><th>Validation</th><th>The problem</th><th>What to do</th></tr><tr><td>70%</td><td>68%</td><td>the network did not learn enough</td><td>more epochs, a bigger network, another rate</td></tr><tr><td>99%</td><td>80%</td><td>overfitting</td><td>augmentation, more photos, dropout</td></tr><tr><td>95%</td><td>94%</td><td>none</td><td>stop, and save the model</td></tr><tr><td>60%</td><td>85%</td><td>strange</td><td>look for a bug, for example no <code>eval()</code></td></tr></table></div><h3>Look at the errors</h3><p>The confusion matrix shows which classes are exchanged:</p><p><strong>Example: which classes are mixed?</strong></p>"
 },
 {
 "c": "import numpy as np\n\nnames = [\"rot\", \"healthy\", \"rust\", \"scab\"]\ntruth = np.array([0] * 7 + [1] * 12 + [2] * 3 + [3] * 6)\nguess = np.array([0] * 7 + [1] * 12 + [2, 2, 0] + [3, 3, 3, 3, 1, 1])\nmatrix = np.zeros((4, 4), dtype=int)\nnp.add.at(matrix, (truth, guess), 1)\nprint(\"lines: truth, columns: guess\")\nprint(names)\nprint(matrix)\nprint(\"accuracy:\", round(np.trace(matrix) / matrix.sum(), 3))"
 },
 {
-"h": "<p>Here, 2 leaves with scab are seen as healthy. So look at these 2 photos. Are the spots too small after the resize? Then use bigger images.</p><h3>How sure is your score?</h3><p>With 28 validation photos, one photo is 3.6%. With 100 photos, 90% can easily be 85% or 95% with other photos. This is why the subject asks for many images.</p><h3>Ideas, in this order</h3><ol><li>Check the data and the preparation: show 10 images just before they enter the network</li><li>Augmentation, and enough epochs for it</li><li>A smaller learning rate at the end of the training</li><li>A better network: batch norm, one more block</li><li>Transfer learning, if your subject allows it</li></ol><h3>For the evaluation</h3><p>Your repository usually contains a <strong>signature</strong> (sha1) of the zip file with your dataset and your model, and not the zip itself. If one byte changes, the signature is different. Make it at the very end, and keep a copy of the file.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>lines: truth, columns: guess\n[&#x27;rot&#x27;, &#x27;healthy&#x27;, &#x27;rust&#x27;, &#x27;scab&#x27;]\n[[ 7  0  0  0]\n [ 0 12  0  0]\n [ 1  0  2  0]\n [ 0  2  0  4]]\naccuracy: 0.893</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>Each row is the truth, and each column is the guess.</li><li><code>np.add.at(matrix, (truth, guess), 1)</code> adds 1 in the right place for each photo.</li><li>Last row: 4 scabs are found, and 2 are seen as healthy.</li><li><code>np.trace</code> adds the numbers from the top left to the bottom right: 25 right answers of 28 give 0.893.</li></ul><p>Here, 2 leaves with scab are seen as healthy. So look at these 2 photos. Are the spots too small after the resize? Then use bigger images.</p><h3>How sure is your score?</h3><p>With 28 validation photos, one photo is 3.6%. With 100 photos, 90% can easily be 85% or 95% with other photos. This is why the subject asks for many images.</p><h3>Ideas, in this order</h3><ol><li>Check the data and the preparation: show 10 images just before they enter the network</li><li>Augmentation, and enough epochs for it</li><li>A smaller learning rate at the end of the training</li><li>A better network: batch norm, one more block</li><li>Transfer learning, if your subject allows it</li></ol><h3>For the evaluation</h3><p>Your repository usually contains a <strong>signature</strong> (sha1) of the zip file with your dataset and your model, and not the zip itself. If one byte changes, the signature is different. Make it at the very end, and keep a copy of the file.</p>"
 }
 ],
 "begin": "import cv2\nimport numpy as np\n\nsizes = [64, 32, 16, 8]          # try them on leaves/Apple_rust/001.png and the others\n\n# write your code here\n",
@@ -2138,6 +2351,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# OpenCV, for the images\nimport cv2\n# NumPy, for the arrays\nimport numpy as np\n\n# the sizes to test\nfor size in (64, 32, 16, 8):\n    # the result of each photo\n    strongest = []\n    # 16 photos with rust\n    for i in range(1, 17):\n        # read the photo in RGB\n        image = cv2.cvtColor(cv2.imread(f\"leaves/Apple_rust/{i:03}.png\"), cv2.COLOR_BGR2RGB)\n        # make it smaller\n        small = cv2.resize(image, (size, size), interpolation=cv2.INTER_AREA).astype(int)\n        strongest.append((small[:, :, 0] - small[:, :, 1]).max())      # red minus green\n    # when the photo is too small, the orange disappears\n    print(f\"{size:2} x {size:2}: strongest orange {np.mean(strongest):.0f}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>64 x 64: strongest orange 95\n32 x 32: strongest orange 88\n16 x 16: strongest orange 44\n 8 x  8: strongest orange 4</pre></div></div>"
 }
 ],
 "starter": "import glob\nimport os\nimport cv2\nimport numpy as np\nimport torch\nfrom torch import nn\n\ndef prepare_images(images):\n    pass\n\ndef train_leaves(folder):\n    pass\n\n\nmodel = train_leaves(\"leaves\")\n",

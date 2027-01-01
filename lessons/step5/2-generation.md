@@ -9,6 +9,7 @@ A language model does not give a text. It gives one score for **each** token of 
 Your program chooses a token, adds it to the text, and asks again. Everything in this project happens at this moment.
 ### course
 #### Read them
+**Example 1: the shape of the logits**
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -19,9 +20,17 @@ ids = tokenizer("The capital of Morocco is", return_tensors="pt").input_ids
 logits = model(ids).logits
 print("tokens:", ids.shape, " logits:", logits.shape)
 ```
+```output
+tokens: torch.Size([1, 9])  logits: torch.Size([1, 9, 420])
+```
+**Explanation:**
+- There is 1 text with 9 tokens.
+- After each token, the model gives 420 scores: one for each token of the vocabulary.
 The shape is (texts, tokens, vocabulary). The model gives a guess after **each** token, because it learns like that. To continue the text, you only need the last line: `logits[0, -1]`.
 #### From scores to probabilities
 A logit can be negative or bigger than 1. Softmax changes them into probabilities:
+
+**Example 2: from logits to probabilities**
 ```python
 import numpy as np
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -41,6 +50,24 @@ def top(text, k=5):
 top("The capital of Morocco is")
 top("The weather in Paris is")
 ```
+```output
+'The capital of Morocco is'
+   ' R'         logit  18.98   probability 0.999
+   ' N'         logit  10.93   probability 0.000
+   ' M'         logit   9.81   probability 0.000
+   ' A'         logit   9.48   probability 0.000
+   ' L'         logit   9.05   probability 0.000
+'The weather in Paris is'
+   ' s'         logit  12.26   probability 0.398
+   ' cold'      logit  11.76   probability 0.241
+   ' '          logit  11.71   probability 0.230
+   ' wi'        logit  10.49   probability 0.068
+   ' c'         logit  10.39   probability 0.062
+```
+**Explanation:**
+- `[0, -1]` takes the scores after the last token. They are for the next token.
+- " R" has the biggest logit, 18.98, and its probability is 0.999. It is the start of Rabat.
+- For the weather, the best token has only 0.398: the model is not sure.
 For the capital, the model is almost sure. For the weather, several answers are possible, and it shares the probability.
 #### Two useful rules
 - If you add the same number to all the logits, the probabilities do not change. Only the **differences** count.
@@ -84,6 +111,10 @@ print(softmax(z).round(3))
 z[2] = -np.inf
 # after: maybe is 0, and the two others share its part
 print(softmax(z).round(3))
+```
+```output
+[0.245 0.09  0.665]
+[0.731 0.269 0.   ]
 ```
 ### practice
 1. `probabilities(logits)`: softmax of a 1D array. It must work with big numbers and with `-inf`.
@@ -163,6 +194,7 @@ good to know
 The same question always gives the same answer.
 ### course
 #### The loop
+**Example: write one token, then start again**
 ```python
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -177,6 +209,18 @@ for step in range(6):
     ids.append(new)
     print(repr(tokenizer.decode([new])), "->", tokenizer.decode(ids))
 ```
+```output
+' L' -> The capital of Peru is L
+'i' -> The capital of Peru is Li
+'ma' -> The capital of Peru is Lima
+'.' -> The capital of Peru is Lima.
+' The' -> The capital of Peru is Lima. The
+' capital' -> The capital of Peru is Lima. The capital
+```
+**Explanation:**
+- `argmax` takes the token with the biggest score.
+- We add it to the text, and we give the longer text to the model again.
+- After three steps we have "Lima". The model does not know that it should stop, so it continues.
 This loop is inside every chat model. The text appears word by word on the screen because it is really made like that. In the library, one call does it: `model.generate(ids, max_new_tokens=6)`.
 #### Good and bad sides
 - **Good:** always the same result, so it is easy to test. For data, code and function calls, it is the right choice.
@@ -232,6 +276,10 @@ print(text, round(p, 2))
 all_texts = {(a, b): pa * pb for a, pa in table["<start>"].items() for b, pb in table[a].items()}
 # another text is better: greedy did not see it
 print(max(all_texts, key=all_texts.get), round(max(all_texts.values()), 2))
+```
+```output
+['the', 'sun'] 0.24
+('a', 'cat') 0.36
 ```
 ### practice
 1. `greedy(next_logits, ids, limit)`: `next_logits(ids)` returns a list of scores, one for each token. Add the best token, at most `limit` times. Return only the **new** tokens. Do not change `ids`.
@@ -315,6 +363,8 @@ Divide the logits by T **before** the softmax.
 - T = 1: the probabilities of the model.
 - T < 1: the best tokens become stronger. Near 0, it is greedy.
 - T > 1: everything becomes more equal, and more strange.
+
+**Example 1: change the temperature**
 ```python
 import numpy as np
 
@@ -325,11 +375,21 @@ for T in (0.3, 1, 2):
     p = e / e.sum()
     print(f"T = {T}:", "  ".join(f"{w} {v:.2f}" for w, v in zip(words, p)))
 ```
+```output
+T = 0.3: sunny 0.96  cold 0.03  rainy 0.00  purple 0.00
+T = 1: sunny 0.66  cold 0.24  rainy 0.09  purple 0.00
+T = 2: sunny 0.49  cold 0.29  rainy 0.18  purple 0.04
+```
+**Explanation:**
+- We divide the scores by T before the softmax.
+- With 0.3, sunny takes 96%. With 1, it has 66%.
+- With 2, even purple has a small chance: 4%.
 #### The problem of the tail
 A real vocabulary has 100,000 tokens or more. Each strange token has a very small probability, but together they can have 5%. In a text of 200 tokens, you will take one of them, and the text goes in a bad direction.
 
 **Top-k** cuts after k tokens. **Top-p** is smarter: if the model is sure, it keeps 1 or 2 tokens. If many tokens are good, it keeps many.
 #### On our model
+**Example 2: five settings on the same start**
 ```python
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -345,6 +405,33 @@ for settings in ({"do_sample": False}, {"do_sample": True}, {"do_sample": True, 
         out = model.generate(ids, max_new_tokens=12, **settings)
         print("   ", repr(tokenizer.decode(out[0])))
 ```
+```output
+{'do_sample': False}
+    'The weather in Oslo is sunny today. The'
+    'The weather in Oslo is sunny today. The'
+    'The weather in Oslo is sunny today. The'
+{'do_sample': True}
+    'The weather in Madrid is sunny today. The'
+    'The weather in Berlin is rainy today. The capital of'
+    'The weather in Dublin is rainy today. 9 plus 0'
+{'do_sample': True, 'temperature': 0.3}
+    'The weather in Osaka is sunny today'
+    'The weather in Vienna is sunny today.'
+    'The weather in Havana is sunny today'
+{'do_sample': True, 'temperature': 4.0}
+    'The weather insad is good% todaylovelysweamazing plusersday^'
+    'The weather inrok4appyNumb isunny mna'
+    'The weather inMus"}}painHere 2sweain you wrid'
+{'do_sample': True, 'temperature': 4.0, 'top_k': 3}
+    'The weather in Lima is rainy today. The weather in'
+    'The weather in Boston is hot today.'
+    'The weather in London is sunnyLis. '
+```
+**Explanation:**
+- `do_sample=False` always takes the best token, so the three texts are the same.
+- `do_sample=True` takes a token at random, so the city changes.
+- `**settings` gives each pair of the dict as an argument.
+- `top_k=3` keeps only the 3 best tokens, so a high temperature is less dangerous.
 #### Which settings?
 | Work | Setting |
 |---|---|
@@ -382,6 +469,10 @@ for limit in (0.8, 0.9):
     q = np.where(keep, p, 0)
     # divide by the new sum, so the total is 1 again
     print(limit, dict(zip(names, (q / q.sum()).round(3).tolist())))
+```
+```output
+0.8 {'A': 0.625, 'B': 0.375, 'C': 0.0, 'D': 0.0}
+0.9 {'A': 0.526, 'B': 0.316, 'C': 0.158, 'D': 0.0}
 ```
 ### practice
 1. `heat(logits, T)`: the probabilities with the temperature T.
@@ -466,6 +557,7 @@ The loop does not know when the answer is finished. The model tells it with a sp
 Without a stop, the model continues: it writes a new question, and answers itself.
 ### course
 #### The end token of our model
+**Example 1: with and without a stop**
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -478,6 +570,15 @@ for stop in (tokenizer.eos_token_id, None):
     out = model.generate(ids, max_new_tokens=25, eos_token_id=stop)
     print(stop, repr(tokenizer.decode(out[0][ids.shape[1]:])))
 ```
+```output
+<|end|> 0
+0 'The capital of Cuba is Havana.<|end|>'
+None 'The capital of Cuba is Havana.<|end|><|assistant|>Sure! Here is the call: {"name'
+```
+**Explanation:**
+- The end token is `<|end|>`, and its number is 0.
+- With the stop, the text finishes after the right answer.
+- With `None`, the model continues until 25 tokens, and it writes things without sense.
 Without the stop, the text after `<|end|>` has no sense: in the training, nothing came after it.
 
 Each model has its own end token: `</s>`, `<|endoftext|>`, `<|im_end|>`… Take it from the tokenizer, do not write it by hand.
@@ -487,6 +588,8 @@ Each model has its own end token: `</s>`, `<|endoftext|>`, `<|im_end|>`… Take 
 3. **A stop text** that you choose, for example `"\n\n"` or `"Question:"`.
 #### The trap: a stop text can be in two tokens
 Suppose you want to stop at `"END"`. The model can write `"E"` and then `"ND"`. If you compare each token alone, you never see it. So look for the stop text in the **full** new text.
+
+**Example 2: a stop text cut in two**
 ```python
 pieces = ["The", " end", " E", "ND", " more"]
 text = ""
@@ -494,6 +597,17 @@ for p in pieces:
     text += p
     print(repr(p), "alone:", "END" in p, "  full text:", "END" in text)
 ```
+```output
+'The' alone: False   full text: False
+' end' alone: False   full text: False
+' E' alone: False   full text: False
+'ND' alone: False   full text: True
+' more' alone: False   full text: True
+```
+**Explanation:**
+- The word END arrives in two pieces: " E" and "ND".
+- Each piece alone does not contain END, so we always see False.
+- The full text contains it after "ND", so there we see True.
 ### solved
 Write `finish(text, stops)`: cut the text before the first stop text that appears. If there is no stop text, return the text.
 ```begin
@@ -519,6 +633,9 @@ def finish(text, stops):
 
 # the result is Paris.
 print(repr(finish("Paris.\nQuestion: and Rome?\n\nOK", ["\n\n", "\nQuestion:"])))
+```
+```output
+'Paris.'
 ```
 ### practice
 Write `generate(next_token, decode, end_id, limit, stops=())`.
@@ -609,6 +726,8 @@ locked     unlock   closed
 In the state "opened", the sign "lock" has no rule: it is an error. A regular expression is also a machine like this.
 #### A machine for numbers
 JSON numbers look like `7`, `-12`, `3.5`. But `-`, `3.` and `007` are wrong.
+
+**Example: is it a number?**
 ```python
 def kind(c):
     return "digit" if c in "123456789" else {"0": "zero", "-": "minus", ".": "point"}.get(c, "other")
@@ -634,6 +753,20 @@ def read(text):
 for t in ["7", "-12", "3.5", "-", "3.", "007", "1a"]:
     print(f"{t!r:7} {read(t)}")
 ```
+```output
+'7'     complete
+'-12'   complete
+'3.5'   complete
+'-'     not finished
+'3.'    not finished
+'007'   wrong
+'1a'    wrong
+```
+**Explanation:**
+- We read one character at a time. `RULES` says where we can go from each state.
+- `3.5` goes start, whole, point, decimal. It ends in a good state: complete.
+- `3.` stops at the point: it can still become a number, so it is not finished.
+- `007`: after a 0 at the start, another 0 is not allowed. So it is wrong.
 There are **three** answers, and this is very important:
 
 - **complete:** you can stop here.
@@ -682,6 +815,14 @@ def read_word(text):
 for t in ['"cat"', '"ca', '', '""', '"a"b', 'cat']:
     # {t!r} shows the text with its quotes
     print(f"{t!r:8} {read_word(t)}")
+```
+```output
+'"cat"'  complete
+'"ca'    not finished
+''       not finished
+'""'     complete
+'"a"b'   wrong
+'cat'    wrong
 ```
 ### practice
 1. `read_signs(rules, final, start, signs)`: a general machine. `rules` is a dict state → dict sign → next state. Return `"complete"`, `"not finished"` or `"wrong"`. A state can have no rules at all.
@@ -757,6 +898,7 @@ You cannot be sure that a model follows an order like "answer only with JSON". B
 The result is always valid, even with a very small model.
 ### course
 #### The problem
+**Example 1: three questions, three formats**
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -771,6 +913,15 @@ def ask(question):
 for q in ["What is 12 plus 30?", "Can you add 12 and 30?", "How much is 12 + 30?"]:
     print(q, "->", ask(q))
 ```
+```output
+What is 12 plus 30? -> {"name": "add_numbers", "arguments": {"a": 12, "b": 30}}
+Can you add 12 and 30? -> Sure! Here is the call: {"name": "add_numbers", "arguments": {"a": 12, "b": 30}}
+How much is 12 + 30? -> {"name": "add_numbers", "arguments": {"a": "12", "b": "30"}}
+```
+**Explanation:**
+- The three questions ask for the same sum.
+- The first answer is good JSON. The second one starts with a sentence. In the third one, the numbers are texts.
+- A program that reads only good JSON fails on the second one.
 Three questions with the same meaning, and three formats. The second one is not JSON. The third one gives texts, not numbers. Your program needs one format.
 #### The loop with a filter
 Only one line is new, compared with greedy decoding:
@@ -783,6 +934,8 @@ repeat:
 ```
 #### Which tokens are allowed?
 Here the answer must be one of three words. A token is allowed if `text + token` is still the start of a good answer:
+
+**Example 2: only some tokens are allowed**
 ```python
 import numpy as np
 import torch
@@ -806,6 +959,22 @@ def choose(prompt, answers):
 print(choose("The capital of Italy is", [" Paris", " Rome", " Madrid"]))
 print(choose("The capital of Italy is", [" Paris", " Madrid"]))
 ```
+```output
+     4 of 420 tokens are allowed, the best is ' R'
+     1 of 420 tokens are allowed, the best is 'o'
+     2 of 420 tokens are allowed, the best is 'me'
+ Rome
+     3 of 420 tokens are allowed, the best is ' M'
+     2 of 420 tokens are allowed, the best is 'ad'
+     2 of 420 tokens are allowed, the best is 'ri'
+     1 of 420 tokens are allowed, the best is 'd'
+ Madrid
+```
+**Explanation:**
+- `vocabulary` has the text of each token.
+- `ok` keeps the tokens that still lead to one of our answers. `startswith` checks it.
+- From 420 tokens, only 4 are allowed at the start. The model chooses the best of these.
+- Without Rome in the list, it must say Madrid, and this is wrong.
 Look at the second result. Rome is forbidden, so the model must give a wrong answer. **The constraint decides the form, not the truth.** The good answer must be one of the allowed ones.
 #### Tokens are not letters
 A token like `"}}` closes a text and two objects at once. So test the **full token**, not only its first letter. That is why the test is `text + token`.
@@ -845,6 +1014,10 @@ def allowed(text):
 print("start:", allowed(""))
 # after t: "r", "ru" and "rue" are possible
 print("after t:", allowed("t"))
+```
+```output
+start: ['t', 'false']
+after t: ['r', 'ru', 'rue']
 ```
 ### practice
 Write the general loop. `state(text)` is a function that returns `"wrong"`, `"not finished"` or `"complete"`, like in the last lesson.

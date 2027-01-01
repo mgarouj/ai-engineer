@@ -69,6 +69,10 @@ print(good)
 # how many were bad
 print(f"{bad} rows ignored")
 ```
+```output
+[(60000.0, 7700.0), (90000.0, 6350.0)]
+2 rows ignored
+```
 **New syntax**
 
 - `good, bad = [], 0` creates two variables on one line: an empty list and the number 0.
@@ -191,6 +195,10 @@ print("theta0:", e.mean(), (cost(t0 + h, t1) - cost(t0, t1)) / h)
 # the formula for theta1, then the same slope with a small step
 print("theta1:", (e * x).mean(), (cost(t0, t1 + h) - cost(t0, t1)) / h)
 ```
+```output
+theta0: -2.3666666666666667 -2.3666661652654852
+theta1: -3.633333333333333 -3.6333324997528393
+```
 **New syntax:** `cost = lambda t0, t1: ...` is a small function on one line, without `def` and without `return`. It is like the arrow function of TypeScript: `(t0, t1) => ...`.
 ### practice
 Write `train(kms, prices)`. It receives two **lists**, as they come from `load_data`, and returns `(theta0, theta1)` for normal km.
@@ -260,10 +268,18 @@ Only the two thetas for normal km. If you save the scaled ones, you must also sa
 - No file yet: the prediction must use 0 and 0.
 - A damaged file: show a message, do not crash.
 - `nan`: never save it. It means that the training failed.
+
+**Example: is it a normal number?**
 ```python
 import math
 print(math.isfinite(7680.5), math.isfinite(float("nan")), math.isfinite(float("inf")))
 ```
+```output
+True False False
+```
+**Explanation:**
+- 7680.5 is a normal number, so the answer is True.
+- `nan` and `inf` are not, so False. Do this test before you save your thetas.
 `nan` means "not a number", for example the result of an impossible calculation. `inf` means a number without limit. `math.isfinite(x)` is True only for a normal number.
 ### solved
 Read a settings file that may be damaged.
@@ -316,6 +332,11 @@ with open("bad.json", "w") as f:
 print(read_settings("missing.json"))
 # the damaged file
 print(read_settings("bad.json"))
+```
+```output
+{'level': 1}
+bad.json is damaged. I use the default settings.
+{'level': 1}
 ```
 ### practice
 Write the final version of `save_thetas` and `load_thetas`.
@@ -393,11 +414,21 @@ The second program: ask for a mileage, load the thetas, print the estimated pric
 ### course
 #### Ask the user
 `input()` waits for the user and always returns a **text**. On this page, a box appears under the code: write there what the user would type.
+
+**Example 1: ask the user**
 ```python
 name = input("Your name? ")
 print("Hello", name)
 ```
+```output
+Your name? 60000
+Hello 60000
+```
+**Explanation:**
+- `input` shows the question and waits. What the user types goes in `name`.
+- In this output the user typed 60000. Python accepts it, because every answer is a text.
 #### Ask again until the answer is good
+**Example 2: repeat until we get a number**
 ```python
 while True:
     text = input("Mileage: ")
@@ -408,6 +439,14 @@ while True:
         print("Please type a number.")
 print("Thank you:", km)
 ```
+```output
+Mileage: 60000
+Thank you: 60000.0
+```
+**Explanation:**
+- `float(text)` works with 60000, so Python goes to `break` and leaves the loop.
+- With a word like `abc`, it goes to `except`, prints the message and asks again.
+- The result is 60000.0, because `float` makes a number with a point.
 **New syntax:** `while True` repeats without end. Only `break` can leave it. If `float(text)` fails, Python jumps to `except`, so it never reaches `break`, and the question comes again.
 Try it with two lines in the box: `abc`, then `60000`.
 #### Decide before you code
@@ -454,6 +493,14 @@ def ask_age():
 
 # use the function
 print("You are", ask_age())
+```
+```output
+Age: ten
+Please type a whole number.
+Age: 200
+The age must be between 0 and 120.
+Age: 25
+You are 25
 ```
 **New syntax:** `0 <= age <= 120` checks two limits at once. In C you must write `0 <= age && age <= 120`. And here `return` leaves the loop and the function together.
 To run it, type for example `ten`, `200` and `25` in the box, one per line.
@@ -524,6 +571,8 @@ The bonus shows your result: the points and the line that your program found, on
 Look at the line. Does it pass through the middle of the points? Are there about as many points above as below?
 #### Show the errors too
 A small vertical line between each point and the model makes the error visible. The training makes the squares of these lines as small as possible.
+
+**Example: show each error on the chart**
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
@@ -537,6 +586,13 @@ plt.scatter(x, y)
 plt.plot(x, line, color="red")
 plt.show()
 ```
+```output
+picture: bonus-draw-the-regression-line-over-the-1.png | show each error on the chart
+```
+**Explanation:**
+- `line` is the guess of the model for each x.
+- `plt.vlines(x, line, y)` draws a vertical line from the guess to the real value. This is the error.
+- `linestyle="dashed"` makes these lines dashed.
 ### solved
 Draw a line that covers the whole chart, even when the points are not in order.
 ```begin
@@ -573,6 +629,9 @@ plt.scatter(x, y)
 plt.plot(ends, 0.7 + 1.65 * ends, color="red")
 # show the chart
 plt.show()
+```
+```output
+picture: bonus-draw-the-regression-line-over-the-solution.png | Bonus: draw the regression line over the data
 ```
 ### practice
 Write `draw(kms, prices, theta0, theta1)`. Draw the points and the line, name both axes, and add a title. The line must go from the smallest to the biggest mileage.
@@ -642,6 +701,8 @@ A third program reads the data and the thetas, and says how good the model is. T
 - **R²:** the quality on a scale where 1 is perfect
 - **RMSE:** the usual error, in the unit of the price
 - **MAE** (mean absolute error): the average distance, without squares. A very bad guess changes it less than it changes the RMSE.
+
+**Example: MAE and RMSE**
 ```python
 import numpy as np
 
@@ -649,6 +710,14 @@ error = np.array([100.0, -100.0, 100.0, 900.0])
 print("MAE ", np.abs(error).mean())
 print("RMSE", np.sqrt((error ** 2).mean()))
 ```
+```output
+MAE  300.0
+RMSE 458.257569495584
+```
+**Explanation:**
+- MAE: (100 + 100 + 100 + 900) / 4 = 300.
+- RMSE: the 900 is squared, so it counts more, and the result is 458.
+- The RMSE is much bigger than the MAE. This tells you that a few errors are very big.
 Read `np.sqrt((error ** 2).mean())` from the inside to the outside: square each error, take the mean, then the square root. `np.abs(error)` removes the minus sign of each value.
 The RMSE is much bigger here because of the error of 900. When the two numbers are far apart, look for a strange point in your data.
 #### Prepare your evaluation
@@ -686,6 +755,10 @@ for name, e in [("A", [10, 10, 10, 10]), ("B", [0, 0, 0, 40])]:
     e = np.array(e, dtype=float)
     # MAE: mean without the signs. RMSE: root of the mean of the squares
     print(name, "MAE", np.abs(e).mean(), "RMSE", np.sqrt((e ** 2).mean()))
+```
+```output
+A MAE 10.0 RMSE 10.0
+B MAE 10.0 RMSE 20.0
 ```
 ### practice
 Write `evaluate(kms, prices, theta0, theta1)`. It returns a dict with the keys `"r2"`, `"rmse"` and `"mae"`.

@@ -9,6 +9,7 @@ First program of the project: read the dataset and cut it into two files, one fo
 These pages use `tumors.csv`, 300 invented tumors with 4 features. Your real dataset has more features and other values, so the exploration and the tuning are still your work.
 ### course
 #### Look at the data first
+**Example: first look at the tumors**
 ```python
 import pandas as pd
 
@@ -17,6 +18,31 @@ print(df.head())
 print(df["diagnosis"].value_counts())
 print(df.describe().round(2))
 ```
+```output
+     id diagnosis  radius  texture    edge  spots
+0  1000         B   13.23    21.05  0.0955   7.37
+1  1001         B   13.36    23.45  0.1085  10.07
+2  1002         B   15.18    19.74  0.0667   9.71
+3  1003         B   15.50    12.23  0.0651   6.22
+4  1004         B   14.92    18.82  0.1104   6.72
+diagnosis
+B    184
+M    116
+Name: count, dtype: int64
+            id  radius  texture    edge   spots
+count   300.00  300.00   300.00  300.00  300.00
+mean   1149.50   14.31    19.08    0.10    7.87
+std      86.75    2.97     4.07    0.02    2.12
+min    1000.00    6.38     8.27    0.05    1.11
+25%    1074.75   12.28    16.56    0.09    6.52
+50%    1149.50   14.52    19.10    0.10    8.02
+75%    1224.25   16.29    21.72    0.11    9.26
+max    1299.00   21.89    30.18    0.15   12.79
+```
+**Explanation:**
+- `head()` shows 5 rows: an id, the diagnosis and 4 features.
+- There are 184 B and 116 M, so the two classes are not equal.
+- `describe()` shows the scale of each column.
 Three observations: the scales are very different (radius and edge), the classes are not equal, and the id is not a feature.
 #### The real file is different
 - It has **no line with the names** of the columns. Read the description of the dataset to know them.
@@ -60,6 +86,10 @@ scores = [(rng.random(60) < real_quality).mean() for _ in range(8)]
 print("same network, 8 different validation parts:")
 # but the score changes, only by luck
 print(np.round(scores, 3))
+```
+```output
+same network, 8 different validation parts:
+[0.967 0.9   0.917 0.933 0.917 0.967 0.917 0.983]
 ```
 ### practice
 Write `split_file(path, train_path, val_path, part=0.2, seed=0)`:
@@ -219,6 +249,10 @@ print("right gradient:", check_gradients(lambda: (w ** 2).sum(), [w], [2 * w]))
 # 3w is wrong, and the tool sees it
 print("wrong gradient:", check_gradients(lambda: (w ** 2).sum(), [w], [3 * w]))
 ```
+```output
+right gradient: 2.548006250370796e-11
+wrong gradient: 0.19999999999685547
+```
 ### practice
 Write the class `Network`:
 
@@ -326,10 +360,21 @@ You have the forward, the backward and the optimizers. Now write the training: m
 2. For each batch: forward, backward, update.
 3. At the end, compute the loss and the accuracy on **all** the training data and on the validation data.
 4. Print them, and save them for the curves.
+
+**Example 1: print one line for each epoch**
 ```python
 for epoch, (a, b) in enumerate([(0.6512, 0.6603), (0.4120, 0.4377), (0.2981, 0.3315)], 1):
     print(f"epoch {epoch:02d}/70 - loss: {a:.4f} - val_loss: {b:.4f}")
 ```
+```output
+epoch 01/70 - loss: 0.6512 - val_loss: 0.6603
+epoch 02/70 - loss: 0.4120 - val_loss: 0.4377
+epoch 03/70 - loss: 0.2981 - val_loss: 0.3315
+```
+**Explanation:**
+- `enumerate(..., 1)` starts to count at 1.
+- `:02d` writes the number with 2 places: 01, 02. `:.4f` keeps 4 numbers after the point.
+- The losses are invented here, only to show the format.
 #### Prepare the features
 Standardize with the mean and the std of the **training** part. Without this, the feature "radius" (about 14) is far bigger than "edge" (about 0.1), and the training is very slow.
 #### First values to try
@@ -344,6 +389,8 @@ Standardize with the mean and the std of the **training** part. Without this, th
 Change **one** thing at a time, and write the results in a table.
 #### Is a network useful here?
 Always compare with a simple model:
+
+**Example 2: the score to beat**
 ```python
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -355,6 +402,13 @@ df = pd.read_csv("tumors.csv")
 model = make_pipeline(StandardScaler(), LogisticRegression())
 print(cross_val_score(model, df.iloc[:, 2:], df["diagnosis"], cv=5).mean().round(3))
 ```
+```output
+0.767
+```
+**Explanation:**
+- `df.iloc[:, 2:]` takes all the rows, and the columns from position 2. So the id and the diagnosis are left out.
+- `cv=5` gives 5 scores, and we take the mean: 0.767.
+- Your network should be better than this simple model.
 One straight boundary is not enough for this invented data, so your network has something to win. (scikit-learn is slow to load the first time. In your project, use it only to compare.)
 ### solved
 The training loss is `nan` after 3 epochs. Find the reason with a method, not by luck.
@@ -395,6 +449,10 @@ for name, table in [("raw", X), ("standardized", (X - X.mean(0)) / X.std(0))]:
         w -= 0.05 * table.T @ (table @ w - y) / 100
     # with raw data the numbers explode
     print(f"{name:13} weights: {w}")
+```
+```output
+raw           weights: [-5.17107179e+195 -3.45955036e+193]
+standardized  weights: [ 4.11217836 -0.05905403]
 ```
 ### practice
 Write `train_network(X, y, X_val, y_val, epochs, seed=0)` with your own network. Use at least two hidden layers. No scikit-learn, no PyTorch.
@@ -485,6 +543,7 @@ Two images at the end of the training: the loss and the accuracy. Each one has t
 They are part of the project, and they are your best tool to decide what to change.
 ### course
 #### One figure, two charts
+**Example: two charts in one figure**
 ```python
 import matplotlib.pyplot as plt
 
@@ -500,6 +559,13 @@ axes[1].set_ylabel("Accuracy")
 fig.tight_layout()
 plt.show()
 ```
+```output
+picture: plot-loss-and-accuracy-curves-1.png | two charts in one figure
+```
+**Explanation:**
+- `axes[0]` is the left chart, for the loss. `axes[1]` is the right one, for the accuracy.
+- `"--"` draws a dashed line, so you can see the validation next to the training.
+- A good loss goes down, and a good accuracy goes up.
 #### Make them easy to read
 - names on the axes, and a legend
 - the same color for "training" in the two charts
@@ -549,6 +615,9 @@ plt.plot(smooth, color="tab:blue", label="smooth (0.85)")
 plt.xlabel("Epoch"); plt.ylabel("Loss"); plt.legend()
 # show the chart
 plt.show()
+```
+```output
+picture: plot-loss-and-accuracy-curves-solution.png | Plot loss and accuracy curves
 ```
 ### practice
 Write `plot_history(history)`. `history` has the four lists `"loss"`, `"val_loss"`, `"accuracy"`, `"val_accuracy"`.
@@ -644,6 +713,8 @@ The prediction program loads it, reads a dataset, and evaluates the result with 
 #### Two easy formats
 - **JSON:** you can read it. Arrays must become lists: `W.tolist()`.
 - **.npz:** made for NumPy, small and exact.
+
+**Example: save the weights in JSON**
 ```python
 import json
 import numpy as np
@@ -655,6 +726,13 @@ with open("w.json") as f:
     again = np.array(json.load(f)["W"])
 print("exactly the same:", np.array_equal(W, again))
 ```
+```output
+exactly the same: True
+```
+**Explanation:**
+- `W.tolist()` changes the array into lists, because JSON does not know NumPy.
+- `np.array(...)` makes an array again from the lists.
+- `np.array_equal` compares all the numbers. True: nothing is lost.
 Avoid pickle if the file can come from another person: it can run hidden code.
 #### Binary cross-entropy
 The subject asks for this number to evaluate the predictions. p is the probability of "malignant":
@@ -701,6 +779,10 @@ probability = lambda x: 1 / (1 + np.exp(-(w * x[:, 0] + b)))
 print("with the saved mean and std:", ((probability((X - mean) / std) > 0.5) == y).mean())
 # without it: the same model is wrong half of the time
 print("without them:               ", ((probability(X) > 0.5) == y).mean())
+```
+```output
+with the saved mean and std: 1.0
+without them:                0.51
 ```
 ### practice
 A model is a dict: `{"W": [...], "b": [...], "mean": ..., "std": ...}`. `W` and `b` are lists of NumPy arrays (one per layer), and `mean` and `std` are NumPy arrays.
@@ -814,6 +896,7 @@ Then you know that your code is right, and you know what PyTorch does inside.
 
 Because of float32, the results are the same only up to about 6 digits.
 #### Turn W around
+**Example: put our weights in PyTorch**
 ```python
 import numpy as np
 import torch
@@ -828,6 +911,15 @@ x = np.array([[1.0, 2.0]])
 print("NumPy:  ", x @ W)
 print("PyTorch:", layer(torch.tensor(x).float()))
 ```
+```output
+NumPy:   [[ 6.  9. 12.]]
+PyTorch: tensor([[ 6.,  9., 12.]], grad_fn=<AddBackward0>)
+```
+**Explanation:**
+- PyTorch stores the weights as (outputs, inputs), so we give `W.T` and not `W`.
+- `torch.no_grad()` says: I change the weights by hand, do not follow this for the gradients.
+- `copy_` writes the numbers inside the layer. The `_` at the end means: change it in place.
+- The two lines show 6, 9, 12, so the two networks are the same.
 #### Compare in this order
 1. The same **scores** for the same weights.
 2. The same **loss**.
@@ -887,6 +979,9 @@ loss = nn.CrossEntropyLoss()(layer(torch.tensor(X).float()), torch.tensor(y))
 loss.backward()
 # almost 0: the two gradients are the same
 print("biggest difference:", np.abs(mine - layer.weight.grad.numpy().T).max())
+```
+```output
+biggest difference: 6.91763013538349e-08
 ```
 ### practice
 `layers` is a list of `(W, b)` from your NumPy network. W has the shape (inputs, neurons).

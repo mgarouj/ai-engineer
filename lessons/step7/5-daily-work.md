@@ -30,8 +30,10 @@ Each strange thing that an AI tool does has a reason that you already learned. T
 
 #### Which one for which task?
 Ask two questions. **How do I check the result?** And **what happens if it is wrong?**
+
+**Example: does AI save time?**
 ```python
-tasks = [  # name, minutes to do it alone, minutes to check, chance that it is right
+tasks = [
     ("regex for dates", 20, 3, 0.8),
     ("rename in 40 files", 60, 5, 0.9),
     ("choose the database", 90, 80, 0.5),
@@ -40,6 +42,15 @@ for name, alone, check, right in tasks:
     with_ai = 2 + check + (1 - right) * alone
     print(f"{name:22} alone {alone:3} min   with AI {with_ai:5.1f} min")
 ```
+```output
+regex for dates        alone  20 min   with AI   9.0 min
+rename in 40 files     alone  60 min   with AI  13.0 min
+choose the database    alone  90 min   with AI 127.0 min
+```
+**Explanation:**
+- With AI: 2 minutes to ask + the time to check + the chance of an error × the time alone.
+- For the regex: 2 + 3 + 0.2 × 20 = 9 minutes, and not 20.
+- For the database, checking takes 80 minutes. So it is slower with AI: 127.
 The numbers are invented, but the rule is real: AI helps when **checking is much faster than doing**.
 #### What stays your work
 Choosing the problem, deciding between two ways, and saying "this is good, I answer for it". Your name is on the commit, and not the name of the tool.
@@ -75,6 +86,15 @@ prompt = f"""Answer only from the text. If it is not there, say so.
 Question: {question}"""
 # the model reads the new page, not its old memory
 print(prompt)
+```
+```output
+Answer only from the text. If it is not there, say so.
+
+<text>
+Version 5: open_file(path) is removed. Use load(path, mode='text').
+</text>
+
+Question: How do I open a file with version 5?
 ```
 ### practice
 1. `tokens(text)`: a quick estimate: the number of characters divided by 4, rounded **up**.
@@ -206,6 +226,12 @@ task = {
 # print them, with the names in one column
 print("\n".join(f"{name + ':':11} {text}" for name, text in task.items()))
 ```
+```output
+Goal:       Tests for the price calculation: normal, 0, negative, discount of 100%.
+Files:      src/price.py. Take the style of tests/test_cart.py.
+Limits:     Do not change src/. If a test finds an error, tell me.
+Done when:  pytest tests/test_price.py runs, and each case has its own test.
+```
 ### practice
 A task is a text. Each part is on its own line and starts with its name: `Goal:`, `Files:`, `Limits:`, `Done when:`.
 
@@ -292,15 +318,24 @@ You built context management for an agent. Now use the same idea for yourself.
 5. **Write a handover.** Before you stop, let the tool write the state in a file: goal, what is done, what failed, what is next.
 
 #### Why "start again" is cheap
+**Example: one long chat or three short ones**
 ```python
 def read(messages, size=800):
     return sum(size * n for n in range(1, messages + 1))
 
 one = read(60)
-three = 3 * (read(20) + 500 * 20)     # each new chat reads a handover of 500 tokens again and again
+three = 3 * (read(20) + 500 * 20)
 print(f"one chat with 60 messages:    {one:,} tokens")
 print(f"three chats with 20 messages: {three:,} tokens")
 ```
+```output
+one chat with 60 messages:    1,464,000 tokens
+three chats with 20 messages: 534,000 tokens
+```
+**Explanation:**
+- For each new message, the model reads all the messages before it again.
+- So 60 messages read 1,464,000 tokens.
+- Three chats with 20 messages read only 534,000, also with the 500 tokens of the handover each time.
 The number of tokens grows with the square of the length. Many tools have a cache that makes old text cheaper, but the model must still pay attention to all of it.
 #### A handover that works
 ```text
@@ -336,6 +371,11 @@ print("Goal: tests/test_price.py passes.")
 print(f"Files: {learned['place']}")
 # what to avoid, so the new agent does not make the same mistake
 print(f"Limits: do not change {learned['must not change']}. Already tried and wrong: {learned['failed']}.")
+```
+```output
+Goal: tests/test_price.py passes.
+Files: round_price in src/price.py
+Limits: do not change total. Already tried and wrong: rounding inside total.
 ```
 ### practice
 1. `read_tokens(sizes)`: `sizes` is the list of the tokens of each message. For each message, the model reads this message and all the ones before. Return the total.
@@ -430,11 +470,20 @@ description: How to change the database. Use when a table or a column is added, 
 ```
 The description decides everything. "Helps with databases" is too vague. Write **when** to use it.
 #### Compare the cost
+**Example: everything or only what you need**
 ```python
 rules, skill_bodies, descriptions = 600, [2500, 1800, 3000, 2200], 4 * 60
 print("everything in one file:", rules + sum(skill_bodies), "tokens in every task")
 print("with skills:           ", rules + descriptions, "tokens, and + 2500 if one is needed")
 ```
+```output
+everything in one file: 10100 tokens in every task
+with skills:            840 tokens, and + 2500 if one is needed
+```
+**Explanation:**
+- In one file: 600 + 2500 + 1800 + 3000 + 2200 = 10100 tokens, in every task.
+- With skills: 600 + the four short descriptions (4 × 60) = 840.
+- The full text of a skill is read only when the task needs it.
 It is the same idea as RAG: do not give everything. Find the part that fits.
 #### Tools with MCP
 You know MCP from this step. In daily work it connects your agent to the database, the issues or the browser. Each server adds the descriptions of its tools to the context, and new dangers (prompt injection). Connect what you use, and give reading rights first.
@@ -462,6 +511,10 @@ keep = ["commands", "real rules"]
 print("before:", sum(lines.values()), "lines")
 # 27 lines after
 print("after: ", sum(lines[k] for k in keep), "lines, and the recipes are skills")
+```
+```output
+before: 900 lines
+after:  27 lines, and the recipes are skills
 ```
 ### practice
 1. `read_skill(text)`: the text starts with a line `---`, then lines `key: value`, then a line `---`, then the body. Return a dict `name`, `description`, `body` (without empty space at the ends). Raise a `ValueError` if: the first line is not `---`, the second `---` is absent, `name` or `description` is absent or empty, or the name has something else than `a-z`, `0-9` and `-`, or more than 64 characters.
@@ -561,11 +614,22 @@ For a small thing (one line, one name) go directly to phase 3. A plan is for wor
 
 #### A commit is a save point
 After each good step: commit. If the next step is bad, throw it away without fear. And small commits find errors fast: with 100 commits, a search in the middle needs only 7 tests.
+
+**Example: find the bad commit**
 ```python
 import math
 for commits in (8, 100, 1000):
     print(f"{commits:5} commits: at most {math.ceil(math.log2(commits))} tests to find the bad one")
 ```
+```output
+    8 commits: at most 3 tests to find the bad one
+  100 commits: at most 7 tests to find the bad one
+ 1000 commits: at most 10 tests to find the bad one
+```
+**Explanation:**
+- Each test cuts the list in half: 8, 4, 2, 1. This is 3 tests.
+- `math.log2` counts these cuts, and `ceil` rounds up.
+- For 1000 commits, 10 tests are enough.
 `git bisect` does this search for you.
 #### Work on a branch
 Never let an agent work with changes that are not saved. First `git status`: it must be clean. A branch or a **worktree** (a second folder of the same repository) keeps its work away from yours.
@@ -597,6 +661,11 @@ plan = [
 for i, (step, check, danger) in enumerate(plan, 1):
     # print the plan
     print(f"{i}. {step:28} check: {check:32} danger: {danger}")
+```
+```output
+1. send an email with a link    check: test with a false mail server    danger: high
+2. table for the links          check: migration forward and back       danger: low
+3. page for the link            check: an old link is refused           danger: medium
 ```
 ### practice
 1. `order(steps)`: each step is a dict `name`, `danger` (1 to 3), `needs` (list of names). Return the names in the order of the work: always take, from the steps that are ready (all needs are done), the one with the biggest danger. If equal, the first in the list. A circle or an unknown need raises a `ValueError`.
@@ -685,6 +754,8 @@ This lesson is about the decision: **when** do you use them, and **what** do you
 
 #### Reading is easy to share, writing is not
 Two subagents that read cannot disturb each other. For writing, each one needs its own files, or its own copy of the project (a git worktree). Then you must merge the results.
+
+**Example: who writes the same file?**
 ```python
 tasks = {"search A": set(), "search B": set(), "new page": {"page.py", "routes.py"}, "new form": {"form.py", "routes.py"}}
 names = list(tasks)
@@ -694,6 +765,13 @@ for i, a in enumerate(names):
         if same:
             print(f"not at the same time: {a} and {b}, both write {same}")
 ```
+```output
+not at the same time: new page and new form, both write {'routes.py'}
+```
+**Explanation:**
+- Each task has the set of the files that it writes. An empty set means: it only reads.
+- `names[i + 1:]` compares each pair one time.
+- The new page and the new form both write routes.py, so they cannot work at the same time.
 #### The message to a subagent
 It knows nothing about your conversation. Write it like a letter to a person who starts today:
 ```text
@@ -731,6 +809,12 @@ for name, reads_only, independent in work:
     # both must be true for a subagent. The two fields belong together, so one agent
     # does them
     print(f"{name:16}", "subagent" if reads_only and independent else "main agent")
+```
+```output
+slow build       subagent
+field in form    main agent
+field in API     main agent
+chart libraries  subagent
 ```
 ### practice
 1. `who(task)`: `task` is a dict. Return `"main"` or `"subagent"`. It is `"main"` if `minutes` is under 5, or `needs_history` is True. Else it is `"subagent"` if `reads_only` or `own_files` is True, and `"main"` if not.
@@ -829,6 +913,8 @@ The one who commits it is responsible. So you need a fast and honest way to chec
 
 #### Libraries that do not exist
 Before you install a library that an AI names, look at it: does it exist, who makes it, how old is it, how many people use it? Attackers publish bad libraries under names that models often invent.
+
+**Example: which libraries does the code use?**
 ```python
 import ast
 
@@ -841,6 +927,14 @@ for node in ast.walk(ast.parse(text)):
         names.add(node.module.split(".")[0])
 print("look at each one:", sorted(names))
 ```
+```output
+look at each one: ['fast_json_magic', 'numpy', 'os']
+```
+**Explanation:**
+- `ast.walk` goes through all the parts of the code.
+- `import os.path` and `from x import y` are two different forms, so there are two cases.
+- `split(".")[0]` keeps the first name: os.
+- You do not know fast_json_magic? Then look at it before you install it.
 #### Private data
 What you paste into a tool leaves your computer, except if the model runs locally. Never paste passwords, keys or data of customers. At work, ask which tools are allowed. In a file `.env`, the agent does not need the values, only the names.
 #### More risk, more control
@@ -872,6 +966,10 @@ def total(prices, discount):
 print("weak test:", total([10, 20], 0.1) is not None)
 # it fails, and shows the error
 print("real test:", total([10, 20], 0.1) == 27)
+```
+```output
+weak test: True
+real test: False
 ```
 ### practice
 1. `new_libraries(code, known)`: return the sorted list of the libraries (first part of the name, like `os` for `os.path`) that the code imports and that are not in the set `known`. Relative imports (`from . import x`) do not count.
@@ -969,6 +1067,8 @@ Your subject and your campus have rules about AI. Read this chapter **first**: i
 There you use AI for speed, and this is right. But keep one skill sharp: finding an error alone. You need it exactly when the AI does not find it either.
 #### Remember with spaces
 What you repeat after 1, 3, 7, 14 and 30 days stays:
+
+**Example: when to repeat**
 ```python
 from datetime import date, timedelta
 
@@ -976,6 +1076,17 @@ start = date(2027, 1, 4)
 for days in (1, 3, 7, 14, 30):
     print("repeat on", (start + timedelta(days=days)).strftime("%d %B"))
 ```
+```output
+repeat on 05 January
+repeat on 07 January
+repeat on 11 January
+repeat on 18 January
+repeat on 03 February
+```
+**Explanation:**
+- `timedelta(days=...)` adds days to a date.
+- `strftime("%d %B")` writes the day and the name of the month.
+- The dates are far from each other at the end, because you forget more slowly each time.
 The page [Practice the interview](interview.html) works in this way: weak questions come back first.
 ### solved
 You are stuck in your multilayer perceptron: the loss does not go down. You have an AI chat open. What do you write?
@@ -998,6 +1109,10 @@ import math
 print("loss if the network always says 50%:", round(-math.log(0.5), 2))
 # the same for three classes: compare it with your loss
 print("loss if it always says 33% (three classes):", round(-math.log(1 / 3), 2))
+```
+```output
+loss if the network always says 50%: 0.69
+loss if it always says 33% (three classes): 1.1
 ```
 ### practice
 1. `help_level(minutes, tries, exam=False)`: `minutes` = time alone, `tries` = number of your own different tries. Return: `"none"` in an exam. `"alone"` if minutes are under 15 or there is no try. `"hint"` with 1 or 2 tries. `"look at my code"` with 3 or 4. `"solution"` from 5.

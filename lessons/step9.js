@@ -9,13 +9,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Four jobs that sound the same</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Daily work</th><th>They ask about</th></tr><tr><td>AI engineer</td><td>build products with existing models: RAG, agents, evaluation</td><td>LLMs, search, APIs, costs</td></tr><tr><td>Machine learning engineer</td><td>train models and keep them running</td><td>ML, training, data, servers</td></tr><tr><td>Data scientist</td><td>answer questions with data</td><td>statistics, experiments, SQL</td></tr><tr><td>Research engineer</td><td>build and test new models</td><td>maths, PyTorch, papers</td></tr></table></div><p>The borders are not clean. Read the tasks, and not the title.</p><h3>Your steps, and the words in the offer</h3><ul><li><strong>Steps 1 to 4</strong> → \"machine learning basics\", \"PyTorch\", \"model evaluation\"</li><li><strong>Step 5</strong> → \"LLM\", \"function calling\", \"structured output\", \"fine-tuning\"</li><li><strong>Step 6</strong> → \"RAG\", \"vector database\", \"semantic search\"</li><li><strong>Step 7</strong> → \"agents\", \"MCP\", \"tool use\", \"evals\"</li><li><strong>Step 8</strong> → \"FastAPI\", \"Docker\", \"production\", \"monitoring\"</li></ul><h3>An offer is a list of wishes</h3><p>Companies often write more than they expect. Separate <strong>must</strong> (\"you have\", \"required\") from <strong>nice</strong> (\"a plus\", \"ideally\"). If you have most of the <strong>must</strong> list, apply. For the rest, know one good sentence: what it is, and how you would learn it.</p>"
+"h": "<h3>Four jobs that sound the same</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Daily work</th><th>They ask about</th></tr><tr><td>AI engineer</td><td>build products with existing models: RAG, agents, evaluation</td><td>LLMs, search, APIs, costs</td></tr><tr><td>Machine learning engineer</td><td>train models and keep them running</td><td>ML, training, data, servers</td></tr><tr><td>Data scientist</td><td>answer questions with data</td><td>statistics, experiments, SQL</td></tr><tr><td>Research engineer</td><td>build and test new models</td><td>maths, PyTorch, papers</td></tr></table></div><p>The borders are not clean. Read the tasks, and not the title.</p><h3>Your steps, and the words in the offer</h3><ul><li><strong>Steps 1 to 4</strong> → \"machine learning basics\", \"PyTorch\", \"model evaluation\"</li><li><strong>Step 5</strong> → \"LLM\", \"function calling\", \"structured output\", \"fine-tuning\"</li><li><strong>Step 6</strong> → \"RAG\", \"vector database\", \"semantic search\"</li><li><strong>Step 7</strong> → \"agents\", \"MCP\", \"tool use\", \"evals\"</li><li><strong>Step 8</strong> → \"FastAPI\", \"Docker\", \"production\", \"monitoring\"</li></ul><h3>An offer is a list of wishes</h3><p>Companies often write more than they expect. Separate <strong>must</strong> (\"you have\", \"required\") from <strong>nice</strong> (\"a plus\", \"ideally\"). If you have most of the <strong>must</strong> list, apply. For the rest, know one good sentence: what it is, and how you would learn it.</p><p><strong>Example: compare yourself with a job offer</strong></p>"
 },
 {
 "c": "must = {\"python\", \"rag\", \"docker\", \"sql\"}\nnice = {\"kubernetes\", \"go\"}\nme = {\"python\", \"rag\", \"docker\", \"react\", \"typescript\"}\nprint(\"must:\", len(must & me), \"of\", len(must), \" absent:\", must - me)\nprint(\"extra that I bring:\", me - must - nice)"
 },
 {
-"h": "<h3>What you bring from web development</h3><p>Many AI products are 20% model and 80% normal software: API, login, database, page, tests. If you know web tools, this is not \"something else\". Say it: \"I can bring an AI function from the notebook to the user.\"</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>must: 3 of 4  absent: {&#x27;sql&#x27;}\nextra that I bring: {&#x27;react&#x27;, &#x27;typescript&#x27;}</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>must &amp; me</code> keeps what is in both: python, rag and docker. This is 3 of 4.</li><li><code>must - me</code> keeps what you do not have: sql.</li><li><code>me - must - nice</code> shows what you have more than they ask.</li><li>You have most of the must list, so apply.</li></ul><h3>What you bring from web development</h3><p>Many AI products are 20% model and 80% normal software: API, login, database, page, tests. If you know web tools, this is not \"something else\". Say it: \"I can bring an AI function from the notebook to the user.\"</p>"
 }
 ],
 "begin": "offer = \"Junior AI engineer. You build our document assistant. Required: Python, LLM APIs, Git.\"\n\n# Do you apply? Which topics do you prepare?\napply = \"\"\nprepare = []\nprint(apply, prepare)\n",
@@ -32,6 +35,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the text of the offer\noffer = \"Junior AI engineer. You build our document assistant. Required: Python, LLM APIs, Git.\"\n# a word of the offer → the topics to prepare\ntopics = {\"document\": [\"RAG\", \"citing sources\", \"privacy\"], \"chatbot\": [\"guardrails\", \"memory\"], \"agent\": [\"tools\", \"stop conditions\"]}\n# take each word\nfor word, prepare in topics.items():\n    # is it in the offer?\n    if word in offer.lower():\n        # then prepare these topics\n        print(\"prepare:\", \", \".join(prepare))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>prepare: RAG, citing sources, privacy</pre></div></div>"
 }
 ],
 "starter": "def read_offer(text):\n    pass\n\ndef match(offer, me):\n    pass\n\n\ntext = \"\"\"Junior AI engineer\nRequired:\n- Python\n- RAG\nNice to have:\n- Go\"\"\"\noffer = read_offer(text)\nprint(offer)\nprint(match(offer or {\"must\": [], \"nice\": []}, [\"python\"]))\n",
@@ -99,13 +105,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>weak:    Worked on a RAG chatbot using Python, LangChain, FAISS, Docker.\nstrong:  Built a search over 1,200 pages of school rules that answers with the page number.\n         86% right answers on 50 test questions. Python, pgvector, FastAPI. [link]</pre></div></div>"
 },
 {
-"h": "<p>The strong line has four things: <strong>a verb</strong>, <strong>what it does for somebody</strong>, <strong>a number</strong>, <strong>the tools</strong>. And a link.</p><h3>Which numbers?</h3><p>You measured them in the projects: recall@5, part of right answers, seconds per answer, cost per 1,000 questions, size of the data. A small honest number (\"50 questions\") is better than a big invented one. You <strong>will</strong> be asked how you measured it.</p>"
+"h": "<p>The strong line has four things: <strong>a verb</strong>, <strong>what it does for somebody</strong>, <strong>a number</strong>, <strong>the tools</strong>. And a link.</p><h3>Which numbers?</h3><p>You measured them in the projects: recall@5, part of right answers, seconds per answer, cost per 1,000 questions, size of the data. A small honest number (\"50 questions\") is better than a big invented one. You <strong>will</strong> be asked how you measured it.</p><p><strong>Example: what does one question change?</strong></p>"
 },
 {
 "c": "right, total = 43, 50\nprint(f\"{right} of {total} questions = {right / total:.0%}\")\nprint(\"one question more or less changes it by\", f\"{1 / total:.0%}\")"
 },
 {
-"h": "<h3>The order on the page</h3><ol><li>Name, city, email, links (GitHub, demo)</li><li>Two sentences: what you do, and what you search</li><li>Two to four projects, the best first</li><li>Work and internships, also if they are not about AI</li><li>School, languages, tools (only those that you can explain)</li></ol><p>One page. Export it as PDF, and read the PDF again.</p><h3>Your GitHub</h3><p>Most people open one repository only. So pin the two best ones, and make sure that:</p><ul><li>the first screen of the README says what it does, with a picture or a link</li><li>it starts with the commands that you wrote (try them in an empty folder)</li><li>there is no key and no private file in the history</li><li>there is a part \"What does not work yet\"</li></ul><h3>AI and your CV</h3><p>A model can correct your English and make lines shorter. But if it writes the content, your CV looks like all the others, and it can invent a number. Each line must be true, and you must be able to talk about it for five minutes.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>43 of 50 questions = 86%\none question more or less changes it by 2%</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>43 / 50 = 86%.</li><li>1 / 50 = 2%, so one question moves the result by 2%.</li><li>So 86% and 88% are almost the same result. Say it honestly.</li></ul><h3>The order on the page</h3><ol><li>Name, city, email, links (GitHub, demo)</li><li>Two sentences: what you do, and what you search</li><li>Two to four projects, the best first</li><li>Work and internships, also if they are not about AI</li><li>School, languages, tools (only those that you can explain)</li></ol><p>One page. Export it as PDF, and read the PDF again.</p><h3>Your GitHub</h3><p>Most people open one repository only. So pin the two best ones, and make sure that:</p><ul><li>the first screen of the README says what it does, with a picture or a link</li><li>it starts with the commands that you wrote (try them in an empty folder)</li><li>there is no key and no private file in the history</li><li>there is a part \"What does not work yet\"</li></ul><h3>AI and your CV</h3><p>A model can correct your English and make lines shorter. But if it writes the content, your CV looks like all the others, and it can invent a number. Each line must be true, and you must be able to talk about it for five minutes.</p>"
 }
 ],
 "begin": "line = \"\"          # write the better line\nprint(len(line.split()), \"words\")\nprint(line)\n",
@@ -122,6 +131,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# what it does, how good it is, how you did it\nline = (\"Trained an image classifier that finds 8 plant diseases from a photo: 94% right on 800 new photos. \"\n        \"Balanced rare classes with augmentation. PyTorch, OpenCV.\")\n# short enough for one or two lines\nprint(len(line.split()), \"words\")\n# look at the line\nprint(line)"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>25 words\nTrained an image classifier that finds 8 plant diseases from a photo: 94% right on 800 new photos. Balanced rare classes with augmentation. PyTorch, OpenCV.</pre></div></div>"
 }
 ],
 "starter": "VERBS = {\"built\", \"trained\", \"measured\", \"wrote\", \"reduced\", \"designed\", \"tested\", \"led\", \"created\"}\nEMPTY = [\"responsible\", \"passionate\", \"various\", \"cutting-edge\", \"etc\"]\n\ndef check_line(line):\n    pass\n\ndef sort_projects(projects, wanted):\n    pass\n\n\nprint(check_line(\"Responsible for various AI projects, etc.\"))\n",
@@ -189,13 +201,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>Hello Sara,\nyour team builds the search for legal documents. I built a smaller one: 1,200 pages\nof school rules, answers with the page, 86% right on 50 questions: [link].\nI am looking for an internship of 6 months from September. Is your team the right place to ask?\nLina</pre></div></div>"
 },
 {
-"h": "<p>Five sentences: why them, one proof, what you want, one question. No long story of your life.</p><h3>Look at the numbers</h3>"
+"h": "<p>Five sentences: why them, one proof, what you want, one question. No long story of your life.</p><h3>Look at the numbers</h3><p><strong>Example: where do you lose people?</strong></p>"
 },
 {
 "c": "steps = [(\"applications\", 40), (\"first talk\", 6), (\"technical round\", 3), (\"offer\", 1)]\nfor (name, n), (after, m) in zip(steps, steps[1:]):\n    print(f\"{name:16} {n:3} -> {after:16} {m:3}   {m / n:.0%}\")"
 },
 {
-"h": "<p>The numbers are invented. Your own numbers show where to work:</p><ul><li>few first talks → change the CV, the message, or the kind of offers</li><li>many first talks, few technical rounds → practice speaking about yourself and your projects</li><li>the technical round stops you → practice the questions and live coding</li></ul><h3>A rhythm</h3><p>Better 5 good applications each week than 50 on one evening. Write each one in a table: company, date, link, the version of your CV, answer. After 10 days without an answer, write <strong>one</strong> friendly message.</p><h3>Be careful with strange offers</h3><p>A real company does not ask for money, for your bank data before a contract, or for a week of free work on its product.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>applications      40 -&gt; first talk         6   15%\nfirst talk         6 -&gt; technical round    3   50%\ntechnical round    3 -&gt; offer              1   33%</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>zip(steps, steps[1:])</code> gives each step with the next one.</li><li>6 / 40 = 15% go to the first talk, and 3 / 6 = 50% go on after it.</li><li>In this example, the first step is the weakest. So you would work on the CV first.</li></ul><p>The numbers are invented. Your own numbers show where to work:</p><ul><li>few first talks → change the CV, the message, or the kind of offers</li><li>many first talks, few technical rounds → practice speaking about yourself and your projects</li><li>the technical round stops you → practice the questions and live coding</li></ul><h3>A rhythm</h3><p>Better 5 good applications each week than 50 on one evening. Write each one in a table: company, date, link, the version of your CV, answer. After 10 days without an answer, write <strong>one</strong> friendly message.</p><h3>Be careful with strange offers</h3><p>A real company does not ask for money, for your bank data before a contract, or for a week of free work on its product.</p>"
 }
 ],
 "begin": "# sent, first talks, technical rounds\npeople = {\"Lina\": (30, 1, 0), \"Omar\": (30, 9, 0)}\n\n# write your code here\n",
@@ -212,6 +227,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# name, sent, first talks, technical rounds\nfor name, sent, talks, rounds in [(\"Lina\", 30, 1, 0), (\"Omar\", 30, 9, 0)]:\n    # first talks divided by applications\n    rate = talks / sent\n    # few talks: change the CV. Many talks but no round: practise the first talk\n    print(name, f\"{rate:.0%}\", \"-> CV and offers\" if rate < 0.1 else \"-> the talk\" if rounds == 0 else \"-> technical\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Lina 3% -&gt; CV and offers\nOmar 30% -&gt; the talk</pre></div></div>"
 }
 ],
 "starter": "STATES = [\"sent\", \"talk\", \"technical\", \"offer\"]\n\ndef funnel(apps):\n    pass\n\ndef weakest(counts, small=5):\n    pass\n\ndef remind(apps, today, wait=10):\n    pass\n\n\napps = [{\"company\": \"Blue\", \"sent\": 1, \"state\": \"no\", \"reached\": \"talk\"}, {\"company\": \"Red\", \"sent\": 3, \"state\": \"sent\", \"reached\": \"sent\"}]\nprint(funnel(apps))\nprint(remind(apps, 20))\n",
@@ -273,13 +291,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A typical way</h3><div class=\"scroll\"><table><tr><th>Round</th><th>Time</th><th>The real question</th></tr><tr><td>First talk</td><td>20–30 min</td><td>Do you fit, and can you explain what you did?</td></tr><tr><td>Technical talk</td><td>45–60 min</td><td>Do you understand what you used?</td></tr><tr><td>Live coding</td><td>45–60 min</td><td>How do you think, and do you test your code?</td></tr><tr><td>Task at home</td><td>some hours</td><td>Can you finish something, and measure it?</td></tr><tr><td>System design</td><td>45–60 min</td><td>Can you put the parts together, and choose?</td></tr><tr><td>Talk with the team</td><td>30–60 min</td><td>Do we want to work with you every day?</td></tr></table></div><p>Small companies have two or three rounds, big ones often four or five. For an internship it is usually shorter. The order changes, so ask: <strong>\"What are the next steps, and what should I prepare?\"</strong> This is a normal question.</p><h3>What is special for AI jobs</h3><ul><li>They ask how you <strong>measured</strong> your system. \"It worked well\" is the weakest answer.</li><li>They ask when you would <strong>not</strong> use an LLM or an agent.</li><li>They ask about cost, speed, and wrong answers.</li></ul><h3>May I use AI in the interview?</h3><p>Some companies forbid it, and some want to see how you work with it. <strong>Ask before.</strong> If it is allowed: say loudly what you ask it, read the answer, and test it. If it is forbidden: do not. Cheating in an interview is easy to notice, because you cannot explain the next question.</p><h3>Many rounds, small chances</h3>"
+"h": "<h3>A typical way</h3><div class=\"scroll\"><table><tr><th>Round</th><th>Time</th><th>The real question</th></tr><tr><td>First talk</td><td>20–30 min</td><td>Do you fit, and can you explain what you did?</td></tr><tr><td>Technical talk</td><td>45–60 min</td><td>Do you understand what you used?</td></tr><tr><td>Live coding</td><td>45–60 min</td><td>How do you think, and do you test your code?</td></tr><tr><td>Task at home</td><td>some hours</td><td>Can you finish something, and measure it?</td></tr><tr><td>System design</td><td>45–60 min</td><td>Can you put the parts together, and choose?</td></tr><tr><td>Talk with the team</td><td>30–60 min</td><td>Do we want to work with you every day?</td></tr></table></div><p>Small companies have two or three rounds, big ones often four or five. For an internship it is usually shorter. The order changes, so ask: <strong>\"What are the next steps, and what should I prepare?\"</strong> This is a normal question.</p><h3>What is special for AI jobs</h3><ul><li>They ask how you <strong>measured</strong> your system. \"It worked well\" is the weakest answer.</li><li>They ask when you would <strong>not</strong> use an LLM or an agent.</li><li>They ask about cost, speed, and wrong answers.</li></ul><h3>May I use AI in the interview?</h3><p>Some companies forbid it, and some want to see how you work with it. <strong>Ask before.</strong> If it is allowed: say loudly what you ask it, read the answer, and test it. If it is forbidden: do not. Cheating in an interview is easy to notice, because you cannot explain the next question.</p><h3>Many rounds, small chances</h3><p><strong>Example: the chance to get an offer</strong></p>"
 },
 {
 "c": "rounds = {\"first talk\": 0.6, \"technical\": 0.5, \"coding\": 0.6, \"team\": 0.8}\nchance = 1\nfor name, p in rounds.items():\n    chance *= p\n    print(f\"after {name:11} {chance:.0%}\")\nprint(\"at least one offer in 8 processes:\", f\"{1 - (1 - chance) ** 8:.0%}\")"
 },
 {
-"h": "<p>The numbers are invented. But look: good in each round, and still only one chance of seven. So one \"no\" is normal, and several processes at the same time are better than one.</p><h3>The day itself</h3><ul><li>Try camera, sound and internet 15 minutes before.</li><li>Water, paper, and your CV on the table.</li><li>If you did not understand the question, ask. It is part of the job.</li><li>At the end, ask two real questions: \"How do you measure if the assistant is good?\" \"What went wrong in the last months?\"</li></ul>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>after first talk  60%\nafter technical   30%\nafter coding      18%\nafter team        14%\nat least one offer in 8 processes: 71%</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>We multiply the chances: 0.6 × 0.5 × 0.6 × 0.8 = 0.144, so 14%.</li><li><code>(1 - chance) ** 8</code> is the chance to have 8 times no.</li><li>1 minus this is the chance to have at least one yes: 71%.</li></ul><p>The numbers are invented. But look: good in each round, and still only one chance of seven. So one \"no\" is normal, and several processes at the same time are better than one.</p><h3>The day itself</h3><ul><li>Try camera, sound and internet 15 minutes before.</li><li>Water, paper, and your CV on the table.</li><li>If you did not understand the question, ask. It is part of the job.</li><li>At the end, ask two real questions: \"How do you measure if the assistant is good?\" \"What went wrong in the last months?\"</li></ul>"
 }
 ],
 "begin": "# Write your plan, one work for each day:\ndays = [\"\", \"\", \"\", \"\", \"\"]\nfor i, work in enumerate(days, 1):\n    print(f\"day {i}: {work}\")\n",
@@ -296,6 +317,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# one work for each day\ndays = [\"company and offer\", \"my two projects\", \"live coding with a clock\", \"weak topics\", \"mock interview, sleep\"]\n# the first day is 1\nfor i, work in enumerate(days, 1):\n    # print the plan\n    print(f\"day {i}: {work}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>day 1: company and offer\nday 2: my two projects\nday 3: live coding with a clock\nday 4: weak topics\nday 5: mock interview, sleep</pre></div></div>"
 }
 ],
 "starter": "def chances(rounds):\n    pass\n\ndef processes(p, goal):\n    pass\n\ndef best_round(rounds, plus=0.1):\n    pass\n\n\nrounds = [(\"talk\", 0.6), (\"technical\", 0.5), (\"team\", 0.8)]\nprint(chances(rounds))\nprint(processes(0.2, 0.9))\nprint(best_round(rounds))\n",
@@ -362,13 +386,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>What:   RAG means: before the model answers, we search fitting texts and give them to it.\nWhy:    The model does not know our private documents, and it invents things when it does not know.\nHow:    We cut the documents into parts, and search the best 5 for the question.\n        For &quot;How many holidays do I have?&quot; it finds the page about holidays, and answers from it.\nLimit:  If the search does not find the right page, the answer is wrong too. So I measure the search alone first.</pre></div></div>"
 },
 {
-"h": "<h3>How long is one minute?</h3><p>Most people speak about 130 words in one minute:</p>"
+"h": "<h3>How long is one minute?</h3><p>Most people speak about 130 words in one minute:</p><p><strong>Example: how long is your answer?</strong></p>"
 },
 {
 "c": "answer = \"\"\"RAG means that before the model answers we search fitting texts and give them to it.\nThe model does not know our private documents, so without this it invents. We cut the documents into parts,\nand search the best five for the question. If the search is wrong, the answer is wrong, so I measure the search first.\"\"\"\nwords = len(answer.split())\nprint(words, \"words =\", round(words / 130 * 60), \"seconds\")"
 },
 {
-"h": "<h3>If you do not know it</h3><p>Say it directly, and show how you think: \"I never used it. I think it is a kind of quantization, because the name contains 4-bit. I would first look at the memory and the quality on my evaluation set.\" This is much better than inventing. They want to know what you do on a day when you do not know something, and this will be most days.</p><h3>If the question is too open</h3><p>\"Tell me about embeddings.\" Ask back, or choose: \"Do you mean how they are trained, or how I use them in a search? I start with the search.\"</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>58 words = 27 seconds</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>split()</code> cuts the text into words, and <code>len</code> counts them: 58.</li><li>58 / 130 × 60 = 27 seconds.</li><li>This is a good length for a first answer.</li></ul><h3>If you do not know it</h3><p>Say it directly, and show how you think: \"I never used it. I think it is a kind of quantization, because the name contains 4-bit. I would first look at the memory and the quality on my evaluation set.\" This is much better than inventing. They want to know what you do on a day when you do not know something, and this will be most days.</p><h3>If the question is too open</h3><p>\"Tell me about embeddings.\" Ask back, or choose: \"Do you mean how they are trained, or how I use them in a search? I start with the search.\"</p>"
 }
 ],
 "begin": "# Write your answer, then say it with a loud voice:\nanswer = {\n    \"what\": \"\",\n    \"why\": \"\",\n    \"how\": \"\",\n    \"limit\": \"\",\n}\ntext = \" \".join(answer.values())\nprint(text)\nprint(round(len(text.split()) / 130 * 60), \"seconds\")\n",
@@ -385,6 +412,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# four short parts\nanswer = {\n    \"what\": \"The model learns the training data by heart, so it is bad on new data.\",\n    \"why\": \"The training numbers look great, but users only bring new data.\",\n    \"how\": \"I see it when the validation loss goes up while the training loss still goes down.\",\n    \"limit\": \"More data or regularization helps, but too much regularization makes the model too simple.\",\n}\n# join them into one text\ntext = \" \".join(answer.values())\n# read it with a loud voice\nprint(text)\n# people say about 130 words in one minute\nprint(round(len(text.split()) / 130 * 60), \"seconds\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>The model learns the training data by heart, so it is bad on new data. The training numbers look great, but users only bring new data. I see it when the validation loss goes up while the training loss still goes down. More data or regularization helps, but too much regularization makes the model too simple.\n26 seconds</pre></div></div>"
 }
 ],
 "starter": "import re\n\ndef seconds(text, speed=130):\n    pass\n\ndef check(answer, hard):\n    pass\n\n\nprint(seconds(\"one two three four five six seven\"))\nprint(check({\"what\": \"Embeddings are latent vectors.\", \"how\": \"Like points on a map.\"}, {\"latent\"}))\n",
@@ -469,6 +499,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# five parts, and the difficult one is the most interesting\nstory = [\n    (\"Problem\", \"Our club has 300 pages of notes, and nobody finds anything.\"),\n    (\"I did\", \"I built a search with answers and sources.\"),\n    (\"Difficult\", \"It answered old rules. The date was not in the parts, so I added it, and filtered by year.\"),\n    (\"Result\", \"44 of 50 test questions are right. Before the change it was 31.\"),\n    (\"Next time\", \"I would talk with three users before I start.\"),\n]\n# take each part\nfor part, text in story:\n    # print the story\n    print(f\"{part + ':':11}{text}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Problem:   Our club has 300 pages of notes, and nobody finds anything.\nI did:     I built a search with answers and sources.\nDifficult: It answered old rules. The date was not in the parts, so I added it, and filtered by year.\nResult:    44 of 50 test questions are right. Before the change it was 31.\nNext time: I would talk with three users before I start.</pre></div></div>"
 }
 ],
 "starter": "import re\nPARTS = [\"problem\", \"did\", \"difficult\", \"result\", \"next\"]\n\ndef timing(story, speed=130):\n    pass\n\ndef review(story, speed=130):\n    pass\n\n\nstory = {\"problem\": \"Nobody finds the rules.\", \"did\": \"We built a search.\", \"result\": \"It works well.\"}\nprint(timing(story))\nprint(review(story))\n",
@@ -536,13 +569,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>Question:  Tell me about a mistake.\nSituation: In a team project I was responsible for the parser, and I was one week late.\nAction:    I said nothing for three days. Then I showed the team what was done and what was not,\n           and we cut one function. I worked on the rest with another student.\nResult:    We finished two days late, and passed.\nLesson:    Now I say it on the first day when something becomes late.</pre></div></div>"
 },
 {
-"h": "<h3>A real mistake</h3><p>\"I work too much\" is not a mistake, and everybody hears it. Take a real one that is not terrible, where you changed something after it.</p><h3>Five stories, many questions</h3>"
+"h": "<h3>A real mistake</h3><p>\"I work too much\" is not a mistake, and everybody hears it. Take a real one that is not terrible, where you changed something after it.</p><h3>Five stories, many questions</h3><p><strong>Example: one story for many questions</strong></p>"
 },
 {
 "c": "stories = {\n    \"late parser\": {\"mistake\", \"deadline\", \"team\"},\n    \"learned PyTorch alone\": {\"learning\", \"motivation\"},\n    \"evaluation with angry student\": {\"conflict\", \"feedback\"},\n}\nquestion = \"conflict\"\nprint([name for name, themes in stories.items() if question in themes])"
 },
 {
-"h": "<p>The usual themes: mistake, conflict, deadline, learning something new, feedback, a decision without enough information, a thing that you are proud of.</p><h3>\"Why us?\" and \"Why AI?\"</h3><p>Say one thing that is true only for this company: a product that you tried, an article of their team. For \"Why AI?\", tell a moment: \"My first model predicted a price from 24 lines of code. I wanted to know what is behind the bigger ones.\"</p><h3>Money and contract</h3><p>Look at typical salaries in your city before. If they ask early: \"What range do you have for this role?\" is polite. You do not need to answer at once to an offer. Ask for it in writing, and for two or three days.</p><h3>Your questions to them</h3><p>Prepare four, and ask two. How do you know that a new version is better? Who will help me in the first month? What does a good first half year look like?</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[&#x27;evaluation with angry student&#x27;]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>Each story has a set of themes.</li><li>We keep the stories that have the theme conflict: only one here.</li><li>With five stories, look if a theme is missing.</li></ul><p>The usual themes: mistake, conflict, deadline, learning something new, feedback, a decision without enough information, a thing that you are proud of.</p><h3>\"Why us?\" and \"Why AI?\"</h3><p>Say one thing that is true only for this company: a product that you tried, an article of their team. For \"Why AI?\", tell a moment: \"My first model predicted a price from 24 lines of code. I wanted to know what is behind the bigger ones.\"</p><h3>Money and contract</h3><p>Look at typical salaries in your city before. If they ask early: \"What range do you have for this role?\" is polite. You do not need to answer at once to an offer. Ask for it in writing, and for two or three days.</p><h3>Your questions to them</h3><p>Prepare four, and ask two. How do you know that a new version is better? Who will help me in the first month? What does a good first half year look like?</p>"
 }
 ],
 "begin": "# Write the better story:\nanswer = {\n    \"Situation\": \"\",\n    \"Action\": \"\",\n    \"Result\": \"\",\n    \"Lesson\": \"\",\n}\nfor part, text in answer.items():\n    print(part, \":\", text)\n",
@@ -559,6 +595,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# four parts, and the other person is not \"stupid\"\nanswer = {\n    \"Situation\": \"Two of us, two weeks, three small pages. I wanted React, my partner wanted plain HTML.\",\n    \"Action\": \"I asked why. They had never used React. We listed what the pages must do, and I saw that HTML was enough.\",\n    \"Result\": \"We finished in 9 days.\",\n    \"Lesson\": \"Since then I write down the needs before I talk about tools.\",\n}\n# take each part\nfor part, text in answer.items():\n    # print the answer\n    print(f\"{part + ':':11}{text}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Situation: Two of us, two weeks, three small pages. I wanted React, my partner wanted plain HTML.\nAction:    I asked why. They had never used React. We listed what the pages must do, and I saw that HTML was enough.\nResult:    We finished in 9 days.\nLesson:    Since then I write down the needs before I talk about tools.</pre></div></div>"
 }
 ],
 "starter": "from itertools import combinations\n\ndef best_story(stories, themes, used=()):\n    pass\n\ndef not_covered(stories, themes):\n    pass\n\ndef smallest_set(stories, themes):\n    pass\n\n\nS = {\"late parser\": {\"mistake\", \"deadline\", \"team\"}, \"PyTorch alone\": {\"learning\"}, \"angry student\": {\"conflict\", \"team\"}}\nprint(best_story(S, {\"team\"}))\nprint(not_covered(S, {\"mistake\", \"feedback\"}))\nprint(smallest_set(S, {\"team\", \"learning\"}))\n",
@@ -620,13 +659,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Six steps, always the same</h3><ol><li><strong>Repeat</strong> the problem in your words. Ask about empty input, size, and equal values.</li><li><strong>One example</strong> by hand, with the result.</li><li><strong>Say the simple way first,</strong> and how slow it is: \"Compare all pairs, O(n²).\"</li><li><strong>Write</strong> it, and speak while you write.</li><li><strong>Test</strong> with your example, and with a strange case.</li><li><strong>Better?</strong> Now talk about speed, and only then change it.</li></ol><p>A simple program that works is better than a clever one that is half finished.</p><h3>Tools that solve many problems</h3><div class=\"scroll\"><table><tr><th>You need</th><th>Use</th></tr><tr><td>seen before? count?</td><td><code>set</code>, <code>dict</code>, <code>Counter</code></td></tr><tr><td>the k biggest</td><td><code>heapq.nlargest</code></td></tr><tr><td>the longest or shortest part of a list</td><td>two positions that move (sliding window)</td></tr><tr><td>remove the oldest</td><td><code>OrderedDict</code>, <code>deque</code></td></tr><tr><td>find in a sorted list</td><td><code>bisect</code></td></tr></table></div><h3>An example: the sliding window</h3><p>The longest part of a list of tokens without a double token:</p>"
+"h": "<h3>Six steps, always the same</h3><ol><li><strong>Repeat</strong> the problem in your words. Ask about empty input, size, and equal values.</li><li><strong>One example</strong> by hand, with the result.</li><li><strong>Say the simple way first,</strong> and how slow it is: \"Compare all pairs, O(n²).\"</li><li><strong>Write</strong> it, and speak while you write.</li><li><strong>Test</strong> with your example, and with a strange case.</li><li><strong>Better?</strong> Now talk about speed, and only then change it.</li></ol><p>A simple program that works is better than a clever one that is half finished.</p><h3>Tools that solve many problems</h3><div class=\"scroll\"><table><tr><th>You need</th><th>Use</th></tr><tr><td>seen before? count?</td><td><code>set</code>, <code>dict</code>, <code>Counter</code></td></tr><tr><td>the k biggest</td><td><code>heapq.nlargest</code></td></tr><tr><td>the longest or shortest part of a list</td><td>two positions that move (sliding window)</td></tr><tr><td>remove the oldest</td><td><code>OrderedDict</code>, <code>deque</code></td></tr><tr><td>find in a sorted list</td><td><code>bisect</code></td></tr></table></div><h3>An example: the sliding window</h3><p>The longest part of a list of tokens without a double token:</p><p><strong>Example: the longest part without a double</strong></p>"
 },
 {
-"c": "def longest_unique(tokens):\n    last, start, best = {}, 0, 0\n    for i, token in enumerate(tokens):\n        if token in last and last[token] >= start:\n            start = last[token] + 1          # jump after the first one of the two\n        last[token] = i\n        best = max(best, i - start + 1)\n    return best\n\nprint(longest_unique(\"the cat saw the dog\".split()))\nprint(longest_unique([]), longest_unique([\"a\", \"a\"]))"
+"c": "def longest_unique(tokens):\n    last, start, best = {}, 0, 0\n    for i, token in enumerate(tokens):\n        if token in last and last[token] >= start:\n            start = last[token] + 1\n        last[token] = i\n        best = max(best, i - start + 1)\n    return best\n\nprint(longest_unique(\"the cat saw the dog\".split()))\nprint(longest_unique([]), longest_unique([\"a\", \"a\"]))"
 },
 {
-"h": "<p>The slow way looks at all parts of the list. This one looks at each token one time: O(n).</p><h3>If you are stuck</h3><p>Say it: \"I see that I need to know the last position of each token, but I do not know yet how to move the start.\" Then the other person can help with a hint. Taking a hint well is a good sign. Ten minutes of silence are not.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>4\n0 1</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>last</code> remembers the last place of each token, and <code>start</code> is the start of the part.</li><li>When we see \"the\" again, <code>start</code> jumps to the place after the first \"the\".</li><li>So the best part is \"cat saw the dog\": 4 tokens.</li><li>An empty list gives 0, and two times the same token gives 1.</li></ul><p>The slow way looks at all parts of the list. This one looks at each token one time: O(n).</p><h3>If you are stuck</h3><p>Say it: \"I see that I need to know the last position of each token, but I do not know yet how to move the start.\" Then the other person can help with a hint. Taking a hint well is a good sign. Ten minutes of silence are not.</p>"
 }
 ],
 "begin": "from collections import Counter\n\ndef most_frequent(text, k):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(most_frequent(\"b a b c a\", 2), most_frequent(\"\", 3), most_frequent(\"a\", 0))\n",
@@ -643,6 +685,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the tools that we need\nfrom collections import Counter\n\n# k is how many words we want\ndef most_frequent(text, k):\n    # small letters, cut into words, and count\n    count = Counter(text.lower().split())\n    # from the most to the fewest. sorted keeps the order of equal words, so the first\n    # one stays first\n    return sorted(count, key=lambda w: -count[w])[:k]\n\n# a normal case, an empty text, and k = 0\nprint(most_frequent(\"b a b c a\", 2), most_frequent(\"\", 3), most_frequent(\"a\", 0))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[&#x27;b&#x27;, &#x27;a&#x27;] [] []</pre></div></div>"
 }
 ],
 "starter": "from collections import OrderedDict\n\ndef top_k(scores, k):\n    pass\n\nclass LRU:\n    def __init__(self, size):\n        self.size = size\n\n    def get(self, key):\n        pass\n\n    def put(self, key, value):\n        pass\n\ndef shortest_part(tokens, wanted):\n    pass\n\n\nprint(top_k([(\"b\", 0.9), (\"a\", 0.9), (\"b\", 0.2), (\"c\", 0.5)], 2))\nprint(shortest_part(\"a x b a c b\".split(), {\"a\", \"b\", \"c\"}))\n",
@@ -704,13 +749,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>What they ask often</h3><ul><li>Softmax and cross-entropy, <strong>stable</strong> for big numbers</li><li>One step of gradient descent for a linear or logistic regression</li><li>k-means, or k nearest neighbours</li><li>Attention, with a mask</li><li>Cosine similarity of one vector with many</li><li>Sampling with temperature, top-k or top-p</li></ul><h3>Shapes first</h3><p>Write the shape next to each line as a comment. It finds most errors before you run anything:</p>"
+"h": "<h3>What they ask often</h3><ul><li>Softmax and cross-entropy, <strong>stable</strong> for big numbers</li><li>One step of gradient descent for a linear or logistic regression</li><li>k-means, or k nearest neighbours</li><li>Attention, with a mask</li><li>Cosine similarity of one vector with many</li><li>Sampling with temperature, top-k or top-p</li></ul><h3>Shapes first</h3><p>Write the shape next to each line as a comment. It finds most errors before you run anything:</p><p><strong>Example: attention with the shapes</strong></p>"
 },
 {
 "c": "import numpy as np\n\ndef attention(q, k, v):                                    # q: (n, d)   k: (m, d)   v: (m, e)\n    scores = q @ k.T / np.sqrt(q.shape[-1])                # (n, m)\n    scores = scores - scores.max(axis=-1, keepdims=True)   # stable\n    weights = np.exp(scores)\n    weights = weights / weights.sum(axis=-1, keepdims=True)  # each row has the sum 1\n    return weights @ v                                     # (n, e)\n\nrng = np.random.default_rng(0)\nprint(attention(rng.normal(size=(2, 4)), rng.normal(size=(3, 4)), rng.normal(size=(3, 5))).shape)"
 },
 {
-"h": "<h3>Say the traps before they ask</h3><ul><li><code>exp(1000)</code> is infinite → subtract the maximum first.</li><li><code>log(0)</code> → calculate the log directly from the scores, and not from the softmax.</li><li>An empty group in k-means → keep the old center.</li><li><code>axis</code> forgotten → the sum goes over everything.</li></ul><h3>Test with a case that you know</h3><p>Softmax of equal numbers gives equal parts. Cross-entropy of a model that knows nothing about 4 classes is ln 4 = 1.386. Say this in the interview: it shows that you check your work.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(2, 5)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>q is (2, 4) and k is (3, 4). So <code>q @ k.T</code> gives the scores: (2, 3).</li><li>We take away the biggest score, so <code>np.exp</code> never gets a number that is too big.</li><li>Each row of the weights has the sum 1.</li><li>(2, 3) @ (3, 5) = (2, 5): one new vector for each question.</li></ul><h3>Say the traps before they ask</h3><ul><li><code>exp(1000)</code> is infinite → subtract the maximum first.</li><li><code>log(0)</code> → calculate the log directly from the scores, and not from the softmax.</li><li>An empty group in k-means → keep the old center.</li><li><code>axis</code> forgotten → the sum goes over everything.</li></ul><h3>Test with a case that you know</h3><p>Softmax of equal numbers gives equal parts. Cross-entropy of a model that knows nothing about 4 classes is ln 4 = 1.386. Say this in the interview: it shows that you check your work.</p>"
 }
 ],
 "begin": "import numpy as np\n\ndef cross_entropy(z, y):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(round(cross_entropy(np.zeros((2, 4)), np.array([0, 3])), 3))\nprint(cross_entropy(np.array([[1000.0, 0.0]]), np.array([0])))\n",
@@ -727,6 +775,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# z: the logits, one row for each example. y: the right classes\ndef cross_entropy(z, y):\n    # the biggest logit of each row\n    m = z.max(axis=1, keepdims=True)\n    # the log of the sum, without e^1000\n    log_sum = m[:, 0] + np.log(np.exp(z - m).sum(axis=1))\n    # minus the logit of the right class, then the mean\n    return float(np.mean(log_sum - z[np.arange(len(z)), y]))\n\n# with equal logits it must be log(4) = 1.386\nprint(round(cross_entropy(np.zeros((2, 4)), np.array([0, 3])), 3))\n# with 1000 it gives 0, not nan\nprint(cross_entropy(np.array([[1000.0, 0.0]]), np.array([0])))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>1.386\n0.0</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef k_means(x, centers, steps):\n    pass\n\ndef top_p(logits, p):\n    pass\n\ndef nearest(query, vectors, k):\n    pass\n\n\nx = np.array([[0.0, 0.0], [0.0, 1.0], [9.0, 9.0], [9.0, 8.0]])\nprint(k_means(x, np.array([[0.0, 0.0], [5.0, 5.0]]), 3))\nprint(top_p(np.log(np.array([0.5, 0.3, 0.2])), 0.7))\n",
@@ -788,13 +839,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The road through 45 minutes</h3><div class=\"scroll\"><table><tr><th>Minutes</th><th>What</th></tr><tr><td>5</td><td><strong>Questions:</strong> who uses it, how many, which data, what is a bad answer?</td></tr><tr><td>3</td><td><strong>Goal as numbers:</strong> 90% right, first words in 2 seconds, under 1 cent per question</td></tr><tr><td>10</td><td><strong>The simplest system</strong> from the user to the answer. Draw boxes and arrows</td></tr><tr><td>10</td><td><strong>One part in detail:</strong> usually the search or the tools</td></tr><tr><td>8</td><td><strong>Evaluation:</strong> test questions, what you measure offline and with real users</td></tr><tr><td>6</td><td><strong>What goes wrong:</strong> wrong answer, attack, slow model, private data</td></tr><tr><td>3</td><td><strong>Cost,</strong> and what you would do later</td></tr></table></div><h3>Start simple, and say why you add something</h3><p>\"First: keyword search and one call of the model. If the evaluation shows that people use other words than the documents, I add embeddings.\" This is stronger than starting with five agents.</p><h3>Calculate</h3><p>Numbers make you credible. Round them, and say what you assume:</p>"
+"h": "<h3>The road through 45 minutes</h3><div class=\"scroll\"><table><tr><th>Minutes</th><th>What</th></tr><tr><td>5</td><td><strong>Questions:</strong> who uses it, how many, which data, what is a bad answer?</td></tr><tr><td>3</td><td><strong>Goal as numbers:</strong> 90% right, first words in 2 seconds, under 1 cent per question</td></tr><tr><td>10</td><td><strong>The simplest system</strong> from the user to the answer. Draw boxes and arrows</td></tr><tr><td>10</td><td><strong>One part in detail:</strong> usually the search or the tools</td></tr><tr><td>8</td><td><strong>Evaluation:</strong> test questions, what you measure offline and with real users</td></tr><tr><td>6</td><td><strong>What goes wrong:</strong> wrong answer, attack, slow model, private data</td></tr><tr><td>3</td><td><strong>Cost,</strong> and what you would do later</td></tr></table></div><h3>Start simple, and say why you add something</h3><p>\"First: keyword search and one call of the model. If the evaluation shows that people use other words than the documents, I add embeddings.\" This is stronger than starting with five agents.</p><h3>Calculate</h3><p>Numbers make you credible. Round them, and say what you assume:</p><p><strong>Example: the price and the busy hour</strong></p>"
 },
 {
-"c": "questions = 20_000                     # per day\ntokens_in, tokens_out = 3_000, 300     # prompt with 5 parts of text, short answer\nprice_in, price_out = 0.50, 2.00       # per million tokens (invented prices)\ncost = questions * (tokens_in * price_in + tokens_out * price_out) / 1e6\nprint(f\"{cost:.0f} per day, {100 * cost / questions:.2f} cents per question\")\n\nbusy_hour = 0.15 * questions / 3600    # 15% of the day in the busiest hour\nseconds = 6                            # one answer\nprint(f\"{busy_hour:.2f} questions per second, about {busy_hour * seconds:.0f} at the same time\")"
+"c": "questions = 20_000\ntokens_in, tokens_out = 3_000, 300\nprice_in, price_out = 0.50, 2.00\ncost = questions * (tokens_in * price_in + tokens_out * price_out) / 1e6\nprint(f\"{cost:.0f} per day, {100 * cost / questions:.2f} cents per question\")\n\nbusy_hour = 0.15 * questions / 3600\nseconds = 6\nprint(f\"{busy_hour:.2f} questions per second, about {busy_hour * seconds:.0f} at the same time\")"
 },
 {
-"h": "<p>Questions at the same time = arriving per second × seconds of one answer. This formula helps in almost each design.</p><h3>Words that they want to hear, with a reason</h3><ul><li><strong>Permissions before the search:</strong> a user may only find documents that they can open.</li><li><strong>\"I do not know\"</strong> is an allowed answer, with a way to a person.</li><li><strong>Smaller model first,</strong> big model only for difficult questions.</li><li><strong>Streaming,</strong> because the first words count for the feeling.</li><li><strong>Log the version</strong> of the prompt, the model and the index with each answer.</li></ul><h3>Typical tasks to practice</h3><p>Assistant for customers. Search over all documents of a company. Agent that repairs simple bugs. Summaries of long calls. Recognizing bad content. For each one, make the whole road one time with a clock.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>42 per day, 0.21 cents per question\n0.83 questions per second, about 5 at the same time</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>One question: 3000 × 0.5 + 300 × 2 = 2100. × 20,000 questions, / 1,000,000 = 42 per day.</li><li>In the busy hour, we have 15% of the questions: 3000 in 3600 seconds = 0.83 per second.</li><li>One answer takes 6 seconds, so about 5 questions run at the same time.</li></ul><p>Questions at the same time = arriving per second × seconds of one answer. This formula helps in almost each design.</p><h3>Words that they want to hear, with a reason</h3><ul><li><strong>Permissions before the search:</strong> a user may only find documents that they can open.</li><li><strong>\"I do not know\"</strong> is an allowed answer, with a way to a person.</li><li><strong>Smaller model first,</strong> big model only for difficult questions.</li><li><strong>Streaming,</strong> because the first words count for the feeling.</li><li><strong>Log the version</strong> of the prompt, the model and the index with each answer.</li></ul><h3>Typical tasks to practice</h3><p>Assistant for customers. Search over all documents of a company. Agent that repairs simple bugs. Summaries of long calls. Recognizing bad content. For each one, make the whole road one time with a clock.</p>"
 }
 ],
 "begin": "calls, minutes, words_per_minute = 2_000, 8, 130\none_call = 30          # seconds for one call, all steps\n\n# write your code here\n",
@@ -811,6 +865,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# calls per day, minutes of one call, words in one minute\ncalls, minutes, words_per_minute = 2_000, 8, 130\n# one word is about 1.3 tokens\ntokens = calls * minutes * words_per_minute * 1.3\n# the tokens per day\nprint(f\"{tokens / 1e6:.1f} million tokens per day\")\none_call = 30                                   # seconds for one call, all steps\n# all the seconds, in hours, divided by 4 hours\nprint(f\"{calls * one_call / 3600 / 4:.1f} jobs at the same time, to finish in 4 hours\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>2.7 million tokens per day\n4.2 jobs at the same time, to finish in 4 hours</pre></div></div>"
 }
 ],
 "starter": "import math\n\ndef cost_per_day(questions, tokens_in, tokens_out, price_in, price_out, cached=0.0):\n    pass\n\ndef at_once(questions, busy, seconds):\n    pass\n\ndef index_size(documents, words, chunk, overlap, dim):\n    pass\n\ndef route(easy, cheap, big, checked=0.0):\n    pass\n\n\nprint(cost_per_day(20_000, 3_000, 300, 0.5, 2.0))\nprint(at_once(20_000, 0.15, 6))\nprint(index_size(100_000, 1_000, 300, 50, 1024))\n",
@@ -878,13 +935,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>question -&gt; [ search ] -&gt; sources -&gt; [ model ] -&gt; answer\n                             ^\n                      look here first</pre></div></div>"
 },
 {
-"h": "<div class=\"scroll\"><table><tr><th>Right text in the sources?</th><th>Answer right?</th><th>So the problem is</th></tr><tr><td>no</td><td>no</td><td>the <strong>search</strong> (or the document is absent)</td></tr><tr><td>yes</td><td>no</td><td>the <strong>answer</strong>: prompt, model, too much text</td></tr><tr><td>no</td><td>yes</td><td>luck, or the model knew it. Be careful</td></tr><tr><td>yes</td><td>yes</td><td>no problem</td></tr></table></div>"
+"h": "<div class=\"scroll\"><table><tr><th>Right text in the sources?</th><th>Answer right?</th><th>So the problem is</th></tr><tr><td>no</td><td>no</td><td>the <strong>search</strong> (or the document is absent)</td></tr><tr><td>yes</td><td>no</td><td>the <strong>answer</strong>: prompt, model, too much text</td></tr><tr><td>no</td><td>yes</td><td>luck, or the model knew it. Be careful</td></tr><tr><td>yes</td><td>yes</td><td>no problem</td></tr></table></div><p><strong>Example: who made the error?</strong></p>"
 },
 {
 "c": "cases = [(False, False), (False, False), (True, False), (True, True), (False, False)]\nsearch = sum(not found and not right for found, right in cases)\nanswer = sum(found and not right for found, right in cases)\nprint(\"search:\", search, \" answer:\", answer)"
 },
 {
-"h": "<p>Here you repair the search first. A better prompt cannot find an absent page.</p><h3>Cut an agent in the middle</h3><p>Read the trace of one failed run from the start, and find the <strong>first</strong> wrong step. All the errors after it are only results of it. Typical first errors: the tool was not described well, the result was too long, the check was absent.</p><h3>Other symptoms</h3><ul><li><strong>Slow:</strong> look at the times of each part before you change the model.</li><li><strong>Expensive:</strong> tokens per question. Often the history grows, or the system repeats a failed call.</li><li><strong>Good in the test, bad in the product:</strong> the test questions are not like the real ones.</li><li><strong>Sometimes good, sometimes bad:</strong> temperature, or two versions at the same time.</li></ul><h3>Say what you do for the user now</h3><p>Before the long search: back to the old version, or a message \"answers can be wrong today\". Interviewers like this sentence, because at work it is the first thing.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>search: 3  answer: 1</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>Each pair says: was the right page found? Was the answer right?</li><li>Not found and wrong: the search has the problem. There are 3.</li><li>Found, but wrong: the answer has the problem. There is 1.</li></ul><p>Here you repair the search first. A better prompt cannot find an absent page.</p><h3>Cut an agent in the middle</h3><p>Read the trace of one failed run from the start, and find the <strong>first</strong> wrong step. All the errors after it are only results of it. Typical first errors: the tool was not described well, the result was too long, the check was absent.</p><h3>Other symptoms</h3><ul><li><strong>Slow:</strong> look at the times of each part before you change the model.</li><li><strong>Expensive:</strong> tokens per question. Often the history grows, or the system repeats a failed call.</li><li><strong>Good in the test, bad in the product:</strong> the test questions are not like the real ones.</li><li><strong>Sometimes good, sometimes bad:</strong> temperature, or two versions at the same time.</li></ul><h3>Say what you do for the user now</h3><p>Before the long search: back to the old version, or a message \"answers can be wrong today\". Interviewers like this sentence, because at work it is the first thing.</p>"
 }
 ],
 "begin": "right = {(\"old prompt\", \"old documents\"): 0.92, (\"new prompt\", \"old documents\"): 0.93,\n         (\"old prompt\", \"new documents\"): 0.80, (\"new prompt\", \"new documents\"): 0.81}\n\n# write your code here\n",
@@ -901,6 +961,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the four combinations, measured on the same questions\nright = {(\"old prompt\", \"old documents\"): 0.92, (\"new prompt\", \"old documents\"): 0.93,\n         (\"old prompt\", \"new documents\"): 0.80, (\"new prompt\", \"new documents\"): 0.81}\n# change only the prompt\nprompt = right[\"new prompt\", \"old documents\"] - right[\"old prompt\", \"old documents\"]\n# change only the documents\ndocuments = right[\"old prompt\", \"new documents\"] - right[\"old prompt\", \"old documents\"]\n# the documents are the problem\nprint(f\"effect of the prompt: {prompt:+.2f}   effect of the documents: {documents:+.2f}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>effect of the prompt: +0.01   effect of the documents: -0.12</pre></div></div>"
 }
 ],
 "starter": "def sort_cases(cases):\n    pass\n\ndef first_wrong(trace):\n    pass\n\ndef reason(results):\n    pass\n\n\nprint(sort_cases([{\"wanted\": \"a\", \"sources\": [\"b\"], \"right\": False}]))\nprint(first_wrong([{\"ok\": True}, {\"ok\": None}, {\"ok\": False}]))\n",
@@ -962,13 +1025,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>What they look at</h3><ol><li>Does it start with the commands of the README, on another computer?</li><li>Is there an evaluation, and are the numbers honest?</li><li>Are the decisions explained: why this chunk size, why this model?</li><li>Is the code easy to read, and are there some tests?</li><li>Is there a list of what is missing?</li></ol><h3>A plan for 6 hours</h3>"
+"h": "<h3>What they look at</h3><ol><li>Does it start with the commands of the README, on another computer?</li><li>Is there an evaluation, and are the numbers honest?</li><li>Are the decisions explained: why this chunk size, why this model?</li><li>Is the code easy to read, and are there some tests?</li><li>Is there a list of what is missing?</li></ol><h3>A plan for 6 hours</h3><p><strong>Example: a plan with the hours</strong></p>"
 },
 {
 "c": "plan = [(\"read the task, 10 questions by hand\", 0.5), (\"simplest system from end to end\", 1.5), (\"evaluation set and script\", 1.0),\n        (\"repair the biggest error, measure again\", 1.5), (\"README\", 1.0), (\"start it in an empty folder\", 0.5)]\nstart = 0\nfor work, hours in plan:\n    print(f\"{start:4.1f} - {start + hours:3.1f} h  {work}\")\n    start += hours"
 },
 {
-"h": "<p>Stop at the time that they said. If you worked longer, write it honestly.</p><h3>The README for the reader</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre> 0.0 - 0.5 h  read the task, 10 questions by hand\n 0.5 - 2.0 h  simplest system from end to end\n 2.0 - 3.0 h  evaluation set and script\n 3.0 - 4.5 h  repair the biggest error, measure again\n 4.5 - 5.5 h  README\n 5.5 - 6.0 h  start it in an empty folder</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>start</code> keeps the time, and we add the hours of each part.</li><li><code>:4.1f</code> writes one decimal, on 4 places.</li><li>The system takes only 1.5 hours. The evaluation and the README have their own time.</li></ul><p>Stop at the time that they said. If you worked longer, write it honestly.</p><h3>The README for the reader</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>1. What it does, and how to start it (3 commands)\n2. Results: a table, before and after\n3. Decisions: chunks of 300 words, because the paragraphs are about 250. Tried 600: recall@5 fell from 0.88 to 0.80\n4. What does not work: questions over two documents\n5. With one more week: reranking, more test questions\n6. Help: which parts an AI wrote, if they ask for it or allow it</pre></div></div>"
@@ -991,6 +1057,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# what helps the reader the most comes first\nhour = [(\"README: start, number, 3 errors\", 30), (\"judge 20 answers by hand\", 20), (\"clone and start in an empty folder\", 10)]\n# it must be 60\nprint(sum(m for _, m in hour), \"minutes\")\n# take each work\nfor work, m in hour:\n    # print the plan\n    print(f\"{m:3} min  {work}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>60 minutes\n 30 min  README: start, number, 3 errors\n 20 min  judge 20 answers by hand\n 10 min  clone and start in an empty folder</pre></div></div>"
 }
 ],
 "starter": "def evaluate(questions, search, answer, k=5):\n    pass\n\n\nquestions = [{\"text\": \"How long is the holiday?\", \"document\": \"d1\", \"words\": [\"25\"]}, {\"text\": \"Who is the king?\", \"document\": None, \"words\": []}]\nprint(evaluate(questions, lambda text: [\"d1\", \"d2\"], lambda text, ids: \"25 days\"))\n",
@@ -1075,6 +1144,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# words before, words after\nparts = {\"intro\": (60, 30), \"projects\": (380, 200), \"work\": (150, 100), \"school\": (90, 40), \"tools\": (60, 30)}\n# the two totals\nprint(\"before:\", sum(a for a, _ in parts.values()), \" after:\", sum(b for _, b in parts.values()))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>before: 740  after: 400</pre></div></div>"
 }
 ],
 "starter": "import re\n\ndef check_cv(text, wanted):\n    pass\n\n\ncv = \"\"\"Lina Haddad\nlina@example.com\nI am a motivated developer.\nBuilt a search over 1,200 pages.\"\"\"\nfor problem in check_cv(cv, [\"Python\", \"search\"]) or []:\n    print(problem)\n",
@@ -1159,6 +1231,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the truth, then a number, then the limit of your choice\nanswer = [\"At the beginning, because I already knew Postgres.\",\n          \"For 40,000 parts it needs 20 ms, and I can filter by user in the same query.\",\n          \"With many millions of vectors I would measure again.\"]\n# say it as one answer\nprint(\" \".join(answer))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>At the beginning, because I already knew Postgres. For 40,000 parts it needs 20 ms, and I can filter by user in the same query. With many millions of vectors I would measure again.</pre></div></div>"
 }
 ],
 "starter": "import re\n\ndef ready(project):\n    pass\n\n\nprint(ready({\"files\": {\"README.md\": \"My project\"}, \"decisions\": []}))\n",
@@ -1220,13 +1295,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>How to use the page</h3><ol><li>Read the question. <strong>Speak</strong> your answer with a loud voice, or write it. One to two minutes.</li><li>Only then open the points of a good answer.</li><li>Tick honestly what you said. Half said is not said.</li><li>Read the good answer, and say it again in your words.</li><li>If you missed much, open the lesson.</li></ol><p>Reading the answers without speaking feels good, but it trains only reading.</p><h3>Weak first</h3><p>The page shows new questions first, and then those with the fewest points. In <strong>Mock interview</strong>, you get 8 mixed questions with a clock.</p><h3>Record yourself</h3><p>Use the recorder of your phone for three answers per week. Listen: is the first sentence already the answer? How often do you say \"ehm\"? It is not nice, and it works.</p><h3>Two weeks</h3>"
+"h": "<h3>How to use the page</h3><ol><li>Read the question. <strong>Speak</strong> your answer with a loud voice, or write it. One to two minutes.</li><li>Only then open the points of a good answer.</li><li>Tick honestly what you said. Half said is not said.</li><li>Read the good answer, and say it again in your words.</li><li>If you missed much, open the lesson.</li></ol><p>Reading the answers without speaking feels good, but it trains only reading.</p><h3>Weak first</h3><p>The page shows new questions first, and then those with the fewest points. In <strong>Mock interview</strong>, you get 8 mixed questions with a clock.</p><h3>Record yourself</h3><p>Use the recorder of your phone for three answers per week. Listen: is the first sentence already the answer? How often do you say \"ehm\"? It is not nice, and it works.</p><h3>Two weeks</h3><p><strong>Example: two weeks of practice</strong></p>"
 },
 {
 "c": "topics = [\"language models\", \"prompts\", \"RAG\", \"agents\", \"evaluation\", \"machine learning\", \"deep learning\", \"Python\", \"production\",\n          \"system design\", \"using AI\", \"about you\"]\nfor day in range(1, 15):\n    if day % 7 == 0:\n        print(f\"day {day:2}: mock interview\")\n    else:\n        i = day - 1 - day // 7\n        print(f\"day {day:2}: {topics[i]}\")"
 },
 {
-"h": "<h3>The answers are not a law</h3><p>Technology changes, and for many questions there are several good answers. Learn the <strong>points</strong>, and not the sentences. If you know a better reason, use yours.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>day  1: language models\nday  2: prompts\nday  3: RAG\nday  4: agents\nday  5: evaluation\nday  6: machine learning\nday  7: mock interview\nday  8: deep learning\nday  9: Python\nday 10: production\nday 11: system design\nday 12: using AI\nday 13: about you\nday 14: mock interview</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>day % 7 == 0</code> is True on the days 7 and 14: these are for the mock interview.</li><li><code>day // 7</code> is the number of mock interviews before. We subtract it, so no topic is lost.</li><li>12 topics and 2 interviews make 14 days.</li></ul><h3>The answers are not a law</h3><p>Technology changes, and for many questions there are several good answers. Learn the <strong>points</strong>, and not the sentences. If you know a better reason, use yours.</p>"
 }
 ],
 "begin": "known = {\"RAG\": 0.80, \"agents\": 0.45, \"evaluation\": 0.50, \"deep learning\": 0.40}\n\n# write your code here\n",
@@ -1243,6 +1321,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# how good you are, from 0 to 1\nknown = {\"RAG\": 0.80, \"agents\": 0.45, \"evaluation\": 0.50, \"deep learning\": 0.40}\n# how important the topic is for this offer\nweight = {\"RAG\": 3, \"agents\": 3, \"evaluation\": 3, \"deep learning\": 1}\n# what is absent × how important it is, the biggest first\nfor t in sorted(known, key=lambda t: -(1 - known[t]) * weight[t]):\n    # start at the top of the list\n    print(f\"{t:14} {(1 - known[t]) * weight[t]:.2f}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>agents         1.65\nevaluation     1.50\ndeep learning  0.60\nRAG            0.60</pre></div></div>"
 }
 ],
 "starter": "def next_topics(known, weight, n=3):\n    pass\n\ndef schedule(topics, days):\n    pass\n\n\nprint(next_topics({\"RAG\": 0.8, \"agents\": 0.45}, {\"RAG\": 3, \"agents\": 3, \"Python\": 2}))\nprint(schedule([\"RAG\", \"agents\"], 8))\n",
@@ -1324,6 +1405,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the marks of the three interviews\nmarks = {\"clear\": [2, 2, 3], \"correct\": [3, 3, 4], \"honest\": [4, 4, 4], \"questions back\": [1, 1, 1]}\n# take each quality\nfor name, m in marks.items():\n    # the mean, and the change from the first to the last. \"Questions back\" is the\n    # lowest, and it does not move\n    print(f\"{name:15} mean {sum(m) / len(m):.1f}   change {m[-1] - m[0]:+d}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>clear           mean 2.3   change +1\ncorrect         mean 3.3   change +1\nhonest          mean 4.0   change +0\nquestions back  mean 1.0   change +0</pre></div></div>"
 }
 ],
 "starter": "def summary(interviews):\n    pass\n\ndef train_next(interviews):\n    pass\n\ndef fair(speaking):\n    pass\n\n\nmarks = [{\"clear\": 2, \"correct\": 3}, {\"clear\": 3, \"correct\": 3}]\nprint(summary(marks))\nprint(train_next(marks))\nprint(fair([(\"other\", 20), (\"me\", 90), (\"me\", 30), (\"other\", 10), (\"me\", 50)]))\n",
@@ -1391,13 +1475,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>Hello Sara, thank you for the talk today. The part about wrong sources was interesting:\nI tried a filter by date in my project after it, and 3 more questions are right.\nI look forward to the next step. Lina</pre></div></div>"
 },
 {
-"h": "<h3>If the answer is no</h3><p>Ask one time, politely: \"What should I learn to be a better fit?\" Some answer, and this is gold. Then look at your numbers from the lesson \"Find and apply\", and change <strong>one</strong> thing.</p><p>A no is about one job on one day. It is not a mark for you.</p><h3>If the answer is yes</h3><p>Read the contract calmly. Compare: what will I learn, who helps me, how do they measure quality, money, place. For the first job, the people from whom you learn count a lot.</p><h3>Stay awake</h3>"
+"h": "<h3>If the answer is no</h3><p>Ask one time, politely: \"What should I learn to be a better fit?\" Some answer, and this is gold. Then look at your numbers from the lesson \"Find and apply\", and change <strong>one</strong> thing.</p><p>A no is about one job on one day. It is not a mark for you.</p><h3>If the answer is yes</h3><p>Read the contract calmly. Compare: what will I learn, who helps me, how do they measure quality, money, place. For the first job, the people from whom you learn count a lot.</p><h3>Stay awake</h3><p><strong>Example: hours in one week</strong></p>"
 },
 {
 "c": "week = {\"build something small\": 3, \"read one paper or article\": 1, \"practice questions\": 1, \"help somebody\": 1}\nprint(sum(week.values()), \"hours per week\")"
 },
 {
-"h": "<p>Tools change every month. The base stays: data, evaluation, clear thinking. You have it now.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>6 hours per week</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>week.values()</code> gives the hours: 3, 1, 1 and 1.</li><li>The sum is 6 hours. This is less than one hour each day.</li><li>Half of it is for building, because you learn the most there.</li></ul><p>Tools change every month. The base stays: data, evaluation, clear thinking. You have it now.</p>"
 }
 ],
 "begin": "# asked, weak\nlog = {\"evaluation\": (4, 3), \"generators\": (1, 1), \"about yourself\": (4, 0)}\n\n# write your code here\n",
@@ -1414,6 +1501,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# asked, weak\nlog = {\"evaluation\": (4, 3), \"generators\": (1, 1), \"about yourself\": (4, 0)}\n# the most weak answers first\nfor q, (asked, weak) in sorted(log.items(), key=lambda x: -x[1][1]):\n    # start with evaluation\n    print(f\"{q:16} asked {asked}, weak {weak}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>evaluation       asked 4, weak 3\ngenerators       asked 1, weak 1\nabout yourself   asked 4, weak 0</pre></div></div>"
 }
 ],
 "starter": "def learn_next(interviews, n=3):\n    pass\n\ndef decide(offers, weights):\n    pass\n\n\nlog = [[(\"evaluation\", False), (\"yourself\", True)], [(\"evaluation\", False), (\"generators\", False)]]\nprint(learn_next(log))\nprint(decide({\"Blue\": {\"learning\": 5, \"money\": 2}, \"Red\": {\"learning\": 2, \"money\": 5}}, {\"learning\": 3, \"money\": 1}))\n",

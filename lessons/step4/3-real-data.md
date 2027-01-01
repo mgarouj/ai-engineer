@@ -10,6 +10,8 @@ The network learns the big classes and forgets the small ones. And the accuracy 
 ### course
 #### Why does the network do this?
 The loss is a mean over all the examples. If rust is only 10% of the photos, always saying "not rust" costs very little.
+
+**Example 1: a good accuracy that hides a problem**
 ```python
 import numpy as np
 
@@ -18,11 +20,23 @@ total = sum(counts.values())
 for name, n in counts.items():
     print(f"{name:10} {n:3}  {n / total:.0%}")
 
-right = {"healthy": 60, "Black_rot": 34, "scab": 26, "rust": 0}      # a bad model: it never says rust
+right = {"healthy": 60, "Black_rot": 34, "scab": 26, "rust": 0}
 print("accuracy:", round(sum(right.values()) / total, 2))
 recalls = [right[k] / counts[k] for k in counts]
 print("mean recall:", round(float(np.mean(recalls)), 2))
 ```
+```output
+healthy     60  43%
+Black_rot   36  26%
+scab        28  20%
+rust        16  11%
+accuracy: 0.86
+mean recall: 0.72
+```
+**Explanation:**
+- `.0%` writes a part as a percentage: 60 / 140 = 43%.
+- This model never says rust, but its accuracy is still 86%.
+- The recall of rust is 0, so the mean recall is only 72%. This number shows the problem.
 86% looks good, but every plant with rust is missed. So look at the **recall of each class**, or at their mean, also called balanced accuracy.
 #### Three solutions
 | Solution | How | Attention |
@@ -35,6 +49,8 @@ print("mean recall:", round(float(np.mean(recalls)), 2))
 Undersampling, which means throwing away photos of the big classes, is also possible. But you lose data.
 #### Class weights in PyTorch
 A common formula: `weight = total / (number of classes × count)`. A class with an average size gets 1.
+
+**Example 2: a weight for each class**
 ```python
 import torch
 from torch import nn
@@ -44,6 +60,13 @@ weights = counts.sum() / (len(counts) * counts)
 print(weights)
 loss_function = nn.CrossEntropyLoss(weight=weights)
 ```
+```output
+tensor([0.5833, 0.9722, 1.2500, 2.1875])
+```
+**Explanation:**
+- For healthy: 140 / (4 × 60) = 0.58. For rust: 140 / (4 × 16) = 2.19.
+- So a mistake on rust costs almost 4 times more than a mistake on healthy.
+- We give these weights to the loss function.
 #### Only in the training
 Balance the **training** part. Do not touch the validation part: it must look like the real world. And cut the data **before** the oversampling. If not, copies of the same photo are in the two parts, and your score is false.
 ### solved
@@ -68,6 +91,10 @@ total = sum(counts)
 print("always healthy:", counts[0] / total)
 # the rare class gets the bigger weight
 print("weights:", [round(total / (len(counts) * n), 2) for n in counts])
+```
+```output
+always healthy: 0.9
+weights: [0.56, 5.0]
 ```
 ### practice
 `labels` is a NumPy array of class numbers: 0, 1, 2... Each class has at least one example.
@@ -156,6 +183,7 @@ important
 A leaf with rust is still a leaf with rust when you turn it. The network sees more variety, so it overfits less.
 ### course
 #### The classic transformations
+**Example: seven versions of one photo**
 ```python
 import cv2
 import matplotlib.pyplot as plt
@@ -184,6 +212,14 @@ for ax, (name, version) in zip(axes, versions.items()):
     ax.axis("off")
 plt.show()
 ```
+```output
+picture: data-augmentation-1.png | seven versions of one photo
+```
+**Explanation:**
+- `image[:, ::-1]` reads the columns from right to left: a mirror.
+- `getRotationMatrix2D(center, 30, 1)` turns the photo by 30 degrees. With 0 degrees and 1.4, it only zooms.
+- `alpha=1.3` makes each pixel 1.3 times lighter.
+- It is still the same leaf with the same disease, so the class does not change.
 `warpAffine` moves the pixels with a small matrix. `BORDER_REPLICATE` fills the empty corners with the color of the border. Without it, the corners are black, and the network could learn "black corner = augmented class".
 #### Does the label stay right?
 Ask this question for **each** transformation:
@@ -252,6 +288,10 @@ for augment in (False, True):
     a, b = accuracy(model, X[few], y[few]), accuracy(model, X[others], y[others])
     # compare the two lines
     print(f"augmentation {augment!s:5}  training {a:.2f}  others {b:.2f}")
+```
+```output
+augmentation False  training 1.00  others 0.67
+augmentation True   training 0.83  others 0.74
 ```
 The accuracy on the other photos, for the seeds 0, 1, 2 and 3:
 
@@ -369,6 +409,8 @@ You will train the network 20 or 50 times, with other sizes, rates and augmentat
 | the version of the code (git commit) | the code changes too |
 #### The simplest way: one line per run
 The format **JSON Lines** has one JSON object on each line. To add a run, open the file with `"a"` (append): the old lines stay.
+
+**Example 1: one line for each run**
 ```python
 import json
 
@@ -383,7 +425,17 @@ for run in runs:
 
 print(open("runs.jsonl").read())
 ```
+```output
+{"rate": 0.01, "epochs": 20, "augment": false, "val_accuracy": 0.82}
+{"rate": 0.003, "epochs": 20, "augment": false, "val_accuracy": 0.86}
+{"rate": 0.003, "epochs": 20, "augment": true, "val_accuracy": 0.93}
+```
+**Explanation:**
+- `json.dumps(run)` changes the dict into a text, and `"\n"` goes to the next line.
+- `"a"` adds at the end, so the old runs stay.
+- `False` of Python becomes `false` in JSON.
 #### Read them with Pandas
+**Example 2: the best run on top**
 ```python
 import json
 import pandas as pd
@@ -395,6 +447,15 @@ with open("runs.jsonl", "w") as f:
 table = pd.read_json("runs.jsonl", lines=True)
 print(table.sort_values("val_accuracy", ascending=False))
 ```
+```output
+    rate  augment  val_accuracy
+1  0.003     True          0.93
+0  0.010    False          0.82
+```
+**Explanation:**
+- `lines=True` says: there is one JSON on each line.
+- `ascending=False` sorts from big to small, so 0.93 comes first.
+- The numbers 1 and 0 on the left are the old positions of the rows.
 #### Change one thing at a time
 If you change the rate **and** the augmentation, and the score goes up, you do not know why. And before you say "better", try 3 seeds: with a small validation part, the score can move by several points by luck.
 #### Tools
@@ -430,6 +491,12 @@ runs = pd.DataFrame({
 })
 # for each rate: mean, std and number of runs. Compare the difference with the std
 print(runs.groupby("rate")["val_accuracy"].agg(["mean", "std", "count"]).round(3))
+```
+```output
+        mean    std  count
+rate
+0.003  0.913  0.021      3
+0.010  0.890  0.020      3
 ```
 ### practice
 1. `log_run(path, settings, results)` adds **one line** at the end of the file: a JSON object with the keys `"time"`, `"settings"` and `"results"`. `time` is a text with the date and the hour. If the file does not exist, it is created.
@@ -529,6 +596,8 @@ for p in model.parameters():
 model.fc = nn.Linear(model.fc.in_features, 8)  # a new last layer for your 8 classes
 ```
 This page cannot download ResNet. So it has its own small pretrained network. It learned to recognize 6 kinds of **drawings**: blots, crosses, dots, plain, rings and stripes. It never saw a leaf.
+
+**Example 1: look at the model that we borrow**
 ```python
 from pretrained import KINDS, small_net
 
@@ -536,11 +605,37 @@ model = small_net()
 print(model)
 print(KINDS)
 ```
+```output
+SmallNet(
+  (features): Sequential(
+    (0): Conv2d(3, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (1): BatchNorm2d(8, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (2): ReLU()
+    (3): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+    (4): Conv2d(8, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (5): BatchNorm2d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (6): ReLU()
+    (7): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+    (8): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (9): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (10): ReLU()
+    (11): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+  )
+  (fc): Linear(in_features=32, out_features=6, bias=True)
+)
+['blots', 'crosses', 'dots', 'plain', 'rings', 'stripes']
+```
+**Explanation:**
+- `features` is the part that finds the forms. We keep it.
+- The last layer, `fc`, chooses between the kinds of drawings. We will replace it.
+- `KINDS` has the names of these drawings.
 Like in ResNet, the last layer is called `fc`.
 #### Three steps
 1. **Freeze** the old weights: `requires_grad = False`. They get no gradient, so the optimizer does not change them.
 2. **Replace the last layer.** The new one has your number of classes, and random weights.
 3. **Train only the new layer.**
+
+**Example 2: freeze, then replace the last layer**
 ```python
 import torch
 from torch import nn
@@ -554,6 +649,13 @@ trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
 total = sum(p.numel() for p in model.parameters())
 print(f"we train {trainable} of {total} numbers")
 ```
+```output
+we train 132 of 6276 numbers
+```
+**Explanation:**
+- `requires_grad = False` freezes a weight: the training does not change it.
+- `in_features` is the number of inputs of the old layer: 32. So the new one has 32 × 4 + 4 = 132 numbers.
+- We train only 132 numbers of 6276.
 The new layer has `requires_grad = True` by default. So freeze first, then replace.
 #### Prepare the photos in the same way
 Use the same size, the same order of the channels and the same normalization as in the first training. For ImageNet: RGB, mean `[0.485, 0.456, 0.406]` and std `[0.229, 0.224, 0.225]`. If you forget this, the network receives numbers that it does not know.
@@ -629,6 +731,10 @@ for name in ("from zero", "transfer"):
     train(model, X[few], y[few], epochs=100, rate=0.03 if name == "transfer" else 0.003, freeze_norm=name == "transfer")
     # compare on the photos that it never saw
     print(f"{name:10} accuracy on {len(others)} other photos: {accuracy(model, X[others], y[others]):.2f}")
+```
+```output
+from zero  accuracy on 120 other photos: 0.48
+transfer   accuracy on 120 other photos: 0.79
 ```
 ### practice
 1. `make_model(classes)` returns the pretrained network, ready for your task: everything frozen, and a new `fc` with this number of classes, which can learn.
@@ -732,6 +838,8 @@ The first layers find borders and colors: useful everywhere. The last layers are
 | many photos, very different task | fine-tune everything, or train from zero |
 #### Two learning rates
 PyTorch optimizers accept **groups** of parameters. Each group has its own rate:
+
+**Example: two learning rates**
 ```python
 import torch
 from pretrained import small_net
@@ -744,6 +852,14 @@ optimizer = torch.optim.Adam([
 for group in optimizer.param_groups:
     print(group["lr"], sum(p.numel() for p in group["params"]))
 ```
+```output
+0.0003 6144
+0.003 198
+```
+**Explanation:**
+- The old layers move slowly, with 0.0003, because they already know something.
+- The last layer moves 10 times faster, with 0.003.
+- The print shows the rate of each group, and how many numbers it has.
 Common: a rate 10 times smaller for the old layers.
 #### Keep the batch norm calm
 With small batches, keep the batch norm layers in `eval()` mode during the fine-tuning. Their running means come from a very big dataset. Your 16 photos would only add noise.
@@ -797,6 +913,10 @@ model.requires_grad_(True)
 train(model, X[training], y[training], epochs=25, rate=0.002, freeze_norm=True)
 # compare with the first result
 print("after fine-tuning:  ", round(accuracy(model, X[validation], y[validation]), 3))
+```
+```output
+only the last layer: 0.855
+after fine-tuning:   0.909
 ```
 ### practice
 `model` is a network like `small_net()`: `model.features` is a `Sequential` of 12 layers, and `model.fc` is the last layer.
@@ -917,6 +1037,8 @@ The last convolution layer still knows **where** things are, and it already know
 6. Divide by the maximum, and resize to the size of the photo.
 #### The gradient of a layer in the middle
 PyTorch does not keep it, to save memory. Ask for it with `retain_grad()`:
+
+**Example 1: keep a gradient in the middle**
 ```python
 import torch
 
@@ -926,7 +1048,15 @@ middle.retain_grad()
 (middle ** 2).sum().backward()
 print("gradient of the middle:", middle.grad)
 ```
+```output
+gradient of the middle: tensor([12.])
+```
+**Explanation:**
+- `middle` is 2 × 3 = 6, and then we take its square.
+- Without `retain_grad()`, PyTorch would throw this gradient away.
+- The slope of middle² is 2 × 6 = 12.
 #### On a leaf
+**Example 2: where does the model look?**
 ```python
 import cv2
 import matplotlib.pyplot as plt
@@ -947,7 +1077,7 @@ model.eval()
 figure, axes = plt.subplots(2, 4, figsize=(11, 5.6))
 for column, label in enumerate([0, 0, 2, 3]):
     photo = X[y == label][column + 1]
-    maps = model.features[:-1](photo.unsqueeze(0))      # stop before the last pooling: the maps are 8 x 8
+    maps = model.features[:-1](photo.unsqueeze(0))
     maps.retain_grad()
     scores = model.fc(model.features[-1](maps).mean(dim=(2, 3)))
     scores[0, label].backward()
@@ -962,6 +1092,14 @@ for ax in axes.flat:
     ax.axis("off")
 plt.show()
 ```
+```output
+picture: grad-cam-see-what-the-model-looks-at-2.png | where does the model look?
+```
+**Explanation:**
+- We train the last layer, then the full model. After that, we look at four photos.
+- `scores[0, label].backward()` asks: which parts of the maps push this class up?
+- `heat` is one picture of the important places. We divide by its maximum to have values from 0 to 1.
+- `alpha=0.5` puts it half transparent over the photo. Red is where the model looks the most.
 The heatmap has only 8 × 8 values, so it is not precise. It says "around here", not "this pixel".
 
 In the first three photos, the hot zone is on the spots. In the last one, a part of the heat is on the background, over the leaf. This is exactly what you want to find: here, the answer can be right for a bad reason.
@@ -1005,6 +1143,10 @@ weights = gradients.mean(dim=(1, 2), keepdim=True)
 heat = torch.relu((weights * maps).sum(dim=0))
 # divide by the max, so the result is between 0 and 1
 print(heat / heat.max())
+```
+```output
+tensor([[1., 0.],
+        [0., 0.]])
 ```
 ### practice
 Write `grad_cam(features, head, photo, label)`:

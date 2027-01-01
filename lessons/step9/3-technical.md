@@ -28,12 +28,14 @@ A simple program that works is better than a clever one that is half finished.
 
 #### An example: the sliding window
 The longest part of a list of tokens without a double token:
+
+**Example: the longest part without a double**
 ```python
 def longest_unique(tokens):
     last, start, best = {}, 0, 0
     for i, token in enumerate(tokens):
         if token in last and last[token] >= start:
-            start = last[token] + 1          # jump after the first one of the two
+            start = last[token] + 1
         last[token] = i
         best = max(best, i - start + 1)
     return best
@@ -41,6 +43,15 @@ def longest_unique(tokens):
 print(longest_unique("the cat saw the dog".split()))
 print(longest_unique([]), longest_unique(["a", "a"]))
 ```
+```output
+4
+0 1
+```
+**Explanation:**
+- `last` remembers the last place of each token, and `start` is the start of the part.
+- When we see "the" again, `start` jumps to the place after the first "the".
+- So the best part is "cat saw the dog": 4 tokens.
+- An empty list gives 0, and two times the same token gives 1.
 The slow way looks at all parts of the list. This one looks at each token one time: O(n).
 #### If you are stuck
 Say it: "I see that I need to know the last position of each token, but I do not know yet how to move the start." Then the other person can help with a hint. Taking a hint well is a good sign. Ten minutes of silence are not.
@@ -77,6 +88,9 @@ def most_frequent(text, k):
 
 # a normal case, an empty text, and k = 0
 print(most_frequent("b a b c a", 2), most_frequent("", 3), most_frequent("a", 0))
+```
+```output
+['b', 'a'] [] []
 ```
 ### practice
 Take a clock: 40 minutes for all three.
@@ -176,6 +190,8 @@ You wrote all of this in steps 1 to 5. Now you do it with a clock.
 
 #### Shapes first
 Write the shape next to each line as a comment. It finds most errors before you run anything:
+
+**Example: attention with the shapes**
 ```python
 import numpy as np
 
@@ -189,6 +205,14 @@ def attention(q, k, v):                                    # q: (n, d)   k: (m, 
 rng = np.random.default_rng(0)
 print(attention(rng.normal(size=(2, 4)), rng.normal(size=(3, 4)), rng.normal(size=(3, 5))).shape)
 ```
+```output
+(2, 5)
+```
+**Explanation:**
+- q is (2, 4) and k is (3, 4). So `q @ k.T` gives the scores: (2, 3).
+- We take away the biggest score, so `np.exp` never gets a number that is too big.
+- Each row of the weights has the sum 1.
+- (2, 3) @ (3, 5) = (2, 5): one new vector for each question.
 #### Say the traps before they ask
 - `exp(1000)` is infinite → subtract the maximum first.
 - `log(0)` → calculate the log directly from the scores, and not from the softmax.
@@ -233,6 +257,10 @@ def cross_entropy(z, y):
 print(round(cross_entropy(np.zeros((2, 4)), np.array([0, 3])), 3))
 # with 1000 it gives 0, not nan
 print(cross_entropy(np.array([[1000.0, 0.0]]), np.array([0])))
+```
+```output
+1.386
+0.0
 ```
 ### practice
 Take a clock: 40 minutes for all three. Only NumPy.
@@ -326,17 +354,27 @@ They look at how you ask, choose, calculate and measure. Not at how many tools y
 "First: keyword search and one call of the model. If the evaluation shows that people use other words than the documents, I add embeddings." This is stronger than starting with five agents.
 #### Calculate
 Numbers make you credible. Round them, and say what you assume:
+
+**Example: the price and the busy hour**
 ```python
-questions = 20_000                     # per day
-tokens_in, tokens_out = 3_000, 300     # prompt with 5 parts of text, short answer
-price_in, price_out = 0.50, 2.00       # per million tokens (invented prices)
+questions = 20_000
+tokens_in, tokens_out = 3_000, 300
+price_in, price_out = 0.50, 2.00
 cost = questions * (tokens_in * price_in + tokens_out * price_out) / 1e6
 print(f"{cost:.0f} per day, {100 * cost / questions:.2f} cents per question")
 
-busy_hour = 0.15 * questions / 3600    # 15% of the day in the busiest hour
-seconds = 6                            # one answer
+busy_hour = 0.15 * questions / 3600
+seconds = 6
 print(f"{busy_hour:.2f} questions per second, about {busy_hour * seconds:.0f} at the same time")
 ```
+```output
+42 per day, 0.21 cents per question
+0.83 questions per second, about 5 at the same time
+```
+**Explanation:**
+- One question: 3000 × 0.5 + 300 × 2 = 2100. × 20,000 questions, / 1,000,000 = 42 per day.
+- In the busy hour, we have 15% of the questions: 3000 in 3600 seconds = 0.83 per second.
+- One answer takes 6 seconds, so about 5 questions run at the same time.
 Questions at the same time = arriving per second × seconds of one answer. This formula helps in almost each design.
 #### Words that they want to hear, with a reason
 - **Permissions before the search:** a user may only find documents that they can open.
@@ -373,6 +411,10 @@ print(f"{tokens / 1e6:.1f} million tokens per day")
 one_call = 30                                   # seconds for one call, all steps
 # all the seconds, in hours, divided by 4 hours
 print(f"{calls * one_call / 3600 / 4:.1f} jobs at the same time, to finish in 4 hours")
+```
+```output
+2.7 million tokens per day
+4.2 jobs at the same time, to finish in 4 hours
 ```
 ### practice
 1. `cost_per_day(questions, tokens_in, tokens_out, price_in, price_out, cached=0.0)`: prices are per million tokens. `cached` is the part of the questions whose answer comes from a cache and costs nothing. Round to 2.
@@ -466,12 +508,21 @@ question -> [ search ] -> sources -> [ model ] -> answer
 | no | yes | luck, or the model knew it. Be careful |
 | yes | yes | no problem |
 
+
+**Example: who made the error?**
 ```python
 cases = [(False, False), (False, False), (True, False), (True, True), (False, False)]
 search = sum(not found and not right for found, right in cases)
 answer = sum(found and not right for found, right in cases)
 print("search:", search, " answer:", answer)
 ```
+```output
+search: 3  answer: 1
+```
+**Explanation:**
+- Each pair says: was the right page found? Was the answer right?
+- Not found and wrong: the search has the problem. There are 3.
+- Found, but wrong: the answer has the problem. There is 1.
 Here you repair the search first. A better prompt cannot find an absent page.
 #### Cut an agent in the middle
 Read the trace of one failed run from the start, and find the **first** wrong step. All the errors after it are only results of it. Typical first errors: the tool was not described well, the result was too long, the check was absent.
@@ -508,6 +559,9 @@ prompt = right["new prompt", "old documents"] - right["old prompt", "old documen
 documents = right["old prompt", "new documents"] - right["old prompt", "old documents"]
 # the documents are the problem
 print(f"effect of the prompt: {prompt:+.2f}   effect of the documents: {documents:+.2f}")
+```
+```output
+effect of the prompt: +0.01   effect of the documents: -0.12
 ```
 ### practice
 1. `sort_cases(cases)`: each case is a dict `wanted` (id of the right document, or `None` if no document has the answer), `sources` (list of the ids that were found), `right` (True/False). Return a dict with the numbers for: `ok`, `search` (wrong, and the wanted one is not in the sources), `answer` (wrong, and the wanted one is there), `should refuse` (wrong, and wanted is `None`). A right answer is always `ok`.
@@ -586,6 +640,7 @@ Most people build many functions. The good ones build few, **measure** them, and
 5. Is there a list of what is missing?
 
 #### A plan for 6 hours
+**Example: a plan with the hours**
 ```python
 plan = [("read the task, 10 questions by hand", 0.5), ("simplest system from end to end", 1.5), ("evaluation set and script", 1.0),
         ("repair the biggest error, measure again", 1.5), ("README", 1.0), ("start it in an empty folder", 0.5)]
@@ -594,6 +649,18 @@ for work, hours in plan:
     print(f"{start:4.1f} - {start + hours:3.1f} h  {work}")
     start += hours
 ```
+```output
+ 0.0 - 0.5 h  read the task, 10 questions by hand
+ 0.5 - 2.0 h  simplest system from end to end
+ 2.0 - 3.0 h  evaluation set and script
+ 3.0 - 4.5 h  repair the biggest error, measure again
+ 4.5 - 5.5 h  README
+ 5.5 - 6.0 h  start it in an empty folder
+```
+**Explanation:**
+- `start` keeps the time, and we add the hours of each part.
+- `:4.1f` writes one decimal, on 4 places.
+- The system takes only 1.5 hours. The evaluation and the README have their own time.
 Stop at the time that they said. If you worked longer, write it honestly.
 #### The README for the reader
 ```text
@@ -632,6 +699,12 @@ print(sum(m for _, m in hour), "minutes")
 for work, m in hour:
     # print the plan
     print(f"{m:3} min  {work}")
+```
+```output
+60 minutes
+ 30 min  README: start, number, 3 errors
+ 20 min  judge 20 answers by hand
+ 10 min  clone and start in an empty folder
 ```
 ### practice
 Write the evaluation that you can use in each take-home task.

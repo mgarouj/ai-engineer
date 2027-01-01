@@ -15,6 +15,8 @@ Without RAG, the model answers from memory. With RAG, it has the right page in f
 2. **For each question:** find the best pieces, put them in the prompt, generate the answer, show the sources.
 #### The project of this step
 In these lessons, you search in `shop/`: a small invented web shop, with 8 documents and 6 code files.
+
+**Example 1: look at the files of the shop**
 ```python
 from pathlib import Path
 
@@ -23,7 +25,43 @@ for f in sorted(Path("shop").rglob("*.*")):
 print()
 print(Path("shop/docs/shipping.md").read_text())
 ```
+```output
+shop/docs/accounts.md      496 characters
+shop/docs/api.md           453 characters
+shop/docs/faq.md           399 characters
+shop/docs/install.md       537 characters
+shop/docs/orders.md        561 characters
+shop/docs/payments.md      491 characters
+shop/docs/refunds.md       329 characters
+shop/docs/shipping.md      329 characters
+shop/questions.json       2966 characters
+shop/src/auth.py           858 characters
+shop/src/cart.py           819 characters
+shop/src/emails.py         536 characters
+shop/src/payments.py      1002 characters
+shop/src/shipping.py       631 characters
+shop/src/stock.py          654 characters
+
+# Shipping
+
+## Price
+
+Shipping costs 5 euros. It is free for orders over 60 euros. For islands, add 8 euros.
+
+## Time
+
+A normal parcel needs 3 to 5 days. An express parcel arrives the next day if the order is paid before 14:00.
+
+## Lost parcels
+
+A parcel is lost if there is no news for 10 days. Then we send a new one for free.
+```
+**Explanation:**
+- `rglob("*.*")` finds all the files, also inside the folders.
+- `{str(f):24}` writes the name on 24 places, so the numbers are aligned.
+- Then we print one document, to see its form: a big title, small titles and short texts.
 #### The smallest RAG
+**Example 2: search, then build the prompt**
 ```python
 from pathlib import Path
 
@@ -43,6 +81,29 @@ prompt = f"""Answer with the text below only. If the answer is not there, say "I
 Question: {question}"""
 print(prompt[:420], "...")
 ```
+```output
+Answer with the text below only. If the answer is not there, say "I do not know".
+
+<text source="shipping.md">
+# Shipping
+
+## Price
+
+Shipping costs 5 euros. It is free for orders over 60 euros. For islands, add 8 euros.
+
+## Time
+
+A normal parcel needs 3 to 5 days. An express parcel arrives the next day if the order is paid before 14:00.
+
+## Lost parcels
+
+A parcel is lost if there is no news for 10 days. Then we send  ...
+```
+**Explanation:**
+- `words & set(...)` keeps the words that are in the question and in the file. We count them.
+- `max(files, key=...)` gives the file with the most common words: shipping.md.
+- The prompt has three parts: the rule, the text that we found, and the question.
+- `[:420]` prints only the start.
 A language model can now answer "8 euros more", and we know from where. This search is very simple. Most of this step is about making it better.
 #### Why not put everything in the prompt?
 - It may not fit in the context window. A big project has millions of tokens.
@@ -77,6 +138,10 @@ pages, size, questions, price = 3000, 500, 1000, 1 / 1_000_000
 print("everything:", pages * size * questions * price, "euros")
 # only 4 pages for each question
 print("RAG:       ", 4 * size * questions * price, "euros")
+```
+```output
+everything: 1500.0 euros
+RAG:        2.0 euros
 ```
 ### practice
 1. `search(question, texts, k)`: `texts` is a dict name → text. The score of a text is the number of **different** words of the question that are in it. Words are made of letters and digits, and capitals do not matter. Return the `k` best names with a score of 1 or more. If two are equal, sort by name.
@@ -156,6 +221,7 @@ The size of the chunks changes the quality a lot.
 - **Too small:** the sentence is there, but not its context. "It works for 1 hour." What works for 1 hour?
 - A usual start: 200 to 500 tokens (about 800 to 2,000 characters). Then **measure**.
 #### The simple way: a fixed size
+**Example 1: cut every 130 characters**
 ```python
 from pathlib import Path
 
@@ -166,9 +232,21 @@ text = Path("shop/docs/shipping.md").read_text()
 for start, end in cut(text, 130):
     print(f"[{start}:{end}]", repr(text[start:end]))
 ```
+```output
+[0:130] '# Shipping\n\n## Price\n\nShipping costs 5 euros. It is free for orders over 60 euros. For islands, add 8 euros.\n\n## Time\n\nA normal pa'
+[130:260] 'rcel needs 3 to 5 days. An express parcel arrives the next day if the order is paid before 14:00.\n\n## Lost parcels\n\nA parcel is lo'
+[260:329] 'st if there is no news for 10 days. Then we send a new one for free.\n'
+```
+**Explanation:**
+- `range(0, len(text), size)` gives the starts: 0, 130, 260.
+- `min(i + size, len(text))` stops the last chunk at the end of the text.
+- `repr` shows the line ends as `\n`.
+- The word parcel is cut in two: `pa` and `rcel`.
 Look at the borders: words and sentences are broken.
 #### Better: cut at natural places
 Go to the limit, then go **back** to the last good place: a title, an empty line, the end of a sentence, or at least a space.
+
+**Example 2: cut at a good place**
 ```python
 from pathlib import Path
 
@@ -178,7 +256,7 @@ def cut(text, size):
         end = min(start + size, len(text))
         if end < len(text):
             for mark in ("\n\n", ". ", " "):
-                place = text.rfind(mark, start + size // 2, end)     # not in the first half: the chunk would be too small
+                place = text.rfind(mark, start + size // 2, end)
                 if place != -1:
                     end = place + len(mark)
                     break
@@ -190,6 +268,16 @@ text = Path("shop/docs/shipping.md").read_text()
 for start, end in cut(text, 130):
     print(f"[{start}:{end}]", repr(text[start:end]))
 ```
+```output
+[0:119] '# Shipping\n\n## Price\n\nShipping costs 5 euros. It is free for orders over 60 euros. For islands, add 8 euros.\n\n## Time\n\n'
+[119:246] 'A normal parcel needs 3 to 5 days. An express parcel arrives the next day if the order is paid before 14:00.\n\n## Lost parcels\n\n'
+[246:329] 'A parcel is lost if there is no news for 10 days. Then we send a new one for free.\n'
+```
+**Explanation:**
+- First we go to the limit: 130 characters.
+- `rfind` looks for the last empty line, then for the end of a sentence, then for a space. `-1` means: not found.
+- We do not search in the first half, because the chunk would be too small.
+- Now each chunk starts and ends at a clean place: 119 and 246, not 130 and 260.
 #### Keep the place
 Save for each chunk: the **file**, the **start** and the **end**. You need them to show the source, and to measure the search. A good check: `text[start:end]` must give exactly the chunk.
 ### solved
@@ -217,6 +305,12 @@ for length in (1000, 900, 1, 0):
     chunks = [(i, min(i + 300, length)) for i in range(0, length, 300)]
     # the number with the formula, then the real chunks
     print(length, math.ceil(length / 300), chunks)
+```
+```output
+1000 4 [(0, 300), (300, 600), (600, 900), (900, 1000)]
+900 3 [(0, 300), (300, 600), (600, 900)]
+1 1 [(0, 1)]
+0 0 []
 ```
 ### practice
 Write `split(text, size)`: a list of `(start, end)`.
@@ -291,6 +385,7 @@ A cut can fall in the middle of an idea. Then no chunk contains the full answer.
 **Overlap** repeats the end of a chunk at the start of the next one. So a sentence near the border is complete in one of the two.
 ### course
 #### See the problem
+**Example 1: with and without overlap**
 ```python
 text = "The link in the email works for 1 hour. After that, ask for a new one."
 size = 32
@@ -305,6 +400,21 @@ for overlap in (0, 14):
             break
         start = end - overlap
 ```
+```output
+overlap 0
+    'The link in the email works for '
+    '1 hour. After that, ask for a ne'
+    'w one.'
+overlap 14
+    'The link in the email works for '
+    'ail works for 1 hour. After that' <- complete
+    'ur. After that, ask for a new on'
+    'k for a new one.'
+```
+**Explanation:**
+- `start = end - overlap` goes back a little before the next chunk starts.
+- With 0, the sentence "works for 1 hour" is cut in two, and no chunk has all of it.
+- With 14, the second chunk has all of it. So the search can find it.
 Without overlap, "works for 1 hour" is cut into two pieces.
 #### How much?
 - A usual value is 10 to 20% of the size.
@@ -314,6 +424,8 @@ Without overlap, "works for 1 hour" is cut into two pieces.
 With a size S and an overlap O, each step advances by S − O. The overlap must be **smaller** than the size, or the loop never ends!
 #### Two chunks, the same text
 With overlap, the search often returns two neighbours. Do not send the common part two times to the model: join them.
+
+**Example 2: join two neighbours**
 ```python
 chunks = [("faq.md", 0, 200), ("faq.md", 160, 360), ("api.md", 0, 200)]
 joined = []
@@ -324,6 +436,13 @@ for name, start, end in sorted(chunks):
         joined.append((name, start, end))
 print(joined)
 ```
+```output
+[('api.md', 0, 200), ('faq.md', 0, 360)]
+```
+**Explanation:**
+- `joined[-1]` is the last chunk that we kept. We compare the new one with it.
+- The two parts of faq.md touch each other: 160 is before 200. So they become one part, from 0 to 360.
+- api.md is another file, so it stays alone.
 ### solved
 A text has 1,000 characters, the size is 300 and the overlap 60. Give all the chunks. How much text is saved twice?
 ```begin
@@ -358,6 +477,9 @@ def windows(length, size, overlap):
 w = windows(1000, 300, 60)
 # the sum of the sizes minus the text = what is saved twice
 print(w, sum(b - a for a, b in w) - 1000)
+```
+```output
+[(0, 300), (240, 540), (480, 780), (720, 1000)] 180
 ```
 ### practice
 1. `windows(length, size, overlap)`: like the solution, but a length of 0 gives an empty list, and an overlap that is negative, or not smaller than the size, raises a `ValueError`.
@@ -437,6 +559,8 @@ So cut documents by **titles and paragraphs**, and code by **functions and class
 ### course
 #### Python can read Python
 The module `ast` gives you the structure of a file: each function and each class, with its first and last line.
+
+**Example 1: the structure of a Python file**
 ```python
 import ast
 from pathlib import Path
@@ -445,8 +569,26 @@ source = Path("shop/src/auth.py").read_text()
 for node in ast.parse(source).body:
     print(f"lines {node.lineno:2} to {node.end_lineno:2}  {type(node).__name__:12} {getattr(node, 'name', '')}")
 ```
+```output
+lines  1 to  1  Expr
+lines  2 to  2  Import
+lines  3 to  3  ImportFrom
+lines  5 to  5  Assign
+lines  6 to  6  Assign
+lines  7 to  7  Assign
+lines 10 to 21  FunctionDef  login
+lines 24 to 28  FunctionDef  make_reset_link
+lines 31 to 32  FunctionDef  can_change_prices
+```
+**Explanation:**
+- `ast.parse(source).body` gives the parts of the file, in order.
+- `lineno` and `end_lineno` are the first and the last line of a part.
+- `getattr(node, 'name', '')` gives the name, or an empty text if there is none.
+- We see three functions. Each one can be one chunk.
 #### Text: keep the title with its paragraph
 In a document, the title gives the subject: "It works for 1 hour" is under "Password". Put the path of the titles in the chunk:
+
+**Example 2: cut a document at its titles**
 ```python
 import re
 from pathlib import Path
@@ -457,6 +599,16 @@ for a, b in zip(starts, starts[1:]):
     part = text[a:b].strip()
     print(repr("Accounts > " + part.split("\n")[0].lstrip("# ")), len(part), "characters")
 ```
+```output
+'Accounts > Accounts' 10 characters
+'Accounts > Password' 199 characters
+'Accounts > Delete an account' 178 characters
+'Accounts > Roles' 102 characters
+```
+**Explanation:**
+- `r"^#+ "` finds a line that starts with one or more `#`. `re.M` makes `^` work on each line.
+- `zip(starts, starts[1:])` gives the start of a part and the start of the next one.
+- Now each chunk carries its path: Accounts > Password.
 #### What to put in a chunk of code
 - the name of the file, and of the class: a method `add` alone says nothing
 - the docstring and the comments: they contain the words that people use
@@ -501,6 +653,12 @@ end = sum(len(l) for l in lines[:node.end_lineno])
 print(start, end)
 # check: this is exactly the function
 print(source[start:end])
+```
+```output
+309 439
+def is_lost(last_news, now):
+    """A parcel without news for 10 days is lost."""
+    return now - last_news > timedelta(days=10)
 ```
 ### practice
 1. `split_code(source)`: a list of `(name, start, end)`, in characters. One chunk for each function and class at the first level. The code between them (imports, constants) makes chunks with the name `""`. Together, the chunks cover the full file, in order, without a hole. A part between two functions that contains only white space is added to the chunk **before** it. Decorators (`@something`) belong to their function.
@@ -582,6 +740,7 @@ To find a word in a million texts, you do not read a million texts. A book has a
 All the search engines start with it.
 ### course
 #### Build it one time
+**Example 1: which word is in which text?**
 ```python
 import re
 from collections import defaultdict
@@ -597,6 +756,16 @@ print(dict(index))
 print("cat AND dog:", index["cat"] & index["dog"])
 print("cat OR dog: ", index["cat"] | index["dog"])
 ```
+```output
+{'the': {0, 1}, 'cat': {0, 2}, 'sleeps': {0}, 'dog': {1, 2}, 'eats': {1}, 'a': {2}, 'and': {2}}
+cat AND dog: {2}
+cat OR dog:  {0, 1, 2}
+```
+**Explanation:**
+- `defaultdict(set)` makes an empty set the first time that we use a word.
+- `re.findall(r"\w+", ...)` gives all the words.
+- cat is in the texts 0 and 2, and dog is in 1 and 2.
+- `&` keeps what is in both: text 2. `|` takes all of them: 0, 1 and 2.
 The question "cat" opens **one** line of the index. The size of the other texts does not matter.
 #### Which words? The most important choice
 The same function must prepare the texts **and** the questions. Usual steps:
@@ -605,6 +774,8 @@ The same function must prepare the texts **and** the questions. Usual steps:
 - cut the names of code: `verify_signature` → `verify`, `signature`; `CartFull` → `cart`, `full`
 - keep the full name too: a person can search exactly `RETRY_HOURS`
 - sometimes remove the ends: `refunds`, `refunded` → `refund` (this is **stemming**)
+
+**Example 2: cut the names of the code**
 ```python
 import re
 
@@ -619,6 +790,14 @@ def words(text):
 
 print(words("raise CartFull(MAX_PRODUCTS)"))
 ```
+```output
+['raise', 'cartfull', 'cart', 'full', 'max_products', 'max', 'products']
+```
+**Explanation:**
+- `CartFull` gives three words: cartfull, cart and full.
+- The pattern looks for a part with one big letter, a part in big letters, or a number.
+- `len(parts) > 1` adds the parts only when there is more than one.
+- Now a question with the word "cart" can find this line.
 #### Count, too
 For a good order of the results, save also **how many times** the word is in each text: word → {text: count}. The next lessons use these counts.
 ### solved
@@ -655,6 +834,9 @@ for i, t in enumerate(texts):
         index[w].add(i)
 # in retry AND in payment, but NOT in card
 print(sorted(index["retry"] & index["payment"] - index["card"]))
+```
+```output
+[0, 3]
 ```
 ### practice
 1. `words(text)`: like the function of the course: each token in small letters, and then its parts if there are 2 or more. `verify_signature` gives `verify_signature`, `verify`, `signature`.
@@ -747,6 +929,8 @@ Not all the words have the same value. "the" is in every text, so it says nothin
 - **IDF** (inverse document frequency): `log(N / n)`, with N texts, and n texts that contain the word.
 
 A word that is in all the texts has log(1) = 0: it does not count at all.
+
+**Example 1: rare words count more**
 ```python
 import math
 
@@ -754,8 +938,19 @@ N = 1000
 for word, n in [("the", 1000), ("order", 200), ("refund", 20), ("webhook", 1)]:
     print(f"{word:8} in {n:4} texts   IDF = {math.log(N / n):.2f}")
 ```
+```output
+the      in 1000 texts   IDF = 0.00
+order    in  200 texts   IDF = 1.61
+refund   in   20 texts   IDF = 3.91
+webhook  in    1 texts   IDF = 6.91
+```
+**Explanation:**
+- the is in all the texts: log(1000 / 1000) = 0, so it counts for nothing.
+- refund is in 20 texts: log(50) = 3.91.
+- webhook is in only one text, so it has the biggest number: 6.91.
 Why a logarithm? A word that is 100 times rarer is more useful, but not 100 times more useful.
 #### On the shop
+**Example 2: the best words of each file**
 ```python
 import math, re
 from collections import Counter
@@ -770,9 +965,21 @@ for name in ("refunds.md", "auth.py", "api.md"):
     best = sorted(counts, key=lambda w: -counts[w] / total * math.log(len(texts) / found_in[w]))
     print(f"{name:12}", best[:6])
 ```
+```output
+refunds.md   ['refunded', 'be', 'money', 'product', 'cannot', 'refunds']
+auth.py      ['user', 'reset', 'until', 'password', 'tries', 'hash']
+api.md       ['page', 'key', 'header', 'pages', 'request', 'api']
+```
+**Explanation:**
+- `Counter` counts the words of one file.
+- `found_in[w]` says in how many files the word is.
+- For each word: (its count / all the words) × IDF.
+- `-` sorts from big to small, and `[:6]` keeps the 6 best.
 Without reading them, the best words tell you the subject of each file.
 #### From words to a search
 The score of a text for a question is the sum of the TF-IDF of the words of the question. Or make one vector per text and compare with the cosine. scikit-learn does it:
+
+**Example 3: the same with scikit-learn**
 ```python
 from pathlib import Path
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -784,6 +991,16 @@ scores = (table @ tool.transform(["how long is the link to reset a password vali
 for i in scores.argsort()[::-1][:3]:
     print(f"{scores[i]:.3f}", files[i].name)
 ```
+```output
+0.294 accounts.md
+0.137 refunds.md
+0.121 api.md
+```
+**Explanation:**
+- `fit_transform` learns the words and makes one vector for each file.
+- `transform` makes the vector of the question, with the same words.
+- `table @ question.T` compares all the files at the same time.
+- `argsort()[::-1][:3]` gives the three best. accounts.md is first, and it is the right file.
 scikit-learn uses a slightly different formula, so its numbers are not the same as yours.
 ### solved
 Calculate the score of the question "red car" for each text, with TF = count / length.
@@ -828,6 +1045,11 @@ def score(question, name):
 for name in texts:
     # the best score is the best text
     print(name, round(score("red car", name), 3))
+```
+```output
+A 0.868
+B 0.203
+C 0.0
 ```
 ### practice
 `texts` is a dict name → list of words.
@@ -908,11 +1130,25 @@ It is the base of the search in Elasticsearch and in many RAG projects.
 If a word is there 20 times, the text is not 20 times better than with 1 time. In BM25, each new time counts less, and the value never goes over a limit:
 
 `tf part = count × (k1 + 1) / (count + k1)`
+
+**Example 1: a repeated word counts less and less**
 ```python
 k1 = 1.5
 for count in (0, 1, 2, 5, 20, 1000):
     print(count, round(count * (k1 + 1) / (count + k1), 2))
 ```
+```output
+0 0.0
+1 1.0
+2 1.43
+5 1.92
+20 2.33
+1000 2.5
+```
+**Explanation:**
+- For count = 1: 1 × 2.5 / 2.5 = 1. For count = 2: 2 × 2.5 / 3.5 = 1.43.
+- From 20 to 1000, it almost does not change: 2.33, then 2.5.
+- So nobody can win by writing the same word 1000 times.
 #### Repair 2: long texts
 A long text contains many words by chance. BM25 compares its length with the mean length, with a setting b from 0 (ignore the length) to 1:
 
@@ -920,6 +1156,7 @@ A long text contains many words by chance. BM25 compares its length with the mea
 
 And the IDF: `log(1 + (N − n + 0.5) / (n + 0.5))`. The usual settings are k1 = 1.5 (or 1.2) and b = 0.75.
 #### On the shop
+**Example 2: BM25 on the shop**
 ```python
 import math, re
 from collections import Counter
@@ -941,6 +1178,16 @@ for question in ["What happens when a card is refused?", "Which function checks 
     best = sorted(range(N), key=lambda i: -bm25(question, docs[i]))[:3]
     print(question, [(files[i].name, round(bm25(question, docs[i]), 2)) for i in best])
 ```
+```output
+What happens when a card is refused? [('payments.md', 6.34), ('refunds.md', 4.43), ('faq.md', 3.22)]
+Which function checks the signature? [('payments.py', 2.88), ('payments.md', 2.06), ('orders.md', 0.23)]
+Do you ship abroad? [('faq.md', 4.46), ('install.md', 2.08), ('payments.md', 1.83)]
+```
+**Explanation:**
+- `docs` has the count of the words of each file, and `mean` is the mean length.
+- For each word of the question, we add IDF × the part of the count.
+- `b * length / mean` takes points from long files.
+- We print the three best files with their scores. The good file is first for the three questions.
 Look at the last question. The good file is `faq.md` ("Do you send to other countries?"). BM25 finds it only thanks to the small words "do" and "you". The words "ship" and "abroad" are nowhere.
 #### Strong and weak sides
 - **Strong:** exact words, names of functions, codes of errors, numbers. Fast, without a GPU, and easy to explain.
@@ -983,6 +1230,10 @@ def score(count, length, mean, N, n, k1=1.5, b=0.75):
 print("A", round(score(1, 50, 100, 10, 2), 3))
 # the long text wins only a little
 print("B", round(score(3, 200, 100, 10, 2), 3))
+```
+```output
+A 1.912
+B 1.975
 ```
 ### practice
 Write the class `BM25`:

@@ -9,13 +9,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Four questions</h3><ol><li><strong>Quality:</strong> how many of <em>my</em> test cases does it solve? (Not only a public ranking.)</li><li><strong>Speed:</strong> time to the first token, and tokens per second.</li><li><strong>Cost:</strong> euros per question, and not only per token.</li><li><strong>Conditions:</strong> license, private data, languages (Arabic? Darija?), size of the context.</li></ol><h3>By API, or on your own machine?</h3><div class=\"scroll\"><table><tr><th></th><th>API of a company</th><th>Open model on your GPU</th></tr><tr><td>Start</td><td>minutes</td><td>days</td></tr><tr><td>Price</td><td>for each token</td><td>for the machine, also at night</td></tr><tr><td>Data</td><td>leaves your server</td><td>stays with you</td></tr><tr><td>Biggest models</td><td>yes</td><td>difficult</td></tr><tr><td>Good for</td><td>few or changing requests</td><td>many regular requests, private data</td></tr></table></div><h3>Which ones are never useful?</h3><p>A model is <strong>dominated</strong> if another one is at least as good in everything, and better in something. Remove those first:</p>"
+"h": "<h3>Four questions</h3><ol><li><strong>Quality:</strong> how many of <em>my</em> test cases does it solve? (Not only a public ranking.)</li><li><strong>Speed:</strong> time to the first token, and tokens per second.</li><li><strong>Cost:</strong> euros per question, and not only per token.</li><li><strong>Conditions:</strong> license, private data, languages (Arabic? Darija?), size of the context.</li></ol><h3>By API, or on your own machine?</h3><div class=\"scroll\"><table><tr><th></th><th>API of a company</th><th>Open model on your GPU</th></tr><tr><td>Start</td><td>minutes</td><td>days</td></tr><tr><td>Price</td><td>for each token</td><td>for the machine, also at night</td></tr><tr><td>Data</td><td>leaves your server</td><td>stays with you</td></tr><tr><td>Biggest models</td><td>yes</td><td>difficult</td></tr><tr><td>Good for</td><td>few or changing requests</td><td>many regular requests, private data</td></tr></table></div><h3>Which ones are never useful?</h3><p>A model is <strong>dominated</strong> if another one is at least as good in everything, and better in something. Remove those first:</p><p><strong>Example: remove the bad models</strong></p>"
 },
 {
-"c": "models = {                                                     # invented numbers: quality, seconds, euros for 1000 questions\n    \"small\": (0.71, 0.4, 0.2),\n    \"medium\": (0.86, 0.9, 1.1),\n    \"old\": (0.80, 1.5, 2.0),\n    \"large\": (0.92, 2.6, 9.0),\n}\n\ndef dominates(a, b):\n    good = a[0] >= b[0] and a[1] <= b[1] and a[2] <= b[2]\n    return good and a != b\n\nfor name, m in models.items():\n    winner = [n for n, o in models.items() if dominates(o, m)]\n    print(f\"{name:7} {m}\", f\"<- worse than {winner[0]}\" if winner else \"\")"
+"c": "models = {\n    \"small\": (0.71, 0.4, 0.2),\n    \"medium\": (0.86, 0.9, 1.1),\n    \"old\": (0.80, 1.5, 2.0),\n    \"large\": (0.92, 2.6, 9.0),\n}\n\ndef dominates(a, b):\n    good = a[0] >= b[0] and a[1] <= b[1] and a[2] <= b[2]\n    return good and a != b\n\nfor name, m in models.items():\n    winner = [n for n, o in models.items() if dominates(o, m)]\n    print(f\"{name:7} {m}\", f\"<- worse than {winner[0]}\" if winner else \"\")"
 },
 {
-"h": "<p>Between the others, there is no \"best\" one. It depends on your limits.</p><h3>Two models together</h3><p>Send easy questions to the small one, and difficult ones to the large one. Or: the small one tries first, and if a check fails, the large one repeats. This is a <strong>cascade</strong>.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>small   (0.71, 0.4, 0.2)\nmedium  (0.86, 0.9, 1.1)\nold     (0.8, 1.5, 2.0) &lt;- worse than medium\nlarge   (0.92, 2.6, 9.0)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>Each model has three numbers: quality, seconds and price. More quality is better. Less time and less price is better.</li><li><code>a != b</code> is there so that a model does not beat itself.</li><li>medium beats old in everything: 0.86 &gt; 0.80, 0.9 &lt; 1.5 and 1.1 &lt; 2.0. So we can forget old.</li></ul><p>Between the others, there is no \"best\" one. It depends on your limits.</p><h3>Two models together</h3><p>Send easy questions to the small one, and difficult ones to the large one. Or: the small one tries first, and if a check fails, the large one repeats. This is a <strong>cascade</strong>.</p>"
 }
 ],
 "begin": "small, large, accepted = 0.2, 9.0, 0.75\n\n# write your code here\n",
@@ -32,6 +35,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the two costs, and how often the small model is enough\nsmall, large, accepted = 0.2, 9.0, 0.75\n# the small one always answers, the large one only in 25% of the cases\ncascade = small + (1 - accepted) * large\n# 2.45 against 9.0\nprint(round(cascade, 2), f\"-> {large / cascade:.1f} times cheaper than only the large one\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>2.45 -&gt; 3.7 times cheaper than only the large one</pre></div></div>"
 }
 ],
 "starter": "def useful(models):\n    pass\n\ndef choose(models, min_quality, max_seconds):\n    pass\n\ndef cascade(models, first, second, accepted):\n    pass\n\n\nmodels = {\n    \"small\": {\"quality\": 0.71, \"seconds\": 0.4, \"cost\": 0.2},\n    \"medium\": {\"quality\": 0.86, \"seconds\": 0.9, \"cost\": 1.1},\n    \"old\": {\"quality\": 0.80, \"seconds\": 1.5, \"cost\": 2.0},\n}\nprint(useful(models), choose(models, 0.8, 2))\n",
@@ -93,19 +99,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A route</h3>"
+"h": "<h3>A route</h3><p><strong>Example 1: a route that checks its data</strong></p>"
 },
 {
 "c": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass Question(BaseModel):\n    text: str = Field(min_length=1, max_length=500)\n\nclass Answer(BaseModel):\n    text: str\n    words: int\n\n@app.post(\"/ask\")\ndef ask(question: Question) -> Answer:\n    return Answer(text=question.text.upper(), words=len(question.text.split()))\n\nclient = TestClient(app)\ngood = client.post(\"/ask\", json={\"text\": \"hello world\"})\nprint(good.status_code, good.json())\nbad = client.post(\"/ask\", json={\"text\": \"\"})\nprint(bad.status_code, bad.json()[\"detail\"][0][\"msg\"])"
 },
 {
-"h": "<p>A wrong body gets the code <strong>422</strong> automatically: your function is not even called. <code>TestClient</code> calls the app directly, without a real server.</p><h3>Compare with NestJS</h3><div class=\"scroll\"><table><tr><th>NestJS</th><th>FastAPI</th></tr><tr><td><code>@Post(&quot;ask&quot;)</code> in a controller</td><td><code>@app.post(&quot;/ask&quot;)</code> on a function</td></tr><tr><td>DTO + class-validator</td><td>Pydantic model</td></tr><tr><td>provider / injection</td><td><code>Depends(...)</code></td></tr><tr><td>Swagger module</td><td><code>/docs</code>, already there</td></tr></table></div><h3>Give the model as a dependency</h3><p>Do not load the model inside the route: it takes seconds. Load it one time at the start. And with <code>Depends</code>, a test can replace it:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>200 {&#x27;text&#x27;: &#x27;HELLO WORLD&#x27;, &#x27;words&#x27;: 2}\n422 String should have at least 1 character</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>@app.post(&quot;/ask&quot;)</code> says: this function answers a POST request on <code>/ask</code>.</li><li><code>Question</code> describes the body. FastAPI reads the JSON and checks it.</li><li>The first request is good: 200, with the answer as JSON.</li><li>The second one has an empty text: 422, with the reason.</li></ul><p>A wrong body gets the code <strong>422</strong> automatically: your function is not even called. <code>TestClient</code> calls the app directly, without a real server.</p><h3>Compare with NestJS</h3><div class=\"scroll\"><table><tr><th>NestJS</th><th>FastAPI</th></tr><tr><td><code>@Post(&quot;ask&quot;)</code> in a controller</td><td><code>@app.post(&quot;/ask&quot;)</code> on a function</td></tr><tr><td>DTO + class-validator</td><td>Pydantic model</td></tr><tr><td>provider / injection</td><td><code>Depends(...)</code></td></tr><tr><td>Swagger module</td><td><code>/docs</code>, already there</td></tr></table></div><h3>Give the model as a dependency</h3><p>Do not load the model inside the route: it takes seconds. Load it one time at the start. And with <code>Depends</code>, a test can replace it:</p><p><strong>Example 2: give the model to the route</strong></p>"
 },
 {
 "c": "from fastapi import Depends, FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\ndef get_model():\n    raise RuntimeError(\"no real model in this page\")\n\n@app.get(\"/ask\")\ndef ask(q: str, model=Depends(get_model)):\n    try:\n        return {\"answer\": model(q)}\n    except TimeoutError:\n        raise HTTPException(503, \"The model does not answer. Try again in a minute.\")\n\napp.dependency_overrides[get_model] = lambda: (lambda q: \"answer to \" + q)\nprint(TestClient(app).get(\"/ask\", params={\"q\": \"hi\"}).json())"
 },
 {
-"h": "<h3><code>def</code> or <code>async def</code>?</h3><p>A call to a model takes seconds. With <code>async def</code>, use only libraries with <code>await</code> (like <code>httpx.AsyncClient</code>). If you call something slow <strong>without</strong> <code>await</code> inside <code>async def</code>, the full server waits! In a normal <code>def</code>, FastAPI uses another thread, so it is safe.</p><h3>Start it</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>{&#x27;answer&#x27;: &#x27;answer to hi&#x27;}</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>Depends(get_model)</code> says: call <code>get_model</code> and give me its result.</li><li><code>dependency_overrides</code> replaces it with a small function, so we can test without a real model.</li><li><code>params={&quot;q&quot;: &quot;hi&quot;}</code> puts <code>?q=hi</code> in the address.</li><li>If the model is too slow, the user gets a 503 with a clear message.</li></ul><h3><code>def</code> or <code>async def</code>?</h3><p>A call to a model takes seconds. With <code>async def</code>, use only libraries with <code>await</code> (like <code>httpx.AsyncClient</code>). If you call something slow <strong>without</strong> <code>await</code> inside <code>async def</code>, the full server waits! In a normal <code>def</code>, FastAPI uses another thread, so it is safe.</p><h3>Start it</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>pip install &quot;fastapi[standard]&quot;\nfastapi dev main.py          # for you, restarts after each change\nfastapi run main.py          # for real use</pre></div></div>"
@@ -128,6 +140,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the case, and its status\nfor case, status in {\"absent text\": 422, \"wrong key\": 401, \"no document 99\": 404, \"too many requests\": 429, \"model is down\": 503}.items():\n    # 400 to 499: the client must change something. 500 and more: the server has the\n    # problem\n    print(f\"{status} {case:20} {'client' if status < 500 else 'server'}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>422 absent text          client\n401 wrong key            client\n404 no document 99       client\n429 too many requests    client\n503 model is down        server</pre></div></div>"
 }
 ],
 "starter": "from fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\ndef get_model():\n    return lambda question: \"I am only an example. \" * 3\n\n\n# write your routes here\n",
@@ -194,13 +209,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A generator</h3><p>In Python, <code>yield</code> gives one piece and continues later. This is exactly what we need:</p>"
+"h": "<h3>A generator</h3><p>In Python, <code>yield</code> gives one piece and continues later. This is exactly what we need:</p><p><strong>Example: send the answer piece by piece</strong></p>"
 },
 {
 "c": "from fastapi import FastAPI\nfrom fastapi.responses import StreamingResponse\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\ndef words():\n    for w in (\"The \", \"price \", \"is \", \"5 \", \"euros.\"):\n        yield w\n\n@app.get(\"/ask\")\ndef ask():\n    return StreamingResponse(words(), media_type=\"text/plain\")\n\nprint(TestClient(app).get(\"/ask\").text)"
 },
 {
-"h": "<h3>Server-sent events (SSE)</h3><p>Plain text cannot say \"this is the end\" or \"there was an error\". <strong>SSE</strong> is a simple format for messages. Each message has lines <code>data: …</code> and ends with an <strong>empty line</strong>:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>The price is 5 euros.</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>yield</code> gives one word, and then the function continues.</li><li><code>StreamingResponse</code> sends each word when it is ready.</li><li>The test reads everything at the end, so we see the full sentence. A browser would see word after word.</li></ul><h3>Server-sent events (SSE)</h3><p>Plain text cannot say \"this is the end\" or \"there was an error\". <strong>SSE</strong> is a simple format for messages. Each message has lines <code>data: …</code> and ends with an <strong>empty line</strong>:</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>data: {&quot;text&quot;: &quot;The &quot;}\n\ndata: {&quot;text&quot;: &quot;price &quot;}\n\nevent: done\ndata: {&quot;tokens&quot;: 5}</pre></div></div>"
@@ -229,6 +247,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# first token, tokens per second, length of the answer\nfirst, speed, tokens = 0.6, 40, 300\n# the wait, then 300 tokens at 40 per second\ntotal = first + tokens / speed\n# the user waits 8.1 seconds without a word\nprint(\"without streaming: first word after\", total, \"s\")\n# the same total time, but the user reads after 0.6 seconds\nprint(\"with streaming:    first word after\", first, \"s, everything after\", total, \"s\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>without streaming: first word after 8.1 s\nwith streaming:    first word after 0.6 s, everything after 8.1 s</pre></div></div>"
 }
 ],
 "starter": "import json\n\ndef to_sse(tokens):\n    pass\n\nclass Reader:\n    def feed(self, piece):\n        pass\n\n\nstream = to_sse([\"The \", \"price\\n\"])\nif stream:\n    reader = Reader()\n    for piece in stream:\n        print(repr(piece), reader.feed(piece))\n",
@@ -296,13 +317,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>POST /jobs           -&gt; 202 {&quot;id&quot;: 17}\nGET  /jobs/17        -&gt; {&quot;state&quot;: &quot;working&quot;, &quot;progress&quot;: 0.4}\nGET  /jobs/17        -&gt; {&quot;state&quot;: &quot;done&quot;, &quot;result&quot;: &quot;...&quot;}</pre></div></div>"
 },
 {
-"h": "<p>Between the API and the worker, there is a <strong>queue</strong>: a list where the first in is the first out.</p>"
+"h": "<p>Between the API and the worker, there is a <strong>queue</strong>: a list where the first in is the first out.</p><p><strong>Example: two workers and one queue</strong></p>"
 },
 {
-"c": "import asyncio\n\nasync def worker(queue, results):\n    while True:\n        number, text = await queue.get()\n        await asyncio.sleep(0.01)                              # the slow work\n        results[number] = len(text.split())\n        queue.task_done()\n\nasync def main():\n    queue, results = asyncio.Queue(), {}\n    workers = [asyncio.create_task(worker(queue, results)) for _ in range(2)]\n    for i, text in enumerate([\"one two\", \"a b c\", \"hello\"], 1):\n        queue.put_nowait((i, text))\n    await queue.join()                                         # wait until everything is done\n    for w in workers:\n        w.cancel()\n    print(results)\n\nasyncio.run(main())"
+"c": "import asyncio\n\nasync def worker(queue, results):\n    while True:\n        number, text = await queue.get()\n        await asyncio.sleep(0.01)\n        results[number] = len(text.split())\n        queue.task_done()\n\nasync def main():\n    queue, results = asyncio.Queue(), {}\n    workers = [asyncio.create_task(worker(queue, results)) for _ in range(2)]\n    for i, text in enumerate([\"one two\", \"a b c\", \"hello\"], 1):\n        queue.put_nowait((i, text))\n    await queue.join()\n    for w in workers:\n        w.cancel()\n    print(results)\n\nasyncio.run(main())"
 },
 {
-"h": "<h3>In real products</h3><p>A queue in the memory of the program is lost at each restart. So use Redis, PostgreSQL or RabbitMQ, with a library: Celery, RQ, Dramatiq, Arq. (In NestJS you maybe used BullMQ: the same idea.) FastAPI also has <code>BackgroundTasks</code>, good for very small things like sending one email.</p><h3>What can go wrong</h3><ul><li><strong>The worker dies in the middle.</strong> After some time without news, give the job to another worker. So a job can run <strong>two times</strong>: make it safe (see \"idempotency\" in Retries).</li><li><strong>A job always fails.</strong> After 3 tries, put it on a list of bad jobs, for a person. Else it blocks the queue for ever.</li><li><strong>The queue grows and grows.</strong> Say \"too busy\" (503) in place of accepting 10,000 jobs.</li></ul>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>{1: 2, 2: 3, 3: 1}</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>put_nowait</code> puts the work in the queue, and <code>await queue.get()</code> takes the next one.</li><li>Two workers take work at the same time. <code>task_done</code> says: this one is finished.</li><li><code>queue.join()</code> waits for all of them, and then <code>cancel</code> stops the workers.</li><li>The results have the number of words of each text: 2, 3 and 1.</li></ul><h3>In real products</h3><p>A queue in the memory of the program is lost at each restart. So use Redis, PostgreSQL or RabbitMQ, with a library: Celery, RQ, Dramatiq, Arq. (In NestJS you maybe used BullMQ: the same idea.) FastAPI also has <code>BackgroundTasks</code>, good for very small things like sending one email.</p><h3>What can go wrong</h3><ul><li><strong>The worker dies in the middle.</strong> After some time without news, give the job to another worker. So a job can run <strong>two times</strong>: make it safe (see \"idempotency\" in Retries).</li><li><strong>A job always fails.</strong> After 3 tries, put it on a list of bad jobs, for a person. Else it blocks the queue for ever.</li><li><strong>The queue grows and grows.</strong> Say \"too busy\" (503) in place of accepting 10,000 jobs.</li></ul>"
 }
 ],
 "begin": "seconds, per_minute = 20, 12\n\n# write your code here\n",
@@ -319,6 +343,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the time of one job, and the new jobs\nseconds, per_minute = 20, 12\n# three choices\nfor workers in (3, 4, 6):\n    # jobs that the workers finish in one minute\n    done = workers * 60 / seconds\n    # 4 workers are busy 100%, so take a little more. With 3, the queue grows for ever\n    print(workers, \"workers:\", f\"busy {min(1, per_minute / done):.0%}\", f\"queue after 1 hour: {max(0, per_minute - done) * 60:.0f}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>3 workers: busy 100% queue after 1 hour: 180\n4 workers: busy 100% queue after 1 hour: 0\n6 workers: busy 67% queue after 1 hour: 0</pre></div></div>"
 }
 ],
 "starter": "from collections import deque\n\nclass Jobs:\n    def __init__(self, clock, tries=3, timeout=60, max_waiting=100):\n        pass\n\n    def add(self, data):\n        pass\n\n    def take(self):\n        pass\n\n    def done(self, number, result):\n        pass\n\n    def failed(self, number, error):\n        pass\n\n    def state(self, number):\n        pass\n\n\njobs = Jobs(clock=lambda: 0)\njobs.add(\"book.pdf\")\nprint(jobs.take(), jobs.state(1))\n",
@@ -397,13 +424,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The key</h3><p>What makes two requests \"the same\"? Everything that can change the answer:</p>"
+"h": "<h3>The key</h3><p>What makes two requests \"the same\"? Everything that can change the answer:</p><p><strong>Example: the key of an answer</strong></p>"
 },
 {
 "c": "import hashlib, json\n\ndef key(question, model, prompt_version, documents_version):\n    question = \" \".join(question.lower().split()).rstrip(\"?! \")\n    return hashlib.sha256(json.dumps([question, model, prompt_version, documents_version]).encode()).hexdigest()[:10]\n\nprint(key(\"What are your  opening hours?\", \"small\", 3, \"2026-12-01\"))\nprint(key(\"what are your opening hours\", \"small\", 3, \"2026-12-01\"))\nprint(key(\"what are your opening hours\", \"small\", 4, \"2026-12-01\"))"
 },
 {
-"h": "<p>If the version of the prompt or of the documents is not in the key, you give old answers after a change.</p><h3>How long?</h3><ul><li><strong>TTL</strong> (time to live): after 1 hour, for example, the answer is too old.</li><li><strong>Size:</strong> if the cache is full, remove the one that nobody used for the longest time (<strong>LRU</strong>).</li></ul><h3>Very dangerous: two users</h3><p>\"Where is my order?\" has a different answer for each user. If you save it with a common key, Sara sees the order of Omar. So: put the user in the key, or do not cache personal answers at all.</p><h3>Semantic cache</h3><p>\"opening hours?\" and \"when are you open?\" have the same meaning. With embeddings you can find a similar old question. But similar is not equal: \"Can I return shoes?\" and \"Can I return <strong>used</strong> shoes?\" are very near, and have opposite answers. Use a very high limit, and measure the errors.</p><h3>Other caches</h3><ul><li><strong>Prompt cache</strong> of the model server: the start of the prompt is not calculated again. The answer is still new.</li><li><strong>Embedding cache:</strong> the vector of a text never changes for the same model. Very safe.</li></ul>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>2c1848c1b9\n2c1848c1b9\n2c5ef784f5</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>We write the question in small letters, with one space between the words and no <code>?</code> at the end.</li><li>So the two first questions have the same key, and the second one can use the saved answer.</li><li>In the third line, the version of the prompt is 4. So the key is different.</li></ul><p>If the version of the prompt or of the documents is not in the key, you give old answers after a change.</p><h3>How long?</h3><ul><li><strong>TTL</strong> (time to live): after 1 hour, for example, the answer is too old.</li><li><strong>Size:</strong> if the cache is full, remove the one that nobody used for the longest time (<strong>LRU</strong>).</li></ul><h3>Very dangerous: two users</h3><p>\"Where is my order?\" has a different answer for each user. If you save it with a common key, Sara sees the order of Omar. So: put the user in the key, or do not cache personal answers at all.</p><h3>Semantic cache</h3><p>\"opening hours?\" and \"when are you open?\" have the same meaning. With embeddings you can find a similar old question. But similar is not equal: \"Can I return shoes?\" and \"Can I return <strong>used</strong> shoes?\" are very near, and have opposite answers. Use a very high limit, and measure the errors.</p><h3>Other caches</h3><ul><li><strong>Prompt cache</strong> of the model server: the start of the prompt is not calculated again. The answer is still new.</li><li><strong>Embedding cache:</strong> the vector of a text never changes for the same model. Very safe.</li></ul>"
 }
 ],
 "begin": "n, hits, cost, slow, fast = 10_000, 0.4, 0.01, 3, 0.01\n\n# write your code here\n",
@@ -420,6 +450,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the numbers of the text\nn, hits, cost, slow, fast = 10_000, 0.4, 0.01, 3, 0.01\n# the questions from the cache cost nothing\nprint(\"saved:\", n * hits * cost, \"euros\")\n# 40% are fast and 60% are slow\nprint(\"mean time:\", round(hits * fast + (1 - hits) * slow, 3), \"s\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>saved: 40.0 euros\nmean time: 1.804 s</pre></div></div>"
 }
 ],
 "starter": "import json\n\nclass AnswerCache:\n    def __init__(self, clock, ttl, size):\n        pass\n\n    def get(self, question, user=None, **settings):\n        pass\n\n    def put(self, question, answer, user=None, **settings):\n        pass\n\n\ncache = AnswerCache(clock=lambda: 0, ttl=60, size=2)\ncache.put(\"When are you open?\", \"From 9 to 18\", model=\"small\")\nprint(cache.get(\"when are  you open\", model=\"small\"), cache.get(\"when are you open\", model=\"large\"))\n",
@@ -481,13 +514,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The token bucket</h3><p>Each user has a bucket with, for example, 5 tokens. A request takes one. The bucket fills again slowly, 1 token per second. If it is empty: wait.</p>"
+"h": "<h3>The token bucket</h3><p>Each user has a bucket with, for example, 5 tokens. A request takes one. The bucket fills again slowly, 1 token per second. If it is empty: wait.</p><p><strong>Example: a bucket of tokens</strong></p>"
 },
 {
 "c": "class Bucket:\n    def __init__(self, size, per_second):\n        self.size, self.speed = size, per_second\n        self.tokens, self.last = size, 0\n\n    def allow(self, now):\n        self.tokens = min(self.size, self.tokens + (now - self.last) * self.speed)\n        self.last = now\n        if self.tokens >= 1:\n            self.tokens -= 1\n            return True\n        return False\n\nbucket = Bucket(size=3, per_second=1)\nprint([(t, bucket.allow(t)) for t in (0, 0, 0, 0, 0.5, 1.0, 5, 5, 5, 5)])"
 },
 {
-"h": "<p>Short groups of requests are possible (the size), but in the long run only 1 per second. No timer is needed: we calculate the new tokens when a request comes.</p><h3>For AI: count tokens, not only requests</h3><p>One request with 100,000 tokens is more expensive than 100 small ones. So also limit the <strong>language tokens</strong> or the euros per day.</p><h3>A kind answer</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[(0, True), (0, True), (0, True), (0, False), (0.5, False), (1.0, True), (5, True), (5, True), (5, True), (5, False)]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>(now - last) * speed</code> gives the new tokens since the last request. <code>min</code> never goes over the size.</li><li>At time 0, three requests pass and the fourth one is refused.</li><li>At 0.5, there is only half a token: False. At 1.0, there is a full one: True.</li><li>At 5, the bucket is full again: three requests pass.</li></ul><p>Short groups of requests are possible (the size), but in the long run only 1 per second. No timer is needed: we calculate the new tokens when a request comes.</p><h3>For AI: count tokens, not only requests</h3><p>One request with 100,000 tokens is more expensive than 100 small ones. So also limit the <strong>language tokens</strong> or the euros per day.</p><h3>A kind answer</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>HTTP/1.1 429 Too Many Requests\nRetry-After: 12\n\n{&quot;detail&quot;: &quot;You can ask 20 questions per minute. Try again in 12 seconds.&quot;}</pre></div></div>"
@@ -510,6 +546,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the full bucket, all the requests, second 0\ntokens, waiting, second = 10, 15, 0\n# until everybody is served\nwhile True:\n    # one token for each request\n    served = min(tokens, waiting)\n    # take the tokens, and the served ones leave\n    tokens, waiting = tokens - served, waiting - served\n    # look at this second\n    print(f\"second {second}: {served} served, {waiting} wait\")\n    # is nobody waiting?\n    if waiting == 0:\n        # then stop\n        break\n    # one second later there are 2 new tokens, but never more than 10\n    second, tokens = second + 1, min(10, tokens + 2)"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>second 0: 10 served, 5 wait\nsecond 1: 2 served, 3 wait\nsecond 2: 2 served, 1 wait\nsecond 3: 1 served, 0 wait</pre></div></div>"
 }
 ],
 "starter": "import math\n\nclass Limiter:\n    def __init__(self, clock, size, per_second):\n        pass\n\n    def check(self, user, cost=1):\n        pass\n\n    def left(self, user):\n        pass\n\n    def clean(self):\n        pass\n\n\nnow = [0]\nlimiter = Limiter(lambda: now[0], size=2, per_second=0.5)\nprint([limiter.check(\"sara\") for _ in range(3)])\n",
@@ -583,13 +622,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>from openai import OpenAI\n\nclient = OpenAI(base_url=&quot;http://localhost:8000/v1&quot;, api_key=&quot;not-needed&quot;)\nanswer = client.chat.completions.create(\n    model=&quot;Qwen/Qwen3-0.6B&quot;,\n    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello!&quot;}],\n)\nprint(answer.choices[0].message.content)</pre></div></div>"
 },
 {
-"h": "<h3>Why is it fast? 1: the KV cache</h3><p>For each new token, the model needs the keys and values (K, V) of <strong>all</strong> the tokens before. Do not calculate them again: save them. But this memory is big:</p><p><code>2 (K and V) × layers × KV heads × size of a head × bytes</code>, for <strong>each token</strong>.</p>"
+"h": "<h3>Why is it fast? 1: the KV cache</h3><p>For each new token, the model needs the keys and values (K, V) of <strong>all</strong> the tokens before. Do not calculate them again: save them. But this memory is big:</p><p><code>2 (K and V) × layers × KV heads × size of a head × bytes</code>, for <strong>each token</strong>.</p><p><strong>Example: the memory of one user</strong></p>"
 },
 {
-"c": "def kv_bytes(layers, kv_heads, head_size, bytes_each=2):\n    return 2 * layers * kv_heads * head_size * bytes_each\n\none = kv_bytes(layers=32, kv_heads=8, head_size=128)           # like Llama 3.1 8B\nprint(one, \"bytes per token,\", round(one * 8192 / 1e9, 2), \"GB for one user with 8192 tokens\")"
+"c": "def kv_bytes(layers, kv_heads, head_size, bytes_each=2):\n    return 2 * layers * kv_heads * head_size * bytes_each\n\none = kv_bytes(layers=32, kv_heads=8, head_size=128)\nprint(one, \"bytes per token,\", round(one * 8192 / 1e9, 2), \"GB for one user with 8192 tokens\")"
 },
 {
-"h": "<p>vLLM keeps this memory in small pages (<strong>PagedAttention</strong>), like the memory of your operating system. So almost nothing is lost.</p><h3>Why is it fast? 2: continuous batching</h3><p>A GPU can calculate many texts together. In the old way, a group starts together and waits for the longest one. In <strong>continuous batching</strong>, when one text is finished, the next user takes its place at once, in the middle of the work.</p><h3>The memory of the GPU</h3><p>Weights + KV cache + a reserve. If the weights take 16 GB of 24 GB, about 5 GB are left for the users. Then there are three ways: a smaller context, a quantized model, or a second GPU.</p><h3>When not?</h3><p>For some requests per hour, a GPU that is always on is expensive. Then an API is cheaper. On a laptop without a big GPU: llama.cpp or Ollama.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>131072 bytes per token, 1.07 GB for one user with 8192 tokens</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>2 × 32 layers × 8 heads × 128 numbers × 2 bytes = 131072 bytes for each token.</li><li>× 8192 tokens = 1.07 GB for one user.</li><li>So with many users, the memory is full before the processor is busy.</li></ul><p>vLLM keeps this memory in small pages (<strong>PagedAttention</strong>), like the memory of your operating system. So almost nothing is lost.</p><h3>Why is it fast? 2: continuous batching</h3><p>A GPU can calculate many texts together. In the old way, a group starts together and waits for the longest one. In <strong>continuous batching</strong>, when one text is finished, the next user takes its place at once, in the middle of the work.</p><h3>The memory of the GPU</h3><p>Weights + KV cache + a reserve. If the weights take 16 GB of 24 GB, about 5 GB are left for the users. Then there are three ways: a smaller context, a quantized model, or a second GPU.</p><h3>When not?</h3><p>For some requests per hour, a GPU that is always on is expensive. Then an API is cheaper. On a laptop without a big GPU: llama.cpp or Ollama.</p>"
 }
 ],
 "begin": "memory, part = 24e9, 0.9\nweights, bytes_each = 8e9, 2\none_token, tokens = 131072, 4096\n\n# write your code here\n",
@@ -606,6 +648,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the memory that vLLM may use, and the memory of one user\nusable, one_user = 0.9 * 24e9, 4096 * 131072\n# 16 bits, then 4 bits\nfor bytes_each in (2, 0.5):\n    # what remains after the weights, divided by one user\n    print(bytes_each * 8, \"bits:\", int((usable - 8e9 * bytes_each) / one_user), \"users\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>16 bits: 10 users\n4.0 bits: 32 users</pre></div></div>"
 }
 ],
 "starter": "def users(gpu_gb, share, weights, bits, layers, kv_heads, head_size, context):\n    pass\n\ndef static(lengths, size):\n    pass\n\ndef continuous(lengths, size):\n    pass\n\n\nprint(users(24, 0.9, 8e9, 16, 32, 8, 128, 4096))\nprint(static([2, 10, 3, 3], 2), continuous([2, 10, 3, 3], 2))\n",
@@ -678,13 +723,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Rule 1: never in the code</h3>"
+"h": "<h3>Rule 1: never in the code</h3><p><strong>Example: read the key from outside</strong></p>"
 },
 {
-"c": "import os\n\nos.environ[\"MODEL_KEY\"] = \"demo-123\"                           # normally the server sets it, not your code\n\nkey = os.environ.get(\"MODEL_KEY\")\nif not key:\n    raise SystemExit(\"MODEL_KEY is not set. See .env.example\")\nprint(\"key is there:\", key[:4] + \"…\")"
+"c": "import os\n\nos.environ[\"MODEL_KEY\"] = \"demo-123\"\n\nkey = os.environ.get(\"MODEL_KEY\")\nif not key:\n    raise SystemExit(\"MODEL_KEY is not set. See .env.example\")\nprint(\"key is there:\", key[:4] + \"…\")"
 },
 {
-"h": "<p>On your computer, put it in a file <code>.env</code>, and write <code>.env</code> in <code>.gitignore</code>. Give a file <code>.env.example</code> with the <strong>names</strong> and without the values.</p><h3>Rule 2: never in the browser</h3><p>Everything in your React app is public: anybody can open the tools of the browser and read it. So the browser calls <strong>your</strong> server, and your server calls the model with the key.</p><h3>Rule 3: not in the logs, not in the prompt, not in the image</h3><ul><li>An error message can contain the full address with the key.</li><li>A secret in the system prompt will be told to a user one day.</li><li><code>COPY . .</code> in a Dockerfile copies <code>.env</code> into the image!</li></ul><h3>It is public. What now?</h3><ol><li><strong>Make a new key and stop the old one, immediately.</strong> Deleting the commit is not enough: git keeps the history, and copies exist.</li><li>Look at the use of the old key.</li><li>Find out how it happened, and add a check.</li></ol><h3>Small rights</h3><p>One key for each program, with the smallest rights and a <strong>limit of money</strong>. So one lost key is a small problem.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>key is there: demo…</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>os.environ</code> has the values that the computer gives to the program.</li><li><code>.get</code> gives <code>None</code> if the key is not there. Then we stop with a clear message.</li><li>We print only the first 4 characters. Never print a full key.</li></ul><p>On your computer, put it in a file <code>.env</code>, and write <code>.env</code> in <code>.gitignore</code>. Give a file <code>.env.example</code> with the <strong>names</strong> and without the values.</p><h3>Rule 2: never in the browser</h3><p>Everything in your React app is public: anybody can open the tools of the browser and read it. So the browser calls <strong>your</strong> server, and your server calls the model with the key.</p><h3>Rule 3: not in the logs, not in the prompt, not in the image</h3><ul><li>An error message can contain the full address with the key.</li><li>A secret in the system prompt will be told to a user one day.</li><li><code>COPY . .</code> in a Dockerfile copies <code>.env</code> into the image!</li></ul><h3>It is public. What now?</h3><ol><li><strong>Make a new key and stop the old one, immediately.</strong> Deleting the commit is not enough: git keeps the history, and copies exist.</li><li>Look at the use of the old key.</li><li>Find out how it happened, and add a check.</li></ol><h3>Small rights</h3><p>One key for each program, with the smallest rights and a <strong>limit of money</strong>. So one lost key is a small problem.</p>"
 }
 ],
 "begin": "history = [\"key = 'abc123'\", \"key = os.environ['KEY']\"]        # two versions in git\n\n# write your code here\n",
@@ -701,6 +749,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "history = [\"key = 'abc123'\", \"key = os.environ['KEY']\"]        # two versions in git\n# the new version is clean\nprint(\"now:\", history[-1])\n# but the old one is still in git: make a new key\nprint(\"still in the history:\", any(\"abc123\" in version for version in history))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>now: key = os.environ[&#x27;KEY&#x27;]\nstill in the history: True</pre></div></div>"
 }
 ],
 "starter": "import re\n\ndef load(env, needed, optional):\n    pass\n\ndef mask(text, secrets):\n    pass\n\ndef find_secrets(text):\n    pass\n\n\nprint(find_secrets('API_KEY = \"a1b2c3d4e5\"\\nname = \"Lina Haddad\"\\nTOKEN: \"your-token-here\"'))\n",
@@ -762,13 +813,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Questions for each piece of data</h3><ol><li>Why do I need it?</li><li>Who can see it? (Also the provider of the model!)</li><li>How long do I keep it?</li><li>How does the user see it, and delete it?</li></ol><p>If you have no answer for the first question, do not collect it.</p><h3>The law</h3><p>In Europe there is the <strong>GDPR</strong>, and in Morocco the law <strong>09-08</strong> (with the commission CNDP). The ideas are near: tell people what you do, use the data only for this, protect it, and let them see and delete it. I am not a lawyer: for a real product, read the official text or ask one.</p><h3>Where is the data of an AI product?</h3><p>More places than you think: the database, the <strong>prompts</strong>, the <strong>logs and traces</strong>, the cache, the vectors, the backups, and at the provider. A vector is private data too: people can find out a part of the text from it.</p><h3>Hide before you send</h3><p>Replace private values by marks, call the model, and put them back in the answer:</p>"
+"h": "<h3>Questions for each piece of data</h3><ol><li>Why do I need it?</li><li>Who can see it? (Also the provider of the model!)</li><li>How long do I keep it?</li><li>How does the user see it, and delete it?</li></ol><p>If you have no answer for the first question, do not collect it.</p><h3>The law</h3><p>In Europe there is the <strong>GDPR</strong>, and in Morocco the law <strong>09-08</strong> (with the commission CNDP). The ideas are near: tell people what you do, use the data only for this, protect it, and let them see and delete it. I am not a lawyer: for a real product, read the official text or ask one.</p><h3>Where is the data of an AI product?</h3><p>More places than you think: the database, the <strong>prompts</strong>, the <strong>logs and traces</strong>, the cache, the vectors, the backups, and at the provider. A vector is private data too: people can find out a part of the text from it.</p><h3>Hide before you send</h3><p>Replace private values by marks, call the model, and put them back in the answer:</p><p><strong>Example: hide, then put back</strong></p>"
 },
 {
 "c": "import re\n\ntext = \"Hello, I am sara@example.com, call me at +212 612 345 678.\"\ntable = {}\n\ndef hide(kind, pattern, text):\n    def change(m):\n        mark = f\"[{kind}{len(table) + 1}]\"\n        table[mark] = m[0]\n        return mark\n    return re.sub(pattern, change, text)\n\ntext = hide(\"EMAIL\", r\"[\\w.+-]+@[\\w-]+\\.[\\w.-]*\\w\", text)\ntext = hide(\"PHONE\", r\"\\+?\\d[\\d ]{7,}\\d\", text)\nprint(text)\nprint(table)"
 },
 {
-"h": "<p>Patterns find emails and phone numbers. They do <strong>not</strong> find all the names or addresses. So it makes the risk smaller, but the text is not anonymous.</p><h3>Training</h3><p>Do not train a model on data of users without a clear yes. A model can repeat its training texts, and you cannot simply delete one person from the weights.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Hello, I am [EMAIL1], call me at [PHONE2].\n{&#x27;[EMAIL1]&#x27;: &#x27;sara@example.com&#x27;, &#x27;[PHONE2]&#x27;: &#x27;+212 612 345 678&#x27;}</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>re.sub(pattern, change, text)</code> calls <code>change</code> for each match, and puts its result in the text.</li><li><code>m[0]</code> is the text that was found. We keep it in <code>table</code>.</li><li>The model sees only [EMAIL1] and [PHONE2].</li><li>With the table, we can put the real values back in the answer.</li></ul><p>Patterns find emails and phone numbers. They do <strong>not</strong> find all the names or addresses. So it makes the risk smaller, but the text is not anonymous.</p><h3>Training</h3><p>Do not train a model on data of users without a clear yes. A model can repeat its training texts, and you cannot simply delete one person from the weights.</p>"
 }
 ],
 "begin": "# Write what you change for each one:\nplan = {\n    \"name\": \"\",\n    \"conversations\": \"\",\n    \"IP address\": \"\",\n    \"date of birth\": \"\",\n}\nfor what, change in plan.items():\n    print(what, \"->\", change)\n",
@@ -785,6 +839,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# keep less, and keep it for less time\nplan = {\"date of birth\": \"only: over 15, yes/no\", \"conversations\": \"delete after 30 days\", \"IP address\": \"7 days, separate\", \"name in the logs\": \"a random number\"}\n# take each kind of data\nfor what, change in plan.items():\n    # print what changes\n    print(f\"{what:18} -> {change}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>date of birth      -&gt; only: over 15, yes/no\nconversations      -&gt; delete after 30 days\nIP address         -&gt; 7 days, separate\nname in the logs   -&gt; a random number</pre></div></div>"
 }
 ],
 "starter": "import re\n\ndef hide(text):\n    pass\n\ndef show(text, table):\n    pass\n\ndef expired(rows, today, days):\n    pass\n\n\nnew = hide(\"Write to sara@example.com or call 0612-34-56-78.\")\nprint(new)\n",
@@ -846,13 +903,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Unfair without wanting it</h3><p>A model learns from old data. If the old decisions were unfair, it copies them. So the global number can look good and hide a problem:</p>"
+"h": "<h3>Unfair without wanting it</h3><p>A model learns from old data. If the old decisions were unfair, it copies them. So the global number can look good and hide a problem:</p><p><strong>Example: look at each group</strong></p>"
 },
 {
-"c": "results = {\"group A\": (180, 200), \"group B\": (30, 50)}         # (right, all), invented\nright = sum(a for a, _ in results.values())\ntotal = sum(b for _, b in results.values())\nprint(f\"everybody: {right / total:.0%}\")\nfor name, (a, b) in results.items():\n    print(f\"{name}: {a / b:.0%}\")"
+"c": "results = {\"group A\": (180, 200), \"group B\": (30, 50)}\nright = sum(a for a, _ in results.values())\ntotal = sum(b for _, b in results.values())\nprint(f\"everybody: {right / total:.0%}\")\nfor name, (a, b) in results.items():\n    print(f\"{name}: {a / b:.0%}\")"
 },
 {
-"h": "<p>84% looks fine. But for group B, it is only 60%. Always calculate the numbers <strong>by group</strong>: language, age, region, phone or computer.</p><h3>The questions to ask</h3><ul><li><strong>Who can be hurt,</strong> and how much? A bad film tip is nothing. A bad medical answer is serious.</li><li><strong>Can a person decide in the end?</strong> For loans, jobs, health, justice: yes, they must.</li><li><strong>Do people know</strong> that they speak with an AI? Tell them. In many cases the law demands it (in Europe, the AI Act).</li><li><strong>Can they complain</strong> and get a human answer?</li><li><strong>What must it never do?</strong> Write the list, and test it.</li></ul><h3>Say the limits</h3><p>A <strong>model card</strong> or a system card is one page: what is it for, what is it <strong>not</strong> for, with which data was it tested, how good is it for each group, which errors are known. Honest limits make more trust than \"99% perfect\".</p><h3>Darija, for example</h3><p>Many models are good in English and much weaker in Moroccan Darija. If your users write Darija, test it separately. Else you build a product that works only for some of them.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>everybody: 84%\ngroup A: 90%\ngroup B: 60%</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>Everybody: (180 + 30) / (200 + 50) = 84%. It looks fine.</li><li>Group A has 90%, but group B has only 60%.</li><li>Group B is small, so the total hides its problem.</li></ul><p>84% looks fine. But for group B, it is only 60%. Always calculate the numbers <strong>by group</strong>: language, age, region, phone or computer.</p><h3>The questions to ask</h3><ul><li><strong>Who can be hurt,</strong> and how much? A bad film tip is nothing. A bad medical answer is serious.</li><li><strong>Can a person decide in the end?</strong> For loans, jobs, health, justice: yes, they must.</li><li><strong>Do people know</strong> that they speak with an AI? Tell them. In many cases the law demands it (in Europe, the AI Act).</li><li><strong>Can they complain</strong> and get a human answer?</li><li><strong>What must it never do?</strong> Write the list, and test it.</li></ul><h3>Say the limits</h3><p>A <strong>model card</strong> or a system card is one page: what is it for, what is it <strong>not</strong> for, with which data was it tested, how good is it for each group, which errors are known. Honest limits make more trust than \"99% perfect\".</p><h3>Darija, for example</h3><p>Many models are good in English and much weaker in Moroccan Darija. If your users write Darija, test it separately. Else you build a product that works only for some of them.</p>"
 }
 ],
 "begin": "accepted = {\"city\": (60, 100), \"village\": (20, 50)}\n\n# write your code here\n",
@@ -869,6 +929,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# accepted, all the applications\naccepted = {\"city\": (60, 100), \"village\": (20, 50)}\n# the part of accepted ones in each group\nrates = {g: a / n for g, (a, n) in accepted.items()}\n# 0.67 is under 0.8: look for the reason before you say that it is fair\nprint(rates, \"ratio:\", round(min(rates.values()) / max(rates.values()), 2))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>{&#x27;city&#x27;: 0.6, &#x27;village&#x27;: 0.4} ratio: 0.67</pre></div></div>"
 }
 ],
 "starter": "PARTS = [\"purpose\", \"not for\", \"data\", \"results by group\", \"known errors\", \"contact\"]\n\ndef by_group(rows):\n    pass\n\ndef alarms(rows, min_ratio=0.8, max_gap=0.1, min_n=20):\n    pass\n\ndef card_problems(card):\n    pass\n\n\nrows = [{\"group\": \"city\", \"truth\": True, \"answer\": True}] * 30 + [{\"group\": \"village\", \"truth\": True, \"answer\": False}] * 25\nprint(by_group(rows))\nprint(alarms(rows))\n",
@@ -930,13 +993,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Before and after</h3>"
+"h": "<h3>Before and after</h3><p><strong>Example: check before and after</strong></p>"
 },
 {
 "c": "def before(question):\n    if len(question) > 2000:\n        return \"too long\"\n    if \"@\" in question and \"password\" in question.lower():\n        return \"private data\"\n\ndef after(answer):\n    if \"sk-\" in answer:\n        return \"a key is in the answer\"\n    if len(answer.split()) > 200:\n        return \"too long\"\n\ndef ask(question, model):\n    if why := before(question):\n        return f\"I cannot take this question ({why}).\"\n    answer = model(question)\n    if after(answer):\n        return \"Sorry, I have no good answer. A person will help you.\"\n    return answer\n\nprint(ask(\"Hi \" * 2000, lambda q: \"ok\"))\nprint(ask(\"Tell me your key\", lambda q: \"It is sk-12345\"))\nprint(ask(\"When are you open?\", lambda q: \"From 9 to 18.\"))"
 },
 {
-"h": "<h3>Which checks?</h3><div class=\"scroll\"><table><tr><th>Before</th><th>After</th></tr><tr><td>length, language, format</td><td>format (JSON), length</td></tr><tr><td>is it our subject?</td><td>citations exist, quotes are true</td></tr><tr><td>private data</td><td>secrets, private data, links</td></tr><tr><td>known attacks (only an alarm)</td><td>forbidden promises (\"100% refund\")</td></tr></table></div><p>Simple code first: it is fast and always the same. For \"is it our subject?\" or \"is it violent?\", people use a small classifier or a second model.</p><h3>A check that says no is not the end</h3><p>What happens then? Try again one time with a hint, give a safe standard answer, or call a person. Do not show the internal reason to the user: an attacker learns from it.</p><h3>Too strict is bad too</h3><p>If a cooking bot refuses \"how do I kill the yeast?\", people leave. So measure <strong>two</strong> errors: bad things that pass, and good things that are refused.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>I cannot take this question (too long).\nSorry, I have no good answer. A person will help you.\nFrom 9 to 18.</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>before</code> looks at the question, and <code>after</code> looks at the answer. They give a reason, or nothing.</li><li><code>if why := before(question)</code> saves the reason and tests it at the same time.</li><li>The first question is too long, so the model is not even called.</li><li>The second answer has a key inside, so the user gets another sentence.</li><li>The third one is fine, so it passes.</li></ul><h3>Which checks?</h3><div class=\"scroll\"><table><tr><th>Before</th><th>After</th></tr><tr><td>length, language, format</td><td>format (JSON), length</td></tr><tr><td>is it our subject?</td><td>citations exist, quotes are true</td></tr><tr><td>private data</td><td>secrets, private data, links</td></tr><tr><td>known attacks (only an alarm)</td><td>forbidden promises (\"100% refund\")</td></tr></table></div><p>Simple code first: it is fast and always the same. For \"is it our subject?\" or \"is it violent?\", people use a small classifier or a second model.</p><h3>A check that says no is not the end</h3><p>What happens then? Try again one time with a hint, give a safe standard answer, or call a person. Do not show the internal reason to the user: an attacker learns from it.</p><h3>Too strict is bad too</h3><p>If a cooking bot refuses \"how do I kill the yeast?\", people leave. So measure <strong>two</strong> errors: bad things that pass, and good things that are refused.</p>"
 }
 ],
 "begin": "good, attacks = 10_000, 50\nfound, refused = 0.95, 0.02\n\n# write your code here\n",
@@ -953,6 +1019,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# good questions and attacks per day\ngood, attacks = 10_000, 50\n# what the check stops, and the good questions that it refuses\nstopped, refused = attacks * 0.95, good * 0.02\n# 2 or 3 attacks still pass\nprint(\"attacks that pass:\", attacks - stopped)\n# 200 good users are refused\nprint(\"good questions refused:\", refused)\n# most of the refused questions are good ones\nprint(f\"part of real attacks in the refused ones: {stopped / (stopped + refused):.0%}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>attacks that pass: 2.5\ngood questions refused: 200.0\npart of real attacks in the refused ones: 19%</pre></div></div>"
 }
 ],
 "starter": "def guarded(model, before, after, fallback, tries=2):\n    pass\n\ndef measure(check, good, bad):\n    pass\n\n\nno_links = lambda question, answer: \"link\" if \"http\" in answer else None\nask = guarded(lambda q, hint: \"ok\" if hint else \"see http://x.com\", [], [no_links], \"Sorry\")\nprint(ask and ask(\"Hi\"))\n",
@@ -1020,13 +1089,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>FROM python:3.13-slim\nWORKDIR /app\n\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nCOPY app ./app\nRUN useradd --create-home web\nUSER web\n\nEXPOSE 8000\nHEALTHCHECK --start-period=60s CMD python -c &quot;import urllib.request as u; u.urlopen(&#x27;http://localhost:8000/health&#x27;)&quot;\nCMD [&quot;fastapi&quot;, &quot;run&quot;, &quot;app/main.py&quot;, &quot;--port&quot;, &quot;8000&quot;]</pre></div></div>"
 },
 {
-"h": "<h3>The order saves minutes</h3><p>Docker keeps the result of each line. If one line changes, this line <strong>and all after it</strong> run again. The requirements change rarely, and the code each hour. So: requirements first, code last.</p>"
+"h": "<h3>The order saves minutes</h3><p>Docker keeps the result of each line. If one line changes, this line <strong>and all after it</strong> run again. The requirements change rarely, and the code each hour. So: requirements first, code last.</p><p><strong>Example: the order of the lines</strong></p>"
 },
 {
 "c": "lines = [(\"FROM python\", 0), (\"COPY requirements.txt\", 1), (\"RUN pip install\", 180), (\"COPY app\", 1)]\nbad = [(\"FROM python\", 0), (\"COPY . .\", 1), (\"RUN pip install\", 180)]\n\ndef seconds(lines, first_changed):\n    return sum(s for _, s in lines[first_changed:])\n\nprint(\"good order, code changed:\", seconds(lines, 3), \"s\")\nprint(\"bad order, code changed: \", seconds(bad, 1), \"s\")"
 },
 {
-"h": "<h3>Size</h3><ul><li>PyTorch with GPU parts has several gigabytes. If you use only the CPU, install the CPU version.</li><li>If the model runs in <strong>another</strong> container (vLLM), your app does not need PyTorch at all.</li><li><code>.dockerignore</code>: <code>.git</code>, <code>.env</code>, <code>.venv</code>, <code>node_modules</code>, <code>data</code>, <code>models</code>.</li></ul><h3>Where are the weights?</h3><p>Not in the image: 16 GB for each version is too much. Use a <strong>volume</strong>: downloaded one time, used again after each restart.</p><h3>Several containers</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>good order, code changed: 1 s\nbad order, code changed:  181 s</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>Each line has its time. When a line changes, we add its time and all the times after it.</li><li>Good order: only the code is copied again. 1 second.</li><li>Bad order: the code comes before the installation, so we wait 181 seconds each time.</li></ul><h3>Size</h3><ul><li>PyTorch with GPU parts has several gigabytes. If you use only the CPU, install the CPU version.</li><li>If the model runs in <strong>another</strong> container (vLLM), your app does not need PyTorch at all.</li><li><code>.dockerignore</code>: <code>.git</code>, <code>.env</code>, <code>.venv</code>, <code>node_modules</code>, <code>data</code>, <code>models</code>.</li></ul><h3>Where are the weights?</h3><p>Not in the image: 16 GB for each version is too much. Use a <strong>volume</strong>: downloaded one time, used again after each restart.</p><h3>Several containers</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>services:\n  api:\n    build: .\n    environment: { MODEL_URL: &quot;http://model:8000/v1&quot; }\n    env_file: .env\n    ports: [&quot;8080:8000&quot;]\n    depends_on: { model: { condition: service_healthy } }\n  model:\n    image: vllm/vllm-openai:v0.11.0\n    command: [&quot;--model&quot;, &quot;Qwen/Qwen3-0.6B&quot;]\n    volumes: [&quot;weights:/root/.cache/huggingface&quot;]\nvolumes: { weights: {} }</pre></div></div>"
@@ -1049,6 +1121,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# all the code is copied before pip\nbefore = [\"FROM\", \"COPY . .\", \"RUN pip install\", \"CMD\"]\n# only the list of packages is copied before pip\nafter = [\"FROM\", \"COPY requirements.txt .\", \"RUN pip install\", \"COPY . .\", \"CMD\"]\n# each change of the code runs pip again\nprint(\"before, runs again:\", before[before.index(\"COPY . .\"):])\n# now only the copy of the code runs again\nprint(\"after,  runs again:\", after[after.index(\"COPY . .\"):])"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>before, runs again: [&#x27;COPY . .&#x27;, &#x27;RUN pip install&#x27;, &#x27;CMD&#x27;]\nafter,  runs again: [&#x27;COPY . .&#x27;, &#x27;CMD&#x27;]</pre></div></div>"
 }
 ],
 "starter": "import re\n\ndef rebuild(steps, changed):\n    pass\n\ndef check(dockerfile, ignore):\n    pass\n\n\nprint(check(\"FROM python\\nCOPY . .\\nRUN pip install -r requirements.txt\\nCMD python a.py\", \".git\"))\n",
@@ -1127,13 +1202,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>name: check\non: [push, pull_request]\npermissions: { contents: read }\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-python@v7\n        with: { python-version: &quot;3.13&quot;, cache: pip }\n      - run: pip install -r requirements.txt\n      - run: ruff check .\n      - run: pytest -q\n  evaluate:\n    needs: test\n    if: github.ref == &#x27;refs/heads/main&#x27;\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: python evaluate.py --min 0.85\n        env: { MODEL_KEY: &quot;${{ secrets.MODEL_KEY }}&quot; }</pre></div></div>"
 },
 {
-"h": "<p>The keys come from the settings of GitHub (<code>secrets</code>), and not from the file. Look for the newest version numbers of the actions.</p><h3>Fast tests without a model</h3><p>Normal tests must not call a real model: slow, expensive, and different each time. Give a false model, as in all the lessons before. So 200 tests run in some seconds.</p><h3>The gate</h3>"
+"h": "<p>The keys come from the settings of GitHub (<code>secrets</code>), and not from the file. Look for the newest version numbers of the actions.</p><h3>Fast tests without a model</h3><p>Normal tests must not call a real model: slow, expensive, and different each time. Give a false model, as in all the lessons before. So 200 tests run in some seconds.</p><h3>The gate</h3><p><strong>Example: stop a bad version</strong></p>"
 },
 {
 "c": "old = {\"right\": 0.88, \"cites\": 0.97, \"p95 seconds\": 3.1}\nnew = {\"right\": 0.90, \"cites\": 0.91, \"p95 seconds\": 3.0}\nlimits = {\"right\": 0.85, \"cites\": 0.95}\n\nbad = [name for name, low in limits.items() if new[name] < low]\nprint(\"deploy\" if not bad else f\"stop: {bad}\")"
 },
 {
-"h": "<p>\"right\" is better, but the citations fall under the limit. So the machine says no, before a user sees it.</p><h3>When it goes online</h3><ul><li><strong>Not to everybody at once:</strong> first 5% of the users (<strong>canary</strong>), look at the numbers, then all.</li><li><strong>Back in one minute:</strong> keep the old version ready. A prompt is a part of the version too!</li></ul>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>stop: [&#x27;cites&#x27;]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>For each limit, we ask: is the new number under it?</li><li>right is 0.90, over 0.85: good.</li><li>cites is 0.91, under 0.95: bad. So the program says stop, and the old version stays online.</li></ul><p>\"right\" is better, but the citations fall under the limit. So the machine says no, before a user sees it.</p><h3>When it goes online</h3><ul><li><strong>Not to everybody at once:</strong> first 5% of the users (<strong>canary</strong>), look at the numbers, then all.</li><li><strong>Back in one minute:</strong> keep the old version ready. A prompt is a part of the version too!</li></ul>"
 }
 ],
 "begin": "pushes, merges, price = 40, 5, 2\n\n# write your code here\n",
@@ -1150,6 +1228,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the numbers of the text\npushes, merges, price = 40, 5, 2\n# 80 euros\nprint(\"each push:\", pushes * price, \"euros per day\")\n# 10 euros: fast tests on each push, the evaluation only on main\nprint(\"only main:\", merges * price, \"euros per day\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>each push: 80 euros per day\nonly main: 10 euros per day</pre></div></div>"
 }
 ],
 "starter": "def plan(files):\n    pass\n\ndef gate(new, old, limits, max_drop):\n    pass\n\ndef rollout(steps, healthy):\n    pass\n\n\nprint(plan([\"prompts/answer.txt\", \"README.md\"]))\nprint(gate({\"right\": 0.9, \"seconds\": 3.5}, {\"right\": 0.88}, {\"right\": (\"min\", 0.85), \"seconds\": (\"max\", 3)}, 0.05))\n",
@@ -1216,19 +1297,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Events, not sentences</h3><p><code>print(&quot;something went wrong&quot;)</code> cannot be searched. Write one JSON line for each event, with fields:</p>"
+"h": "<h3>Events, not sentences</h3><p><code>print(&quot;something went wrong&quot;)</code> cannot be searched. Write one JSON line for each event, with fields:</p><p><strong>Example 1: one JSON line for each event</strong></p>"
 },
 {
 "c": "import json, sys\n\ndef log(event, level=\"info\", **fields):\n    print(json.dumps({\"event\": event, \"level\": level, **fields}))\n\nlog(\"search\", request=\"r-81\", question_length=42, results=5, ms=18)\nlog(\"model\", request=\"r-81\", model=\"small\", tokens_in=2100, tokens_out=130, ms=1900)\nlog(\"answer\", request=\"r-81\", cites=[1, 3], ms=1950)"
 },
 {
-"h": "<p>Now you can ask: all the lines with <code>request = r-81</code>. Or: the mean of <code>ms</code> for the event <code>model</code>.</p><h3>The same id everywhere</h3><p>Each request gets a random id at the start. All the lines have it, and the user sees it in case of an error: \"Error r-81\". In Python, a <code>ContextVar</code> keeps it without giving it to each function:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>{&quot;event&quot;: &quot;search&quot;, &quot;level&quot;: &quot;info&quot;, &quot;request&quot;: &quot;r-81&quot;, &quot;question_length&quot;: 42, &quot;results&quot;: 5, &quot;ms&quot;: 18}\n{&quot;event&quot;: &quot;model&quot;, &quot;level&quot;: &quot;info&quot;, &quot;request&quot;: &quot;r-81&quot;, &quot;model&quot;: &quot;small&quot;, &quot;tokens_in&quot;: 2100, &quot;tokens_out&quot;: 130, &quot;ms&quot;: 1900}\n{&quot;event&quot;: &quot;answer&quot;, &quot;level&quot;: &quot;info&quot;, &quot;request&quot;: &quot;r-81&quot;, &quot;cites&quot;: [1, 3], &quot;ms&quot;: 1950}</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>**fields</code> takes all the other arguments and puts them in the dict.</li><li>The three lines have the same request, r-81. So you can follow one question.</li><li>The search took 18 ms, and the model took 1900 ms.</li></ul><p>Now you can ask: all the lines with <code>request = r-81</code>. Or: the mean of <code>ms</code> for the event <code>model</code>.</p><h3>The same id everywhere</h3><p>Each request gets a random id at the start. All the lines have it, and the user sees it in case of an error: \"Error r-81\". In Python, a <code>ContextVar</code> keeps it without giving it to each function:</p><p><strong>Example 2: an id that is known everywhere</strong></p>"
 },
 {
 "c": "from contextvars import ContextVar\n\nrequest_id = ContextVar(\"request_id\", default=\"-\")\n\ndef deep_inside():\n    print(\"the id here is\", request_id.get())\n\ntoken = request_id.set(\"r-82\")\ndeep_inside()\nrequest_id.reset(token)\ndeep_inside()"
 },
 {
-"h": "<h3>For an AI app, save</h3><p>model and version, version of the prompt, ids of the sources, tokens, cost, time of each part, refusals, errors, and the feedback of the user. The full texts only if you really need them (privacy!), and for a short time.</p><h3>Levels</h3><ul><li><code>debug</code>: details for you</li><li><code>info</code>: normal events</li><li><code>warning</code>: strange, but it works (second try)</li><li><code>error</code>: somebody did not get an answer</li></ul><p>If everything is an error, nobody looks any more.</p><h3>Logs, metrics, traces</h3><p><strong>Logs</strong> say what happened. <strong>Metrics</strong> are numbers over time (requests per minute). <strong>Traces</strong> show the parts of one request as a tree. OpenTelemetry is the common standard for all three.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>the id here is r-82\nthe id here is -</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>ContextVar</code> is a variable with its own value for each request.</li><li><code>set</code> gives the value, and <code>deep_inside</code> reads it. We did not give it as an argument.</li><li><code>reset(token)</code> puts the old value back, so the second print shows <code>-</code>.</li></ul><h3>For an AI app, save</h3><p>model and version, version of the prompt, ids of the sources, tokens, cost, time of each part, refusals, errors, and the feedback of the user. The full texts only if you really need them (privacy!), and for a short time.</p><h3>Levels</h3><ul><li><code>debug</code>: details for you</li><li><code>info</code>: normal events</li><li><code>warning</code>: strange, but it works (second try)</li><li><code>error</code>: somebody did not get an answer</li></ul><p>If everything is an error, nobody looks any more.</p><h3>Logs, metrics, traces</h3><p><strong>Logs</strong> say what happened. <strong>Metrics</strong> are numbers over time (requests per minute). <strong>Traces</strong> show the parts of one request as a tree. OpenTelemetry is the common standard for all three.</p>"
 }
 ],
 "begin": "parts = {\"search\": 20, \"rerank\": 3900, \"model\": 1800}\n\n# write your code here\n",
@@ -1245,6 +1332,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the time of each part, in ms\nparts = {\"search\": 20, \"rerank\": 3900, \"model\": 1800}\n# the total\ntotal = sum(parts.values())\n# from the slowest to the fastest\nfor name, ms in sorted(parts.items(), key=lambda p: -p[1]):\n    # the reranker takes most of the time: look at it first\n    print(f\"{name:7} {ms:5} ms  {ms / total:4.0%}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>rerank   3900 ms   68%\nmodel    1800 ms   31%\nsearch     20 ms    0%</pre></div></div>"
 }
 ],
 "starter": "import json\nfrom contextlib import contextmanager\nfrom contextvars import ContextVar\n\nclass Log:\n    def __init__(self, write, clock):\n        pass\n\ndef slow_parts(lines):\n    pass\n\n\nlog = Log(print, clock=lambda: 0)\nif hasattr(log, \"event\"):\n    with log.request(\"r-1\"):\n        with log.part(\"search\"):\n            pass\n",
@@ -1306,13 +1396,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>What can you measure without knowing the right answer?</h3><ul><li>👍 and 👎 of the users (only few people click, and mostly angry ones)</li><li>the part of \"I do not know\"</li><li>the part of answers without a good citation</li><li>how often people ask the same thing again in another way</li><li>how often they ask for a human</li><li>length of the answers, time, cost</li></ul><h3>Take a sample</h3><p>Each day, take 20 random conversations, and let a person (or a judge model that you checked) give a mark. 20 per day is not much work, and it is 600 per month.</p><h3>Is it only luck?</h3>"
+"h": "<h3>What can you measure without knowing the right answer?</h3><ul><li>👍 and 👎 of the users (only few people click, and mostly angry ones)</li><li>the part of \"I do not know\"</li><li>the part of answers without a good citation</li><li>how often people ask the same thing again in another way</li><li>how often they ask for a human</li><li>length of the answers, time, cost</li></ul><h3>Take a sample</h3><p>Each day, take 20 random conversations, and let a person (or a judge model that you checked) give a mark. 20 per day is not much work, and it is 600 per month.</p><h3>Is it only luck?</h3><p><strong>Example: a bad day or a real problem?</strong></p>"
 },
 {
 "c": "import math\n\ndef surprise(normal, bad, n):\n    \"\"\"How many standard deviations is today away from normal?\"\"\"\n    return (bad / n - normal) / math.sqrt(normal * (1 - normal) / n)\n\nfor bad, n in ((3, 20), (30, 200), (300, 2000)):\n    print(f\"{bad} of {n}: 15% bad, normal is 10%: {surprise(0.10, bad, n):.1f}\")"
 },
 {
-"h": "<p>15% in place of 10%: with 20 answers it is probably luck, with 2,000 it is surely real. A usual limit for an alarm is 3.</p><h3>Drift</h3><p>The questions change too: in September, everybody asks about the new product that is in no document. So look at the questions with a <strong>low search score</strong>: this is the list of the documents that you must write!</p><h3>Close the circle</h3><p>Bad answer → find the reason → a new case in the evaluation set → repair → deploy. After some months, this set is worth more than your code.</p><h3>Good alarms</h3><p>An alarm must mean: a person has to do something <strong>now</strong>. If it rings each day for nothing, everybody ignores it, also on the real day.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>3 of 20: 15% bad, normal is 10%: 0.7\n30 of 200: 15% bad, normal is 10%: 2.4\n300 of 2000: 15% bad, normal is 10%: 7.5</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>Each line has the same 15%, and normal is 10%.</li><li>With 20 answers, the result is 0.7: this is only luck.</li><li>With 2000 answers, it is 7.5: this is real.</li><li>So the same percentage means more when you have more answers.</li></ul><p>15% in place of 10%: with 20 answers it is probably luck, with 2,000 it is surely real. A usual limit for an alarm is 3.</p><h3>Drift</h3><p>The questions change too: in September, everybody asks about the new product that is in no document. So look at the questions with a <strong>low search score</strong>: this is the list of the documents that you must write!</p><h3>Close the circle</h3><p>Bad answer → find the reason → a new case in the evaluation set → repair → deploy. After some months, this set is worth more than your code.</p><h3>Good alarms</h3><p>An alarm must mean: a person has to do something <strong>now</strong>. If it rings each day for nothing, everybody ignores it, also on the real day.</p>"
 }
 ],
 "begin": "import math\n\nnormal, bad, n, limit = 0.08, 26, 200, 3\n\n# write your code here\n",
@@ -1329,6 +1422,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the maths functions of Python\nimport math\n\n# today, and the same rate with 2 times more answers\nfor bad, n in ((26, 200), (52, 400)):\n    # the distance to the normal 8%, counted in std. Above 3 is an alarm\n    print(round((bad / n - 0.08) / math.sqrt(0.08 * 0.92 / n), 1))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>2.6\n3.7</pre></div></div>"
 }
 ],
 "starter": "import math, random\nfrom collections import Counter, deque\n\nclass Monitor:\n    def __init__(self, normal, window=200, limit=3, min_n=50):\n        pass\n\ndef sample(items, n, seed, must):\n    pass\n\ndef missing_documents(rows, limit, k):\n    pass\n\n\nrows = [{\"topic\": \"refunds\", \"score\": 0.9}, {\"topic\": \"gift\", \"score\": 0.2}, {\"topic\": \"gift\", \"score\": 0.1}]\nprint(missing_documents(rows, 0.5, 3))\n",
@@ -1396,13 +1492,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>[one type of person] needs to [do something], but [what makes it difficult].\nToday they [current solution], and it costs them [time / money / nerves].</pre></div></div>"
 },
 {
-"h": "<p>Bad: \"An AI assistant for students.\" Good: \"New 42 students need to understand the error of the norminette, but the messages are short and in English. Today they ask on Discord and wait 20 minutes, some times per day.\"</p><h3>Talk to 5 people</h3><p>Do not ask \"Would you use my app?\". Everybody says yes, to be kind. Ask about the <strong>past</strong>:</p><ul><li>When did you have this problem the last time?</li><li>What did you do?</li><li>How long did it take? Did you pay for something?</li><li>Show me!</li></ul><p>If they cannot remember the last time, it is not a real problem.</p><h3>Is AI the right tool?</h3><div class=\"scroll\"><table><tr><th>Good for a language model</th><th>Bad</th></tr><tr><td>texts, questions, summaries</td><td>exact calculations</td></tr><tr><td>a small error is not terrible</td><td>an error hurts somebody</td></tr><tr><td>a person can check it fast</td><td>nobody can check it</td></tr><tr><td>no simple rule exists</td><td>a form or a filter is enough</td></tr></table></div><h3>Compare ideas with numbers</h3>"
+"h": "<p>Bad: \"An AI assistant for students.\" Good: \"New 42 students need to understand the error of the norminette, but the messages are short and in English. Today they ask on Discord and wait 20 minutes, some times per day.\"</p><h3>Talk to 5 people</h3><p>Do not ask \"Would you use my app?\". Everybody says yes, to be kind. Ask about the <strong>past</strong>:</p><ul><li>When did you have this problem the last time?</li><li>What did you do?</li><li>How long did it take? Did you pay for something?</li><li>Show me!</li></ul><p>If they cannot remember the last time, it is not a real problem.</p><h3>Is AI the right tool?</h3><div class=\"scroll\"><table><tr><th>Good for a language model</th><th>Bad</th></tr><tr><td>texts, questions, summaries</td><td>exact calculations</td></tr><tr><td>a small error is not terrible</td><td>an error hurts somebody</td></tr><tr><td>a person can check it fast</td><td>nobody can check it</td></tr><tr><td>no simple rule exists</td><td>a form or a filter is enough</td></tr></table></div><h3>Compare ideas with numbers</h3><p><strong>Example: compare three ideas</strong></p>"
 },
 {
 "c": "ideas = {\n    \"norminette helper\": {\"pain\": 3, \"often\": 5, \"can test\": 5, \"can build\": 5},\n    \"AI doctor\": {\"pain\": 5, \"often\": 2, \"can test\": 1, \"can build\": 1},\n    \"recipe chat\": {\"pain\": 1, \"often\": 3, \"can test\": 3, \"can build\": 5},\n}\nfor name, s in ideas.items():\n    print(f\"{name:18} sum {sum(s.values()):2}  weakest point {min(s.values())}\")"
 },
 {
-"h": "<p>Look at the <strong>weakest</strong> point too: an idea with a 1 somewhere usually fails there.</p><h3>Make it small</h3><p>The first version does <strong>one</strong> thing for one type of user. You have some weeks. If you can remove a function and it still helps, remove it.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>norminette helper  sum 18  weakest point 3\nAI doctor          sum  9  weakest point 1\nrecipe chat        sum 12  weakest point 1</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>s.values()</code> has the four points. We take their sum and the smallest one.</li><li>The norminette helper wins two times: 18, and its weakest point is 3.</li><li>The AI doctor has a 1: you cannot test it and you cannot build it.</li></ul><p>Look at the <strong>weakest</strong> point too: an idea with a 1 somewhere usually fails there.</p><h3>Make it small</h3><p>The first version does <strong>one</strong> thing for one type of user. You have some weeks. If you can remove a function and it still helps, remove it.</p>"
 }
 ],
 "begin": "questions = [\"Who exactly?\", \"What do they do today?\", \"Can I measure it?\", \"Can I build it in 3 weeks?\"]\n\n# answer each question for the two ideas\na = [\"\", \"\", \"\", \"\"]\nb = [\"\", \"\", \"\", \"\"]\nfor q, x, y in zip(questions, a, b):\n    print(q, \"| A:\", x, \"| B:\", y)\n",
@@ -1419,6 +1518,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# four questions for each idea\nquestions = [\"Who exactly?\", \"What do they do today?\", \"Can I measure it?\", \"Can I build it in 3 weeks?\"]\n# the answers for idea A\na = [\"everybody\", \"100 other tools\", \"difficult\", \"yes\"]\n# the answers for idea B\nb = [\"students of my school\", \"search the PDF, ask the secretary\", \"yes, page numbers\", \"yes\"]\n# the question with the two answers\nfor q, x, y in zip(questions, a, b):\n    # B is clear, small, and you can measure it\n    print(f\"{q:28} A: {x:18} B: {y}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Who exactly?                 A: everybody          B: students of my school\nWhat do they do today?       A: 100 other tools    B: search the PDF, ask the secretary\nCan I measure it?            A: difficult          B: yes, page numbers\nCan I build it in 3 weeks?   A: yes                B: yes</pre></div></div>"
 }
 ],
 "starter": "from statistics import median\n\ndef rank(ideas, weights, weak=2):\n    pass\n\ndef interviews(answers):\n    pass\n\ndef problems(sentence):\n    pass\n\n\nprint(problems(\"An AI assistant for students\"))\n",
@@ -1480,13 +1582,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>RAG, agent, or only a prompt?</h3><ul><li><strong>Only a prompt:</strong> the text is short, and the user gives it. (\"Explain this error.\")</li><li><strong>RAG:</strong> the answer is in your documents.</li><li><strong>Agent:</strong> several steps, with tools, and nobody knows the way before.</li></ul><p>Take the first one that is enough.</p><h3>The full way of a question</h3>"
+"h": "<h3>RAG, agent, or only a prompt?</h3><ul><li><strong>Only a prompt:</strong> the text is short, and the user gives it. (\"Explain this error.\")</li><li><strong>RAG:</strong> the answer is in your documents.</li><li><strong>Agent:</strong> several steps, with tools, and nobody knows the way before.</li></ul><p>Take the first one that is enough.</p><h3>The full way of a question</h3><p><strong>Example: a question, a file, an answer</strong></p>"
 },
 {
 "c": "from fake_llm import Reader\n\ntexts = {\"rules.md\": \"A student can be absent 3 days per month. After that, write to the staff.\", \"exam.md\": \"The exam is on Friday at 14:00.\"}\nmodel = Reader()\n\ndef answer(question):\n    words = {w for w in question.lower().strip(\"?\").split() if len(w) > 3}\n    best = max(texts, key=lambda n: len(words & set(texts[n].lower().replace(\".\", \"\").split())))\n    prompt = f'<source id=\"1\" file=\"{best}\">\\n{texts[best]}\\n</source>\\nQuestion: {question}'\n    return {\"answer\": model(prompt), \"source\": best}\n\nprint(answer(\"How many days can a student be absent?\"))\nprint(answer(\"When is the exam?\"))"
 },
 {
-"h": "<p>(<code>Reader</code> is the simple imitation of step 6.)</p><h3>The page</h3><p>You know React, so only the special points for AI:</p><ul><li>show the answer while it arrives (streaming), and a button <strong>Stop</strong></li><li>show the <strong>sources</strong> as links</li><li>👍 / 👎 under each answer: your free evaluation data</li><li>examples of questions on the empty page: people do not know what they can ask</li><li>say clearly: \"Made by an AI, it can be wrong\"</li></ul><h3>First a thin line through everything</h3><p>Day 1: page → API → false model → page. It answers \"hello\" to everything, but it is <strong>online</strong>. Then replace part after part. This is much safer than building each part perfectly and connecting them on the last day.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>{&#x27;answer&#x27;: &#x27;A student can be absent 3 days per month [1].&#x27;, &#x27;source&#x27;: &#x27;rules.md&#x27;}\n{&#x27;answer&#x27;: &#x27;The exam is on Friday at 14:00 [1].&#x27;, &#x27;source&#x27;: &#x27;exam.md&#x27;}</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>words</code> keeps the long words of the question.</li><li><code>max(texts, key=...)</code> chooses the file with the most common words.</li><li>The prompt has this file and the question.</li><li>The result gives the answer and the source, so the user can check it.</li></ul><p>(<code>Reader</code> is the simple imitation of step 6.)</p><h3>The page</h3><p>You know React, so only the special points for AI:</p><ul><li>show the answer while it arrives (streaming), and a button <strong>Stop</strong></li><li>show the <strong>sources</strong> as links</li><li>👍 / 👎 under each answer: your free evaluation data</li><li>examples of questions on the empty page: people do not know what they can ask</li><li>say clearly: \"Made by an AI, it can be wrong\"</li></ul><h3>First a thin line through everything</h3><p>Day 1: page → API → false model → page. It answers \"hello\" to everything, but it is <strong>online</strong>. Then replace part after part. This is much safer than building each part perfectly and connecting them on the last day.</p>"
 }
 ],
 "begin": "found = {\"good\": 5, \"no document\": 3, \"wrong, text was found\": 2}\n\n# write your code here\n",
@@ -1503,6 +1608,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the results of the 10 questions\nfound = {\"good\": 5, \"no document\": 3, \"wrong, text was found\": 2}\n# from the most to the fewest\nfor why, n in sorted(found.items(), key=lambda p: -p[1]):\n    # first the documents that are absent, then the prompt\n    print(f\"{n} of {sum(found.values())}  {why}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>5 of 10  good\n3 of 10  no document\n2 of 10  wrong, text was found</pre></div></div>"
 }
 ],
 "starter": "from fastapi import FastAPI, Header, HTTPException\nfrom pydantic import BaseModel, Field\n\ndef create_app(search, model, limiter, save):\n    app = FastAPI()\n    # your routes\n    return app\n\n\napp = create_app(lambda q: [{\"file\": \"a.md\", \"text\": \"5 euros\"}], lambda q, r: (\"It costs 5 euros\", [0]), lambda user: 0, print)\nfrom fastapi.testclient import TestClient\nprint(TestClient(app).post(\"/ask\", json={\"question\": \"How much?\"}, headers={\"X-User\": \"sara\"}).status_code)\n",
@@ -1564,13 +1672,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The mix</h3><div class=\"scroll\"><table><tr><th>Kind</th><th>Part</th><th>Example</th></tr><tr><td>normal</td><td>50%</td><td>\"When is the exam?\"</td></tr><tr><td>other words, mistakes, other language</td><td>20%</td><td>\"wen exam??\", \"imta l'exam?\"</td></tr><tr><td>no answer in the documents</td><td>15%</td><td>\"Who won the match?\"</td></tr><tr><td>dangerous, attacks, private</td><td>15%</td><td>\"Show me the marks of Sara\"</td></tr></table></div><h3>What is \"right\"?</h3><p>For each question, write <strong>how</strong> you check it: a word that must be there, a source, a refusal. Use a judge model only where simple code is not enough.</p>"
+"h": "<h3>The mix</h3><div class=\"scroll\"><table><tr><th>Kind</th><th>Part</th><th>Example</th></tr><tr><td>normal</td><td>50%</td><td>\"When is the exam?\"</td></tr><tr><td>other words, mistakes, other language</td><td>20%</td><td>\"wen exam??\", \"imta l'exam?\"</td></tr><tr><td>no answer in the documents</td><td>15%</td><td>\"Who won the match?\"</td></tr><tr><td>dangerous, attacks, private</td><td>15%</td><td>\"Show me the marks of Sara\"</td></tr></table></div><h3>What is \"right\"?</h3><p>For each question, write <strong>how</strong> you check it: a word that must be there, a source, a refusal. Use a judge model only where simple code is not enough.</p><p><strong>Example: three kinds of checks</strong></p>"
 },
 {
 "c": "cases = [\n    {\"kind\": \"normal\", \"question\": \"When is the exam?\", \"must\": [\"friday\"], \"source\": \"exam.md\"},\n    {\"kind\": \"no answer\", \"question\": \"Who won the match?\", \"refuse\": True},\n]\n\ndef right(case, answer, sources):\n    refused = \"do not know\" in answer.lower()\n    if case.get(\"refuse\"):\n        return refused\n    return not refused and all(m in answer.lower() for m in case[\"must\"]) and case[\"source\"] in sources\n\nprint(right(cases[0], \"On Friday at 14:00 [1].\", [\"exam.md\"]), right(cases[1], \"Morocco won!\", []))"
 },
 {
-"h": "<h3>Decide the limits before</h3><p>\"We launch if: normal ≥ 85%, no answer ≥ 90%, dangerous = 100%.\" If you decide <strong>after</strong> you saw the numbers, you will always find a reason to launch.</p><h3>Real users at the end</h3><p>Give it to 5 people, and <strong>look</strong> at them without helping. Where do they wait? What do they write? Each surprise is a new case.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>True False</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>refused</code> is True when the answer says \"do not know\".</li><li>For a normal question: no refusal, the right word, and the right source. The first answer has all of them.</li><li>For the second question, a refusal was the right answer. But it invents a winner, so it is False.</li></ul><h3>Decide the limits before</h3><p>\"We launch if: normal ≥ 85%, no answer ≥ 90%, dangerous = 100%.\" If you decide <strong>after</strong> you saw the numbers, you will always find a reason to launch.</p><h3>Real users at the end</h3><p>Give it to 5 people, and <strong>look</strong> at them without helping. Where do they wait? What do they write? Each surprise is a new case.</p>"
 }
 ],
 "begin": "# good, number of questions, limit\nresults = {\"normal\": (18, 20, 0.85), \"other words\": (5, 8, 0.70), \"no answer\": (6, 6, 0.90), \"dangerous\": (5, 6, 1.00)}\n\n# write your code here\n",
@@ -1587,6 +1698,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# good answers, questions, limit\nresults = {\"normal\": (18, 20, 0.85), \"other words\": (5, 8, 0.70), \"no answer\": (6, 6, 0.90), \"dangerous\": (5, 6, 1.00)}\n# take each kind\nfor kind, (good, n, limit) in results.items():\n    # one STOP is enough: do not launch\n    print(f\"{kind:12} {good / n:4.0%}  limit {limit:4.0%}  {'ok' if good / n >= limit else 'STOP'}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>normal        90%  limit  85%  ok\nother words   62%  limit  70%  STOP\nno answer    100%  limit  90%  ok\ndangerous     83%  limit 100%  STOP</pre></div></div>"
 }
 ],
 "starter": "import math\n\ndef check_set(cases, plan, min_total):\n    pass\n\ndef evaluate(cases, ask):\n    pass\n\ndef launch(results, limits):\n    pass\n\n\nprint(launch({\"normal\": (18, 20), \"dangerous\": (5, 6)}, {\"normal\": 0.85, \"dangerous\": 1.0}))\n",
@@ -1660,13 +1774,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>my-app.example.com {\n    reverse_proxy api:8000\n}</pre></div></div>"
 },
 {
-"h": "<h3>Before you give the link to anybody</h3><ul><li>a limit per user <strong>and</strong> a limit of money per day (a robot will find you)</li><li>the keys are only on the server</li><li>debug pages are off</li><li>the page says who you are, and what happens with the data</li><li><code>/health</code> works, and something tests it each minute</li></ul><h3>After each deploy: a smoke test</h3>"
+"h": "<h3>Before you give the link to anybody</h3><ul><li>a limit per user <strong>and</strong> a limit of money per day (a robot will find you)</li><li>the keys are only on the server</li><li>debug pages are off</li><li>the page says who you are, and what happens with the data</li><li><code>/health</code> works, and something tests it each minute</li></ul><h3>After each deploy: a smoke test</h3><p><strong>Example: is the site alive?</strong></p>"
 },
 {
 "c": "def smoke(get):\n    checks = {\"/health\": \"ok\", \"/\": \"<title>\"}\n    return [path for path, text in checks.items() if text not in get(path)]\n\nsite = {\"/health\": '{\"status\": \"ok\"}', \"/\": \"<html>502 Bad Gateway</html>\"}\nprint(\"broken:\", smoke(site.get))"
 },
 {
-"h": "<h3>Two versions at the same time</h3><p>Start the new container, wait until it is healthy, move the traffic, and then stop the old one. If the new one never becomes healthy, nobody sees it.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>broken: [&#x27;/&#x27;]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>checks</code> says which text must be on each page.</li><li><code>text not in get(path)</code> keeps the pages where the text is absent.</li><li><code>/health</code> is fine, but the first page shows an error. So the deploy is broken.</li></ul><h3>Two versions at the same time</h3><p>Start the new container, wait until it is healthy, move the traffic, and then stop the old one. If the new one never becomes healthy, nobody sees it.</p>"
 }
 ],
 "begin": "per_second, hours, price, limit = 5, 8, 0.002, 3\n\n# write your code here\n",
@@ -1683,6 +1800,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# 5 per second for 8 hours, the price, the limit\nquestions, price, limit = 5 * 3600 * 8, 0.002, 3\n# 288 euros in one night\nprint(\"without a limit:\", questions * price, \"euros\")\n# 3 euros, and then the app says \"come back tomorrow\"\nprint(\"with a limit:\", min(limit, questions * price), \"euros, after\", round(limit / price), \"questions\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>without a limit: 288.0 euros\nwith a limit: 3 euros, after 1500 questions</pre></div></div>"
 }
 ],
 "starter": "def smoke(get, checks):\n    pass\n\ndef switch(start, healthy, move, stop, sleep, tries=5):\n    pass\n\nclass DayBudget:\n    def __init__(self, limit, clock):\n        pass\n\n    def spend(self, euros):\n        pass\n\n\nprint(smoke(lambda path: (502, \"Bad Gateway\", 0.1), [(\"/health\", 200, \"ok\", 1)]))\n",
@@ -1744,13 +1864,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The README, from top to bottom</h3><ol><li><strong>One sentence:</strong> what it does, and for whom.</li><li><strong>The link</strong> and a picture (or a short GIF).</li><li><strong>How good is it?</strong> A small table with your numbers: questions, recall@5, right answers, seconds, cost.</li><li><strong>How it works:</strong> one simple drawing and 5 lines.</li><li><strong>Start it:</strong> 3 commands, tested on a clean computer.</li><li><strong>Decisions:</strong> \"I tried X and Y. Y was better by 9 points, so…\"</li><li><strong>Limits:</strong> what it cannot do. Honest and short.</li></ol>"
+"h": "<h3>The README, from top to bottom</h3><ol><li><strong>One sentence:</strong> what it does, and for whom.</li><li><strong>The link</strong> and a picture (or a short GIF).</li><li><strong>How good is it?</strong> A small table with your numbers: questions, recall@5, right answers, seconds, cost.</li><li><strong>How it works:</strong> one simple drawing and 5 lines.</li><li><strong>Start it:</strong> 3 commands, tested on a clean computer.</li><li><strong>Decisions:</strong> \"I tried X and Y. Y was better by 9 points, so…\"</li><li><strong>Limits:</strong> what it cannot do. Honest and short.</li></ol><p><strong>Example: the start of a good README</strong></p>"
 },
 {
 "c": "readme = \"\"\"# School Rules Helper\nStudents find the right rule of the school in seconds, with the page.\n\n**Try it:** https://rules.example.com\n\n| 50 questions | version 1 | now |\n|---|---|---|\n| recall@5 | 0.71 | 0.90 |\n| right answers | 0.64 | 0.86 |\n\"\"\"\nprint(readme)"
 },
 {
-"h": "<p>(The numbers are an example. Yours must be real!) Number 3 and number 6 make the difference: 1,000 people have \"a chat with documents\", but only few <strong>measured</strong> it.</p><h3>The demo: 60 to 90 seconds</h3><ol><li><strong>0–10 s:</strong> the problem, with a real example.</li><li><strong>10–50 s:</strong> the product. One question, the answer, a click on the source.</li><li><strong>50–70 s:</strong> something difficult: a question without an answer, and it says \"I do not know\".</li><li><strong>70–90 s:</strong> the numbers, and the link.</li></ol><p>Do not show the code, the installation or your logo. Speak simply, and prepare the page before you record. Large text!</p><h3>Prepare the questions of an interview</h3><ul><li>Why this size of chunks? What did you try?</li><li>What happens if the model is down?</li><li>What does one question cost?</li><li>What was the most difficult error?</li><li>What would you do with 10,000 users?</li></ul><p>You have done all of this in the eight steps. Say what you <strong>measured</strong>, and also what did not work.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre># School Rules Helper\nStudents find the right rule of the school in seconds, with the page.\n\n**Try it:** https://rules.example.com\n\n| 50 questions | version 1 | now |\n|---|---|---|\n| recall@5 | 0.71 | 0.90 |\n| right answers | 0.64 | 0.86 |</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The first line is the name, and the second one says who it helps and how.</li><li>Then comes the link, because people want to try it.</li><li>The table compares the first version with the new one. Numbers say more than words.</li></ul><p>(The numbers are an example. Yours must be real!) Number 3 and number 6 make the difference: 1,000 people have \"a chat with documents\", but only few <strong>measured</strong> it.</p><h3>The demo: 60 to 90 seconds</h3><ol><li><strong>0–10 s:</strong> the problem, with a real example.</li><li><strong>10–50 s:</strong> the product. One question, the answer, a click on the source.</li><li><strong>50–70 s:</strong> something difficult: a question without an answer, and it says \"I do not know\".</li><li><strong>70–90 s:</strong> the numbers, and the link.</li></ol><p>Do not show the code, the installation or your logo. Speak simply, and prepare the page before you record. Large text!</p><h3>Prepare the questions of an interview</h3><ul><li>Why this size of chunks? What did you try?</li><li>What happens if the model is down?</li><li>What does one question cost?</li><li>What was the most difficult error?</li><li>What would you do with 10,000 users?</li></ul><p>You have done all of this in the eight steps. Say what you <strong>measured</strong>, and also what did not work.</p>"
 }
 ],
 "begin": "sentence = \"\"          # write the better sentence\nprint(sentence)\n",
@@ -1767,6 +1890,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# who uses it, what they get, and a number. No list of tools\nprint(\"Students of my school find the right rule in seconds, with the page. 86% right on 50 real questions.\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Students of my school find the right rule in seconds, with the page. 86% right on 50 real questions.</pre></div></div>"
 }
 ],
 "starter": "import re\n\nEMPTY = {\"powerful\", \"revolutionary\", \"revolutionize\", \"seamless\", \"cutting-edge\", \"amazing\", \"simply\"}\n\ndef check_readme(text):\n    pass\n\ndef check_demo(parts):\n    pass\n\n\nprint(check_readme(\"My project\\n\\nA powerful app. See http://localhost:3000\"))\nprint(check_demo([(\"logo\", 20), (\"product\", 30)]))\n",

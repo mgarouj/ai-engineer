@@ -10,6 +10,8 @@ A **text embedding** changes a full text into one vector, so that texts with a n
 ### course
 #### One vector for a full text
 In step 5, each token had an embedding. Here, a model reads the full text and gives **one** list of numbers for it, often 384 to 3,072 numbers.
+
+**Example 1: one vector for each text**
 ```python
 from sentence_transformers import SentenceTransformer
 
@@ -19,25 +21,47 @@ vectors = model.encode(texts, normalize_embeddings=True)
 print(vectors.shape)
 print((vectors @ vectors.T).round(2))
 ```
+```output
+(3, 96)
+[[ 1.    0.46 -0.01]
+ [ 0.46  1.   -0.02]
+ [-0.01 -0.02  1.  ]]
+```
+**Explanation:**
+- `encode` gives one row for each text: 3 texts, 96 numbers.
+- `normalize_embeddings=True` gives each vector the length 1, so `@` gives the cosine.
+- "money back" and "refunds" are near: 0.46. Only the meaning is the same, because they share no word.
+- The server text is far from both: about 0.
 The first two texts are near, and the third is far.
 
 **About `mini`:** the page cannot load a real embedding model. `mini` is a small imitation: it has a list of words with the same meaning, about shops and some other subjects. It has the same function names as the real library `sentence-transformers`, but a real model understands much more. On your computer, for example: `SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")`.
 #### How does a real one learn?
 It sees pairs of texts that go together, for example a question and its answer. Training pulls the two vectors together, and pushes them away from the other texts.
 #### Search with vectors
+**Example 2: search by meaning**
 ```python
 from pathlib import Path
 from sentence_transformers import SentenceTransformer
 
 model = SentenceTransformer("mini")
 files = sorted(Path("shop/docs").glob("*.md"))
-table = model.encode([f.read_text() for f in files], normalize_embeddings=True)     # one time
+table = model.encode([f.read_text() for f in files], normalize_embeddings=True)
 
 for question in ["Do you ship abroad?", "My package disappeared", "reimburse a purchase"]:
-    q = model.encode(question, normalize_embeddings=True)                             # for each question
+    q = model.encode(question, normalize_embeddings=True)
     scores = table @ q
     print(question, "->", [(files[i].name, round(float(scores[i]), 2)) for i in scores.argsort()[::-1][:2]])
 ```
+```output
+Do you ship abroad? -> [('faq.md', 0.45), ('shipping.md', 0.2)]
+My package disappeared -> [('shipping.md', 0.46), ('refunds.md', 0.33)]
+reimburse a purchase -> [('refunds.md', 0.56), ('orders.md', 0.41)]
+```
+**Explanation:**
+- We make the vectors of the documents one time.
+- For each question, we make one vector and compare it with all the documents.
+- "abroad" is not in faq.md, but the meaning is near, so it is found.
+- "disappeared" finds the lost parcels in shipping.md.
 #### Rules
 - Use the **same model** for the documents and for the questions. Vectors of two models cannot be compared.
 - If you change the model, calculate all the vectors again.
@@ -74,6 +98,9 @@ embed = lambda text: np.mean([words[w] for w in text.split()], axis=0)
 cosine = lambda a, b: a @ b / np.linalg.norm(a) / np.linalg.norm(b)
 # near 1 for the same meaning, lower for the other text
 print(round(cosine(embed("good food"), embed("nice meal")), 3), round(cosine(embed("good food"), embed("good car")), 3))
+```
+```output
+0.999 0.949
 ```
 ### practice
 `model.encode(list)` is slow in real life, so do not calculate twice. Write the class `Embedder`:
@@ -190,6 +217,7 @@ cosine          24 / (5 × 5)       = 0.96
 ```
 0.96 is near 1, so the two arrows have almost the same direction. If b is 10 times longer, [40, 30], the dot product is 240 and the length is 50. The cosine is still 0.96.
 #### Three measures
+**Example 1: compare three measures**
 ```python
 import numpy as np
 
@@ -200,6 +228,17 @@ for name, v in texts.items():
     cosine = q @ v / (np.linalg.norm(q) * np.linalg.norm(v))
     print(f"{name:22} {q @ v:4.1f}  {cosine:5.2f}  {np.linalg.norm(q - v):6.2f}")
 ```
+```output
+                       dot  cosine  distance
+short, same subject     4.0   1.00    1.41
+long, same subject     18.0   1.00   11.31
+other subject           2.1   0.74    1.35
+```
+**Explanation:**
+- The long text has the same direction as the question, so its cosine is 1, like the short one.
+- The dot product gives more to the long text: 18 and not 4.
+- The distance says that the long text is far (11.31), and that the bad one is the nearest (1.35).
+- Only the cosine gives the right order here.
 - **Dot product:** a long arrow wins, even with a bad direction.
 - **Distance:** the "long, same subject" is the farthest, and that is not what we want.
 - **Cosine:** the two texts about the same subject have 1.
@@ -208,6 +247,8 @@ If you divide each vector by its length **one time**, when you save it, then:
 
 - the dot product **is** the cosine: only multiplications, very fast
 - the distance gives the same order: `distance² = 2 − 2 × cosine`
+
+**Example 2: the 5 best of 20,000**
 ```python
 import numpy as np
 
@@ -217,11 +258,19 @@ table /= np.linalg.norm(table, axis=1, keepdims=True)
 q = table[77] + 0.02 * rng.normal(size=384)
 q /= np.linalg.norm(q)
 
-scores = table @ q                                       # all the cosines at once
-best = np.argpartition(-scores, 5)[:5]                   # the 5 best, not sorted
-best = best[np.argsort(-scores[best])]                   # now sorted
+scores = table @ q
+best = np.argpartition(-scores, 5)[:5]
+best = best[np.argsort(-scores[best])]
 print(best, scores[best].round(2))
 ```
+```output
+[   77  9722    44  7637 19013] [0.93 0.2  0.17 0.17 0.17]
+```
+**Explanation:**
+- The question is row 77 with a little noise, so row 77 must win.
+- `table @ q` calculates the 20,000 cosines at the same time.
+- `argpartition(-scores, 5)[:5]` gives the 5 best, but not in order. The next line puts them in order.
+- Row 77 has 0.93. The others are only random, at about 0.2.
 `argpartition` finds the k best without sorting 20,000 numbers.
 #### What is a good score?
 There is no general limit. With some models, two unrelated texts have 0.7, with others 0.1. Compare the scores **between them**, and choose a limit by looking at your own examples.
@@ -259,6 +308,9 @@ a = np.array([1.0, 0.0])
 b = np.array([0.8, 0.6])
 # the cosine, the real distance, and the distance from the formula √(2 − 2 × cosine)
 print(a @ b, np.linalg.norm(a - b), np.sqrt(2 - 2 * 0.8))
+```
+```output
+0.8 0.6324555320336759 0.6324555320336758
 ```
 ### practice
 Without a loop on the lines of the table:
@@ -340,27 +392,37 @@ The most used method is **HNSW**: a graph where each vector is linked to its nei
 ### course
 #### Walk in a graph
 Imagine that you look for a person in a city. You ask somebody: "who among your friends lives nearest to this address?" Then you ask this friend. After some steps, you arrive.
+
+**Example: go from friend to friend**
 ```python
 import numpy as np
 
 rng = np.random.default_rng(1)
 points = rng.random((2000, 2))
 distances = ((points[:, None] - points[None]) ** 2).sum(2)
-near = distances.argsort(1)[:, 1:9]                         # each point knows its 8 nearest
+near = distances.argsort(1)[:, 1:9]
 
 target = np.array([0.9, 0.9])
-here = int(((points - 0.05) ** 2).sum(1).argmin())           # start in the other corner
+here = int(((points - 0.05) ** 2).sum(1).argmin())
 looked = 0
 while True:
     d = ((points[near[here]] - target) ** 2).sum(1)
     looked += len(d)
     best = near[here][d.argmin()]
     if ((points[best] - target) ** 2).sum() >= ((points[here] - target) ** 2).sum():
-        break                                                 # no friend is nearer: stop
+        break
     here = int(best)
 exact = int(((points - target) ** 2).sum(1).argmin())
 print("found:", here, " exact:", exact, " looked at", looked, "distances of 2000")
 ```
+```output
+found: 237  exact: 237  looked at 360 distances of 2000
+```
+**Explanation:**
+- `near` has the 8 nearest points of each point. `1:9` leaves out the point itself.
+- We start in the other corner. At each step, we go to the friend that is the nearest to the target.
+- When no friend is nearer, we stop.
+- We found the same point as the exact search, and we calculated only 360 distances, not 2000.
 #### The H: levels
 With only near friends, a long way needs many steps. HNSW has several levels. The top level has few points with **long** links, like a highway. You go near the target, go down one level, and continue with shorter links.
 #### Do not stop too early
@@ -394,6 +456,9 @@ exact, found = [4, 8, 15, 16, 23], [8, 4, 42, 15, 7]
 exact, found = [4, 8, 15, 16, 23], [8, 4, 42, 15, 7]
 # 3 of the 5 are found. A set has no order, so the order does not count
 print(len(set(exact) & set(found)) / len(exact))
+```
+```output
+0.6
 ```
 ### practice
 1. `build(points, m)`: the graph: a list of sets. Link each point to its `m` nearest (without itself), and each link goes in the **two** directions. So a point can have more than `m` links.
@@ -484,6 +549,7 @@ One line for each chunk:
 
 **Metadata** is the information about the text. You need it to show the source, and to filter.
 #### The four operations
+**Example: a small vector database**
 ```python
 import numpy as np
 from sentence_transformers import SentenceTransformer
@@ -493,7 +559,7 @@ model = SentenceTransformer("mini")
 class Store:
     def __init__(self):
         self.rows = {}
-    def upsert(self, id, text, **meta):                      # add, or replace if the id exists
+    def upsert(self, id, text, **meta):
         self.rows[id] = (model.encode(text, normalize_embeddings=True), text, meta)
     def delete(self, id):
         self.rows.pop(id, None)
@@ -510,6 +576,15 @@ store.upsert("3", "Le colis arrive en 3 jours", lang="fr")
 print(store.query("when is my delivery?", k=1))
 print(store.query("money back", k=5, lang="en"))
 ```
+```output
+[(0.49162423610687256, '1', 'Refunds take 5 days')]
+[(0.5229204893112183, '1', 'Refunds take 5 days'), (0.17123788595199585, '2', 'Parcels arrive in 3 days')]
+```
+**Explanation:**
+- `upsert` adds a text, or replaces it if the id exists.
+- `**meta` keeps extra information, like the language.
+- `query` keeps only the rows with the right information, and then it sorts them by cosine.
+- The first answer is not the right one: text 2 speaks about the delivery. Our small model does not see it, so always test your search.
 #### Filter before, or after?
 You want the 5 best **French** texts.
 
@@ -573,6 +648,10 @@ def update(file, chunks):
 print(update("a", ["new 0", "new 1", "new 2"]), sorted(rows))
 # the second time: no change
 print(update("a", ["new 0", "new 1", "new 2"]))
+```
+```output
+3 chunks ['a:0', 'a:1', 'a:2']
+no change
 ```
 ### practice
 Write a class `VectorStore` that saves on the disk:
@@ -688,6 +767,8 @@ LIMIT 5;
 They are all **distances**: small = near. This is why `ORDER BY` goes from small to big, and why the dot product has a minus sign.
 #### Try the idea here
 The page has no PostgreSQL, but it has SQLite. We can add our own function `cosine_distance`, and the rest of the SQL is almost the same:
+
+**Example: search with SQL**
 ```python
 import json, sqlite3
 import numpy as np
@@ -711,6 +792,16 @@ q = json.dumps(model.encode("my package is lost").tolist())
 for row in db.execute("SELECT file, content, 1 - cosine_distance(embedding, ?) AS similarity FROM chunks ORDER BY similarity DESC LIMIT 3", (q,)):
     print(row)
 ```
+```output
+('shipping.md', '## Lost parcels', 0.9530025536932232)
+('shipping.md', 'A parcel is lost if there is no news for 10 days. Then we send a new one for free.\n', 0.6113343257100828)
+('shipping.md', 'A normal parcel needs 3 to 5 days. An express parcel arrives the next day if the order is paid before 14:00.', 0.3995631255185115)
+```
+**Explanation:**
+- `create_function` gives our Python function to SQLite.
+- The vector is saved as a JSON text, because SQLite has no type for vectors.
+- `?` is a place for a value. It is safer than putting the text in the SQL yourself.
+- 1 - distance gives the similarity, and `LIMIT 3` keeps the three best.
 #### The index
 Without an index, PostgreSQL compares with **all** the rows: exact, and good for small tables. For big ones:
 ```text
@@ -751,6 +842,13 @@ LIMIT 5
 """
 # look at it
 print(good)
+```
+```output
+
+SELECT file, 1 - (embedding <=> $1) AS similarity
+FROM chunks
+ORDER BY embedding <=> $1
+LIMIT 5
 ```
 ### practice
 1. `to_vector(numbers)`: the text that pgvector reads: `[1,2.5,-3]`, without spaces. Raise a `ValueError` if a number is NaN or infinite, or if the list is empty.
@@ -854,6 +952,8 @@ The problem: their scores cannot be compared. A solution: use only the **ranks**
 BM25 gives 6.3 or 14.2, the cosine gives 0.4 or 0.8. If you add them, BM25 decides everything.
 #### Reciprocal rank fusion (RRF)
 Forget the scores. Look only at the place in each list, and add `1 / (k + place)`, with k = 60:
+
+**Example 1: join two rankings**
 ```python
 bm25 = ["payments.md", "faq.md", "api.md"]
 dense = ["refunds.md", "payments.md", "faq.md"]
@@ -865,9 +965,22 @@ for ranking in (bm25, dense):
 for name in sorted(scores, key=scores.get, reverse=True):
     print(f"{name:12} {scores[name]:.4f}")
 ```
+```output
+payments.md  0.0325
+faq.md       0.0320
+refunds.md   0.0164
+api.md       0.0159
+```
+**Explanation:**
+- `enumerate(ranking, 1)` gives the places, and it starts at 1.
+- payments.md is first and second: 1/61 + 1/62 = 0.0325.
+- refunds.md is first, but only in one list: 1/61 = 0.0164.
+- So a file that is good in the two lists goes to the top.
 A text that is good in **both** lists goes to the top. It is simple, it has almost no settings, and it works well.
 #### Measure on the shop
 The file `shop/questions.json` contains 24 questions with the place of the right answer. We count how often the right chunk is in the first results:
+
+**Example 2: compare three searches on 24 questions**
 ```python
 import json, math, re
 from collections import Counter
@@ -912,6 +1025,17 @@ for name, method in (("bm25", bm25), ("dense", dense), ("hybrid", hybrid)):
                 break
     print(f"{name:7}", good)
 ```
+```output
+29 chunks, 24 questions. The right chunk is in the first...
+bm25    {1: 13, 3: 20, 5: 20}
+dense   {1: 14, 3: 20, 5: 22}
+hybrid  {1: 16, 3: 21, 5: 23}
+```
+**Explanation:**
+- First we cut the files in chunks of 400 characters. A new one starts every 300, so they overlap.
+- `bm25`, `dense` and `hybrid` each give the chunks in order, from the best to the worst.
+- For each question, we look for the place of the right chunk. `good[k]` counts if it is in the first k.
+- Hybrid is the best: the right chunk is first for 16 questions, and in the first 5 for 23.
 These numbers are for this small invented project, with an imitation of an embedding model. On your data, measure again.
 #### Another way: scores with weights
 Put each list of scores between 0 and 1 (min-max), then `0.5 × a + 0.5 × b`. You can change the weights, but one strange score can spoil the scale. RRF is a safer start.
@@ -941,6 +1065,9 @@ for ranking in lists:
         score[x] = score.get(x, 0) + 1 / (60 + place)
 # from the most to the fewest points
 print({x: round(s, 5) for x, s in sorted(score.items(), key=lambda p: -p[1])})
+```
+```output
+{'A': 0.03252, 'C': 0.03227, 'B': 0.01613, 'D': 0.01587}
 ```
 ### practice
 1. `rrf(rankings, k=60, weights=None)`: `rankings` is a list of lists of names. Return the list of `(name, score)`, the best first (if two are equal, by name). `weights` gives a number for each ranking (all 1 by default). If a name is two times in one ranking, only its first place counts.
@@ -1028,13 +1155,24 @@ scores = model.predict([(question, text) for text in candidates])
 ```
 This code is for your computer. The page has no reranker.
 #### The time
+**Example 1: how long does it take?**
 ```python
-candidates, pair_ms = 50, 4                                  # invented time for one pair
+candidates, pair_ms = 50, 4
 print("rerank 50 texts:", candidates * pair_ms, "ms")
 print("rerank 1,000,000 texts:", 1_000_000 * pair_ms / 1000 / 60, "minutes")
 ```
+```output
+rerank 50 texts: 200 ms
+rerank 1,000,000 texts: 66.66666666666667 minutes
+```
+**Explanation:**
+- 50 texts × 4 ms = 200 ms. This is fine.
+- 1,000,000 texts × 4 ms = 4000 seconds, so more than one hour.
+- So we rerank only the first 50 results of a fast search.
 #### An example with a simple reranker
 Ours gives points if the words of the question are **near each other** in the text:
+
+**Example 2: are the words near each other?**
 ```python
 import re
 
@@ -1043,7 +1181,7 @@ def closeness(question, text):
     words = re.findall(r"\w+", text.lower())
     best = 0
     for i in range(len(words)):
-        best = max(best, len(q & set(words[i:i + 6])))       # a window of 6 words
+        best = max(best, len(q & set(words[i:i + 6])))
     return best / max(len(q), 1)
 
 texts = ["The link is short. A password has 12 characters. The time to reset is long.",
@@ -1051,6 +1189,15 @@ texts = ["The link is short. A password has 12 characters. The time to reset is 
 for t in texts:
     print(round(closeness("reset password link", t), 2), t)
 ```
+```output
+0.67 The link is short. A password has 12 characters. The time to reset is long.
+1.0 The link to reset a password works for 1 hour.
+```
+**Explanation:**
+- We take the question without the small words: reset, password, link.
+- We move a window of 6 words over the text, and we count the words of the question inside.
+- In the first text, a window never has more than 2 of the 3: 0.67.
+- In the second one, all three are together: 1.0.
 The two texts contain the same words, so BM25 almost cannot choose. The second is clearly better.
 #### Rules
 - The reranker can only sort what the first step found. If the good text is not in the 50, it is lost. So the first step needs a good **recall**, and the second a good **precision**.
@@ -1078,6 +1225,10 @@ found_at = {5: 0.60, 50: 0.92}
 for candidates, recall in found_at.items():
     # a reranker can only change the order: it cannot find an absent text
     print(f"{candidates:2} candidates: at most {recall:.0%} in the first 5 after reranking")
+```
+```output
+ 5 candidates: at most 60% in the first 5 after reranking
+50 candidates: at most 92% in the first 5 after reranking
 ```
 ### practice
 1. `rerank(question, candidates, score, k, limit=None)`: `score(question, text)` is the slow function. Return the `k` best texts, the best first. If two are equal, keep the order of the first step. Call `score` one time per **different** text. With a `limit`, remove the texts with a score under it.

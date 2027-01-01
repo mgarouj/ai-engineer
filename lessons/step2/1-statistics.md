@@ -10,14 +10,29 @@ They look too easy, but they find most problems in a dataset: missing values, im
 ### course
 #### Our practice class
 From here, the code boxes have a file called `students.csv`. It is an **invented** class of 200 students. The file of your 42 project is different, so you will have to explore it yourself.
+
+**Example 1: look at the first lines of the file**
 ```python
 with open("students.csv") as f:
     for i in range(5):
         print(f.readline().strip())
 ```
+```output
+Index,House,Hand,Potions,Runes,Flying,History,Astronomy
+0,Gryffindor,Right,45.8,13.11,80.2,66.1,
+1,Hufflepuff,Right,42.9,4.68,59.7,63.7,
+2,Slytherin,Left,77.2,4.56,64.0,47.6,77.2
+3,Slytherin,Right,70.1,1.33,49.7,58.8,93.35
+```
+**Explanation:**
+- `f.readline()` reads one line each time, so the loop shows 5 lines.
+- The first one has the names of the columns.
+- The line of student 0 ends with a comma and nothing after it: the grade in Astronomy is missing.
 Look at the end of the first lines: two commas with nothing between them, or a comma at the end, mean that a grade is **missing**.
 #### Count only the real values
 The count is not the number of rows. It is the number of values that exist.
+
+**Example 2: count the grades that exist**
 ```python
 import csv
 
@@ -29,8 +44,19 @@ print("rows:", len(rows))
 print("grades in Potions:", len(potions))
 print("missing:", len(rows) - len(potions))
 ```
+```output
+rows: 200
+grades in Potions: 196
+missing: 4
+```
+**Explanation:**
+- `list(csv.DictReader(f))` makes a list with one dict for each student: 200 rows.
+- `if r["Potions"] != ""` leaves out the empty grades.
+- 200 - 196 = 4 grades are missing.
 #### Find the minimum
 Remember the best value so far. Look at each value: if it is smaller, it becomes the new best.
+
+**Example 3: find the smallest value**
 ```python
 values = [45.8, 42.9, 77.2, 24.3, 62.6]
 smallest = values[0]
@@ -40,6 +66,15 @@ for v in values:
         print("new smallest:", smallest)
 print("result:", smallest)
 ```
+```output
+new smallest: 42.9
+new smallest: 24.3
+result: 24.3
+```
+**Explanation:**
+- We start with the first value, 45.8.
+- 42.9 is smaller, so it becomes the new best. 77.2 is not. 24.3 is smaller again.
+- At the end, `smallest` is 24.3.
 Start with the **first value**, never with 0. With 0, a list of positive numbers would always give 0.
 #### What these numbers tell you
 - Different counts in different columns: some values are missing.
@@ -84,6 +119,9 @@ for v in values:
         high = v
 # print the three results
 print(count, low, high)
+```
+```output
+3 -2 8
 ```
 ### practice
 Write `summary(texts)`. It receives a list of texts, as they come from a CSV file. An empty text `""` is a missing value.
@@ -145,23 +183,34 @@ Sort your values from small to big. The **25th percentile** is the value with 25
 They describe the data better than the mean when a few values are very strange.
 ### course
 #### The median is hard to disturb
+**Example 1: one very rich person**
 ```python
 import statistics
 
 salaries = [2000, 2100, 2200, 2300, 2400]
 print(statistics.mean(salaries), statistics.median(salaries))
 
-salaries[-1] = 100000        # one very rich person
+salaries[-1] = 100000
 print(statistics.mean(salaries), statistics.median(salaries))
 ```
+```output
+2200 2200
+21720 2200
+```
+**Explanation:**
+- At the start, the mean and the median are both 2200.
+- `salaries[-1] = 100000` changes the last salary. The mean jumps to 21720.
+- The median is the value in the middle, and it is still 2200.
 The mean jumped, and it does not describe anybody anymore. The median did not move.
 #### How to compute a percentile
 1. Sort the values.
 2. Find the position: `(n - 1) × p / 100`.
 3. If the position is a whole number, take that value.
 4. If it is between two values, take a part of the way between them. This is called **interpolation**.
+
+**Example 2: find the 25% by hand**
 ```python
-values = [10, 20, 30, 40]            # already sorted
+values = [10, 20, 30, 40]
 position = (len(values) - 1) * 25 / 100
 print("position:", position)
 
@@ -169,13 +218,31 @@ low = int(position)
 part = position - low
 print(values[low] + part * (values[low + 1] - values[low]))
 ```
+```output
+position: 0.75
+17.5
+```
+**Explanation:**
+- The position is (4 - 1) × 25 / 100 = 0.75. It is between the positions 0 and 1.
+- `low` is 0 and `part` is 0.75.
+- The result is 10 + 0.75 × (20 - 10) = 17.5.
 The position is 0.75, so we go 75% of the way from 10 to 20: 17.5.
 #### Check with Pandas
+**Example 3: the same with pandas**
 ```python
 import pandas as pd
 
 print(pd.Series([10, 20, 30, 40]).quantile([0.25, 0.5, 0.75]))
 ```
+```output
+0.25    17.5
+0.50    25.0
+0.75    32.5
+dtype: float64
+```
+**Explanation:**
+- `quantile` takes parts of 1: 0.25 is 25%, 0.5 is the median.
+- 17.5 is the same number that we found by hand.
 There are other ways to compute percentiles, with small differences. This one is the default of Pandas and NumPy, so you can compare your result with them.
 ### solved
 Find the 25%, 50% and 75% of [7, 1, 3, 9, 5].
@@ -198,6 +265,11 @@ for p in (25, 50, 75):
     position = (len(values) - 1) * p / 100
     # the places are whole numbers here, so take the value directly
     print(p, "position", position, "value", values[int(position)])
+```
+```output
+25 position 1.0 value 3
+50 position 2.0 value 5
+75 position 3.0 value 7
 ```
 ### practice
 Write `percentile(values, p)` with interpolation. `p` goes from 0 to 100. You can use `sorted` and `len`, but no import.
@@ -267,6 +339,8 @@ The distance between the 25% and the 75% is the **IQR** (interquartile range). I
 
 - below `Q1 − 1.5 × IQR`
 - or above `Q3 + 1.5 × IQR`
+
+**Example 1: find the strange grades**
 ```python
 import numpy as np
 
@@ -277,8 +351,18 @@ low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
 print("limits:", low, high)
 print("outliers:", grades[(grades < low) | (grades > high)])
 ```
+```output
+limits: 44.0 62.0
+outliers: [99]
+```
+**Explanation:**
+- `np.percentile(grades, [25, 75])` gives Q1 and Q3: 50.75 and 55.25. The IQR is 4.5.
+- The limits are 50.75 - 1.5 × 4.5 = 44 and 55.25 + 1.5 × 4.5 = 62.
+- 99 is over 62, so it is the only outlier.
 #### See it: the box plot
 The box is the middle half, the line inside is the median, and the circles are the outliers.
+
+**Example 2: draw a box plot**
 ```python
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -288,6 +372,12 @@ plt.boxplot(df["Flying"].dropna())
 plt.ylabel("Flying")
 plt.show()
 ```
+```output
+picture: outliers-2.png | draw a box plot
+```
+**Explanation:**
+- `dropna()` removes the missing grades first, because `boxplot` cannot draw them.
+- The box has the middle half of the students, and the line inside is the median.
 #### What to do with an outlier
 1. **Look at it.** Is it possible in real life?
 2. **An impossible value** (a negative age): replace it with "missing", or remove the row.
@@ -325,6 +415,10 @@ ages[ages > limit] = np.nan
 print(limit, ages)
 # nanmean is a mean that jumps over the empty values
 print("mean without it:", np.nanmean(ages))
+```
+```output
+25.0 [20. 21. 22. 22. 23. nan]
+mean without it: 21.6
 ```
 ### practice
 Write `split_outliers(values)`. It returns two lists: the normal values and the outliers, in their original order. Use the rule of the box with 1.5.
@@ -390,6 +484,7 @@ A classifier does not really answer "Gryffindor". It answers "Gryffindor: 0.87".
 ```text
 P(A) = number of cases where A is true / number of all cases
 ```
+**Example 1: the chance to be in a house**
 ```python
 import pandas as pd
 
@@ -397,6 +492,19 @@ df = pd.read_csv("students.csv")
 print((df["House"] == "Ravenclaw").sum() / len(df))
 print(df["House"].value_counts() / len(df))
 ```
+```output
+0.275
+House
+Ravenclaw     0.275
+Slytherin     0.260
+Gryffindor    0.250
+Hufflepuff    0.215
+Name: count, dtype: float64
+```
+**Explanation:**
+- `df["House"] == "Ravenclaw"` gives True or False, and `sum()` counts the True.
+- 55 students of 200 are in Ravenclaw: 55 / 200 = 0.275.
+- The second print does this for every house. The four numbers add up to 1.
 All the probabilities together always add up to 1.
 #### Three rules
 - **Not A:** `1 − P(A)`. If the chance of rain is 0.3, the chance of no rain is 0.7.
@@ -406,6 +514,8 @@ All the probabilities together always add up to 1.
 **Independent** means that one tells you nothing about the other.
 #### Probability when you know something
 `P(A | B)` is read "the probability of A, **given** B". Look only at the cases where B is true, and count A inside them.
+
+**Example 2: the chance when you know the grade**
 ```python
 import pandas as pd
 
@@ -414,6 +524,14 @@ good = df[df["Flying"] > 75]
 print("everybody:", (df["House"] == "Gryffindor").mean())
 print("good at flying:", (good["House"] == "Gryffindor").mean())
 ```
+```output
+everybody: 0.25
+good at flying: 0.9354838709677419
+```
+**Explanation:**
+- In the full class, 25% are in Gryffindor.
+- `good` keeps only the students with more than 75 in Flying.
+- In this group, 94% are in Gryffindor. The mean of True and False gives this part directly.
 The grade in Flying changes the probability a lot. This is exactly what a classifier does: `P(house | grades)`.
 #### The order matters
 P(A | B) is not P(B | A). Almost all professional basketball players are tall. But almost all tall people are not professional basketball players.
@@ -439,6 +557,11 @@ print("P(football)        ", football / total)
 print("P(maths | football)", both / football)
 # only the students who like maths count here
 print("P(football | maths)", round(both / maths, 2))
+```
+```output
+P(football)         0.4
+P(maths | football) 0.75
+P(football | maths) 0.67
 ```
 ### practice
 Write `given(rows, a, b)`: the probability of `a` when `b` is true. `rows` is a list of dicts. `a` and `b` are functions that receive a row and return True or False.
@@ -505,23 +628,33 @@ The **distribution** of a column says which values are common and which are rare
 The most famous shape is the **normal distribution**: a bell, with most values near the mean.
 ### course
 #### Build one from random numbers
+**Example 1: 5000 random heights**
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
 
 rng = np.random.default_rng(0)
-heights = rng.normal(170, 8, 5000)     # mean 170, std 8
+heights = rng.normal(170, 8, 5000)
 plt.hist(heights, bins=40)
 plt.xlabel("Height (cm)")
 plt.ylabel("Number of people")
 plt.show()
 ```
+```output
+picture: distribution-1.png | 5000 random heights
+```
+**Explanation:**
+- `default_rng(0)` starts the random numbers. With the same 0, you always get the same numbers.
+- `rng.normal(170, 8, 5000)` gives 5000 heights around 170.
+- `bins=40` cuts the axis in 40 bars. We see a bell with the top near 170.
 #### The rule 68, 95, 99.7
 In a normal distribution:
 
 - about 68% of the values are at less than 1 std from the mean
 - about 95% at less than 2 std
 - about 99.7% at less than 3 std
+
+**Example 2: how many are near the mean?**
 ```python
 import numpy as np
 
@@ -530,6 +663,15 @@ x = rng.normal(170, 8, 100000)
 for k in (1, 2, 3):
     print(k, "std:", (abs(x - 170) < k * 8).mean())
 ```
+```output
+1 std: 0.68391
+2 std: 0.9546
+3 std: 0.99708
+```
+**Explanation:**
+- `abs(x - 170)` is the distance from the mean.
+- 68% of the values are at less than 1 std, so between 162 and 178.
+- 95% are at less than 2 std, and 99.7% at less than 3.
 #### Other shapes to recognize
 | Shape | What you see | Example |
 |---|---|---|
@@ -568,6 +710,10 @@ def z(value, mean, std):
 print("maths  ", z(15, 12, 2))
 # your z in English: the bigger z is the better result
 print("english", z(17, 14, 4))
+```
+```output
+maths   1.5
+english 0.75
 ```
 ### practice
 Write two functions, without NumPy:
@@ -636,12 +782,25 @@ The **correlation** says how much two columns move together in a straight line. 
 - near 0: no straight-line connection
 ### course
 #### See the numbers
+**Example 1: compare all the courses**
 ```python
 import pandas as pd
 
 df = pd.read_csv("students.csv")
 print(df[["Potions", "Runes", "Flying", "History", "Astronomy"]].corr().round(2))
 ```
+```output
+           Potions  Runes  Flying  History  Astronomy
+Potions       1.00   0.04   -0.40     0.08      -0.05
+Runes         0.04   1.00    0.26    -0.02      -1.00
+Flying       -0.40   0.26    1.00    -0.10      -0.25
+History       0.08  -0.02   -0.10     1.00       0.04
+Astronomy    -0.05  -1.00   -0.25     0.04       1.00
+```
+**Explanation:**
+- `corr()` compares each course with each other one, and `round(2)` keeps 2 numbers after the point.
+- Runes and Astronomy have -1.00. When one goes up, the other goes down.
+- History is near 0 with all the others: no straight connection.
 The diagonal is always 1, because each column moves exactly like itself. Look for the values near −1 or 1 outside of the diagonal. Which two courses say the same thing?
 #### The formula
 For each student, multiply how far they are from the mean in x and in y. Take the average, then divide by both std.
@@ -649,6 +808,8 @@ For each student, multiply how far they are from the mean in x and in y. Take th
 r = average( (x - mean x) × (y - mean y) ) / (std x × std y)
 ```
 If both are above their mean, or both below, the product is positive. If one is above and the other is below, it is negative.
+
+**Example 2: the correlation by hand**
 ```python
 import numpy as np
 
@@ -659,15 +820,32 @@ print(products)
 print(products.mean() / (x.std() * y.std()))
 print(np.corrcoef(x, y)[0, 1])
 ```
+```output
+[4.5 0.5 0.  6. ]
+0.9647638212377322
+0.9647638212377321
+```
+**Explanation:**
+- Each product says if x and y are on the same side of their mean. First one: (1 - 2.5) × (2 - 5) = 4.5.
+- The mean of the products is divided by the two stds, so the result stays between -1 and 1.
+- `np.corrcoef(x, y)[0, 1]` gives the same number: 0.96.
 #### Two warnings
 - **Correlation is not a cause.** Ice cream sales and drownings go up together. The reason is the summer, not the ice cream.
 - **0 does not mean "no connection".** It only means no **straight** connection. Always look at the chart too.
+
+**Example 3: a curve can hide**
 ```python
 import numpy as np
 
 x = np.array([-2, -1, 0, 1, 2])
 print("y = x squared:", np.corrcoef(x, x ** 2)[0, 1])
 ```
+```output
+y = x squared: 0.0
+```
+**Explanation:**
+- y is x squared, so y depends completely on x.
+- But the left side goes down and the right side goes up. They cancel each other, and the correlation is 0.
 Here y depends completely on x, and the correlation is still 0.
 ### solved
 Two features have a correlation of −1. Do you need both in your model?
@@ -696,6 +874,10 @@ astronomy = 100 - 5 * runes
 print("correlation:", np.corrcoef(runes, astronomy)[0, 1])
 # we can get one from the other, so one is enough
 print("runes from astronomy:", (100 - astronomy) / 5)
+```
+```output
+correlation: -0.9999999999999999
+runes from astronomy: [13.  5. 11.  4.]
 ```
 ### practice
 Write `correlation(xs, ys)` without NumPy. Some values can be `None`: ignore a pair if one of its two values is missing.

@@ -15,13 +15,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>z = w1 * x1 + w2 * x2 + ... + b</pre></div></div>"
 },
 {
-"h": "<ul><li><strong>x</strong>: the inputs, for example the radius and the texture of a tumor.</li><li><strong>w</strong>: one weight per input. A big weight means \"this input is important\". A negative weight means \"this input says no\".</li><li><strong>b</strong>: the bias. It moves the limit, even when all the inputs are 0.</li></ul>"
+"h": "<ul><li><strong>x</strong>: the inputs, for example the radius and the texture of a tumor.</li><li><strong>w</strong>: one weight per input. A big weight means \"this input is important\". A negative weight means \"this input says no\".</li><li><strong>b</strong>: the bias. It moves the limit, even when all the inputs are 0.</li></ul><p><strong>Example: one neuron, two ways</strong></p>"
 },
 {
 "c": "import numpy as np\n\nx = np.array([2.0, 3.0])\nw = np.array([0.5, -1.0])\nb = 4.0\nprint(2 * 0.5 + 3 * -1 + 4)\nprint(x @ w + b)"
 },
 {
-"h": "<p>The two lines give the same number. <code>@</code> is the dot product of step 1.</p><h3>A neuron makes a decision</h3><p>Say that the neuron answers \"yes\" if z is more than 0. Then the weights and the bias draw a line that cuts the plane in two, like the decision boundary of dslr.</p><h3>One neuron is not enough</h3><p>Take this rule, called <strong>XOR</strong>: \"yes\" if exactly one of the two inputs is 1. No straight line separates the yes from the no, so one neuron can never learn it. Two layers of neurons can. This is why we build networks.</p><h3>Many examples at once</h3><p>Put one example per row in a table X. Then <code>X @ w + b</code> gives one z per row, with no loop.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>2.0\n2.0</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>By hand: 2 × 0.5 + 3 × (-1) + 4 = 2.</li><li><code>x @ w</code> does the products and the sum, and <code>+ b</code> adds the bias. We get the same 2.</li></ul><p>The two lines give the same number. <code>@</code> is the dot product of step 1.</p><h3>A neuron makes a decision</h3><p>Say that the neuron answers \"yes\" if z is more than 0. Then the weights and the bias draw a line that cuts the plane in two, like the decision boundary of dslr.</p><h3>One neuron is not enough</h3><p>Take this rule, called <strong>XOR</strong>: \"yes\" if exactly one of the two inputs is 1. No straight line separates the yes from the no, so one neuron can never learn it. Two layers of neurons can. This is why we build networks.</p><h3>Many examples at once</h3><p>Put one example per row in a table X. Then <code>X @ w + b</code> gives one z per row, with no loop.</p>"
 }
 ],
 "begin": "import numpy as np\n\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\nw, b = np.array([0, 0]), 0          # find the right numbers\n\n# write your code here\n",
@@ -38,6 +41,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# all the possible inputs\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\n# each input adds 1, and the bias asks for more than 1.5\nw, b = np.array([1, 1]), -1.5\n# X @ w + b calculates the four z together\nfor x, z in zip(X, X @ w + b):\n    # above 0 is yes: only for (1, 1)\n    print(x, \"z =\", z, \"yes\" if z > 0 else \"no\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[0 0] z = -1.5 no\n[0 1] z = -0.5 no\n[1 0] z = -0.5 no\n[1 1] z = 0.5 yes</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef neuron(X, w, b):\n    pass\n\nor_w, or_b = np.array([0, 0]), 0\nnot_w, not_b = np.array([0]), 0\n\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\nprint(neuron(X, or_w, or_b))\n",
@@ -99,13 +105,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Why a curve is necessary</h3><p>Two layers with no activation: first <code>z = 2x + 1</code>, then <code>y = 3z + 4</code>. Replace z: <code>y = 6x + 7</code>. It is one straight line again. A line of a line is always a line.</p><h3>The three functions</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Formula</th><th>Output</th><th>Used for</th></tr><tr><td>Sigmoid</td><td>1 / (1 + e^−z)</td><td>0 to 1</td><td>the output, for a yes or no</td></tr><tr><td>Tanh</td><td>(e^z − e^−z) / (e^z + e^−z)</td><td>−1 to 1</td><td>hidden layers, older networks</td></tr><tr><td>ReLU</td><td>z if z &gt; 0, else 0</td><td>0 and more</td><td>hidden layers, the usual first choice</td></tr></table></div>"
+"h": "<h3>Why a curve is necessary</h3><p>Two layers with no activation: first <code>z = 2x + 1</code>, then <code>y = 3z + 4</code>. Replace z: <code>y = 6x + 7</code>. It is one straight line again. A line of a line is always a line.</p><h3>The three functions</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Formula</th><th>Output</th><th>Used for</th></tr><tr><td>Sigmoid</td><td>1 / (1 + e^−z)</td><td>0 to 1</td><td>the output, for a yes or no</td></tr><tr><td>Tanh</td><td>(e^z − e^−z) / (e^z + e^−z)</td><td>−1 to 1</td><td>hidden layers, older networks</td></tr><tr><td>ReLU</td><td>z if z &gt; 0, else 0</td><td>0 and more</td><td>hidden layers, the usual first choice</td></tr></table></div><p><strong>Example: three activation functions</strong></p>"
 },
 {
 "c": "import numpy as np\n\nz = np.array([-10.0, -1.0, 0.0, 1.0, 10.0])\nprint(\"sigmoid\", (1 / (1 + np.exp(-z))).round(3))\nprint(\"tanh   \", np.tanh(z).round(3))\nprint(\"relu   \", np.maximum(0, z))"
 },
 {
-"h": "<h3>Their slopes</h3><p>To learn, the network needs the slope of these curves. All three are easy:</p><ul><li><strong>Sigmoid:</strong> <code>s * (1 - s)</code>, where s is the sigmoid. The maximum is only 0.25.</li><li><strong>Tanh:</strong> <code>1 - t * t</code>, where t is the tanh. The maximum is 1.</li><li><strong>ReLU:</strong> 1 if z &gt; 0, else 0. (At exactly 0 there is a corner. Everybody uses 0.)</li></ul><p>When z is far from 0, the slope of the sigmoid and of the tanh is almost 0. The neuron almost stops learning. We say that it is <strong>saturated</strong>. The ReLU does not have this problem on the positive side, and it is very fast to compute.</p><h3>A dead ReLU</h3><p>If z is negative for every example, the output is always 0 and the slope is always 0. This neuron never learns again. A smaller learning rate usually avoids it.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>sigmoid [0.    0.269 0.5   0.731 1.   ]\ntanh    [-1.    -0.762  0.     0.762  1.   ]\nrelu    [ 0.  0.  0.  1. 10.]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The sigmoid puts everything between 0 and 1.</li><li>tanh puts everything between -1 and 1.</li><li><code>np.maximum(0, z)</code> is ReLU: the negative numbers become 0, and the others do not change.</li></ul><h3>Their slopes</h3><p>To learn, the network needs the slope of these curves. All three are easy:</p><ul><li><strong>Sigmoid:</strong> <code>s * (1 - s)</code>, where s is the sigmoid. The maximum is only 0.25.</li><li><strong>Tanh:</strong> <code>1 - t * t</code>, where t is the tanh. The maximum is 1.</li><li><strong>ReLU:</strong> 1 if z &gt; 0, else 0. (At exactly 0 there is a corner. Everybody uses 0.)</li></ul><p>When z is far from 0, the slope of the sigmoid and of the tanh is almost 0. The neuron almost stops learning. We say that it is <strong>saturated</strong>. The ReLU does not have this problem on the positive side, and it is very fast to compute.</p><h3>A dead ReLU</h3><p>If z is negative for every example, the output is always 0 and the slope is always 0. This neuron never learns again. A smaller learning rate usually avoids it.</p>"
 }
 ],
 "begin": "import numpy as np\n\nx = np.array([-1, 0, 0.5, 1, 1.5, 2, 3])\n\n# write your code here\n",
@@ -122,6 +131,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# a negative number becomes 0\nrelu = lambda z: np.maximum(0, z)\n# the values to test\nx = np.array([-1, 0, 0.5, 1, 1.5, 2, 3])\n# the first one goes up from 0, the second turns down at 1, the third stops the fall\n# at 2\nprint(relu(x) - 2 * relu(x - 1) + relu(x - 2))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[0.  0.  0.5 1.  0.5 0.  0. ]</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef sigmoid(z):\n    pass\n\ndef sigmoid_slope(z):\n    pass\n\ndef tanh_slope(z):\n    pass\n\ndef relu(z):\n    pass\n\ndef relu_slope(z):\n    pass\n\n\nprint(relu(np.array([-2.0, 0.0, 3.0])))\n",
@@ -199,10 +211,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>X  has the shape (examples, inputs)\nW  has the shape (inputs, neurons)\nb  has the shape (neurons,)\nZ = X @ W + b  has the shape (examples, neurons)</pre></div></div>"
 },
 {
+"h": "<p><strong>Example: follow the shapes in a layer</strong></p>"
+},
+{
 "c": "import numpy as np\n\nrng = np.random.default_rng(0)\nX = rng.normal(size=(5, 4))\nW = rng.normal(size=(4, 16))\nb = np.zeros(16)\nprint((X @ W + b).shape)"
 },
 {
-"h": "<p>The two numbers in the middle must be the same: (5, <strong>4</strong>) @ (<strong>4</strong>, 16). The result keeps the outside: (5, 16).</p><p>Some courses put W the other way. Both are right. Choose one and write it in your code as a comment.</p><h3>Count the parameters</h3><p>A layer has <code>inputs × neurons</code> weights and <code>neurons</code> biases. For 4 → 16: 4 × 16 + 16 = 80.</p><h3>How many layers and neurons?</h3><p>There is no formula. Start small, for example two layers of 16 to 32 neurons, and look at the validation. A network that is too big can learn the training data by heart.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>(5, 16)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>X has 5 examples with 4 features. W connects 4 inputs to 16 neurons.</li><li>(5, 4) @ (4, 16) gives (5, 16): 16 results for each example.</li><li><code>b</code> has 16 numbers, one for each neuron. Broadcasting adds it to every row.</li></ul><p>The two numbers in the middle must be the same: (5, <strong>4</strong>) @ (<strong>4</strong>, 16). The result keeps the outside: (5, 16).</p><p>Some courses put W the other way. Both are right. Choose one and write it in your code as a comment.</p><h3>Count the parameters</h3><p>A layer has <code>inputs × neurons</code> weights and <code>neurons</code> biases. For 4 → 16: 4 × 16 + 16 = 80.</p><h3>How many layers and neurons?</h3><p>There is no formula. Start small, for example two layers of 16 to 32 neurons, and look at the validation. A network that is too big can learn the training data by heart.</p>"
 }
 ],
 "begin": "sizes = [30, 24, 24, 2]\n\n# write your code here\n",
@@ -219,6 +237,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the sizes of the layers\nsizes = [30, 24, 24, 2]\n# the sum starts at 0\ntotal = 0\n# each layer with the next one\nfor n_in, n_out in zip(sizes, sizes[1:]):\n    # one weight for each connection, one bias for each output\n    n = n_in * n_out + n_out\n    # print this layer\n    print(f\"{n_in} -> {n_out}: {n}\")\n    # add it to the total\n    total += n\n# all the parameters\nprint(\"total:\", total)"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>30 -&gt; 24: 744\n24 -&gt; 24: 600\n24 -&gt; 2: 50\ntotal: 1394</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef shapes(sizes):\n    pass\n\ndef count_parameters(sizes):\n    pass\n\ndef can_connect(weights):\n    pass\n\n\nprint(shapes([4, 16, 2]))\nprint(count_parameters([4, 16, 2]))\n",
@@ -280,13 +301,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Why not zero?</h3><p>In your first project, theta started at 0 and it was fine. In a network it is a disaster. If two neurons of a layer have the same weights, they compute the same thing, they receive the same correction, and they stay equal <strong>forever</strong>. 16 neurons then work like only one.</p><p>Random values make the neurons different from the start.</p><h3>Why the size matters</h3><p>Look at the numbers after 10 layers, for three different sizes of weights:</p>"
+"h": "<h3>Why not zero?</h3><p>In your first project, theta started at 0 and it was fine. In a network it is a disaster. If two neurons of a layer have the same weights, they compute the same thing, they receive the same correction, and they stay equal <strong>forever</strong>. 16 neurons then work like only one.</p><p>Random values make the neurons different from the start.</p><h3>Why the size matters</h3><p>Look at the numbers after 10 layers, for three different sizes of weights:</p><p><strong>Example: the size of the first weights</strong></p>"
 },
 {
 "c": "import numpy as np\n\nrng = np.random.default_rng(0)\nfor name, size in [(\"too small\", 0.05), (\"too big\", 0.5), (\"He\", np.sqrt(2 / 100))]:\n    A = rng.normal(size=(200, 100))\n    for _ in range(10):\n        A = np.maximum(0, A @ rng.normal(0, size, (100, 100)))\n    print(f\"{name:10} after 10 layers: {A.std():.6f}\")"
 },
 {
-"h": "<p>Too small: the signal disappears. Too big: it explodes. With the good size, it keeps a normal size, even after 10 layers.</p><h3>The two famous rules</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Std of the weights</th><th>With</th></tr><tr><td>He</td><td>sqrt(2 / inputs)</td><td>ReLU</td></tr><tr><td>Xavier (Glorot)</td><td>sqrt(2 / (inputs + outputs))</td><td>sigmoid, tanh</td></tr></table></div><p>The idea: a neuron adds many numbers. The more inputs it has, the smaller each weight must be, so the sum keeps a normal size. The 2 of He is there because ReLU deletes about half of the values.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>too small  after 10 layers: 0.000022\ntoo big    after 10 layers: 334899.323032\nHe         after 10 layers: 0.594144</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>We send random data through 10 layers, and we look at how big the numbers are at the end.</li><li>With 0.05, almost nothing is left: 0.000022.</li><li>With 0.5, the numbers explode: 334899.</li><li><code>np.sqrt(2 / 100)</code> is the He method for 100 inputs. The numbers keep a normal size: 0.59.</li></ul><p>Too small: the signal disappears. Too big: it explodes. With the good size, it keeps a normal size, even after 10 layers.</p><h3>The two famous rules</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Std of the weights</th><th>With</th></tr><tr><td>He</td><td>sqrt(2 / inputs)</td><td>ReLU</td></tr><tr><td>Xavier (Glorot)</td><td>sqrt(2 / (inputs + outputs))</td><td>sigmoid, tanh</td></tr></table></div><p>The idea: a neuron adds many numbers. The more inputs it has, the smaller each weight must be, so the sum keeps a normal size. The 2 of He is there because ReLU deletes about half of the values.</p>"
 }
 ],
 "begin": "import numpy as np\n\nrng = np.random.default_rng(0)\nX = rng.normal(size=(50, 3))\ny = X[:, 0] * X[:, 1]\n\ndef one_step(W, v):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(\"same start:\\n\", one_step(np.full((3, 2), 0.5), np.full(2, 0.5)).round(3))\nprint(\"random start:\\n\", one_step(rng.normal(size=(3, 2)), rng.normal(size=2)).round(3))\n",
@@ -303,6 +327,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# a generator with a fixed start\nrng = np.random.default_rng(0)\n# 50 examples with 3 features\nX = rng.normal(size=(50, 3))\n# something to learn\ny = X[:, 0] * X[:, 1]\n\n# one training step for the weights W\ndef one_step(W, v):\n    # the outputs of the hidden neurons\n    H = np.tanh(X @ W)\n    # guess − right answer\n    error = H @ v - y\n    # the gradient of W, with the chain rule\n    correction = X.T @ (error[:, None] * v * (1 - H ** 2)) / len(y)\n    # go in the opposite direction\n    return W - 0.1 * correction\n\n# the two columns stay the same: two neurons that do one job\nprint(\"same start:\\n\", one_step(np.full((3, 2), 0.5), np.full(2, 0.5)).round(3))\n# the two columns are different\nprint(\"random start:\\n\", one_step(rng.normal(size=(3, 2)), rng.normal(size=2)).round(3))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>same start:\n [[0.495 0.495]\n [0.494 0.494]\n [0.493 0.493]]\nrandom start:\n [[-0.284  0.082]\n [-0.848 -0.511]\n [-0.016 -1.485]]</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef init_network(sizes, seed=0):\n    pass\n\n\nfor W, b in init_network([4, 16, 2]) or []:\n    print(W.shape, b.shape, W.std())\n",
@@ -370,10 +397,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>A = X\nfor each layer:\n    Z = A @ W + b\n    A = activation(Z)\nthe last A is the answer</pre></div></div>"
 },
 {
+"h": "<p><strong>Example: two layers by hand</strong></p>"
+},
+{
 "c": "import numpy as np\n\nrelu = lambda z: np.maximum(0, z)\nX = np.array([[1.0, 2.0]])\nW1, b1 = np.array([[1.0, -1.0], [0.5, 2.0]]), np.array([0.0, -1.0])\nW2, b2 = np.array([[1.0], [3.0]]), np.array([0.5])\n\nZ1 = X @ W1 + b1\nA1 = relu(Z1)\nZ2 = A1 @ W2 + b2\nprint(\"Z1\", Z1, \"A1\", A1, \"Z2\", Z2)"
 },
 {
-"h": "<p>Check the first neuron by hand: 1 × 1 + 2 × 0.5 + 0 = 2.</p><h3>The last layer is different</h3><p>The hidden layers use ReLU (or tanh). The last layer must give an answer, so its activation depends on the question:</p><div class=\"scroll\"><table><tr><th>Question</th><th>Last activation</th></tr><tr><td>a price</td><td>nothing</td></tr><tr><td>yes or no</td><td>sigmoid, 1 neuron</td></tr><tr><td>one class among several</td><td>softmax, 1 neuron per class</td></tr></table></div><p>Never put a ReLU on the last layer: it would delete all the negative scores.</p><h3>Keep the values in the middle</h3><p>To predict, you only need the last A. To <strong>learn</strong>, you need the A of every layer. So during the training, save them in a list.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Z1 [[2. 2.]] A1 [[2. 2.]] Z2 [[8.5]]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>First layer, first neuron: 1 × 1 + 2 × 0.5 + 0 = 2. Second neuron: 1 × (-1) + 2 × 2 - 1 = 2.</li><li>Both are positive, so ReLU changes nothing.</li><li>Last layer: 2 × 1 + 2 × 3 + 0.5 = 8.5.</li></ul><p>Check the first neuron by hand: 1 × 1 + 2 × 0.5 + 0 = 2.</p><h3>The last layer is different</h3><p>The hidden layers use ReLU (or tanh). The last layer must give an answer, so its activation depends on the question:</p><div class=\"scroll\"><table><tr><th>Question</th><th>Last activation</th></tr><tr><td>a price</td><td>nothing</td></tr><tr><td>yes or no</td><td>sigmoid, 1 neuron</td></tr><tr><td>one class among several</td><td>softmax, 1 neuron per class</td></tr></table></div><p>Never put a ReLU on the last layer: it would delete all the negative scores.</p><h3>Keep the values in the middle</h3><p>To predict, you only need the last A. To <strong>learn</strong>, you need the A of every layer. So during the training, save them in a list.</p>"
 }
 ],
 "begin": "import numpy as np\n\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\n\n# find the right numbers\nW1, b1 = np.array([[0, 0], [0, 0]]), np.array([0, 0])\nW2, b2 = np.array([[0], [0]]), np.array([0])\n\n# write your code here\n",
@@ -390,6 +423,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# all the possible inputs\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\n# neuron 1 counts the inputs that are 1, neuron 2 says if both are 1\nW1, b1 = np.array([[1, 1], [1, 1]]), np.array([0, -1])\n# the count, minus 2 times \"both\"\nW2, b2 = np.array([[1], [-2]]), np.array([0])\n\n# the hidden layer, with ReLU\nhidden = np.maximum(0, X @ W1 + b1)\n# look at the hidden values\nprint(\"hidden:\\n\", hidden)\n# the answer: 0, 1, 1, 0\nprint(\"answer:\", (hidden @ W2 + b2).ravel())"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>hidden:\n [[0 0]\n [1 0]\n [1 0]\n [2 1]]\nanswer: [0 1 1 0]</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef forward(X, layers):\n    pass\n\n\nX = np.array([[1.0, 2.0]])\nlayers = [\n    (np.array([[1.0, -1.0], [0.5, 2.0]]), np.array([0.0, -1.0])),\n    (np.array([[1.0], [3.0]]), np.array([0.5])),\n]\nprint(forward(X, layers))\n",
@@ -457,19 +493,25 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>p_i = e^(z_i) / (sum of e^(z) for all the classes)</pre></div></div>"
 },
 {
-"h": "<ol><li>The exponential makes every score positive.</li><li>The division makes the sum equal to 1.</li></ol>"
+"h": "<ol><li>The exponential makes every score positive.</li><li>The division makes the sum equal to 1.</li></ol><p><strong>Example 1: scores become probabilities</strong></p>"
 },
 {
 "c": "import numpy as np\n\nz = np.array([2.0, 1.0, -1.0])\ne = np.exp(z)\nprint(\"exp:\", e.round(3))\nprint(\"softmax:\", (e / e.sum()).round(3))"
 },
 {
-"h": "<h3>Only the differences count</h3><p>Add 100 to all the scores: the result does not change. This is useful, because of the next problem.</p><h3>The overflow problem</h3><p><code>e^1000</code> is too big for a computer. It becomes <code>inf</code>, and <code>inf / inf</code> is <code>nan</code>. The solution: remove the biggest score first. The biggest becomes 0, the others are negative, and nothing explodes.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>exp: [7.389 2.718 0.368]\nsoftmax: [0.705 0.259 0.035]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>np.exp</code> makes every score positive: even -1 becomes 0.368.</li><li>We divide by the sum: 7.389 / 10.475 = 0.705.</li><li>The three results add up to 1 (here 0.999, because they are rounded).</li></ul><h3>Only the differences count</h3><p>Add 100 to all the scores: the result does not change. This is useful, because of the next problem.</p><h3>The overflow problem</h3><p><code>e^1000</code> is too big for a computer. It becomes <code>inf</code>, and <code>inf / inf</code> is <code>nan</code>. The solution: remove the biggest score first. The biggest becomes 0, the others are negative, and nothing explodes.</p><p><strong>Example 2: scores that are too big</strong></p>"
 },
 {
 "c": "import numpy as np\n\nz = np.array([1000.0, 999.0])\nz = z - z.max()\ne = np.exp(z)\nprint(e / e.sum())"
 },
 {
-"h": "<h3>Softmax or sigmoid?</h3><p>With two classes, a softmax on the scores <code>[z0, z1]</code> gives for class 1 exactly <code>sigmoid(z1 - z0)</code>. The sigmoid is the small version for two classes.</p><p>In dslr you had four separate sigmoids, and their sum was not 1. Here the classes share 100% between them.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[0.73105858 0.26894142]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>z - z.max()</code> changes [1000, 999] into [0, -1]. Now <code>exp</code> gives normal numbers.</li><li>The result is 0.73 and 0.27. It is the same as without the trick, because only the differences count.</li></ul><h3>Softmax or sigmoid?</h3><p>With two classes, a softmax on the scores <code>[z0, z1]</code> gives for class 1 exactly <code>sigmoid(z1 - z0)</code>. The sigmoid is the small version for two classes.</p><p>In dslr you had four separate sigmoids, and their sum was not 1. Here the classes share 100% between them.</p>"
 }
 ],
 "begin": "import numpy as np\n\nall_scores = [[3, 3], [3, 1], [30, 10]]\n\n# write your code here\n",
@@ -486,6 +528,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# the three lists of scores\nfor scores in ([3, 3], [3, 1], [30, 10]):\n    # an array, for the maths\n    z = np.array(scores, dtype=float)\n    # e to the power of each score, and minus the max so that the numbers stay small\n    e = np.exp(z - z.max())\n    # divide by the sum: the total is 1\n    print(scores, (e / e.sum()).round(4))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[3, 3] [0.5 0.5]\n[3, 1] [0.8808 0.1192]\n[30, 10] [1. 0.]</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef softmax(Z):\n    pass\n\ndef predict(Z):\n    pass\n\n\nZ = np.array([[2.0, 1.0, -1.0], [0.0, 0.0, 0.0]])\nprint(softmax(Z))\n",
@@ -547,13 +592,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>One example</h3><div class=\"scroll\"><table><tr><th>Probability of the right class</th><th>Loss</th></tr><tr><td>1</td><td>0</td></tr><tr><td>0.9</td><td>0.11</td></tr><tr><td>0.5</td><td>0.69</td></tr><tr><td>0.01</td><td>4.6</td></tr></table></div><p>A sure and wrong answer costs a lot.</p><h3>Many examples</h3><p>Take the mean of the losses. To pick the right probability in each row, NumPy accepts two lists of positions:</p>"
+"h": "<h3>One example</h3><div class=\"scroll\"><table><tr><th>Probability of the right class</th><th>Loss</th></tr><tr><td>1</td><td>0</td></tr><tr><td>0.9</td><td>0.11</td></tr><tr><td>0.5</td><td>0.69</td></tr><tr><td>0.01</td><td>4.6</td></tr></table></div><p>A sure and wrong answer costs a lot.</p><h3>Many examples</h3><p>Take the mean of the losses. To pick the right probability in each row, NumPy accepts two lists of positions:</p><p><strong>Example: the loss of three examples</strong></p>"
 },
 {
 "c": "import numpy as np\n\nP = np.array([[0.7, 0.2, 0.1],\n              [0.1, 0.8, 0.1],\n              [0.3, 0.3, 0.4]])\ny = np.array([0, 1, 0])\nright = P[np.arange(3), y]\nprint(\"right classes:\", right)\nprint(\"loss:\", -np.log(right).mean())"
 },
 {
-"h": "<h3>With two classes</h3><p>Your subject gives a formula called <strong>binary cross-entropy</strong>, with p the probability of class 1:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>right classes: [0.7 0.8 0.3]\nloss: 0.594597099859626</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>P[np.arange(3), y]</code> takes one value in each row: row 0 column 0, row 1 column 1, row 2 column 0.</li><li>So we get the probability of the right class: 0.7, 0.8 and 0.3.</li><li>The loss is the mean of their <code>-log</code>: 0.59. The 0.3 costs the most.</li></ul><h3>With two classes</h3><p>Your subject gives a formula called <strong>binary cross-entropy</strong>, with p the probability of class 1:</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>loss = - mean( y * log(p) + (1 - y) * log(1 - p) )</pre></div></div>"
@@ -582,6 +630,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# scores into probabilities\ndef softmax(z):\n    # e to the power of each score\n    e = np.exp(z - z.max())\n    # divide by the sum\n    return e / e.sum()\n\n# the scores, and the place of the right answer\nz, right = np.array([2.0, 1.0, -1.0]), 1\n# −log of the probability of the right answer\nloss = lambda z: -np.log(softmax(z)[right])\n# a very small step\nh = 1e-6\n# move each score a little, and look how the loss changes\nslopes = [(loss(z + h * np.eye(3)[i]) - loss(z)) / h for i in range(3)]\n# the slopes with small steps\nprint(\"small steps:\", np.round(slopes, 4))\n# the formula: the two lines are the same\nprint(\"P - Y:      \", (softmax(z) - np.eye(3)[right]).round(4))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>small steps: [ 0.7054 -0.7405  0.0351]\nP - Y:       [ 0.7054 -0.7405  0.0351]</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef cross_entropy(P, y):\n    pass\n\ndef score_gradient(P, y):\n    pass\n\n\nP = np.array([[0.7, 0.3], [0.2, 0.8]])\ny = np.array([0, 1])\nprint(cross_entropy(P, y))\nprint(score_gradient(P, y))\n",
@@ -649,13 +700,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>y = f(u)  and  u = g(x)\nslope of y for x  =  (slope of y for u) * (slope of u for x)</pre></div></div>"
 },
 {
-"h": "<h3>An example</h3><p>y = (3x + 1)². Call the inside u = 3x + 1.</p><ul><li>The slope of u² is 2u.</li><li>The slope of 3x + 1 is 3.</li><li>So the slope of y is 2u × 3 = 6 (3x + 1).</li></ul>"
+"h": "<h3>An example</h3><p>y = (3x + 1)². Call the inside u = 3x + 1.</p><ul><li>The slope of u² is 2u.</li><li>The slope of 3x + 1 is 3.</li><li>So the slope of y is 2u × 3 = 6 (3x + 1).</li></ul><p><strong>Example: check the chain rule</strong></p>"
 },
 {
 "c": "def y(x):\n    return (3 * x + 1) ** 2\n\nx, h = 2, 1e-6\nprint(\"chain rule: \", 6 * (3 * x + 1))\nprint(\"small steps:\", (y(x + h) - y(x)) / h)"
 },
 {
-"h": "<h3>For one neuron</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>chain rule:  42\nsmall steps: 42.000009003118066</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The formula gives 6 × (3 × 2 + 1) = 42.</li><li>With a very small step, we also get 42. So the formula is right.</li></ul><h3>For one neuron</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>z = w * x + b        slope for w: x        slope for b: 1\na = sigmoid(z)       slope: a * (1 - a)\nL = (a - y)²         slope: 2 * (a - y)\n\ndL/dw = 2 * (a - y) * a * (1 - a) * x\ndL/db = 2 * (a - y) * a * (1 - a) * 1</pre></div></div>"
@@ -678,6 +732,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the numbers of the text\nx, y, w = 2, 10, 3\n# the inside of the square\ne = w * x - y\n# the outside gives 2e, the inside gives x\nslope = 2 * e * x\n# one step in the opposite direction\nnew_w = w - 0.05 * slope\n# print the slope and the new w\nprint(\"slope:\", slope, \"| new w:\", new_w)\n# the loss is much smaller\nprint(\"loss:\", e ** 2, \"->\", round((new_w * x - y) ** 2, 2))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>slope: -16 | new w: 3.8\nloss: 16 -&gt; 5.76</pre></div></div>"
 }
 ],
 "starter": "import math\n\ndef slopes(w, b, x, y):\n    pass\n\n\nprint(slopes(0.5, 0.1, 2.0, 1.0))\n",
@@ -745,13 +802,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>a = 2, b = 3, c = 4\nd = a * b = 6\nL = d + c = 10\n\nbackward:\nL: 1                     (we always start with 1)\nd: 1,  c: 1              (addition: copy)\na: 1 * b = 3,  b: 1 * a = 2</pre></div></div>"
 },
 {
-"h": "<p>Check: if a goes up by 0.1, then d goes up by 0.3, and L too. The slope is 3.</p>"
+"h": "<p>Check: if a goes up by 0.1, then d goes up by 0.3, and L too. The slope is 3.</p><p><strong>Example: change one input at a time</strong></p>"
 },
 {
 "c": "a, b, c, h = 2, 3, 4, 1e-6\nL = lambda a, b, c: a * b + c\nprint(round((L(a + h, b, c) - L(a, b, c)) / h, 3), round((L(a, b + h, c) - L(a, b, c)) / h, 3), round((L(a, b, c + h) - L(a, b, c)) / h, 3))"
 },
 {
-"h": "<h3>The order</h3><p>A point can send its gradient back only when it has received <strong>all</strong> of it. So go through the points in the opposite order of the calculation. This order has a name: topological order.</p><h3>One value used two times</h3><p>In <code>L = a * a</code>, the value a receives two gradients: one from each side. <strong>Add</strong> them: a + a = 2a. In code this means <code>grad += ...</code>, never <code>grad = ...</code>. This is a very common bug.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>3.0 2.0 1.0</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>a goes up a little: L goes up 3 times more, because b is 3.</li><li>b goes up: 2 times more, because a is 2.</li><li>c goes up: exactly the same, so the slope is 1.</li></ul><h3>The order</h3><p>A point can send its gradient back only when it has received <strong>all</strong> of it. So go through the points in the opposite order of the calculation. This order has a name: topological order.</p><h3>One value used two times</h3><p>In <code>L = a * a</code>, the value a receives two gradients: one from each side. <strong>Add</strong> them: a + a = 2a. In code this means <code>grad += ...</code>, never <code>grad = ...</code>. This is a very common bug.</p>"
 }
 ],
 "begin": "a, b, h = 1, 2, 1e-6\n\n# write your code here\n",
@@ -768,6 +828,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the values, and a very small step\na, b, h = 1, 2, 1e-6\n# the function\nL = lambda a, b: (a + b) * b\n# move only a: the slope is b = 2\nprint(\"a:\", round((L(a + h, b) - L(a, b)) / h, 3))\n# move only b: it is used two times, so add two slopes: b + (a + b) = 5\nprint(\"b:\", round((L(a, b + h) - L(a, b)) / h, 3))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>a: 2.0\nb: 5.0</pre></div></div>"
 }
 ],
 "starter": "class Value:\n    def __init__(self, data, parents=()):\n        self.data = data\n        self.grad = 0\n        self.parents = parents\n        self._back = lambda: None\n\n    def __add__(self, other):\n        out = Value(self.data + other.data, (self, other))\n        def back():\n            pass   # add the gradient of out to self.grad and to other.grad\n        out._back = back\n        return out\n\n    def __mul__(self, other):\n        pass\n\n    def backward(self):\n        order, seen = [], set()\n        def visit(v):\n            if v not in seen:\n                seen.add(v)\n                for p in v.parents:\n                    visit(p)\n                order.append(v)\n        visit(self)\n        self.grad = 1\n        for v in reversed(order):\n            v._back()\n\n\na, b, c = Value(2), Value(3), Value(4)\nL = a + b + c\nL.backward()\nprint(L.data, a.grad, b.grad, c.grad)\n",
@@ -835,13 +898,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>forward\n  h     = 3 × 2       = 6\n  guess = 0.5 × 6     = 3\n  loss  = (3 - 1)²    = 4\n\nback, from the end to the start\n  slope for guess = 2 × (3 - 1)          = 4\n  slope for w2    = 4 × h    = 4 × 6     = 24\n  slope for h     = 4 × w2   = 4 × 0.5   = 2\n  slope for w1    = 2 × x    = 2 × 2     = 4</pre></div></div>"
 },
 {
-"h": "<p>Look at the last line. For w1, we used the slope for h, which was already calculated. This is the whole trick: <strong>each layer uses the work of the layer after it</strong>, so nothing is calculated two times.</p><p>Check it with the slow way:</p>"
+"h": "<p>Look at the last line. For w1, we used the slope for h, which was already calculated. This is the whole trick: <strong>each layer uses the work of the layer after it</strong>, so nothing is calculated two times.</p><p>Check it with the slow way:</p><p><strong>Example 1: check two gradients</strong></p>"
 },
 {
 "c": "def loss(w1, w2):\n    return (w2 * (w1 * 2) - 1) ** 2\n\nh = 0.00001\nprint(\"w1:\", round((loss(3 + h, 0.5) - loss(3, 0.5)) / h, 2))\nprint(\"w2:\", round((loss(3, 0.5 + h) - loss(3, 0.5)) / h, 2))"
 },
 {
-"h": "<h3>The plan</h3><ol><li><strong>Forward:</strong> compute and keep the output A of each layer.</li><li><strong>Start at the end:</strong> the gradient of the scores is <code>P - Y</code>, divided by n.</li><li><strong>For each layer, from the last to the first:</strong> compute the gradient of W and b, then send the gradient to the layer before.</li><li><strong>Update</strong> all the weights.</li></ol><h3>The three formulas</h3><p>G is the gradient of Z for one layer. A_before is the input of this layer.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>w1: 4.0\nw2: 24.0</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>We move only <code>w1</code> by a very small step, and we look at how much the loss changes: 4 times the step.</li><li>For <code>w2</code>, it is 24 times.</li><li>Backpropagation must give the same two numbers. If not, your code has a mistake.</li></ul><h3>The plan</h3><ol><li><strong>Forward:</strong> compute and keep the output A of each layer.</li><li><strong>Start at the end:</strong> the gradient of the scores is <code>P - Y</code>, divided by n.</li><li><strong>For each layer, from the last to the first:</strong> compute the gradient of W and b, then send the gradient to the layer before.</li><li><strong>Update</strong> all the weights.</li></ol><h3>The three formulas</h3><p>G is the gradient of Z for one layer. A_before is the input of this layer.</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>gradient of W         =  A_before.T @ G\ngradient of b         =  sum of G over the examples (axis 0)\ngradient of A_before  =  G @ W.T</pre></div></div>"
@@ -853,13 +919,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>G of the layer before  =  (G @ W.T) * (Z_before &gt; 0)</pre></div></div>"
 },
 {
-"h": "<h3>Read the formulas</h3><ul><li><strong>For W:</strong> a weight is responsible for the error if its input was big <strong>and</strong> its output was wrong. Input × error, like <code>error * x</code> in step 1.</li><li><strong>For A_before:</strong> the error goes back through the same weights, in the other direction. This is where the name comes from.</li></ul><h3>Use the shapes to check yourself</h3><p>The gradient of W always has the shape of W. If X is (n, inputs) and G is (n, neurons), there is only one way to make (inputs, neurons): <code>X.T @ G</code>.</p>"
+"h": "<h3>Read the formulas</h3><ul><li><strong>For W:</strong> a weight is responsible for the error if its input was big <strong>and</strong> its output was wrong. Input × error, like <code>error * x</code> in step 1.</li><li><strong>For A_before:</strong> the error goes back through the same weights, in the other direction. This is where the name comes from.</li></ul><h3>Use the shapes to check yourself</h3><p>The gradient of W always has the shape of W. If X is (n, inputs) and G is (n, neurons), there is only one way to make (inputs, neurons): <code>X.T @ G</code>.</p><p><strong>Example 2: a gradient has the shape of its weight</strong></p>"
 },
 {
 "c": "import numpy as np\n\nrng = np.random.default_rng(0)\nA_before, G, W = rng.normal(size=(5, 4)), rng.normal(size=(5, 3)), rng.normal(size=(4, 3))\nprint(\"W \", W.shape, \"gradient\", (A_before.T @ G).shape)\nprint(\"b \", (3,), \"gradient\", G.sum(axis=0).shape)\nprint(\"A \", A_before.shape, \"gradient\", (G @ W.T).shape)"
 },
 {
-"h": "<h3>The most common mistakes</h3><ul><li>You update a W, and then use the <strong>new</strong> W to go back. Compute all the gradients first.</li><li>You forget the slope of the activation.</li><li>You divide by n two times, or not at all.</li></ul><h3>When do you use it?</h3><ul><li><strong>In your project</strong>, you write it by hand one time, with matrices. After this, you know what happens inside.</li><li><strong>In PyTorch</strong>, it is one line: <code>loss.backward()</code>.</li><li><strong>When a network does not learn</strong>, you think with it. The slope goes back through all the layers and is multiplied each time. If the numbers are small, almost nothing arrives at the first layers.</li></ul>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>W  (4, 3) gradient (4, 3)\nb  (3,) gradient (3,)\nA  (5, 4) gradient (5, 4)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>W is (4, 3), and its gradient is (4, 3) too: one number for each weight.</li><li>(4, 5) @ (5, 3) gives (4, 3).</li><li>For <code>b</code>, <code>G.sum(axis=0)</code> adds the 5 examples, so 3 numbers are left.</li></ul><h3>The most common mistakes</h3><ul><li>You update a W, and then use the <strong>new</strong> W to go back. Compute all the gradients first.</li><li>You forget the slope of the activation.</li><li>You divide by n two times, or not at all.</li></ul><h3>When do you use it?</h3><ul><li><strong>In your project</strong>, you write it by hand one time, with matrices. After this, you know what happens inside.</li><li><strong>In PyTorch</strong>, it is one line: <code>loss.backward()</code>.</li><li><strong>When a network does not learn</strong>, you think with it. The slope goes back through all the layers and is multiplied each time. If the numbers are small, almost nothing arrives at the first layers.</li></ul>"
 }
 ],
 "begin": "import numpy as np\n\nrng = np.random.default_rng(0)\nX, y, W = rng.normal(size=(6, 3)), np.array([0, 1, 1, 0, 1, 0]), rng.normal(size=(3, 2))\n\ndef forward(W):\n    Z = X @ W\n    e = np.exp(Z - Z.max(axis=1, keepdims=True))\n    return e / e.sum(axis=1, keepdims=True)\n\ndef loss(W):\n    return -np.log(forward(W)[np.arange(6), y]).mean()\n\nformula = X.T @ (forward(W) - np.eye(2)[y]) / 6          # is it right?\n\n# write your code here\n",
@@ -876,6 +945,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# a generator with a fixed start\nrng = np.random.default_rng(0)\n# 6 examples, their answers, and the weights\nX, y, W = rng.normal(size=(6, 3)), np.array([0, 1, 1, 0, 1, 0]), rng.normal(size=(3, 2))\n\n# the way forward: inputs into probabilities\ndef forward(W):\n    # the scores\n    Z = X @ W\n    # e to the power of each score, row by row\n    e = np.exp(Z - Z.max(axis=1, keepdims=True))\n    # divide each row by its sum\n    return e / e.sum(axis=1, keepdims=True)\n\n# one number that says how wrong we are\ndef loss(W):\n    # −log of the probability of the right answer, then the mean\n    return -np.log(forward(W)[np.arange(6), y]).mean()\n\n# the gradient with our formula\nformula = X.T @ (forward(W) - np.eye(2)[y]) / 6\n# the gradient with small steps goes here\nsmall_steps, h = np.zeros_like(W), 1e-5\n# take each weight, one by one\nfor i in np.ndindex(W.shape):\n    # two copies of the weights\n    up, down = W.copy(), W.copy()\n    # in one, this weight is a little bigger\n    up[i] += h\n    # in the other, a little smaller\n    down[i] -= h\n    # how the loss changes is the slope\n    small_steps[i] = (loss(up) - loss(down)) / (2 * h)\n# look at our gradient\nprint(formula.round(5))\n# almost 0 means that the formula is right\nprint(\"biggest difference:\", np.abs(formula - small_steps).max())"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[[-0.28068  0.28068]\n [-0.01396  0.01396]\n [-0.24321  0.24321]]\nbiggest difference: 1.3380185848177462e-11</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef softmax(Z):\n    e = np.exp(Z - Z.max(axis=1, keepdims=True))\n    return e / e.sum(axis=1, keepdims=True)\n\ndef gradients(X, y, W1, b1, W2, b2):\n    n = len(X)\n    # 1. forward: Z1, A1, Z2, P\n    # 2. G2 = (P - Y) / n, then dW2 and db2\n    # 3. go back to layer 1: G1, then dW1 and db1\n    pass\n\n\nrng = np.random.default_rng(0)\nX, y = rng.normal(size=(5, 4)), np.array([0, 1, 0, 1, 1])\nprint(gradients(X, y, rng.normal(size=(4, 3)), np.zeros(3), rng.normal(size=(3, 2)), np.zeros(2)))\n",
@@ -947,13 +1019,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The words</h3><ul><li><strong>Batch:</strong> a small group of examples.</li><li><strong>Step</strong> (or iteration): one update, with one batch.</li><li><strong>Epoch:</strong> one time through all the training data.</li></ul><p>With 455 examples and batches of 32, one epoch has 15 steps: 14 full batches, and one with the 7 examples that are left.</p><h3>Small or big?</h3><div class=\"scroll\"><table><tr><th></th><th>Small batch</th><th>Big batch</th></tr><tr><td>Steps per epoch</td><td>many</td><td>few</td></tr><tr><td>Direction</td><td>noisy</td><td>precise</td></tr><tr><td>Memory</td><td>little</td><td>a lot</td></tr><tr><td>Speed on a GPU</td><td>slow</td><td>fast</td></tr></table></div><p>A little noise is not bad. It can help the network to leave a bad place.</p><h3>How much noise?</h3><p>The noise of the gradient goes down with the <strong>square root</strong> of the batch size. With 4 times more examples, you have only 2 times less noise, for 4 times more work:</p>"
+"h": "<h3>The words</h3><ul><li><strong>Batch:</strong> a small group of examples.</li><li><strong>Step</strong> (or iteration): one update, with one batch.</li><li><strong>Epoch:</strong> one time through all the training data.</li></ul><p>With 455 examples and batches of 32, one epoch has 15 steps: 14 full batches, and one with the 7 examples that are left.</p><h3>Small or big?</h3><div class=\"scroll\"><table><tr><th></th><th>Small batch</th><th>Big batch</th></tr><tr><td>Steps per epoch</td><td>many</td><td>few</td></tr><tr><td>Direction</td><td>noisy</td><td>precise</td></tr><tr><td>Memory</td><td>little</td><td>a lot</td></tr><tr><td>Speed on a GPU</td><td>slow</td><td>fast</td></tr></table></div><p>A little noise is not bad. It can help the network to leave a bad place.</p><h3>How much noise?</h3><p>The noise of the gradient goes down with the <strong>square root</strong> of the batch size. With 4 times more examples, you have only 2 times less noise, for 4 times more work:</p><p><strong>Example: bigger groups, less noise</strong></p>"
 },
 {
 "c": "import numpy as np\n\nrng = np.random.default_rng(0)\ngradient_of_each_example = rng.normal(1.0, 4.0, 10000)\nfor size in (1, 4, 16, 64, 256):\n    means = [rng.choice(gradient_of_each_example, size).mean() for _ in range(2000)]\n    print(f\"batch {size:3}: noise {np.std(means):.2f}\")"
 },
 {
-"h": "<h3>Batch size and learning rate</h3><p>If you make the batch bigger, there are fewer steps, and each one is more precise. So you can often use a bigger learning rate too. If you change one, test the other again.</p><h3>Shuffle at each epoch</h3><p>Shuffle the examples before each epoch. If not, the network sees the same groups in the same order again and again.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>batch   1: noise 3.99\nbatch   4: noise 2.02\nbatch  16: noise 1.01\nbatch  64: noise 0.50\nbatch 256: noise 0.26</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>We take a group of examples 2000 times, and we look at how much the averages are different.</li><li>With 1 example, the noise is 4. With 4 examples, it is 2. With 16, it is 1.</li><li>So 4 times more examples cut the noise only in half.</li></ul><h3>Batch size and learning rate</h3><p>If you make the batch bigger, there are fewer steps, and each one is more precise. So you can often use a bigger learning rate too. If you change one, test the other again.</p><h3>Shuffle at each epoch</h3><p>Shuffle the examples before each epoch. If not, the network sees the same groups in the same order again and again.</p>"
 }
 ],
 "begin": "import math\n\nexamples, wanted_steps = 455, 3000\n\n# write your code here\n",
@@ -970,6 +1045,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the maths functions of Python\nimport math\n\n# the two batch sizes\nfor size in (32, 64):\n    # round up, because the last batch can be small\n    steps = math.ceil(455 / size)\n    # 3000 steps divided by the steps of one epoch\n    print(f\"batch {size}: {steps} steps per epoch, {3000 / steps:.0f} epochs\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>batch 32: 15 steps per epoch, 200 epochs\nbatch 64: 8 steps per epoch, 375 epochs</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef batches(X, y, size, rng, drop_last=False):\n    pass\n\n\nrng = np.random.default_rng(0)\nX, y = np.arange(20).reshape(10, 2), np.arange(10)\nfor X_batch, y_batch in batches(X, y, 4, rng) or []:\n    print(X_batch.shape, y_batch)\n",
@@ -1031,13 +1109,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The numbers</h3><p>0.25 is the biggest slope of a sigmoid. After 10 layers: 0.25¹⁰ is about 0.000001. The first layer receives almost nothing.</p>"
+"h": "<h3>The numbers</h3><p>0.25 is the biggest slope of a sigmoid. After 10 layers: 0.25¹⁰ is about 0.000001. The first layer receives almost nothing.</p><p><strong>Example: what arrives at the first layer</strong></p>"
 },
 {
 "c": "import numpy as np\n\nrng = np.random.default_rng(0)\n\ndef first_gradient(kind, size, layers=10, n=64):\n    A, kept = rng.normal(size=(32, n)), []\n    for _ in range(layers):\n        W = rng.normal(0, size, (n, n))\n        Z = A @ W\n        A = 1 / (1 + np.exp(-Z)) if kind == \"sigmoid\" else np.maximum(0, Z)\n        slope = A * (1 - A) if kind == \"sigmoid\" else (Z > 0)\n        kept.append((W, slope))\n    G = np.ones_like(A)\n    for W, slope in reversed(kept):\n        G = (G * slope) @ W.T\n    return np.abs(G).mean()\n\nprint(\"sigmoid, Xavier:    \", first_gradient(\"sigmoid\", np.sqrt(1 / 64)))\nprint(\"relu, He:           \", first_gradient(\"relu\", np.sqrt(2 / 64)))\nprint(\"relu, too big:      \", first_gradient(\"relu\", 1.0))"
 },
 {
-"h": "<p>The last layer always starts with a gradient of 1. Look at what arrives at the first layer.</p><h3>How to see it</h3><ul><li><strong>Vanishing:</strong> the loss goes down very slowly or not at all, and the gradients of the first layers are thousands of times smaller than those of the last ones.</li><li><strong>Exploding:</strong> the loss jumps, then becomes <code>inf</code> or <code>nan</code>.</li></ul><h3>What to do</h3><div class=\"scroll\"><table><tr><th>Problem</th><th>Solutions</th></tr><tr><td>Vanishing</td><td>ReLU in place of sigmoid, He initialization, fewer layers. Later: batch normalization and residual connections.</td></tr><tr><td>Exploding</td><td>smaller learning rate, good initialization, standardized features, <strong>gradient clipping</strong></td></tr></table></div><h3>Gradient clipping</h3><p>Measure the size (the <strong>norm</strong>) of all the gradients together: the square root of the sum of all the squares. If it is bigger than a limit, make all of them smaller by the same factor. The direction stays the same, only the step is shorter.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>sigmoid, Xavier:     6.230067418682774e-07\nrelu, He:            1.6937246752182413\nrelu, too big:       53922462.30666116</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The first loop goes forward and keeps the weights and the slope of each layer. The second one goes back from the end, with <code>reversed</code>.</li><li>With the sigmoid, the first layer gets 0.0000006: it learns almost nothing.</li><li>With ReLU and the He method, it gets 1.69: a normal size.</li><li>With weights that are too big, it gets 54 million: it explodes.</li></ul><p>The last layer always starts with a gradient of 1. Look at what arrives at the first layer.</p><h3>How to see it</h3><ul><li><strong>Vanishing:</strong> the loss goes down very slowly or not at all, and the gradients of the first layers are thousands of times smaller than those of the last ones.</li><li><strong>Exploding:</strong> the loss jumps, then becomes <code>inf</code> or <code>nan</code>.</li></ul><h3>What to do</h3><div class=\"scroll\"><table><tr><th>Problem</th><th>Solutions</th></tr><tr><td>Vanishing</td><td>ReLU in place of sigmoid, He initialization, fewer layers. Later: batch normalization and residual connections.</td></tr><tr><td>Exploding</td><td>smaller learning rate, good initialization, standardized features, <strong>gradient clipping</strong></td></tr></table></div><h3>Gradient clipping</h3><p>Measure the size (the <strong>norm</strong>) of all the gradients together: the square root of the sum of all the squares. If it is bigger than a limit, make all of them smaller by the same factor. The direction stays the same, only the step is shorter.</p>"
 }
 ],
 "begin": "import numpy as np\n\ng = np.array([6.0, 8.0])\n\n# write your code here\n",
@@ -1054,6 +1135,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# the gradient\ng = np.array([6.0, 8.0])\n# its norm (its length): the root of 36 + 64\nnorm = np.sqrt((g ** 2).sum())\n# print it: 10\nprint(\"norm:\", norm)\n# too long, so multiply by 5 / 10. A short gradient stays the same\nprint(\"clipped:\", g * min(1, 5 / norm))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>norm: 10.0\nclipped: [3. 4.]</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\ndef clip(grads, max_norm):\n    pass\n\ndef diagnose(grads):\n    pass\n\n\nprint(clip([np.array([6.0]), np.array([[8.0]])], 5))\n",
@@ -1121,13 +1205,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>v = beta * v + gradient\nw = w - rate * v</pre></div></div>"
 },
 {
-"h": "<ul><li><strong>v</strong> is the speed. It starts at 0, with one value for each weight.</li><li><strong>beta</strong> says how much speed we keep. The usual value is 0.9.</li></ul><p>If the gradient always points in the same direction, the speed becomes up to 1 / (1 − 0.9) = 10 times bigger than the gradient. If it changes sign at each step, the pieces cancel each other.</p><h3>Compare</h3>"
+"h": "<ul><li><strong>v</strong> is the speed. It starts at 0, with one value for each weight.</li><li><strong>beta</strong> says how much speed we keep. The usual value is 0.9.</li></ul><p>If the gradient always points in the same direction, the speed becomes up to 1 / (1 − 0.9) = 10 times bigger than the gradient. If it changes sign at each step, the pieces cancel each other.</p><h3>Compare</h3><p><strong>Example: with and without momentum</strong></p>"
 },
 {
-"c": "import numpy as np\n\ndef slope(w):\n    return np.array([1.0, 50.0]) * w      # a valley: flat in one direction, steep in the other\n\nfor beta in (0, 0.9):\n    w, v = np.array([10.0, 1.0]), np.zeros(2)\n    for step in range(100):\n        v = beta * v + slope(w)\n        w = w - 0.01 * v\n    print(f\"beta {beta}: distance to the minimum = {np.sqrt((w ** 2).sum()):.4f}\")"
+"c": "import numpy as np\n\ndef slope(w):\n    return np.array([1.0, 50.0]) * w\n\nfor beta in (0, 0.9):\n    w, v = np.array([10.0, 1.0]), np.zeros(2)\n    for step in range(100):\n        v = beta * v + slope(w)\n        w = w - 0.01 * v\n    print(f\"beta {beta}: distance to the minimum = {np.sqrt((w ** 2).sum()):.4f}\")"
 },
 {
-"h": "<h3>Two versions</h3><p>Some books write <code>v = beta * v + (1 - beta) * gradient</code>. Then v is an average, and you need a bigger learning rate. PyTorch uses the first version, and we too.</p><h3>Be careful</h3><p>With momentum the steps are longer. If the loss explodes, use a smaller learning rate. The ball can also go past the minimum, and come back.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>beta 0: distance to the minimum = 3.6603\nbeta 0.9: distance to the minimum = 0.0265</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>beta</code> says how much of the last speed we keep. 0 means nothing.</li><li>Without momentum, after 100 steps we are still at 3.66 from the minimum.</li><li>With 0.9, we are at 0.03. The speed helps in the flat direction.</li></ul><h3>Two versions</h3><p>Some books write <code>v = beta * v + (1 - beta) * gradient</code>. Then v is an average, and you need a bigger learning rate. PyTorch uses the first version, and we too.</p><h3>Be careful</h3><p>With momentum the steps are longer. If the loss explodes, use a smaller learning rate. The ball can also go past the minimum, and come back.</p>"
 }
 ],
 "begin": "gradient, beta = 1, 0.9\n\n# write your code here\n",
@@ -1144,6 +1231,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the speed starts at 0\nv = 0\n# steps 1 to 50\nfor step in range(1, 51):\n    # keep 90% of the speed, and add the gradient\n    v = 0.9 * v + 1\n    # only these four steps\n    if step in (1, 2, 3, 50):\n        # the speed goes to 10, not to infinity\n        print(step, round(v, 3))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>1 1.0\n2 1.9\n3 2.71\n50 9.948</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\nclass Momentum:\n    def __init__(self, rate, beta=0.9):\n        pass\n\n    def step(self, params, grads):\n        pass\n\n\nw = np.array([1.0, 2.0])\noptimizer = Momentum(0.1)\nfor _ in range(3):\n    optimizer.step([w], [np.array([1.0, 1.0])])\n    print(w)\n",
@@ -1211,13 +1301,16 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>s = beta * s + (1 - beta) * gradient²\nw = w - rate * gradient / (sqrt(s) + eps)</pre></div></div>"
 },
 {
-"h": "<ul><li><strong>s</strong> is an average of the squares of the last gradients. It tells how big they usually are.</li><li><strong>beta</strong> is often 0.9 or 0.99.</li><li><strong>eps</strong> is a very small number, like 1e-8, so we never divide by 0.</li></ul><p>The name: <strong>R</strong>oot (sqrt) of the <strong>M</strong>ean of the <strong>S</strong>quares.</p><h3>What the division does</h3><p>Divide a gradient by its own usual size: the result is about 1 or −1. So each step is about as big as the learning rate, for every weight.</p>"
+"h": "<ul><li><strong>s</strong> is an average of the squares of the last gradients. It tells how big they usually are.</li><li><strong>beta</strong> is often 0.9 or 0.99.</li><li><strong>eps</strong> is a very small number, like 1e-8, so we never divide by 0.</li></ul><p>The name: <strong>R</strong>oot (sqrt) of the <strong>M</strong>ean of the <strong>S</strong>quares.</p><h3>What the division does</h3><p>Divide a gradient by its own usual size: the result is about 1 or −1. So each step is about as big as the learning rate, for every weight.</p><p><strong>Example: the same step for every weight</strong></p>"
 },
 {
 "c": "import numpy as np\n\ngradient = np.array([1000.0, 0.001])\ns = np.zeros(2)\nfor _ in range(50):\n    s = 0.9 * s + 0.1 * gradient ** 2\nprint(\"normal step: \", 0.01 * gradient)\nprint(\"RMSprop step:\", 0.01 * gradient / (np.sqrt(s) + 1e-8))"
 },
 {
-"h": "<h3>Why a moving average?</h3><p>If you add all the squares since the start, s grows forever and the steps become 0. An older method, Adagrad, has this problem. With an average, RMSprop forgets the old gradients.</p><h3>Momentum and RMSprop are different</h3><p>Momentum changes the <strong>direction</strong> (it remembers the gradients). RMSprop changes the <strong>size</strong> of each step (it remembers the squares). The next lesson puts them together.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>normal step:  [1.e+01 1.e-05]\nRMSprop step: [0.01002587 0.01002577]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The first gradient is a million times bigger than the second one.</li><li>Normal steps: 10 and 0.00001. One is too big, and the other does nothing.</li><li>RMSprop divides each one by its own usual size, so the two steps are about 0.01.</li></ul><h3>Why a moving average?</h3><p>If you add all the squares since the start, s grows forever and the steps become 0. An older method, Adagrad, has this problem. With an average, RMSprop forgets the old gradients.</p><h3>Momentum and RMSprop are different</h3><p>Momentum changes the <strong>direction</strong> (it remembers the gradients). RMSprop changes the <strong>size</strong> of each step (it remembers the squares). The next lesson puts them together.</p>"
 }
 ],
 "begin": "gradient, beta, rate = 4.0, 0.9, 0.1\ns = 0.0\n\n# write your code here\n",
@@ -1234,6 +1327,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the memory starts at 0\ns, gradient = 0.0, 4.0\n# steps 1 to 30\nfor step in range(1, 31):\n    # keep 90% of the memory, and add 10% of the squared gradient\n    s = 0.9 * s + 0.1 * gradient ** 2\n    # only these four steps\n    if step in (1, 2, 10, 30):\n        # rate × gradient / root of s: the first step is about 3 times too big\n        print(f\"step {step}: s = {s:.2f}, size of the step = {0.1 * gradient / s ** 0.5:.3f}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>step 1: s = 1.60, size of the step = 0.316\nstep 2: s = 3.04, size of the step = 0.229\nstep 10: s = 10.42, size of the step = 0.124\nstep 30: s = 15.32, size of the step = 0.102</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\nclass RMSprop:\n    def __init__(self, rate, beta=0.9, eps=1e-8):\n        pass\n\n    def step(self, params, grads):\n        pass\n\n\nw = np.array([1.0, 1.0])\noptimizer = RMSprop(0.01)\nfor _ in range(3):\n    optimizer.step([w], [np.array([1000.0, 0.001])])\n    print(w)\n",
@@ -1301,19 +1397,25 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>t = t + 1\nm = b1 * m + (1 - b1) * gradient          (the direction, like Momentum)\nv = b2 * v + (1 - b2) * gradient²         (the size, like RMSprop)\nm_ok = m / (1 - b1^t)\nv_ok = v / (1 - b2^t)\nw = w - rate * m_ok / (sqrt(v_ok) + eps)</pre></div></div>"
 },
 {
-"h": "<p>The usual values: b1 = 0.9, b2 = 0.999, eps = 1e-8. You almost never change them.</p><h3>Why the correction?</h3><p>m and v start at 0, so the first averages are too small. At step 1, m is only 0.1 × gradient. Divide it by 1 − 0.9 = 0.1, and you get the gradient again. After many steps, b1^t is almost 0, and the correction does nothing.</p>"
+"h": "<p>The usual values: b1 = 0.9, b2 = 0.999, eps = 1e-8. You almost never change them.</p><h3>Why the correction?</h3><p>m and v start at 0, so the first averages are too small. At step 1, m is only 0.1 × gradient. Divide it by 1 − 0.9 = 0.1, and you get the gradient again. After many steps, b1^t is almost 0, and the correction does nothing.</p><p><strong>Example 1: repair the first averages</strong></p>"
 },
 {
 "c": "b1, m, gradient = 0.9, 0.0, 5.0\nfor t in range(1, 5):\n    m = b1 * m + (1 - b1) * gradient\n    print(f\"step {t}: m = {m:.3f}, corrected = {m / (1 - b1 ** t):.3f}\")"
 },
 {
-"h": "<h3>Compare the four</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>step 1: m = 0.500, corrected = 5.000\nstep 2: m = 0.950, corrected = 5.000\nstep 3: m = 1.355, corrected = 5.000\nstep 4: m = 1.719, corrected = 5.000</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>m</code> starts at 0, so after step 1 it is only 0.5, but the gradient is 5.</li><li>We divide by 1 - 0.9 = 0.1, and we get 5 again.</li><li>At each step, the corrected value is 5: the true gradient.</li></ul><h3>Compare the four</h3><p><strong>Example 2: four optimizers in the same valley</strong></p>"
 },
 {
 "c": "import numpy as np\n\ndef slope(w):\n    return np.array([1.0, 50.0]) * w\n\ndef run(kind, rate):\n    w, m, v = np.array([10.0, 1.0]), np.zeros(2), np.zeros(2)\n    for t in range(1, 201):\n        g = slope(w)\n        if kind == \"SGD\": w = w - rate * g\n        if kind == \"Momentum\": m = 0.9 * m + g; w = w - rate * m\n        if kind == \"RMSprop\": v = 0.9 * v + 0.1 * g ** 2; w = w - rate * g / (np.sqrt(v) + 1e-8)\n        if kind == \"Adam\":\n            m, v = 0.9 * m + 0.1 * g, 0.999 * v + 0.001 * g ** 2\n            w = w - rate * (m / (1 - 0.9 ** t)) / (np.sqrt(v / (1 - 0.999 ** t)) + 1e-8)\n    return np.sqrt((w ** 2).sum())\n\nfor kind, rate in [(\"SGD\", 0.01), (\"Momentum\", 0.01), (\"RMSprop\", 0.1), (\"Adam\", 0.3)]:\n    print(f\"{kind:9} distance to the minimum: {run(kind, rate):.4f}\")"
 },
 {
-"h": "<p>Do not read this as a race: each method has its own good learning rate, and this valley is only an example.</p><h3>Is Adam always the best?</h3><p>No. For some big image models, SGD with Momentum gives a better final result, but it needs more tuning. Start with Adam. Compare later if you have time.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>SGD       distance to the minimum: 1.3398\nMomentum  distance to the minimum: 0.0000\nRMSprop   distance to the minimum: 0.0498\nAdam      distance to the minimum: 0.0003</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>Each one does 200 steps from the same place. The number is the distance to the minimum.</li><li>SGD is still at 1.34, because the valley is flat in one direction.</li><li>The three others are very near 0.</li></ul><p>Do not read this as a race: each method has its own good learning rate, and this valley is only an example.</p><h3>Is Adam always the best?</h3><p>No. For some big image models, SGD with Momentum gives a better final result, but it needs more tuning. Start with Adam. Compare later if you have time.</p>"
 }
 ],
 "begin": "gradients = [1000.0, 0.001]\nrate, beta1, beta2 = 0.01, 0.9, 0.999\n\n# write your code here\n",
@@ -1330,6 +1432,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# a very big, a very small and a negative gradient\nfor g in (1000.0, 0.001, -7.0):\n    # the two memories after the first step\n    m, v = 0.1 * g, 0.001 * g ** 2\n    # the correction of the first steps, then rate × m / root of v\n    step = 0.01 * (m / (1 - 0.9)) / ((v / (1 - 0.999)) ** 0.5 + 1e-8)\n    # always 0.01: only the sign stays\n    print(f\"gradient {g}: step {step:.5f}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>gradient 1000.0: step 0.01000\ngradient 0.001: step 0.01000\ngradient -7.0: step -0.01000</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\nclass Adam:\n    def __init__(self, rate=0.001, b1=0.9, b2=0.999, eps=1e-8):\n        pass\n\n    def step(self, params, grads):\n        pass\n\n\nw = np.array([1.0, 1.0])\noptimizer = Adam(0.01)\nfor _ in range(3):\n    optimizer.step([w], [np.array([1000.0, 0.001])])\n    print(w)\n",
@@ -1391,13 +1496,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The four typical pictures</h3><div class=\"scroll\"><table><tr><th>Training loss</th><th>Validation loss</th><th>Diagnosis</th></tr><tr><td>goes down, then flat and low</td><td>almost the same</td><td>good</td></tr><tr><td>stays high</td><td>stays high too</td><td>underfitting</td></tr><tr><td>continues to go down</td><td>goes up again</td><td>overfitting</td></tr><tr><td>jumps up and down</td><td>jumps too</td><td>learning rate too big</td></tr></table></div>"
+"h": "<h3>The four typical pictures</h3><div class=\"scroll\"><table><tr><th>Training loss</th><th>Validation loss</th><th>Diagnosis</th></tr><tr><td>goes down, then flat and low</td><td>almost the same</td><td>good</td></tr><tr><td>stays high</td><td>stays high too</td><td>underfitting</td></tr><tr><td>continues to go down</td><td>goes up again</td><td>overfitting</td></tr><tr><td>jumps up and down</td><td>jumps too</td><td>learning rate too big</td></tr></table></div><p><strong>Example: find the best epoch</strong></p>"
 },
 {
 "c": "import matplotlib.pyplot as plt\nimport numpy as np\n\nepochs = np.arange(1, 61)\ntrain = 0.65 * np.exp(-epochs / 12) + 0.03\nvalidation = 0.62 * np.exp(-epochs / 11) + 0.10 + 0.00012 * np.maximum(0, epochs - 22) ** 2\nplt.plot(epochs, train, label=\"training\")\nplt.plot(epochs, validation, label=\"validation\")\nplt.axvline(epochs[validation.argmin()], color=\"gray\", linestyle=\"--\")\nplt.xlabel(\"Epoch\"); plt.ylabel(\"Loss\"); plt.legend()\nplt.show()"
 },
 {
-"h": "<p>After the dashed line, the network improves only on the examples that it already knows. (These curves are drawn with a formula, to have a clean example.)</p><h3>What to change</h3><ul><li><strong>Underfitting:</strong> more neurons or layers, more epochs, a better learning rate, better features.</li><li><strong>Overfitting:</strong> stop earlier, dropout, regularization, a smaller network, more data.</li><li><strong>Jumps:</strong> a smaller learning rate, or a bigger batch.</li></ul><h3>Loss or accuracy?</h3><p>Look at both. The accuracy is easy to understand, but it moves in jumps. The loss is more sensitive. It can go up while the accuracy stays the same: the network makes the same number of mistakes, but it is more sure of them.</p><h3>Compare in the same conditions</h3><p>Compute the two losses at the end of the epoch, with the same weights. If you use the mean of the losses during the epoch for the training line, it is a little late, and it can be above the validation line.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/learning-curves-1.png\" width=\"623\" height=\"475\" alt=\"find the best epoch\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The training loss goes down all the time. The validation loss goes down, then up.</li><li><code>validation.argmin()</code> gives the position of the smallest value, and <code>axvline</code> draws a dashed line there.</li></ul><p>After the dashed line, the network improves only on the examples that it already knows. (These curves are drawn with a formula, to have a clean example.)</p><h3>What to change</h3><ul><li><strong>Underfitting:</strong> more neurons or layers, more epochs, a better learning rate, better features.</li><li><strong>Overfitting:</strong> stop earlier, dropout, regularization, a smaller network, more data.</li><li><strong>Jumps:</strong> a smaller learning rate, or a bigger batch.</li></ul><h3>Loss or accuracy?</h3><p>Look at both. The accuracy is easy to understand, but it moves in jumps. The loss is more sensitive. It can go up while the accuracy stays the same: the network makes the same number of mistakes, but it is more sure of them.</p><h3>Compare in the same conditions</h3><p>Compute the two losses at the end of the epoch, with the same weights. If you use the mean of the losses during the epoch for the training line, it is a little late, and it can be above the validation line.</p>"
 }
 ],
 "begin": "now = (0.99, 0.86)            # training, validation\nlater = (1.00, 0.85)\n\n# write your code here\n",
@@ -1414,6 +1522,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# now, and after 100 more epochs\nfor train, validation in [(0.99, 0.86), (1.00, 0.85)]:\n    # the gap grows, so more epochs do not help\n    print(f\"training {train:.2f}  validation {validation:.2f}  gap {train - validation:.2f}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>training 0.99  validation 0.86  gap 0.13\ntraining 1.00  validation 0.85  gap 0.15</pre></div></div>"
 }
 ],
 "starter": "def diagnose(train, validation):\n    pass\n\ndef best_epoch(validation):\n    pass\n\n\nprint(diagnose([0.7, 0.4, 0.2, 0.1], [0.7, 0.45, 0.3, 0.29]))\nprint(best_epoch([0.7, 0.45, 0.3, 0.35]))\n",
@@ -1475,13 +1586,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>The method</h3><ol><li>After each epoch, compute the validation loss.</li><li>If it is the best so far, <strong>save a copy</strong> of the weights and put the counter back to 0.</li><li>If not, add 1 to the counter.</li><li>When the counter arrives at the <strong>patience</strong>, stop.</li><li>Put the best weights back in the network.</li></ol><h3>Patience</h3><p>The validation loss is not a clean curve. It can go up for one epoch and down again at the next. A patience of 1 stops too early. A usual value is between 5 and 20 epochs.</p>"
+"h": "<h3>The method</h3><ol><li>After each epoch, compute the validation loss.</li><li>If it is the best so far, <strong>save a copy</strong> of the weights and put the counter back to 0.</li><li>If not, add 1 to the counter.</li><li>When the counter arrives at the <strong>patience</strong>, stop.</li><li>Put the best weights back in the network.</li></ol><h3>Patience</h3><p>The validation loss is not a clean curve. It can go up for one epoch and down again at the next. A patience of 1 stops too early. A usual value is between 5 and 20 epochs.</p><p><strong>Example: how long do we wait?</strong></p>"
 },
 {
 "c": "losses = [0.60, 0.45, 0.47, 0.40, 0.38, 0.39, 0.41, 0.40, 0.43, 0.30]\nfor patience in (1, 3, 6):\n    best, waiting = float(\"inf\"), 0\n    for epoch, loss in enumerate(losses, 1):\n        if loss < best:\n            best, waiting = loss, 0\n        else:\n            waiting += 1\n        if waiting == patience:\n            break\n    print(f\"patience {patience}: stops at epoch {epoch}, best loss {best}\")"
 },
 {
-"h": "<p>With a patience of 1 we miss a lot. With 3 we miss the last improvement. With 6 we find it, but we wait longer.</p><h3>Copy the weights!</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>patience 1: stops at epoch 3, best loss 0.45\npatience 3: stops at epoch 8, best loss 0.38\npatience 6: stops at epoch 10, best loss 0.3</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>best</code> starts at <code>inf</code>, which is bigger than any number. So the first loss is always better.</li><li>When the loss is better, <code>waiting</code> goes back to 0. If not, it goes up by 1.</li><li>With a patience of 3, three bad epochs follow 0.38, so it stops at epoch 8.</li></ul><p>With a patience of 1 we miss a lot. With 3 we miss the last improvement. With 6 we find it, but we wait longer.</p><h3>Copy the weights!</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>best = weights              the same arrays: they continue to change\nbest = [w.copy() for w in weights]    a real copy</pre></div></div>"
@@ -1504,6 +1618,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the loss after each epoch\nlosses = [0.31, 0.30, 0.29999, 0.29998, 0.29997]\n# without a minimum, then with a minimum of 0.001\nfor min_delta in (0, 0.001):\n    # no best loss yet, and no improvement\n    best, better = float(\"inf\"), 0\n    # take the losses one by one\n    for loss in losses:\n        # is it better by more than the minimum?\n        if loss < best - min_delta:\n            # keep it, and count one improvement\n            best, better = loss, better + 1\n    # compare the two rules\n    print(f\"min_delta {min_delta}: {better} improvements, best {best}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>min_delta 0: 5 improvements, best 0.29997\nmin_delta 0.001: 2 improvements, best 0.3</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\nclass EarlyStopping:\n    def __init__(self, patience=5, min_delta=0):\n        pass\n\n    def step(self, loss, params):\n        pass\n\n\nstopper = EarlyStopping(patience=2)\nw = np.array([0.0])\nfor epoch, loss in enumerate([0.6, 0.4, 0.5, 0.45, 0.3], 1):\n    w += 1\n    if stopper.step(loss, [w]):\n        print(\"stop at epoch\", epoch, \"| best weights:\", stopper.best_params)\n        break\n",
@@ -1565,13 +1682,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>How it works</h3><p>p is the probability to turn off a neuron. Usual values: 0.1 to 0.5.</p>"
+"h": "<h3>How it works</h3><p>p is the probability to turn off a neuron. Usual values: 0.1 to 0.5.</p><p><strong>Example: turn off some neurons</strong></p>"
 },
 {
 "c": "import numpy as np\n\nrng = np.random.default_rng(0)\nA = np.ones((2, 8))\np = 0.5\nkeep = rng.random(A.shape) >= p\nprint(keep.astype(int))\nprint(A * keep / (1 - p))"
 },
 {
-"h": "<h3>Why divide by 1 − p?</h3><p>With p = 0.5, half of the values are 0, so the next layer receives half of the sum. We multiply the others by 2 to keep the same mean. This is called <strong>inverted dropout</strong>, and it is the version that everybody uses.</p><h3>Training and prediction are different</h3><ul><li><strong>Training:</strong> neurons are turned off at random.</li><li><strong>Prediction:</strong> all the neurons work, and there is nothing to change, because we already divided during the training.</li></ul><p>If you forget this, your network gives a different answer each time that you ask the same question. In PyTorch, <code>model.eval()</code> does this job.</p><h3>Where to put it?</h3><p>After the activation of the hidden layers. Never on the output layer. On the input, use it rarely, and with a small p.</p><h3>In the backpropagation</h3><p>A neuron that is off has no influence on the loss, so its gradient is 0. Use <strong>the same mask</strong> as in the forward pass: <code>G = G * keep / (1 - p)</code>.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[[1 0 0 0 1 1 1 1]\n [1 1 1 0 1 0 1 0]]\n[[2. 0. 0. 0. 2. 2. 2. 2.]\n [2. 2. 2. 0. 2. 0. 2. 0.]]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>rng.random(...) &gt;= p</code> gives True about one time of two. True means: the neuron stays.</li><li>In the first row, 3 neurons are off.</li><li>We divide by 1 - 0.5, so the neurons that stay are 2 times bigger. The total stays about the same.</li></ul><h3>Why divide by 1 − p?</h3><p>With p = 0.5, half of the values are 0, so the next layer receives half of the sum. We multiply the others by 2 to keep the same mean. This is called <strong>inverted dropout</strong>, and it is the version that everybody uses.</p><h3>Training and prediction are different</h3><ul><li><strong>Training:</strong> neurons are turned off at random.</li><li><strong>Prediction:</strong> all the neurons work, and there is nothing to change, because we already divided during the training.</li></ul><p>If you forget this, your network gives a different answer each time that you ask the same question. In PyTorch, <code>model.eval()</code> does this job.</p><h3>Where to put it?</h3><p>After the activation of the hidden layers. Never on the output layer. On the input, use it rarely, and with a small p.</p><h3>In the backpropagation</h3><p>A neuron that is off has no influence on the loss, so its gradient is 0. Use <strong>the same mask</strong> as in the forward pass: <code>G = G * keep / (1 - p)</code>.</p>"
 }
 ],
 "begin": "import numpy as np\n\nrng = np.random.default_rng(0)\nA = np.full(100_000, 3.0)          # the outputs of a layer\n\n# write your code here\n",
@@ -1588,6 +1708,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# a generator with a fixed start\nrng = np.random.default_rng(0)\n# the outputs of a layer, all 3\nA = np.full(100_000, 3.0)\n# True for about 80% of the places\nkeep = rng.random(A.shape) >= 0.2\n# the mean falls to about 2.4\nprint(\"without the division:\", (A * keep).mean().round(2))\n# divide by the part that stays: the mean is about 3 again\nprint(\"with the division:   \", (A * keep / 0.8).mean().round(2))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>without the division: 2.4\nwith the division:    3.0</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\nclass Dropout:\n    def __init__(self, p, seed=0):\n        pass\n\n    def forward(self, A):\n        pass\n\n    def backward(self, G):\n        pass\n\n\nlayer = Dropout(0.5)\nprint(layer.forward(np.ones((2, 6))))\n",
@@ -1655,19 +1778,25 @@ Object.assign(LESSONS, {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>pip install torch</pre></div></div>"
 },
 {
-"h": "<h3>Almost like NumPy</h3>"
+"h": "<h3>Almost like NumPy</h3><p><strong>Example 1: the first tensors</strong></p>"
 },
 {
 "c": "import torch\n\nx = torch.tensor([[1.0, 2.0], [3.0, 4.0]])\nprint(x.shape, x.dtype)\nprint(x @ x)\nprint(x.mean(dim=0), x.sum(dim=1, keepdim=True))\nprint(torch.zeros(2, 3))"
 },
 {
-"h": "<div class=\"scroll\"><table><tr><th>NumPy</th><th>PyTorch</th></tr><tr><td><code>axis=1</code></td><td><code>dim=1</code></td></tr><tr><td><code>keepdims=True</code></td><td><code>keepdim=True</code></td></tr><tr><td><code>a.astype(&quot;float32&quot;)</code></td><td><code>a.float()</code> or <code>a.to(torch.float32)</code></td></tr><tr><td><code>np.concatenate</code></td><td><code>torch.cat</code></td></tr><tr><td><code>float(a.sum())</code></td><td><code>a.sum().item()</code></td></tr></table></div><h3>Types are strict</h3><p>NumPy uses float64. PyTorch layers use <strong>float32</strong>. If you mix them, you get an error:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>torch.Size([2, 2]) torch.float32\ntensor([[ 7., 10.],\n        [15., 22.]])\ntensor([2., 3.]) tensor([[3.],\n        [7.]])\ntensor([[0., 0., 0.],\n        [0., 0., 0.]])</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>torch.Size([2, 2])</code> is the shape, and <code>float32</code> is the type.</li><li><code>dim</code> in PyTorch is <code>axis</code> in NumPy. <code>dim=0</code> gives the mean of each column: 2 and 3.</li><li><code>keepdim=True</code> keeps the sums as a column: 3 and 7.</li></ul><div class=\"scroll\"><table><tr><th>NumPy</th><th>PyTorch</th></tr><tr><td><code>axis=1</code></td><td><code>dim=1</code></td></tr><tr><td><code>keepdims=True</code></td><td><code>keepdim=True</code></td></tr><tr><td><code>a.astype(&quot;float32&quot;)</code></td><td><code>a.float()</code> or <code>a.to(torch.float32)</code></td></tr><tr><td><code>np.concatenate</code></td><td><code>torch.cat</code></td></tr><tr><td><code>float(a.sum())</code></td><td><code>a.sum().item()</code></td></tr></table></div><h3>Types are strict</h3><p>NumPy uses float64. PyTorch layers use <strong>float32</strong>. If you mix them, you get an error:</p><p><strong>Example 2: two types that do not mix</strong></p>"
 },
 {
 "c": "import numpy as np\nimport torch\n\na = torch.tensor(np.array([[1.0, 2.0]]))\nw = torch.ones(2, 1)\nprint(a.dtype, w.dtype)\ntry:\n    a @ w\nexcept RuntimeError as e:\n    print(\"error:\", e)\nprint(a.float() @ w)"
 },
 {
-"h": "<p>The two rules to remember: features are <code>float32</code>, and class numbers are <code>int64</code> (also called long).</p><h3>From NumPy and back</h3><ul><li><code>torch.tensor(array)</code> makes a copy.</li><li><code>torch.from_numpy(array)</code> shares the memory: if you change one, the other changes too.</li><li><code>tensor.numpy()</code> goes back to NumPy.</li></ul><h3>max gives two things</h3><p><code>x.max(dim=1)</code> returns the values <strong>and</strong> their positions. If you want only the positions, use <code>x.argmax(dim=1)</code>.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>torch.float64 torch.float32\nerror: mat1 and mat2 must have the same dtype, but got Double and Float\ntensor([[3.]])</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The tensor from NumPy is <code>float64</code> (Double), and the one from PyTorch is <code>float32</code> (Float).</li><li>The multiplication gives an error that names the two types.</li><li><code>a.float()</code> changes the first one into float32. Now it works: 1 × 1 + 2 × 1 = 3.</li></ul><p>The two rules to remember: features are <code>float32</code>, and class numbers are <code>int64</code> (also called long).</p><h3>From NumPy and back</h3><ul><li><code>torch.tensor(array)</code> makes a copy.</li><li><code>torch.from_numpy(array)</code> shares the memory: if you change one, the other changes too.</li><li><code>tensor.numpy()</code> goes back to NumPy.</li></ul><h3>max gives two things</h3><p><code>x.max(dim=1)</code> returns the values <strong>and</strong> their positions. If you want only the positions, use <code>x.argmax(dim=1)</code>.</p>"
 }
 ],
 "begin": "import torch\n\nscores = torch.tensor([[2.0, 1.0], [0.3, 0.9], [1.5, -1.0]])\ny = torch.tensor([0, 1, 1])\n\n# write your code here\n",
@@ -1684,6 +1813,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n\n# one row for each example, one column for each class\nscores = torch.tensor([[2.0, 1.0], [0.3, 0.9], [1.5, -1.0]])\n# the right answers\ny = torch.tensor([0, 1, 1])\n# the place of the biggest score in each row, compared with y\nright = scores.argmax(dim=1) == y\n# True or False for each example\nprint(right)\n# True counts as 1, so the mean is the accuracy\nprint(\"accuracy:\", round(right.float().mean().item(), 3))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>tensor([ True,  True, False])\naccuracy: 0.667</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\nimport torch\n\ndef prepare(features, labels):\n    pass\n\n\ntable = np.array([[1.0, 100.0], [2.0, 300.0], [3.0, 200.0]])\nprint(prepare(table, [\"M\", \"B\", \"M\"]))\n",
@@ -1756,19 +1888,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Three steps</h3>"
+"h": "<h3>Three steps</h3><p><strong>Example 1: PyTorch finds the slope</strong></p>"
 },
 {
 "c": "import torch\n\nw = torch.tensor(3.0, requires_grad=True)\nloss = (w * 2 - 10) ** 2\nloss.backward()\nprint(\"loss:\", loss.item(), \"| gradient:\", w.grad.item())"
 },
 {
-"h": "<ol><li><code>requires_grad=True</code> says \"I want the slope for this one\".</li><li>Do the calculation. Each result has a <code>grad_fn</code>: the way back.</li><li><code>loss.backward()</code> writes the slopes in <code>.grad</code>.</li></ol><p>Check with the chain rule: 2 × (6 − 10) × 2 = −16.</p><h3>Gradients add up</h3><p>A second <code>backward()</code> does <strong>not</strong> replace <code>.grad</code>. It adds to it:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>loss: 16.0 | gradient: -16.0</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The loss is (3 × 2 - 10)² = (-4)² = 16.</li><li><code>backward()</code> calculates the slope and puts it in <code>w.grad</code>: 2 × (-4) × 2 = -16.</li><li><code>.item()</code> takes the number out of the tensor.</li></ul><ol><li><code>requires_grad=True</code> says \"I want the slope for this one\".</li><li>Do the calculation. Each result has a <code>grad_fn</code>: the way back.</li><li><code>loss.backward()</code> writes the slopes in <code>.grad</code>.</li></ol><p>Check with the chain rule: 2 × (6 − 10) × 2 = −16.</p><h3>Gradients add up</h3><p>A second <code>backward()</code> does <strong>not</strong> replace <code>.grad</code>. It adds to it:</p><p><strong>Example 2: the gradients add up</strong></p>"
 },
 {
 "c": "import torch\n\nw = torch.tensor(1.0, requires_grad=True)\nfor step in range(3):\n    loss = 5 * w\n    loss.backward()\n    print(\"without reset:\", w.grad.item())\nw.grad = None\n(5 * w).backward()\nprint(\"after the reset:\", w.grad.item())"
 },
 {
-"h": "<p>So put the gradients back to zero before each step. To forget it is the most famous PyTorch bug.</p><h3>Update without recording</h3><p>The update of the weights is not a part of the model. Do it in <code>torch.no_grad()</code>, so PyTorch does not record it:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>without reset: 5.0\nwithout reset: 10.0\nwithout reset: 15.0\nafter the reset: 5.0</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The slope of <code>5 * w</code> is always 5.</li><li>But each <code>backward()</code> adds 5 to the old value: 5, 10, 15.</li><li>After <code>w.grad = None</code>, it starts again: 5.</li></ul><p>So put the gradients back to zero before each step. To forget it is the most famous PyTorch bug.</p><h3>Update without recording</h3><p>The update of the weights is not a part of the model. Do it in <code>torch.no_grad()</code>, so PyTorch does not record it:</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>with torch.no_grad():\n    w -= rate * w.grad</pre></div></div>"
@@ -1791,6 +1929,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n\n# requires_grad asks PyTorch to remember the calculations\nz = torch.tensor([2.0, 1.0, -1.0], requires_grad=True)\n# softmax: scores into probabilities\np = z.exp() / z.exp().sum()\n# the right answer is class 1\nloss = -p[1].log()\n# go backward\nloss.backward()\n# the slopes that PyTorch found\nprint(\"autograd:\", z.grad)\n# the formula gives the same numbers\nprint(\"P - Y:   \", p.detach() - torch.tensor([0.0, 1.0, 0.0]))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>autograd: tensor([ 0.7054, -0.7405,  0.0351])\nP - Y:    tensor([ 0.7054, -0.7405,  0.0351])</pre></div></div>"
 }
 ],
 "starter": "import torch\n\ndef fit_line(x, y, rate, steps):\n    pass\n\n\nx = torch.tensor([0.0, 1.0, 2.0, 3.0])\ny = 2 * x + 1\nprint(fit_line(x, y, 0.1, 500))\n",
@@ -1852,25 +1993,34 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A layer</h3><p><code>nn.Linear(4, 16)</code> is your <code>X @ W + b</code>, with the weights already initialized.</p>"
+"h": "<h3>A layer</h3><p><code>nn.Linear(4, 16)</code> is your <code>X @ W + b</code>, with the weights already initialized.</p><p><strong>Example 1: one layer</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\nlayer = nn.Linear(4, 16)\nprint(layer)\nprint(\"weight\", layer.weight.shape, \"bias\", layer.bias.shape)\nprint(\"output\", layer(torch.zeros(5, 4)).shape)"
 },
 {
-"h": "<p>Be careful: PyTorch stores the weight as (outputs, inputs). It is your W turned around.</p><h3>A model</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Linear(in_features=4, out_features=16, bias=True)\nweight torch.Size([16, 4]) bias torch.Size([16])\noutput torch.Size([5, 16])</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>bias=True</code> means that the layer also has a bias <code>b</code>.</li><li>There are 16 neurons with 4 weights each, and 16 biases.</li><li>5 examples with 4 features go in, and (5, 16) comes out.</li></ul><p>Be careful: PyTorch stores the weight as (outputs, inputs). It is your W turned around.</p><h3>A model</h3><p><strong>Example 2: a network with two layers</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\nclass Net(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.first = nn.Linear(4, 16)\n        self.last = nn.Linear(16, 2)\n\n    def forward(self, x):\n        x = torch.relu(self.first(x))\n        return self.last(x)\n\nmodel = Net()\nprint(model)\nprint(\"parameters:\", sum(p.numel() for p in model.parameters()))\nprint(model(torch.zeros(3, 4)).shape)"
 },
 {
-"h": "<ul><li><code>super().__init__()</code> is necessary, and it comes first.</li><li>Call <code>model(x)</code>, not <code>model.forward(x)</code>.</li><li>Only the layers saved in <code>self</code> are found. If you put layers in a normal Python list, <code>parameters()</code> does not see them, and they never learn. Use <code>nn.ModuleList</code> or <code>nn.Sequential</code>.</li></ul><h3>The short way</h3><p>When the data goes straight through, <code>nn.Sequential</code> is enough:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Net(\n  (first): Linear(in_features=4, out_features=16, bias=True)\n  (last): Linear(in_features=16, out_features=2, bias=True)\n)\nparameters: 114\ntorch.Size([3, 2])</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>__init__</code> creates the layers, and <code>forward</code> says how the data goes through them.</li><li>First layer: 4 × 16 + 16 = 80 parameters. Second one: 16 × 2 + 2 = 34. Together: 114.</li><li>3 examples go in, and each one gets 2 scores.</li><li><code>super().__init__()</code> is necessary, and it comes first.</li><li>Call <code>model(x)</code>, not <code>model.forward(x)</code>.</li><li>Only the layers saved in <code>self</code> are found. If you put layers in a normal Python list, <code>parameters()</code> does not see them, and they never learn. Use <code>nn.ModuleList</code> or <code>nn.Sequential</code>.</li></ul><h3>The short way</h3><p>When the data goes straight through, <code>nn.Sequential</code> is enough:</p><p><strong>Example 3: the short way</strong></p>"
 },
 {
 "c": "from torch import nn\n\nmodel = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Dropout(0.2), nn.Linear(16, 2))\nprint(model)"
 },
 {
-"h": "<h3>No softmax at the end</h3><p>The model returns the raw scores, called <strong>logits</strong>. The loss <code>nn.CrossEntropyLoss</code> does the softmax itself, in a safe way. If you add a softmax in the model, it is done two times, and the network learns badly. No error tells you.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Sequential(\n  (0): Linear(in_features=4, out_features=16, bias=True)\n  (1): ReLU()\n  (2): Dropout(p=0.2, inplace=False)\n  (3): Linear(in_features=16, out_features=2, bias=True)\n)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>nn.Sequential</code> runs its layers from the first to the last.</li><li>The numbers (0) to (3) are the positions of the layers.</li><li><code>Dropout(0.2)</code> turns off 20% of the neurons during the training.</li></ul><h3>No softmax at the end</h3><p>The model returns the raw scores, called <strong>logits</strong>. The loss <code>nn.CrossEntropyLoss</code> does the softmax itself, in a safe way. If you add a softmax in the model, it is done two times, and the network learns badly. No error tells you.</p>"
 }
 ],
 "begin": "from torch import nn\n\ndef build(sizes):\n    pass          # write your code here, in place of pass\n\n\n# try it\nprint(build([4, 16, 16, 2]))\n",
@@ -1887,6 +2037,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# the tools that we need\nfrom torch import nn\n\n# sizes is a list like [4, 16, 16, 2]\ndef build(sizes):\n    # the layers go here\n    layers = []\n    # each size with the next one\n    for n_in, n_out in zip(sizes, sizes[1:]):\n        # a linear layer, then its activation\n        layers += [nn.Linear(n_in, n_out), nn.ReLU()]\n    # without the last ReLU, because the end must give free scores\n    return nn.Sequential(*layers[:-1])\n\n# try it\nprint(build([4, 16, 16, 2]))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Sequential(\n  (0): Linear(in_features=4, out_features=16, bias=True)\n  (1): ReLU()\n  (2): Linear(in_features=16, out_features=16, bias=True)\n  (3): ReLU()\n  (4): Linear(in_features=16, out_features=2, bias=True)\n)</pre></div></div>"
 }
 ],
 "starter": "import torch\nfrom torch import nn\n\nclass MLP(nn.Module):\n    def __init__(self, n_in, n_hidden, n_out, p=0.0):\n        super().__init__()\n\n    def forward(self, x):\n        pass\n\n    def probabilities(self, x):\n        pass\n\n\nmodel = MLP(4, 16, 2)\nprint(model)\n",
@@ -1948,19 +2101,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>A Dataset</h3><p>Three methods are enough:</p>"
+"h": "<h3>A Dataset</h3><p>Three methods are enough:</p><p><strong>Example 1: write your own dataset</strong></p>"
 },
 {
 "c": "import torch\nfrom torch.utils.data import Dataset\n\nclass Squares(Dataset):\n    def __init__(self, n):\n        self.n = n\n\n    def __len__(self):\n        return self.n\n\n    def __getitem__(self, i):\n        return torch.tensor([float(i)]), i * i\n\ndata = Squares(5)\nprint(len(data), data[3])"
 },
 {
-"h": "<h3>A DataLoader</h3><p>It takes the examples one by one, puts them together in a batch, and shuffles at each epoch.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>5 (tensor([3.]), 9)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>len(data)</code> calls <code>__len__</code>, so we get 5.</li><li><code>data[3]</code> calls <code>__getitem__(3)</code>. It gives the feature 3.0 and the answer 3 × 3 = 9.</li></ul><h3>A DataLoader</h3><p>It takes the examples one by one, puts them together in a batch, and shuffles at each epoch.</p><p><strong>Example 2: groups of 4</strong></p>"
 },
 {
 "c": "import torch\nfrom torch.utils.data import DataLoader, TensorDataset\n\ntorch.manual_seed(0)\ndata = TensorDataset(torch.arange(10).float().reshape(10, 1), torch.arange(10))\nloader = DataLoader(data, batch_size=4, shuffle=True)\nprint(\"batches:\", len(loader))\nfor X, y in loader:\n    print(X.shape, y.tolist())"
 },
 {
-"h": "<p>If your data is already in two tensors, <code>TensorDataset</code> is ready to use.</p><h3>The useful options</h3><div class=\"scroll\"><table><tr><th>Option</th><th>Meaning</th></tr><tr><td><code>batch_size</code></td><td>examples per batch</td></tr><tr><td><code>shuffle=True</code></td><td>for the training only</td></tr><tr><td><code>drop_last=True</code></td><td>no small batch at the end</td></tr><tr><td><code>num_workers</code></td><td>how many processes read the data. Start with 0.</td></tr></table></div><p>For the validation, <code>shuffle=False</code>: the order changes nothing in the score.</p><h3>A trap with the types</h3><p>If <code>__getitem__</code> returns a Python float, the DataLoader makes a float64 tensor, and your model refuses it. Return a float32 tensor.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>batches: 3\ntorch.Size([4, 1]) [4, 6, 2, 7]\ntorch.Size([4, 1]) [3, 5, 9, 0]\ntorch.Size([2, 1]) [8, 1]</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>10 examples in groups of 4 make 3 batches. The last one has only 2 examples.</li><li><code>shuffle=True</code> mixes the examples, so we see 4, 6, 2, 7 and not 0, 1, 2, 3.</li><li><code>torch.manual_seed(0)</code> gives the same random order each time.</li></ul><p>If your data is already in two tensors, <code>TensorDataset</code> is ready to use.</p><h3>The useful options</h3><div class=\"scroll\"><table><tr><th>Option</th><th>Meaning</th></tr><tr><td><code>batch_size</code></td><td>examples per batch</td></tr><tr><td><code>shuffle=True</code></td><td>for the training only</td></tr><tr><td><code>drop_last=True</code></td><td>no small batch at the end</td></tr><tr><td><code>num_workers</code></td><td>how many processes read the data. Start with 0.</td></tr></table></div><p>For the validation, <code>shuffle=False</code>: the order changes nothing in the score.</p><h3>A trap with the types</h3><p>If <code>__getitem__</code> returns a Python float, the DataLoader makes a float64 tensor, and your model refuses it. Return a float32 tensor.</p>"
 }
 ],
 "begin": "import torch\nfrom torch.utils.data import DataLoader, TensorDataset, random_split\n\ntorch.manual_seed(0)\ndata = TensorDataset(torch.randn(100, 4), torch.randint(0, 2, (100,)))\n\n# write your code here\n",
@@ -1977,6 +2136,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch.utils.data import DataLoader, TensorDataset, random_split\n\n# the same random numbers each time\ntorch.manual_seed(0)\n# 100 examples with 4 features, and their answers\ndata = TensorDataset(torch.randn(100, 4), torch.randint(0, 2, (100,)))\n# cut it at random: 80 and 20\ntrain, validation = random_split(data, [80, 20])\n# groups of 16, mixed again at each epoch\ntrain_loader = DataLoader(train, batch_size=16, shuffle=True)\n# no mixing is needed for the validation\nval_loader = DataLoader(validation, batch_size=16)\n# 5 groups of 16, then 1 group of 16 and 1 of 4\nprint(len(train), len(validation), \"|\", len(train_loader), len(val_loader))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>80 20 | 5 2</pre></div></div>"
 }
 ],
 "starter": "import pandas as pd\nimport torch\nfrom torch.utils.data import DataLoader, Dataset\n\nclass TumorDataset(Dataset):\n    def __init__(self, path, mean=None, std=None):\n        pass\n\n    def __len__(self):\n        return 0\n\n    def __getitem__(self, i):\n        pass\n\n\ndata = TumorDataset(\"tumors.csv\")\nprint(len(data))\n",
@@ -2038,25 +2200,31 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Why these five lines?</h3><p>Each line has a job. The best way to understand it is to see what happens without it:</p><div class=\"scroll\"><table><tr><th>You forget</th><th>What you see</th></tr><tr><td><code>zero_grad()</code></td><td>the old gradients are added to the new ones, and the loss jumps</td></tr><tr><td>the forward pass</td><td>there is no guess, so nothing to measure</td></tr><tr><td>the loss</td><td>the model does not know if it is wrong</td></tr><tr><td><code>backward()</code></td><td>there are no gradients, so nothing moves</td></tr><tr><td><code>step()</code></td><td>the gradients exist, but the weights never change: the loss stays the same</td></tr></table></div><p>The first one surprises everybody. PyTorch <strong>adds</strong> the gradients, it does not replace them:</p>"
+"h": "<h3>Why these five lines?</h3><p>Each line has a job. The best way to understand it is to see what happens without it:</p><div class=\"scroll\"><table><tr><th>You forget</th><th>What you see</th></tr><tr><td><code>zero_grad()</code></td><td>the old gradients are added to the new ones, and the loss jumps</td></tr><tr><td>the forward pass</td><td>there is no guess, so nothing to measure</td></tr><tr><td>the loss</td><td>the model does not know if it is wrong</td></tr><tr><td><code>backward()</code></td><td>there are no gradients, so nothing moves</td></tr><tr><td><code>step()</code></td><td>the gradients exist, but the weights never change: the loss stays the same</td></tr></table></div><p>The first one surprises everybody. PyTorch <strong>adds</strong> the gradients, it does not replace them:</p><p><strong>Example 1: forget the reset</strong></p>"
 },
 {
-"c": "import torch\n\nw = torch.tensor(3.0, requires_grad=True)\nfor i in range(3):\n    loss = w * 2             # the slope is always 2\n    loss.backward()\n    print(\"gradient:\", w.grad.item())"
+"c": "import torch\n\nw = torch.tensor(3.0, requires_grad=True)\nfor i in range(3):\n    loss = w * 2\n    loss.backward()\n    print(\"gradient:\", w.grad.item())"
 },
 {
-"h": "<p>The right answer is 2 each time. Without <code>zero_grad</code>, you get 2, then 4, then 6.</p><h3>The five lines</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>gradient: 2.0\ngradient: 4.0\ngradient: 6.0</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>The slope of <code>w * 2</code> is always 2.</li><li>PyTorch adds each new gradient to the old one: 2, 4, 6.</li></ul><p>The right answer is 2 each time. Without <code>zero_grad</code>, you get 2, then 4, then 6.</p><h3>The five lines</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>for X, y in loader:\n    optimizer.zero_grad()          1. forget the old gradients\n    scores = model(X)              2. forward\n    loss = loss_function(scores, y)  3. how wrong?\n    loss.backward()                4. compute the gradients\n    optimizer.step()               5. update the weights</pre></div></div>"
 },
 {
-"h": "<h3>A full example</h3>"
+"h": "<h3>A full example</h3><p><strong>Example 2: train a small network</strong></p>"
 },
 {
-"c": "import torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader, TensorDataset\n\ntorch.manual_seed(0)\nX = torch.randn(400, 2)\ny = (X[:, 0] * X[:, 1] > 0).long()          # the XOR problem, with real numbers\nloader = DataLoader(TensorDataset(X, y), batch_size=32, shuffle=True)\n\nmodel = nn.Sequential(nn.Linear(2, 16), nn.ReLU(), nn.Linear(16, 2))\noptimizer = torch.optim.Adam(model.parameters(), lr=0.01)\nloss_function = nn.CrossEntropyLoss()\n\nfor epoch in range(1, 31):\n    model.train()\n    total = 0\n    for X_batch, y_batch in loader:\n        optimizer.zero_grad()\n        loss = loss_function(model(X_batch), y_batch)\n        loss.backward()\n        optimizer.step()\n        total += loss.item() * len(y_batch)\n    if epoch in (1, 5, 10, 30):\n        print(f\"epoch {epoch:2}: loss {total / len(X):.4f}\")"
+"c": "import torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader, TensorDataset\n\ntorch.manual_seed(0)\nX = torch.randn(400, 2)\ny = (X[:, 0] * X[:, 1] > 0).long()\nloader = DataLoader(TensorDataset(X, y), batch_size=32, shuffle=True)\n\nmodel = nn.Sequential(nn.Linear(2, 16), nn.ReLU(), nn.Linear(16, 2))\noptimizer = torch.optim.Adam(model.parameters(), lr=0.01)\nloss_function = nn.CrossEntropyLoss()\n\nfor epoch in range(1, 31):\n    model.train()\n    total = 0\n    for X_batch, y_batch in loader:\n        optimizer.zero_grad()\n        loss = loss_function(model(X_batch), y_batch)\n        loss.backward()\n        optimizer.step()\n        total += loss.item() * len(y_batch)\n    if epoch in (1, 5, 10, 30):\n        print(f\"epoch {epoch:2}: loss {total / len(X):.4f}\")"
 },
 {
-"h": "<h3>train() and eval()</h3><ul><li><code>model.train()</code>: the dropout works. Call it before the training.</li><li><code>model.eval()</code>: the dropout is off. Call it before you measure or predict.</li></ul><p><code>eval()</code> does not turn off the gradients. For this, add <code>with torch.no_grad():</code>. Use both.</p><h3>When it does not learn</h3><ol><li>Try to learn <strong>one</strong> small batch by heart. If the loss does not go near 0, there is a bug.</li><li>Is the first loss near log(number of classes)?</li><li>Is <code>zero_grad</code> there? Is there a softmax in the model that should not be there?</li><li>Try learning rates 10 times bigger and 10 times smaller.</li></ol><h3>When do you use it?</h3><p>In every project with PyTorch. For houses, leaves or text, the five lines do not change. Only the data, the model and the loss function change.</p><p>Some libraries hide the loop behind one function. This is comfortable, but when the result is strange, you must know what is inside. So write it by hand first.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>epoch  1: loss 0.6274\nepoch  5: loss 0.3053\nepoch 10: loss 0.1541\nepoch 30: loss 0.0647</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>(X[:, 0] * X[:, 1] &gt; 0).long()</code> gives the class 1 when the two numbers have the same sign, and 0 if not.</li><li>For each batch: reset the gradients, calculate the loss, go back, change the weights.</li><li><code>loss.item() * len(y_batch)</code> gives the total loss of the batch, so we can calculate the mean at the end.</li><li>The loss goes from 0.63 to 0.06: the network learns.</li></ul><h3>train() and eval()</h3><ul><li><code>model.train()</code>: the dropout works. Call it before the training.</li><li><code>model.eval()</code>: the dropout is off. Call it before you measure or predict.</li></ul><p><code>eval()</code> does not turn off the gradients. For this, add <code>with torch.no_grad():</code>. Use both.</p><h3>When it does not learn</h3><ol><li>Try to learn <strong>one</strong> small batch by heart. If the loss does not go near 0, there is a bug.</li><li>Is the first loss near log(number of classes)?</li><li>Is <code>zero_grad</code> there? Is there a softmax in the model that should not be there?</li><li>Try learning rates 10 times bigger and 10 times smaller.</li></ol><h3>When do you use it?</h3><p>In every project with PyTorch. For houses, leaves or text, the five lines do not change. Only the data, the model and the loss function change.</p><p>Some libraries hide the loop behind one function. This is comfortable, but when the result is strange, you must know what is inside. So write it by hand first.</p>"
 }
 ],
 "begin": "import torch\nfrom torch import nn\n\ntorch.manual_seed(1)\nX, y = torch.randn(8, 4), torch.randint(0, 2, (8,))\n\n# write your code here\n",
@@ -2073,6 +2241,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\n\n# the same random numbers each time\ntorch.manual_seed(1)\n# 8 examples with random answers\nX, y = torch.randn(8, 4), torch.randint(0, 2, (8,))\n# a small network, big enough for 8 examples\nmodel = nn.Sequential(nn.Linear(4, 32), nn.ReLU(), nn.Linear(32, 2))\n# it will change the weights\noptimizer = torch.optim.Adam(model.parameters(), lr=0.01)\n# many steps on the same 8 examples\nfor step in range(201):\n    # 1. forget the old gradients\n    optimizer.zero_grad()\n    # 2. guess, and measure the error\n    loss = nn.CrossEntropyLoss()(model(X), y)\n    # 3. calculate the gradients\n    loss.backward()\n    # 4. change the weights\n    optimizer.step()\n    # only every 100 steps\n    if step % 100 == 0:\n        # the loss must go almost to 0, else there is a bug\n        print(step, round(loss.item(), 5))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>0 0.65606\n100 0.00833\n200 0.00196</pre></div></div>"
 }
 ],
 "starter": "import torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader, TensorDataset\n\ndef train(model, loader, epochs, rate=0.01):\n    pass\n\ndef accuracy(model, X, y):\n    pass\n\n\ntorch.manual_seed(0)\nX = torch.randn(200, 2)\ny = (X[:, 0] + X[:, 1] > 0).long()\nloader = DataLoader(TensorDataset(X, y), batch_size=20, shuffle=True)\nmodel = nn.Sequential(nn.Linear(2, 8), nn.ReLU(), nn.Linear(8, 2))\nprint(train(model, loader, 5))\nprint(accuracy(model, X, y))\n",
@@ -2134,13 +2305,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Save and load</h3>"
+"h": "<h3>Save and load</h3><p><strong>Example: save a model, then load it</strong></p>"
 },
 {
 "c": "import torch\nfrom torch import nn\n\ndef build():\n    return nn.Sequential(nn.Linear(4, 8), nn.ReLU(), nn.Linear(8, 2))\n\nmodel = build()\nprint(list(model.state_dict()))\ntorch.save(model.state_dict(), \"model.pth\")\n\ncopy = build()\ncopy.load_state_dict(torch.load(\"model.pth\"))\ncopy.eval()\nx = torch.randn(3, 4)\nprint(torch.equal(model(x), copy(x)))"
 },
 {
-"h": "<p>Do not forget <code>eval()</code> before you predict.</p><h3>The weights are not enough</h3><p>To predict from a new file, you need more than the weights:</p><ul><li>the <strong>sizes</strong> of the layers, to build the same model</li><li>the <strong>mean</strong> and the <strong>std</strong> of the training data</li><li>the names of the classes</li></ul><p>Put everything in one dictionary. This is called a <strong>checkpoint</strong>.</p><h3>Continue a training later</h3><p>Save also <code>optimizer.state_dict()</code> and the number of the epoch. Adam has its own memory (m and v). Without it, the training starts again with a jump.</p><h3>Be careful with files from other people</h3><p><code>torch.load</code> uses pickle, a Python format that can run hidden code. New versions of PyTorch load only simple values by default (<code>weights_only=True</code>). Do not turn off this protection for a file that you did not make.</p><h3>Between machines</h3><p>If you trained on a GPU and you load on a computer without one: <code>torch.load(path, map_location=&quot;cpu&quot;)</code>.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>[&#x27;0.weight&#x27;, &#x27;0.bias&#x27;, &#x27;2.weight&#x27;, &#x27;2.bias&#x27;]\nTrue</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>state_dict()</code> is a dict with all the weights. Layer 1 is ReLU: it has no weights, so it is not in the list.</li><li><code>build()</code> creates a new network with other random weights. <code>load_state_dict</code> replaces them.</li><li>The two networks give the same answers, so <code>torch.equal</code> says True.</li></ul><p>Do not forget <code>eval()</code> before you predict.</p><h3>The weights are not enough</h3><p>To predict from a new file, you need more than the weights:</p><ul><li>the <strong>sizes</strong> of the layers, to build the same model</li><li>the <strong>mean</strong> and the <strong>std</strong> of the training data</li><li>the names of the classes</li></ul><p>Put everything in one dictionary. This is called a <strong>checkpoint</strong>.</p><h3>Continue a training later</h3><p>Save also <code>optimizer.state_dict()</code> and the number of the epoch. Adam has its own memory (m and v). Without it, the training starts again with a jump.</p><h3>Be careful with files from other people</h3><p><code>torch.load</code> uses pickle, a Python format that can run hidden code. New versions of PyTorch load only simple values by default (<code>weights_only=True</code>). Do not turn off this protection for a file that you did not make.</p><h3>Between machines</h3><p>If you trained on a GPU and you load on a computer without one: <code>torch.load(path, map_location=&quot;cpu&quot;)</code>.</p>"
 }
 ],
 "begin": "import torch\nfrom torch import nn\n\ntorch.save(nn.Sequential(nn.Linear(4, 8)).state_dict(), \"small.pth\")\n\n# write a model with another size here, load the file, and read the error\n",
@@ -2157,6 +2331,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\n\n# save the weights of a network with 8 outputs\ntorch.save(nn.Sequential(nn.Linear(4, 8)).state_dict(), \"small.pth\")\n# build a network with 16 outputs\nmodel = nn.Sequential(nn.Linear(4, 16))\n# try this, it can fail\ntry:\n    # load the 8 into the 16\n    model.load_state_dict(torch.load(\"small.pth\"))\n# the shapes do not match\nexcept RuntimeError as e:\n    # read the message: it gives the two shapes\n    print(e)"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>Error(s) in loading state_dict for Sequential: size mismatch for 0.weight: the file has torch.Size([8, 4]), the model has torch.Size([16, 4]); size mismatch for 0.bias: the file has torch.Size([8]), the model has torch.Size([16])</pre></div></div>"
 }
 ],
 "starter": "import torch\nfrom torch import nn\n\ndef build(sizes):\n    layers = []\n    for n_in, n_out in zip(sizes, sizes[1:]):\n        layers += [nn.Linear(n_in, n_out), nn.ReLU(), nn.Dropout(0.2)]\n    return nn.Sequential(*layers[:-2])\n\ndef save_model(path, model, sizes, mean, std):\n    pass\n\ndef load_model(path):\n    pass\n\n\nmodel = build([4, 8, 2])\nsave_model(\"checkpoint.pth\", model, [4, 8, 2], [1.0, 2.0, 3.0, 4.0], [1.0, 1.0, 1.0, 1.0])\nprint(load_model(\"checkpoint.pth\"))\n",
@@ -2218,13 +2395,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Choose the device</h3><div class=\"scroll\"><table><tr><th>Device</th><th>Machine</th></tr><tr><td><code>&quot;cuda&quot;</code></td><td>NVIDIA graphics card, or Google Colab</td></tr><tr><td><code>&quot;mps&quot;</code></td><td>Mac with an Apple chip</td></tr><tr><td><code>&quot;cpu&quot;</code></td><td>every computer</td></tr></table></div>"
+"h": "<h3>Choose the device</h3><div class=\"scroll\"><table><tr><th>Device</th><th>Machine</th></tr><tr><td><code>&quot;cuda&quot;</code></td><td>NVIDIA graphics card, or Google Colab</td></tr><tr><td><code>&quot;mps&quot;</code></td><td>Mac with an Apple chip</td></tr><tr><td><code>&quot;cpu&quot;</code></td><td>every computer</td></tr></table></div><p><strong>Example: is there a GPU?</strong></p>"
 },
 {
 "c": "import torch\n\nprint(\"cuda:\", torch.cuda.is_available())\nprint(\"mps: \", torch.backends.mps.is_available())"
 },
 {
-"h": "<p>A web page has no access to your GPU, so both are <code>False</code> here. Try these two lines on your computer.</p><h3>Move the model and the data</h3>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>cuda: False\nmps:  False</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>cuda</code> is for NVIDIA cards, and <code>mps</code> is for a Mac with an Apple chip.</li><li>False means that PyTorch will use the normal processor.</li></ul><p>A web page has no access to your GPU, so both are <code>False</code> here. Try these two lines on your computer.</p><h3>Move the model and the data</h3>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;\nmodel = model.to(device)\n\nfor X, y in loader:\n    X, y = X.to(device), y.to(device)\n    ...</pre></div></div>"
@@ -2256,6 +2436,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\n\n# use the GPU if there is one\ndevice = \"cuda\" if torch.cuda.is_available() else \"cpu\"\n# the model goes to the device\nmodel = nn.Linear(4, 2).to(device)\n# the losses go here\nlosses = []\n# one batch, for the test\nfor X, y in [(torch.randn(8, 4), torch.randint(0, 2, (8,)))]:\n    # repair 1: .to() returns a new tensor, so keep it. Repair 2: y must go too\n    X, y = X.to(device), y.to(device)\n    # the same as before\n    loss = nn.CrossEntropyLoss()(model(X), y)\n    # repair 3: .item() keeps only the number, not the full graph in memory\n    losses.append(loss.item())\n# check the result\nprint(\"device:\", device, \"| losses kept as\", type(losses[0]).__name__)"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>device: cpu | losses kept as float</pre></div></div>"
 }
 ],
 "starter": "import torch\n\ndef pick_device():\n    pass\n\ndef move(batch, device):\n    pass\n\n\nprint(pick_device())\nprint(move([torch.ones(2), {\"name\": \"leaf\", \"x\": torch.zeros(1)}], \"cpu\"))\n",
@@ -2328,13 +2511,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>Look at the data first</h3>"
+"h": "<h3>Look at the data first</h3><p><strong>Example: first look at the tumors</strong></p>"
 },
 {
 "c": "import pandas as pd\n\ndf = pd.read_csv(\"tumors.csv\")\nprint(df.head())\nprint(df[\"diagnosis\"].value_counts())\nprint(df.describe().round(2))"
 },
 {
-"h": "<p>Three observations: the scales are very different (radius and edge), the classes are not equal, and the id is not a feature.</p><h3>The real file is different</h3><ul><li>It has <strong>no line with the names</strong> of the columns. Read the description of the dataset to know them.</li><li>Column 1 is the id, column 2 is the diagnosis (M or B), then come the 30 features.</li><li>Explore it as you did in dslr: histograms, correlations, copies.</li></ul><p>Read your subject for the exact rules: the names of the programs, the options, the files.</p><h3>Keep the same proportion</h3><p>If 39% of the tumors are malignant, each part should have about 39%. This is the <strong>stratified</strong> split of dslr: cut each class separately.</p><h3>Fix the seed</h3><p>With a seed, the split is always the same. Then you can compare two networks honestly.</p><h3>Do not standardize here</h3><p>The mean and the std come from the training part only, and you compute them in the training program. So write the original values in the two files.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>     id diagnosis  radius  texture    edge  spots\n0  1000         B   13.23    21.05  0.0955   7.37\n1  1001         B   13.36    23.45  0.1085  10.07\n2  1002         B   15.18    19.74  0.0667   9.71\n3  1003         B   15.50    12.23  0.0651   6.22\n4  1004         B   14.92    18.82  0.1104   6.72\ndiagnosis\nB    184\nM    116\nName: count, dtype: int64\n            id  radius  texture    edge   spots\ncount   300.00  300.00   300.00  300.00  300.00\nmean   1149.50   14.31    19.08    0.10    7.87\nstd      86.75    2.97     4.07    0.02    2.12\nmin    1000.00    6.38     8.27    0.05    1.11\n25%    1074.75   12.28    16.56    0.09    6.52\n50%    1149.50   14.52    19.10    0.10    8.02\n75%    1224.25   16.29    21.72    0.11    9.26\nmax    1299.00   21.89    30.18    0.15   12.79</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>head()</code> shows 5 rows: an id, the diagnosis and 4 features.</li><li>There are 184 B and 116 M, so the two classes are not equal.</li><li><code>describe()</code> shows the scale of each column.</li></ul><p>Three observations: the scales are very different (radius and edge), the classes are not equal, and the id is not a feature.</p><h3>The real file is different</h3><ul><li>It has <strong>no line with the names</strong> of the columns. Read the description of the dataset to know them.</li><li>Column 1 is the id, column 2 is the diagnosis (M or B), then come the 30 features.</li><li>Explore it as you did in dslr: histograms, correlations, copies.</li></ul><p>Read your subject for the exact rules: the names of the programs, the options, the files.</p><h3>Keep the same proportion</h3><p>If 39% of the tumors are malignant, each part should have about 39%. This is the <strong>stratified</strong> split of dslr: cut each class separately.</p><h3>Fix the seed</h3><p>With a seed, the split is always the same. Then you can compare two networks honestly.</p><h3>Do not standardize here</h3><p>The mean and the std come from the training part only, and you compute them in the training program. So write the original values in the two files.</p>"
 }
 ],
 "begin": "import numpy as np\n\nrng = np.random.default_rng(0)\nreal_quality = 0.95\n\n# write your code here\n",
@@ -2351,6 +2537,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# a generator with a fixed start\nrng = np.random.default_rng(0)\n# the network is really right in 95% of the cases\nreal_quality = 0.95\n# 8 different validation parts of 60 examples\nscores = [(rng.random(60) < real_quality).mean() for _ in range(8)]\n# the network did not change\nprint(\"same network, 8 different validation parts:\")\n# but the score changes, only by luck\nprint(np.round(scores, 3))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>same network, 8 different validation parts:\n[0.967 0.9   0.917 0.933 0.917 0.967 0.917 0.983]</pre></div></div>"
 }
 ],
 "starter": "import csv\nimport random\n\ndef split_file(path, train_path, val_path, part=0.2, seed=0):\n    pass\n\n\nsplit_file(\"tumors.csv\", \"train.csv\", \"validation.csv\")\n",
@@ -2435,6 +2624,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# loss is a function, arrays are the weights, gradients are your results\ndef check_gradients(loss, arrays, gradients, h=1e-5):\n    # the worst error so far\n    worst = 0\n    # each array with its gradient\n    for array, gradient in zip(arrays, gradients):\n        # each place in the array\n        for i in np.ndindex(array.shape):\n            # remember the value\n            keep = array[i]\n            # a little bigger\n            array[i] = keep + h\n            # the loss there\n            up = loss()\n            # a little smaller\n            array[i] = keep - h\n            # the loss there\n            down = loss()\n            # put the old value back\n            array[i] = keep\n            # the real slope\n            real = (up - down) / (2 * h)\n            # the difference, compared with the size of the numbers\n            worst = max(worst, abs(real - gradient[i]) / max(1e-8, abs(real) + abs(gradient[i])))\n    # almost 0 is good\n    return worst\n\n# three weights for the test\nw = np.array([1.0, -2.0, 3.0])\n# the derivative of w² is 2w\nprint(\"right gradient:\", check_gradients(lambda: (w ** 2).sum(), [w], [2 * w]))\n# 3w is wrong, and the tool sees it\nprint(\"wrong gradient:\", check_gradients(lambda: (w ** 2).sum(), [w], [3 * w]))"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>right gradient: 2.548006250370796e-11\nwrong gradient: 0.19999999999685547</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\n\nclass Network:\n    def __init__(self, sizes, seed=0):\n        pass\n\n    def forward(self, X):\n        pass\n\n    def backward(self, y):\n        pass\n\n\nnet = Network([4, 8, 8, 2])\nX = np.random.default_rng(0).normal(size=(5, 4))\nprint(net.forward(X))\n",
@@ -2496,19 +2688,25 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>What one epoch does</h3><ol><li>Shuffle, and cut into batches.</li><li>For each batch: forward, backward, update.</li><li>At the end, compute the loss and the accuracy on <strong>all</strong> the training data and on the validation data.</li><li>Print them, and save them for the curves.</li></ol>"
+"h": "<h3>What one epoch does</h3><ol><li>Shuffle, and cut into batches.</li><li>For each batch: forward, backward, update.</li><li>At the end, compute the loss and the accuracy on <strong>all</strong> the training data and on the validation data.</li><li>Print them, and save them for the curves.</li></ol><p><strong>Example 1: print one line for each epoch</strong></p>"
 },
 {
 "c": "for epoch, (a, b) in enumerate([(0.6512, 0.6603), (0.4120, 0.4377), (0.2981, 0.3315)], 1):\n    print(f\"epoch {epoch:02d}/70 - loss: {a:.4f} - val_loss: {b:.4f}\")"
 },
 {
-"h": "<h3>Prepare the features</h3><p>Standardize with the mean and the std of the <strong>training</strong> part. Without this, the feature \"radius\" (about 14) is far bigger than \"edge\" (about 0.1), and the training is very slow.</p><h3>First values to try</h3><div class=\"scroll\"><table><tr><th>Choice</th><th>Start with</th></tr><tr><td>Hidden layers</td><td>2 layers of 16 to 32</td></tr><tr><td>Activation</td><td>ReLU</td></tr><tr><td>Learning rate</td><td>0.05 with SGD, 0.005 with Adam</td></tr><tr><td>Batch</td><td>16 to 32</td></tr><tr><td>Epochs</td><td>50 to 100</td></tr></table></div><p>Change <strong>one</strong> thing at a time, and write the results in a table.</p><h3>Is a network useful here?</h3><p>Always compare with a simple model:</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>epoch 01/70 - loss: 0.6512 - val_loss: 0.6603\nepoch 02/70 - loss: 0.4120 - val_loss: 0.4377\nepoch 03/70 - loss: 0.2981 - val_loss: 0.3315</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>enumerate(..., 1)</code> starts to count at 1.</li><li><code>:02d</code> writes the number with 2 places: 01, 02. <code>:.4f</code> keeps 4 numbers after the point.</li><li>The losses are invented here, only to show the format.</li></ul><h3>Prepare the features</h3><p>Standardize with the mean and the std of the <strong>training</strong> part. Without this, the feature \"radius\" (about 14) is far bigger than \"edge\" (about 0.1), and the training is very slow.</p><h3>First values to try</h3><div class=\"scroll\"><table><tr><th>Choice</th><th>Start with</th></tr><tr><td>Hidden layers</td><td>2 layers of 16 to 32</td></tr><tr><td>Activation</td><td>ReLU</td></tr><tr><td>Learning rate</td><td>0.05 with SGD, 0.005 with Adam</td></tr><tr><td>Batch</td><td>16 to 32</td></tr><tr><td>Epochs</td><td>50 to 100</td></tr></table></div><p>Change <strong>one</strong> thing at a time, and write the results in a table.</p><h3>Is a network useful here?</h3><p>Always compare with a simple model:</p><p><strong>Example 2: the score to beat</strong></p>"
 },
 {
 "c": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ndf = pd.read_csv(\"tumors.csv\")\nmodel = make_pipeline(StandardScaler(), LogisticRegression())\nprint(cross_val_score(model, df.iloc[:, 2:], df[\"diagnosis\"], cv=5).mean().round(3))"
 },
 {
-"h": "<p>One straight boundary is not enough for this invented data, so your network has something to win. (scikit-learn is slow to load the first time. In your project, use it only to compare.)</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>0.767</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>df.iloc[:, 2:]</code> takes all the rows, and the columns from position 2. So the id and the diagnosis are left out.</li><li><code>cv=5</code> gives 5 scores, and we take the mean: 0.767.</li><li>Your network should be better than this simple model.</li></ul><p>One straight boundary is not enough for this invented data, so your network has something to win. (scikit-learn is slow to load the first time. In your project, use it only to compare.)</p>"
 }
 ],
 "begin": "import numpy as np\n\nrng = np.random.default_rng(0)\nX = np.column_stack([rng.normal(14, 3, 100), rng.normal(0.1, 0.02, 100)])\ny = (X[:, 0] > 14).astype(float) * 10\n\n# write your code here\n",
@@ -2525,6 +2723,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# a generator with a fixed start\nrng = np.random.default_rng(0)\n# two features: one is near 14, the other near 0.1\nX = np.column_stack([rng.normal(14, 3, 100), rng.normal(0.1, 0.02, 100)])\n# what we want to guess\ny = (X[:, 0] > 14).astype(float) * 10\n\n# the same training on raw data, then on standardized data\nfor name, table in [(\"raw\", X), (\"standardized\", (X - X.mean(0)) / X.std(0))]:\n    # the weights start at 0\n    w = np.zeros(2)\n    # 200 steps\n    for _ in range(200):\n        # one step of gradient descent\n        w -= 0.05 * table.T @ (table @ w - y) / 100\n    # with raw data the numbers explode\n    print(f\"{name:13} weights: {w}\")"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>raw           weights: [-5.17107179e+195 -3.45955036e+193]\nstandardized  weights: [ 4.11217836 -0.05905403]</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\nimport pandas as pd\n\ndef train_network(X, y, X_val, y_val, epochs, seed=0):\n    pass\n\n\ndf = pd.read_csv(\"tumors.csv\")\nX = df[[\"radius\", \"texture\", \"edge\", \"spots\"]].to_numpy()\ny = (df[\"diagnosis\"] == \"M\").to_numpy().astype(int)\norder = np.random.default_rng(0).permutation(len(X))\ntrain, val = order[60:], order[:60]\nresult = train_network(X[train], y[train], X[val], y[val], epochs=20)\nif result:\n    print(result[1][\"val_accuracy\"][-1])\n",
@@ -2587,13 +2788,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>One figure, two charts</h3>"
+"h": "<h3>One figure, two charts</h3><p><strong>Example: two charts in one figure</strong></p>"
 },
 {
 "c": "import matplotlib.pyplot as plt\n\nfig, axes = plt.subplots(1, 2, figsize=(9, 3.5))\naxes[0].plot([1, 2, 3, 4], [0.7, 0.4, 0.3, 0.25], label=\"training\")\naxes[0].plot([1, 2, 3, 4], [0.7, 0.45, 0.38, 0.36], \"--\", label=\"validation\")\naxes[0].set_xlabel(\"Epoch\")\naxes[0].set_ylabel(\"Loss\")\naxes[0].legend()\naxes[1].plot([1, 2, 3, 4], [0.5, 0.8, 0.9, 0.92], label=\"training\")\naxes[1].set_xlabel(\"Epoch\")\naxes[1].set_ylabel(\"Accuracy\")\nfig.tight_layout()\nplt.show()"
 },
 {
-"h": "<h3>Make them easy to read</h3><ul><li>names on the axes, and a legend</li><li>the same color for \"training\" in the two charts</li><li>epochs start at 1, not at 0</li><li>mark the best epoch</li></ul><h3>Compare several trainings</h3><p>A good bonus: draw the validation loss of several networks on the same chart. Save each history in a file (JSON), with a name such as <code>adam_16x16.json</code>. Then a small program draws the files that you choose.</p><h3>Read before you change</h3><p>Use the table of the lesson \"Learning curves\". Say in one sentence what you see, then what you change.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/plot-loss-and-accuracy-curves-1.png\" width=\"978\" height=\"373\" alt=\"two charts in one figure\" loading=\"lazy\"></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>axes[0]</code> is the left chart, for the loss. <code>axes[1]</code> is the right one, for the accuracy.</li><li><code>&quot;--&quot;</code> draws a dashed line, so you can see the validation next to the training.</li><li>A good loss goes down, and a good accuracy goes up.</li></ul><h3>Make them easy to read</h3><ul><li>names on the axes, and a legend</li><li>the same color for \"training\" in the two charts</li><li>epochs start at 1, not at 0</li><li>mark the best epoch</li></ul><h3>Compare several trainings</h3><p>A good bonus: draw the validation loss of several networks on the same chart. Save each history in a file (JSON), with a name such as <code>adam_16x16.json</code>. Then a small program draws the files that you choose.</p><h3>Read before you change</h3><p>Use the table of the lesson \"Learning curves\". Say in one sentence what you see, then what you change.</p>"
 }
 ],
 "begin": "import matplotlib.pyplot as plt\nimport numpy as np\n\nrng = np.random.default_rng(0)\nloss = 0.6 * np.exp(-np.arange(80) / 20) + 0.1 + rng.normal(0, 0.04, 80)\n\n# write your code here\n",
@@ -2610,6 +2814,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# to draw charts\nimport matplotlib.pyplot as plt\n# NumPy, for the arrays\nimport numpy as np\n\n# a generator with a fixed start\nrng = np.random.default_rng(0)\n# a loss that goes down, with noise\nloss = 0.6 * np.exp(-np.arange(80) / 20) + 0.1 + rng.normal(0, 0.04, 80)\n# the first value stays the same\nsmooth = [loss[0]]\n# take the next values\nfor v in loss[1:]:\n    # 85% of the old smooth value, 15% of the new one\n    smooth.append(0.85 * smooth[-1] + 0.15 * v)\n# the real values stay visible, but light\nplt.plot(loss, color=\"tab:blue\", alpha=0.3, label=\"real values\")\n# the smooth line, dark\nplt.plot(smooth, color=\"tab:blue\", label=\"smooth (0.85)\")\n# names and legend\nplt.xlabel(\"Epoch\"); plt.ylabel(\"Loss\"); plt.legend()\n# show the chart\nplt.show()"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><img src=\"assets/outputs/plot-loss-and-accuracy-curves-solution.png\" width=\"623\" height=\"475\" alt=\"Plot loss and accuracy curves\" loading=\"lazy\"></div></div>"
 }
 ],
 "starter": "import matplotlib.pyplot as plt\n\ndef plot_history(history):\n    pass\n\n\nhistory = {\n    \"loss\": [0.70, 0.45, 0.30, 0.20, 0.12, 0.08],\n    \"val_loss\": [0.71, 0.50, 0.38, 0.35, 0.37, 0.42],\n    \"accuracy\": [0.55, 0.80, 0.88, 0.93, 0.97, 0.99],\n    \"val_accuracy\": [0.52, 0.76, 0.85, 0.88, 0.88, 0.86],\n}\nplot_history(history)\nplt.show()\n",
@@ -2671,13 +2878,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>What goes in the file</h3><div class=\"scroll\"><table><tr><th>In the file</th><th>Why</th></tr><tr><td>the sizes, or all the W and b</td><td>to build the same network</td></tr><tr><td>the activation of each layer</td><td>if the user can choose it</td></tr><tr><td>mean and std of the training</td><td>to prepare the new data in the same way</td></tr><tr><td>the names of the features</td><td>if you did not use all of them</td></tr></table></div><h3>Two easy formats</h3><ul><li><strong>JSON:</strong> you can read it. Arrays must become lists: <code>W.tolist()</code>.</li><li><strong>.npz:</strong> made for NumPy, small and exact.</li></ul>"
+"h": "<h3>What goes in the file</h3><div class=\"scroll\"><table><tr><th>In the file</th><th>Why</th></tr><tr><td>the sizes, or all the W and b</td><td>to build the same network</td></tr><tr><td>the activation of each layer</td><td>if the user can choose it</td></tr><tr><td>mean and std of the training</td><td>to prepare the new data in the same way</td></tr><tr><td>the names of the features</td><td>if you did not use all of them</td></tr></table></div><h3>Two easy formats</h3><ul><li><strong>JSON:</strong> you can read it. Arrays must become lists: <code>W.tolist()</code>.</li><li><strong>.npz:</strong> made for NumPy, small and exact.</li></ul><p><strong>Example: save the weights in JSON</strong></p>"
 },
 {
 "c": "import json\nimport numpy as np\n\nW = np.random.default_rng(0).normal(size=(2, 2))\nwith open(\"w.json\", \"w\") as f:\n    json.dump({\"W\": W.tolist()}, f)\nwith open(\"w.json\") as f:\n    again = np.array(json.load(f)[\"W\"])\nprint(\"exactly the same:\", np.array_equal(W, again))"
 },
 {
-"h": "<p>Avoid pickle if the file can come from another person: it can run hidden code.</p><h3>Binary cross-entropy</h3><p>The subject asks for this number to evaluate the predictions. p is the probability of \"malignant\":</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>exactly the same: True</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li><code>W.tolist()</code> changes the array into lists, because JSON does not know NumPy.</li><li><code>np.array(...)</code> makes an array again from the lists.</li><li><code>np.array_equal</code> compares all the numbers. True: nothing is lost.</li></ul><p>Avoid pickle if the file can come from another person: it can run hidden code.</p><h3>Binary cross-entropy</h3><p>The subject asks for this number to evaluate the predictions. p is the probability of \"malignant\":</p>"
 },
 {
 "h": "<div class=\"code\"><div class=\"out\" style=\"border:0\"><pre>E = - mean( y * log(p) + (1 - y) * log(1 - p) )</pre></div></div>"
@@ -2700,6 +2910,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n\n# a generator with a fixed start\nrng = np.random.default_rng(0)\n# 200 students with one grade\nX = rng.normal(14, 3, (200, 1))\n# the right answers\ny = (X[:, 0] > 14).astype(int)\n# the model, and the mean and std of its training\nw, b, mean, std = 5.0, 0.0, X.mean(), X.std()\n\n# the probability of a yes\nprobability = lambda x: 1 / (1 + np.exp(-(w * x[:, 0] + b)))\n# with the same preparation as in the training: right\nprint(\"with the saved mean and std:\", ((probability((X - mean) / std) > 0.5) == y).mean())\n# without it: the same model is wrong half of the time\nprint(\"without them:               \", ((probability(X) > 0.5) == y).mean())"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>with the saved mean and std: 1.0\nwithout them:                0.51</pre></div></div>"
 }
 ],
 "starter": "import json\nimport numpy as np\n\ndef save_model(path, model):\n    pass\n\ndef load_model(path):\n    pass\n\ndef evaluate(model, X, y):\n    pass\n\n\nrng = np.random.default_rng(0)\nmodel = {\n    \"W\": [rng.normal(size=(4, 8)), rng.normal(size=(8, 2))],\n    \"b\": [np.zeros(8), np.zeros(2)],\n    \"mean\": np.array([14.0, 19.0, 0.1, 8.0]),\n    \"std\": np.array([3.0, 4.0, 0.02, 2.0]),\n}\nsave_model(\"network.json\", model)\nprint(load_model(\"network.json\"))\n",
@@ -2761,13 +2974,16 @@ Object.assign(LESSONS, {
 ],
 "course": [
 {
-"h": "<h3>What is the same, what is different</h3><div class=\"scroll\"><table><tr><th>Yours</th><th>PyTorch</th></tr><tr><td><code>X @ W + b</code></td><td><code>nn.Linear</code></td></tr><tr><td>W: (inputs, neurons)</td><td>weight: (neurons, inputs)</td></tr><tr><td><code>np.maximum(0, Z)</code></td><td><code>nn.ReLU()</code></td></tr><tr><td>softmax + cross-entropy</td><td><code>nn.CrossEntropyLoss()</code>, on the raw scores</td></tr><tr><td>your <code>backward</code></td><td><code>loss.backward()</code></td></tr><tr><td>your Adam</td><td><code>torch.optim.Adam</code></td></tr><tr><td>float64</td><td>float32</td></tr></table></div><p>Because of float32, the results are the same only up to about 6 digits.</p><h3>Turn W around</h3>"
+"h": "<h3>What is the same, what is different</h3><div class=\"scroll\"><table><tr><th>Yours</th><th>PyTorch</th></tr><tr><td><code>X @ W + b</code></td><td><code>nn.Linear</code></td></tr><tr><td>W: (inputs, neurons)</td><td>weight: (neurons, inputs)</td></tr><tr><td><code>np.maximum(0, Z)</code></td><td><code>nn.ReLU()</code></td></tr><tr><td>softmax + cross-entropy</td><td><code>nn.CrossEntropyLoss()</code>, on the raw scores</td></tr><tr><td>your <code>backward</code></td><td><code>loss.backward()</code></td></tr><tr><td>your Adam</td><td><code>torch.optim.Adam</code></td></tr><tr><td>float64</td><td>float32</td></tr></table></div><p>Because of float32, the results are the same only up to about 6 digits.</p><h3>Turn W around</h3><p><strong>Example: put our weights in PyTorch</strong></p>"
 },
 {
 "c": "import numpy as np\nimport torch\nfrom torch import nn\n\nW = np.arange(6.0).reshape(2, 3)\nlayer = nn.Linear(2, 3)\nwith torch.no_grad():\n    layer.weight.copy_(torch.tensor(W.T))\n    layer.bias.copy_(torch.zeros(3))\nx = np.array([[1.0, 2.0]])\nprint(\"NumPy:  \", x @ W)\nprint(\"PyTorch:\", layer(torch.tensor(x).float()))"
 },
 {
-"h": "<h3>Compare in this order</h3><ol><li>The same <strong>scores</strong> for the same weights.</li><li>The same <strong>loss</strong>.</li><li>The same <strong>gradients</strong>.</li><li>The same weights after one step.</li><li>Only then, compare two full trainings. They will not be identical, because the shuffling is different, but the curves should look alike.</li></ol><p>If step 3 fails, the bug is in your backward. You do not need to look anywhere else.</p><h3>Measure the time and the code</h3><p>Count the lines and the seconds of the two versions. It is an interesting thing to show at the evaluation.</p>"
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>NumPy:   [[ 6.  9. 12.]]\nPyTorch: tensor([[ 6.,  9., 12.]], grad_fn=&lt;AddBackward0&gt;)</pre></div></div>"
+},
+{
+"h": "<p><strong>Explanation:</strong></p><ul><li>PyTorch stores the weights as (outputs, inputs), so we give <code>W.T</code> and not <code>W</code>.</li><li><code>torch.no_grad()</code> says: I change the weights by hand, do not follow this for the gradients.</li><li><code>copy_</code> writes the numbers inside the layer. The <code>_</code> at the end means: change it in place.</li><li>The two lines show 6, 9, 12, so the two networks are the same.</li></ul><h3>Compare in this order</h3><ol><li>The same <strong>scores</strong> for the same weights.</li><li>The same <strong>loss</strong>.</li><li>The same <strong>gradients</strong>.</li><li>The same weights after one step.</li><li>Only then, compare two full trainings. They will not be identical, because the shuffling is different, but the curves should look alike.</li></ol><p>If step 3 fails, the bug is in your backward. You do not need to look anywhere else.</p><h3>Measure the time and the code</h3><p>Count the lines and the seconds of the two versions. It is an interesting thing to show at the evaluation.</p>"
 }
 ],
 "begin": "import numpy as np\nimport torch\nfrom torch import nn\n\nrng = np.random.default_rng(0)\nX, y, W = rng.normal(size=(6, 3)), np.array([0, 1, 1, 0, 1, 0]), rng.normal(size=(3, 2))\n\n# write your code here\n",
@@ -2784,6 +3000,9 @@ Object.assign(LESSONS, {
 "solution": [
 {
 "c": "# NumPy, for the arrays\nimport numpy as np\n# PyTorch, for the tensors and the networks\nimport torch\n# the tools that we need\nfrom torch import nn\n\n# a generator with a fixed start\nrng = np.random.default_rng(0)\n# examples, answers and weights\nX, y, W = rng.normal(size=(6, 3)), np.array([0, 1, 1, 0, 1, 0]), rng.normal(size=(3, 2))\n# the scores\nZ = X @ W\n# softmax, row by row\nP = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\n# the gradient with your formula\nmine = X.T @ (P - np.eye(2)[y]) / 6\n\n# the same layer in PyTorch\nlayer = nn.Linear(3, 2, bias=False)\n# no gradient is needed for a copy\nwith torch.no_grad():\n    # copy our weights (PyTorch keeps them turned)\n    layer.weight.copy_(torch.tensor(W.T))\n# the same loss\nloss = nn.CrossEntropyLoss()(layer(torch.tensor(X).float()), torch.tensor(y))\n# PyTorch calculates its gradient\nloss.backward()\n# almost 0: the two gradients are the same\nprint(\"biggest difference:\", np.abs(mine - layer.weight.grad.numpy().T).max())"
+},
+{
+"h": "<p class=\"label\">Output</p><div class=\"code result-of\"><div class=\"out\"><pre>biggest difference: 6.91763013538349e-08</pre></div></div>"
 }
 ],
 "starter": "import numpy as np\nimport torch\nfrom torch import nn\n\ndef forward(X, layers):\n    for i, (W, b) in enumerate(layers):\n        X = X @ W + b\n        if i < len(layers) - 1:\n            X = np.maximum(0, X)\n    return X\n\ndef to_torch(layers):\n    pass\n\ndef compare(layers, X, y):\n    pass\n\n\nrng = np.random.default_rng(0)\nlayers = [(rng.normal(size=(4, 8)), rng.normal(size=8)), (rng.normal(size=(8, 2)), rng.normal(size=2))]\nX, y = rng.normal(size=(10, 4)), rng.integers(0, 2, 10)\nprint(to_torch(layers))\nprint(compare(layers, X, y))\n",

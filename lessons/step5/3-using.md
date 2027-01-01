@@ -13,22 +13,35 @@ Always load both from the **same name**. A model with the tokenizer of another m
 2. numbers → logits (model)
 3. logits → new tokens (`generate`, or your own loop)
 4. numbers → text (tokenizer)
+
+**Example 1: from a text to a text**
 ```python
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
-name = "tiny"                       # on your computer, for example: "Qwen/Qwen3-0.6B"
+name = "tiny"
 tokenizer = AutoTokenizer.from_pretrained(name)
 model = AutoModelForCausalLM.from_pretrained(name)
-model.eval()                        # no dropout: we do not train
+model.eval()
 
 inputs = tokenizer("The capital of Egypt is", return_tensors="pt")
 print(inputs)
-with torch.no_grad():               # no gradients: less memory
+with torch.no_grad():
     out = model.generate(**inputs, max_new_tokens=8, do_sample=False)
 print(out)
 print(tokenizer.decode(out[0], skip_special_tokens=True))
 ```
+```output
+{'input_ids': tensor([[166, 132, 123, 306,  75,  93,  84,  88, 110]]), 'attention_mask': tensor([[1, 1, 1, 1, 1, 1, 1, 1, 1]])}
+tensor([[166, 132, 123, 306,  75,  93,  84,  88, 110, 296, 405,  18, 228,
+         132, 123, 289, 113]])
+The capital of Egypt is Cairo. The capital of Ire
+```
+**Explanation:**
+- `input_ids` has the numbers of the tokens. `attention_mask` has 1 for each real token.
+- `**inputs` gives the two of them to `generate`.
+- `out` has the old tokens and 8 new ones. `decode` makes a text from them.
+- `skip_special_tokens=True` hides tokens like `<|end|>`.
 This page uses a small imitation of the library, that knows only the model `tiny`. The names are the same as in the real one, but the real one can do much more. On your computer:
 ```text
 pip install transformers torch
@@ -41,10 +54,22 @@ The first time, the real library downloads the model. A model with 0.6 billion w
 - On a GPU, move both: `model.to("cuda")` and `inputs.to("cuda")`.
 #### How much memory?
 Number of weights × bytes per weight. 32 bits is 4 bytes, 16 bits is 2 bytes, 8 bits is 1 byte.
+
+**Example 2: how much memory?**
 ```python
 for name, weights in [("tiny", 234_112), ("0.6B", 0.6e9), ("7B", 7e9), ("70B", 70e9)]:
     print(f"{name:5}", "  ".join(f"{bits} bits: {weights * bits / 8 / 1e9:9.4f} GB" for bits in (32, 16, 4)))
 ```
+```output
+tiny  32 bits:    0.0009 GB  16 bits:    0.0005 GB  4 bits:    0.0001 GB
+0.6B  32 bits:    2.4000 GB  16 bits:    1.2000 GB  4 bits:    0.3000 GB
+7B    32 bits:   28.0000 GB  16 bits:   14.0000 GB  4 bits:    3.5000 GB
+70B   32 bits:  280.0000 GB  16 bits:  140.0000 GB  4 bits:   35.0000 GB
+```
+**Explanation:**
+- Number of weights × bits / 8 gives the bytes, and `/ 1e9` gives the GB.
+- For 7B in 16 bits: 7 × 2 = 14 GB. In 4 bits, it is only 3.5 GB.
+- `234_112` is 234112. The `_` only makes it easier to read.
 Add some memory for the text in work. For many computers, 0.6B is easy, 7B in 4 bits is possible, and 70B is not.
 ### solved
 Write `answer(question)`: give only the new text, without the prompt and without special tokens.
@@ -87,6 +112,9 @@ def answer(question, limit=20):
 
 # try it
 print(repr(answer("The capital of Kenya is")))
+```
+```output
+' Nairobi. The capital of Senegal is Dakar. The capital'
 ```
 ### practice
 The variables `tokenizer` and `model` are ready.
@@ -197,6 +225,7 @@ A conversation is a list of messages. Each one has a **role**:
 - **assistant**: what the model answered
 ### course
 #### The same question, two system messages
+**Example 1: the system message changes the answer**
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -212,9 +241,19 @@ question = {"role": "user", "content": "What is 3 plus 5?"}
 print(chat([{"role": "system", "content": "You are a helpful assistant."}, question]))
 print(chat([{"role": "system", "content": "Answer with a function call."}, question]))
 ```
+```output
+3 plus 5 is 8.
+{"name": "add_numbers", "arguments": {"a": 3, "b": 5}}
+```
+**Explanation:**
+- The question is the same in the two calls.
+- With "You are a helpful assistant", we get a sentence.
+- With "Answer with a function call", we get JSON with the name of a function.
 Our tiny model knows only these two system messages. A big model understands almost any rule.
 #### In the end, it is one text
 The model does not know what a list of messages is. The **chat template** changes the list into one text with special tokens:
+
+**Example 2: the text that the model really sees**
 ```python
 from transformers import AutoTokenizer
 
@@ -226,6 +265,14 @@ messages = [
 print(tokenizer.apply_chat_template(messages, tokenize=False))
 print(tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True))
 ```
+```output
+<|system|>You are a helpful assistant.<|end|><|user|>What is the capital of Peru?<|end|>
+<|system|>You are a helpful assistant.<|end|><|user|>What is the capital of Peru?<|end|><|assistant|>
+```
+**Explanation:**
+- `tokenize=False` shows the text, and not the numbers.
+- Each message starts with its role and ends with `<|end|>`.
+- The second line has `<|assistant|>` at the end. This says to the model: it is your turn.
 `add_generation_prompt=True` adds the start of the assistant message. So the model knows: now it is my turn. If you forget it, the model can write a message of the user!
 
 Each model has its own template. Use `apply_chat_template`, and do not write the tokens by hand.
@@ -258,6 +305,9 @@ def template(messages, my_turn):
 
 # try it
 print(template([{"role": "system", "content": "Be short."}, {"role": "user", "content": "Hi"}], True))
+```
+```output
+<|system|>Be short.<|end|><|user|>Hi<|end|><|assistant|>
 ```
 ### practice
 Make a class `Chat`:
@@ -353,6 +403,8 @@ It is not magic words. Write like for a new colleague who is clever, but knows n
 4. **Format:** exactly what the answer looks like.
 5. **Examples:** one or two (next lesson).
 6. **The input,** clearly separated from the rules.
+
+**Example 1: build a prompt in parts**
 ```python
 def build(functions, request):
     lines = ["You choose one function for the request of a user.", "", "# Functions"]
@@ -363,6 +415,27 @@ def build(functions, request):
 
 print(build({"add_numbers": "add two numbers", "greet": "say hello to a person"}, "Say hi to Sara"))
 ```
+```output
+You choose one function for the request of a user.
+
+# Functions
+- add_numbers: add two numbers
+- greet: say hello to a person
+
+# Rules
+- Use only a function from the list.
+- If no function is right, answer "none".
+
+# Format
+Answer only with the name of the function.
+
+# Request
+<request>Say hi to Sara</request>
+```
+**Explanation:**
+- `build` puts the same parts in the same order each time: functions, rules, format, request.
+- `"\n".join(lines)` puts each line under the other.
+- Only the request changes, and it is between the two tags.
 The tags `<request>` show where the text of the user starts and ends. So the model does not mix it with your rules.
 #### Weak and strong
 | Weak | Strong |
@@ -375,10 +448,12 @@ The tags `<request>` show where the text of the user starts and ends. So the mod
 For a problem with several steps, "think step by step, then give the answer" often helps. It also costs more tokens. Many new models think alone before they answer.
 #### Measure, do not feel
 Change **one** thing, and test on the same list of examples:
+
+**Example 2: compare two prompts**
 ```python
 examples = [("add 2 and 3", "add"), ("say hi to Tom", "greet"), ("sum of 4 and 5", "add"), ("hello Mia", "greet")]
 
-def fake_model(prompt):                    # an invented model, to show the method
+def fake_model(prompt):
     text = prompt.lower()
     if "greetings" in text and "hello" in text.split("request:")[1]: return "greet"
     return "add" if "add" in text.split("request:")[1] or "sum" in text.split("request:")[1] else "greet" if "hi" in text.split("request:")[1].split() else "none"
@@ -387,6 +462,14 @@ for name, prompt in {"A": "Choose a function. Request: {}", "B": "Choose a funct
     good = sum(fake_model(prompt.format(q)) == want for q, want in examples)
     print(name, f"{good} of {len(examples)}")
 ```
+```output
+A 3 of 4
+B 4 of 4
+```
+**Explanation:**
+- We test the two prompts on the same 4 examples.
+- `== want` gives True when the answer is good, and `sum` counts the True.
+- Prompt B is better: 4 of 4. It explains what greet is for.
 With 4 examples, one more right answer can be luck. Use 30 or more for a real choice.
 ### solved
 This prompt gives bad results. Find the problems: `Get the date from this email and don't write too much: {email}`
@@ -419,6 +502,15 @@ Rules:
 
 # try it
 print(date_prompt("Hello, can we meet on 12 May 2026? Sara"))
+```
+```output
+Find the date of the meeting in the email.
+Rules:
+- Answer only with the date, as YYYY-MM-DD.
+- If there is no meeting date, answer: none
+<email>
+Hello, can we meet on 12 May 2026? Sara
+</email>
 ```
 ### practice
 1. `build_prompt(goal, rules, tag, text)`: the goal on the first line, then one line `- rule` for each rule, then `<tag>`, the text, and `</tag>`, each on its own line. If the text contains the closing tag, remove it, so that a user cannot "go out" of the zone.
@@ -494,6 +586,8 @@ The weights of the model do not change. It only sees the pattern in the text, an
 ### course
 #### See the difference
 Our tiny model knows happy and sad words. But which labels do we want: good / bad, up / down, A / B? Only examples can tell it:
+
+**Example 1: the examples show the labels**
 ```python
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -509,8 +603,18 @@ print("zero-shot:", complete("lovely ="))
 print("examples 1:", complete("happy = up\nsad = down\nangry = down\nlovely ="))
 print("examples 2:", complete("happy = B\nsad = A\nangry = A\nlovely ="))
 ```
+```output
+zero-shot:  1
+examples 1:  up
+examples 2:  B
+```
+**Explanation:**
+- Without examples, the model does not know what we want. It answers " 1".
+- In the second prompt, happy = up, so lovely becomes up.
+- In the third one, happy = B, so lovely becomes B.
 The same word, the same model, but another answer. The examples show which labels we want.
 #### How many?
+**Example 2: test with 0 to 8 examples**
 ```python
 import random
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -530,10 +634,21 @@ for n in (0, 1, 2, 4, 8):
         prompt = "\n".join(lines[:-1] + [f"{words[-1]} ="])
         ids = tokenizer(prompt, return_tensors="pt").input_ids
         answer = tokenizer.decode(model.generate(ids, max_new_tokens=1)[0][ids.shape[1]:])
-        known += answer in labels                             # one of our two labels?
-        right += answer == labels[words[-1] in bad]           # and the good one?
+        known += answer in labels
+        right += answer == labels[words[-1] in bad]
     print(n, "examples:", f"{known / 60:.0%} use our labels, {right / 60:.0%} are right")
 ```
+```output
+0 examples: 38% use our labels, 17% are right
+1 examples: 100% use our labels, 42% are right
+2 examples: 100% use our labels, 57% are right
+4 examples: 100% use our labels, 47% are right
+8 examples: 100% use our labels, 50% are right
+```
+**Explanation:**
+- For each number of examples, we make 60 tests with random words and random labels.
+- `known` counts the answers that use one of our two labels: 38%, then 100%.
+- `right` counts the good ones. It stays near 50%: with two labels, this is only luck.
 Read the two columns. With some examples, the model uses **our labels**: it learned the format. But only about half of the answers are **right**, and with two labels that is like throwing a coin. This model is too small to find the rule "happy word → this label". Big models do it much better. So never trust one nice example: count.
 #### Rules for good examples
 - **Every kind of answer** must be there. If all your examples say "up", the model can always say "up".
@@ -571,6 +686,21 @@ prompt += "".join(f"Review: {text}\nLabel: {label}\n\n" for text, label in examp
 prompt += "Review: The screen is too dark\nLabel:"
 # look at the prompt
 print(prompt)
+```
+```output
+Label each review: good or bad.
+
+Review: I love it
+Label: good
+
+Review: Broken after a day
+Label: bad
+
+Review: Not bad at all
+Label: good
+
+Review: The screen is too dark
+Label:
 ```
 ### practice
 1. `few_shot(task, examples, question)`: exactly the format of the solution: the task, an empty line, then `Review: …` and `Label: …` for each example with an empty line after it, and at the end the question with `Label:` (without a space after it).
@@ -644,6 +774,7 @@ important
 It is the common language to describe a function to a model.
 ### course
 #### JSON is strict
+**Example 1: what JSON accepts**
 ```python
 import json
 
@@ -653,8 +784,21 @@ for text in ['{"a": 1}', "{'a': 1}", '{"a": 1,}', '{"a": True}', '{"a": true}', 
     except json.JSONDecodeError as e:
         print(f"{text:18} wrong", e.msg)
 ```
+```output
+{"a": 1}           ok    {'a': 1}
+{'a': 1}           wrong Expecting property name enclosed in double quotes
+{"a": 1,}          wrong Illegal trailing comma before end of object
+{"a": True}        wrong Expecting value
+{"a": true}        ok    {'a': True}
+{"a": 1} thanks    wrong Extra data
+```
+**Explanation:**
+- Single quotes, a comma at the end, `True` with a big T and a text after the object are all wrong.
+- `e.msg` says why.
+- JSON writes `true`, and Python changes it into `True`.
 Only double quotes, no comma at the end, `true` and not `True`, and nothing around the object.
 #### A schema
+**Example 2: check an answer with a schema**
 ```python
 import json
 from jsonschema import validate, ValidationError
@@ -676,6 +820,18 @@ for text in ['{"city": "Fez", "days": 3}', '{"days": 3}', '{"city": "Fez", "days
     except ValidationError as e:
         print("wrong", text, "->", e.message)
 ```
+```output
+ok    {"city": "Fez", "days": 3}
+wrong {"days": 3} -> 'city' is a required property
+wrong {"city": "Fez", "days": "3"} -> '3' is not of type 'integer'
+wrong {"city": "Fez", "unit": "K"} -> 'K' is not one of ['C', 'F']
+wrong {"city": "Fez", "rain": true} -> Additional properties are not allowed ('rain' was unexpected)
+```
+**Explanation:**
+- `required` says that the city must be there. The second text does not have it.
+- `"3"` is a text, but the schema wants an integer.
+- `enum` gives the only values that are allowed: C or F.
+- `additionalProperties: False` refuses a key that we did not describe, like rain.
 - **type:** string, number, integer, boolean, array, object, null
 - **required:** the keys that must be there. Without this list, every key is optional!
 - **enum:** the only allowed values
@@ -722,6 +878,10 @@ schema = {
 for data in ({"hour": 7, "days": ["mon", "tue"]}, {"hour": 25, "days": ["noday"]}):
     # the list of the errors, or "ok" if it is empty
     print([e.message for e in Draft202012Validator(schema).iter_errors(data)] or "ok")
+```
+```output
+ok
+['25 is greater than the maximum of 23', "'noday' is not one of ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']"]
 ```
 ### practice
 Write your own small validator: `errors(value, schema, place="$")` returns the list of the errors (empty if all is right). It understands `type`, `enum`, `required`, `properties`, `additionalProperties: False`, and `items`.
@@ -801,6 +961,7 @@ important
 It is like Zod or class-validator in TypeScript. FastAPI uses it everywhere.
 ### course
 #### A model
+**Example 1: a class that checks its data**
 ```python
 from pydantic import BaseModel, Field, ValidationError
 from typing import Literal
@@ -810,7 +971,7 @@ class Weather(BaseModel):
     days: int = Field(default=1, ge=1, le=7)
     unit: Literal["C", "F"] = "C"
 
-w = Weather(city="Fez", days="3")          # "3" is converted
+w = Weather(city="Fez", days="3")
 print(w, type(w.days))
 print(w.model_dump_json())
 
@@ -820,8 +981,19 @@ except ValidationError as e:
     for error in e.errors():
         print(error["loc"], error["msg"])
 ```
+```output
+city='Fez' days=3 unit='C' <class 'int'>
+{"city":"Fez","days":3,"unit":"C"}
+('city',) String should have at least 1 character
+('days',) Input should be less than or equal to 7
+```
+**Explanation:**
+- We give the text `"3"` and Pydantic changes it into the number 3. So the type is `int`.
+- We did not give the unit, so it takes the default value: C.
+- The second weather has two mistakes, and we see the two messages at the same time.
 `ge` is "greater or equal", `le` is "less or equal". A field without a default is required.
 #### From JSON, and to a schema
+**Example 2: from a class to a schema**
 ```python
 import json
 from pydantic import BaseModel
@@ -834,10 +1006,37 @@ class Add(BaseModel):
 print(Add.model_validate_json('{"a": 2, "b": 3.5}'))
 print(json.dumps(Add.model_json_schema(), indent=1))
 ```
+```output
+a=2.0 b=3.5
+{
+ "description": "Add two numbers.",
+ "properties": {
+  "a": {
+   "title": "A",
+   "type": "number"
+  },
+  "b": {
+   "title": "B",
+   "type": "number"
+  }
+ },
+ "required": [
+  "a",
+  "b"
+ ],
+ "title": "Add",
+ "type": "object"
+}
+```
+**Explanation:**
+- `model_validate_json` reads the JSON and makes the object. 2 becomes 2.0, because `a` is a float.
+- `model_json_schema()` makes the JSON Schema for you. The text under the class becomes the description.
+- `indent=1` writes it on several lines.
 You write the class one time, and you have the check **and** the description for the model.
 #### Strict or not?
 By default, Pydantic accepts `"3"` for an `int`. For data from a form, it is practical. If the text must be a real number, use `Field(strict=True)`. `"three"` and `3.5` are errors for an `int` in the two cases.
 #### Your own rules
+**Example 3: add your own rule**
 ```python
 from pydantic import BaseModel, field_validator, ValidationError
 
@@ -859,6 +1058,14 @@ try:
 except ValidationError as e:
     print(e.errors()[0]["msg"])
 ```
+```output
+start='Rabat' end='Fez'
+Value error, a city is missing
+```
+**Explanation:**
+- `@field_validator("start", "end")` runs `clean` for these two fields.
+- `strip()` removes the spaces, and `title()` writes the first letter big: " rabat " becomes Rabat.
+- For the second trip, the city is empty after `strip()`, so we raise an error.
 ### solved
 An answer of a model must be `{"name": ..., "score": ...}`, with a score from 0 to 1. Write `read(text)`: return the object, or a short message that the model can understand.
 ```begin
@@ -907,6 +1114,12 @@ def read(text):
 for t in ['{"name": "cat", "score": 0.9}', '{"name": "cat", "score": 9}', '{"score": 0.5}', "cat"]:
     # the object or the message
     print(read(t))
+```
+```output
+name='cat' score=0.9
+score: Input should be less than or equal to 1
+name: Field required
+text: Invalid JSON: expected value at line 1 column 1
 ```
 ### practice
 1. Class `Parameter`: `type` is one of `"number"`, `"integer"`, `"string"`, `"boolean"`, and `description` is a text, empty by default.
@@ -996,6 +1209,8 @@ The model never runs anything. **Your code** does, so your code decides.
 3. Your code checks it, and calls the real function.
 4. You send the result back in a message.
 5. The model writes the final answer.
+
+**Example: the model chooses, Python calculates**
 ```python
 import json
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -1020,6 +1235,16 @@ for question in ["What is 412 plus 78?", "Multiply 12 by 12", "What is the squar
     result = FUNCTIONS[call["name"]](**call["arguments"])
     print(question, "->", call, "->", result)
 ```
+```output
+What is 412 plus 78? -> {'name': 'add_numbers', 'arguments': {'a': 412, 'b': 78}} -> 490
+Multiply 12 by 12 -> {'name': 'multiply_numbers', 'arguments': {'a': 12, 'b': 12}} -> 144
+What is the square root of 81? -> {'name': 'square_root', 'arguments': {'number': 81}} -> 9.0
+Reverse the word 'moon' -> {'name': 'reverse_text', 'arguments': {'text': 'moon'}} -> noom
+```
+**Explanation:**
+- The model writes the name of the function and the arguments. `json.loads` makes a dict from this text.
+- `FUNCTIONS[call["name"]]` finds the real function.
+- `**call["arguments"]` gives `a=412, b=78`. Then Python calculates 490.
 The tiny model is bad at 412 + 78. But it does not calculate: it only finds the function and copies the numbers. Python calculates.
 
 It learned these functions in its training. A real model reads the list in your prompt, so it can use functions that it never saw.
@@ -1082,6 +1307,13 @@ F = {"divide": lambda a, b: a / b}
 for t in ['{"name": "divide", "arguments": {"a": 6, "b": 3}}', '{"name": "divide", "arguments": {"a": 6, "b": 0}}', '{"name": "divide", "arguments": {"a": 6}}', '{"name": "dance", "arguments": {}}', "6 / 3"]:
     # none of them stops the program
     print(run_call(t, F))
+```
+```output
+2.0
+Error: ZeroDivisionError: division by zero
+Error: TypeError: <lambda>() missing 1 required positional argument: 'b'
+Error: unknown function dance. Known: divide
+Error: this is not a call with name and arguments
 ```
 ### practice
 1. `describe(function)`: make the description of a Python function: `{"name", "description", "parameters"}`. The description is the docstring. `parameters` is a dict name → JSON type, from the type hints: `int` → `"integer"`, `float` → `"number"`, `str` → `"string"`, `bool` → `"boolean"`.
@@ -1172,20 +1404,32 @@ This is how a big model can run on a normal computer.
 ### course
 #### The idea: a ruler with few marks
 With 4 bits, there are only 16 values. We use the integers from −7 to 7, and one **scale** for the group: `real number ≈ integer × scale`.
+
+**Example 1: from decimals to small integers**
 ```python
 import numpy as np
 
 w = np.array([0.82, -0.31, 0.05, -1.40, 0.66])
 bits = 4
-biggest = 2 ** (bits - 1) - 1                  # 7
-scale = np.abs(w).max() / biggest              # 1.40 / 7 = 0.2
+biggest = 2 ** (bits - 1) - 1
+scale = np.abs(w).max() / biggest
 q = np.round(w / scale).astype(int)
 print("integers:", q, " scale:", scale.round(3))
 print("back:    ", (q * scale).round(2))
 print("error:   ", (q * scale - w).round(2))
 ```
+```output
+integers: [ 4 -2  0 -7  3]  scale: 0.2
+back:     [ 0.8 -0.4  0.  -1.4  0.6]
+error:    [-0.02 -0.09 -0.05  0.   -0.06]
+```
+**Explanation:**
+- The biggest weight is 1.40, and it must become 7. So the scale is 1.40 / 7 = 0.2.
+- 0.82 / 0.2 = 4.1, and we round it to 4.
+- To go back: 4 × 0.2 = 0.8. We lost only 0.02.
 The error is at most half a scale. If one weight is very big, the scale is big, and the small weights lose their details. So we use one scale for each line, or for each small group.
 #### On our real model
+**Example 2: how many bits can we remove?**
 ```python
 import numpy as np
 import torch
@@ -1210,6 +1454,19 @@ for bits in (16, 8, 6, 5, 4, 3, 2):
         right += city in tokenizer.decode(model.generate(ids, max_new_tokens=6)[0])
     print(f"{bits:2} bits  {model.num_parameters() * bits / 8 / 1000:6.0f} kB   {right} of 12 capitals")
 ```
+```output
+16 bits     468 kB   12 of 12 capitals
+ 8 bits     234 kB   12 of 12 capitals
+ 6 bits     176 kB   12 of 12 capitals
+ 5 bits     146 kB   12 of 12 capitals
+ 4 bits     117 kB   12 of 12 capitals
+ 3 bits      88 kB   6 of 12 capitals
+ 2 bits      59 kB   0 of 12 capitals
+```
+**Explanation:**
+- `quantize` makes each row less precise, with one scale for each row.
+- With 4 bits, the model is 4 times smaller than with 16 bits, and it still knows the 12 capitals.
+- With 3 bits, it knows only 6. With 2 bits, it knows nothing.
 The model stays good until 4 bits. With 3 bits it forgets half of the capitals, and with 2 bits everything. There is often a point like this, so always measure **your** task. This test is easy: a more difficult one can show errors earlier.
 #### Names that you will see
 - **fp16, bf16:** 16 bits with a decimal point. The usual format to run a model.
@@ -1243,6 +1500,9 @@ scale = np.abs(w).max() / 3
 q = np.round(w / scale).astype(np.int8)
 # the saved numbers, and the values that come back
 print(q, (q * scale).round(3))
+```
+```output
+[ 2 -3  1] [ 0.667 -1.     0.333]
 ```
 ### practice
 1. `quantize(w, bits)`: `w` is a table (rows, columns). Use one scale **per row**. Return `(q, scale)`: `q` is `int8`, and `scale` has the shape (rows, 1). A row with only zeros gets the scale 1.
@@ -1338,6 +1598,8 @@ A layer has a table W of 1000 × 1000: a million weights. LoRA adds `A` (r × 10
 `output = x W + (x A B) × alpha / r`
 
 A and B together have 16,000 weights: 1.6%. B starts with zeros, so at the start nothing changes.
+
+**Example 1: freeze the layer, add two small ones**
 ```python
 import torch
 from torch import nn
@@ -1347,9 +1609,9 @@ class LoRA(nn.Module):
         super().__init__()
         self.layer, self.scale = layer, alpha / rank
         for p in layer.parameters():
-            p.requires_grad_(False)                                    # freeze the old weights
-        self.down = nn.Linear(layer.in_features, rank, bias=False)     # A
-        self.up = nn.Linear(rank, layer.out_features, bias=False)      # B
+            p.requires_grad_(False)
+        self.down = nn.Linear(layer.in_features, rank, bias=False)
+        self.up = nn.Linear(rank, layer.out_features, bias=False)
         with torch.no_grad():
             self.up.weight.fill_(0)
 
@@ -1364,8 +1626,19 @@ print("same result at the start:", torch.allclose(old(x), new(x)))
 print("all weights:", sum(p.numel() for p in new.parameters()))
 print("weights that learn:", sum(p.numel() for p in new.parameters() if p.requires_grad))
 ```
+```output
+same result at the start: True
+all weights: 41800
+weights that learn: 1600
+```
+**Explanation:**
+- The old layer has 200 × 200 + 200 = 40200 weights, and they are frozen.
+- `down` goes from 200 to 4, and `up` goes back to 200. Together they have 1600 weights.
+- `up` starts with zeros, so at the start the result is the same: True.
 #### Does it learn?
 The new task is the old one with a small change. LoRA only has to learn the change:
+
+**Example 2: learn only the change**
 ```python
 import torch
 import torch.nn.functional as F
@@ -1373,7 +1646,7 @@ from torch import nn
 
 torch.manual_seed(0)
 old = nn.Linear(40, 40, bias=False)
-change = torch.randn(40, 2) @ torch.randn(2, 40) * 0.2                 # the new task = old weights + a simple change
+change = torch.randn(40, 2) @ torch.randn(2, 40) * 0.2
 x = torch.randn(400, 40)
 with torch.no_grad():
     y = x @ (old.weight.t() + change)
@@ -1392,6 +1665,16 @@ for step in range(301):
     if step % 100 == 0:
         print(step, round(loss.item(), 5))
 ```
+```output
+0 4.53705
+100 0.00048
+200 1e-05
+300 0.0
+```
+**Explanation:**
+- The new task is the old weights plus a simple change.
+- We train only the two small layers, `down` and `up`.
+- The loss goes from 4.5 to 0: LoRA has found the change.
 #### Before you fine-tune
 Try in this order. The first ones are cheaper and faster:
 
@@ -1425,6 +1708,9 @@ small = blocks * tables * 2 * rank * size
 big = blocks * tables * size * size
 # less than 2% must learn
 print(small, big, f"{small / big:.2%}")
+```
+```output
+786432 50331648 1.56%
 ```
 ### practice
 With NumPy, and `W` of the shape (inputs, outputs):

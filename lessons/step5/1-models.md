@@ -14,6 +14,8 @@ A language model does not read letters or words. It reads numbers. A **tokenizer
 - **Tokens:** a frequent word is one piece. A rare word is cut into several pieces. Nothing is unknown.
 #### A real tokenizer
 In this step you use a real, very small language model. It was trained for this course, on invented sentences. Its name here is `tiny`. The names of the functions are the same as in the real library, Hugging Face Transformers.
+
+**Example 1: cut three texts into tokens**
 ```python
 from transformers import AutoTokenizer
 
@@ -22,13 +24,27 @@ for text in ["What is the capital of France?", "Reverse the word 'zebra'", "12 +
     print(tokenizer.tokenize(text))
     print(tokenizer.encode(text))
 ```
+```output
+['What', ' is', ' the', ' capital', ' of', ' F', 'r', 'an', 'ce', '?']
+[155, 110, 115, 132, 123, 408, 86, 158, 260, 35]
+['Reverse', ' the', ' w', 'ord', " '", 'z', 'e', 'b', 'r', 'a', "'"]
+[413, 115, 125, 331, 277, 94, 73, 70, 86, 69, 11]
+['1', '2', ' ', '+', ' 3', '4', '5']
+[21, 22, 4, 15, 242, 24, 25]
+```
+**Explanation:**
+- `tokenize` shows the pieces, and `encode` shows their numbers.
+- "What" is a common word, so it is one token. "France" is cut in 4 pieces.
+- `' the'` has the number 115 in the first text and in the second one. The same token always has the same number.
 Look at three things. The space belongs to the start of a token: `" the"` is one piece. The rare word "zebra" is cut. Each digit is one token here.
 #### How BPE learns
 Start with letters. Count all the pairs of neighbours. Join the pair that comes most often. Repeat.
+
+**Example 2: build tokens by hand**
 ```python
 from collections import Counter
 
-words = {"low": 5, "lower": 2, "newest": 6, "widest": 3}     # word: how many times
+words = {"low": 5, "lower": 2, "newest": 6, "widest": 3}
 parts = {w: list(w) for w in words}
 
 for step in range(4):
@@ -51,6 +67,18 @@ for step in range(4):
         parts[word] = new
 print(parts)
 ```
+```output
+join ('e', 's') seen 9 times
+join ('es', 't') seen 9 times
+join ('l', 'o') seen 7 times
+join ('lo', 'w') seen 7 times
+{'low': ['low'], 'lower': ['low', 'e', 'r'], 'newest': ['n', 'e', 'w', 'est'], 'widest': ['w', 'i', 'd', 'est']}
+```
+**Explanation:**
+- "newest" comes 6 times and "widest" 3 times, so the pair e + s is seen 9 times. We join it first.
+- Then `es` + `t` makes `est`. After 4 steps, `low` is one piece.
+- `zip(p, p[1:])` gives each letter with the next one.
+- `i += 2` jumps over the two pieces that we joined.
 The list of joins is saved, **in order**. To cut a new text, the tokenizer applies the same joins in the same order.
 #### Why you must care
 - You pay for a model by token, and its memory is measured in tokens.
@@ -90,6 +118,9 @@ def count_pairs(parts):
 
 # ("l", "o") appears 2 times
 print(count_pairs([["l", "o", "w"], ["l", "o", "g"]]))
+```
+```output
+Counter({('l', 'o'): 2, ('o', 'w'): 1, ('o', 'g'): 1})
 ```
 ### practice
 1. `join(pieces, pair)`: returns a new list where each place with this pair is joined into one piece. Read from left to right. A piece can be used only once.
@@ -175,6 +206,8 @@ With **several** numbers per word, each number can describe one thing. Here is a
 | dog | 0.9 | 0.7 | 0.0 |
 | car | 0.0 | 0.1 | 0.9 |
 
+
+**Example 1: compare three words**
 ```python
 import numpy as np
 
@@ -182,8 +215,16 @@ cat, dog, car = np.array([0.9, 0.8, 0.0]), np.array([0.9, 0.7, 0.0]), np.array([
 print("cat and dog:", (cat @ dog).round(2))
 print("cat and car:", (cat @ car).round(2))
 ```
+```output
+cat and dog: 1.37
+cat and car: 0.08
+```
+**Explanation:**
+- Cat and dog have almost the same numbers, so their dot product is big: 0.9 × 0.9 + 0.8 × 0.7 = 1.37.
+- Cat and car have big numbers at different places, so it is small: 0.08.
 Now "cat" is near "dog" and far from "car". The computer can **calculate** with the meaning.
 #### A table with one line per token
+**Example 2: from tokens to vectors**
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -191,28 +232,50 @@ tokenizer = AutoTokenizer.from_pretrained("tiny")
 model = AutoModelForCausalLM.from_pretrained("tiny")
 
 table = model.get_input_embeddings().weight
-print(table.shape)          # tokens, numbers per token
+print(table.shape)
 
 ids = tokenizer.encode("Hello world")
 print(ids)
-print(table[ids].shape)     # one line for each token
+print(table[ids].shape)
 ```
+```output
+torch.Size([420, 64])
+[44, 185, 224, 125, 176, 80, 72]
+torch.Size([7, 64])
+```
+**Explanation:**
+- The table has 420 rows, one for each token, and 64 numbers in each row.
+- "Hello world" is cut in 7 tokens.
+- `table[ids]` takes the 7 rows of these tokens, so we get (7, 64).
 To find an embedding, there is no calculation: we only take the line of the table. In PyTorch this layer is `nn.Embedding(420, 64)`.
 #### Near means "used in the same way"
 To compare two embeddings, use the **cosine**: 1 is the same direction, 0 means no relation.
+
+**Example 3: find the nearest words**
 ```python
 import numpy as np
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
 tokenizer = AutoTokenizer.from_pretrained("tiny")
 table = AutoModelForCausalLM.from_pretrained("tiny").get_input_embeddings().weight.numpy()
-table = table / np.linalg.norm(table, axis=1, keepdims=True)    # now a dot product is a cosine
+table = table / np.linalg.norm(table, axis=1, keepdims=True)
 
 for word in ["awful", "lovely", " 7", "add_numbers"]:
     i = tokenizer.encode(word)[0]
     near = np.argsort(-(table @ table[i]))[1:6]
     print(repr(word), "is near", tokenizer.convert_ids_to_tokens(near))
 ```
+```output
+'awful' is near ['poor', 'fun', 'great', 'broken', 'nasty']
+'lovely' is near ['joyful', 'cruel', 'perfect', 'broken', 'angry']
+' 7' is near [' 8', ' 4', ' 6', ' 3', ' 9']
+'add_numbers' is near ['multiply_numbers', 'get_weather', 'reverse_text', 'square_root', '",']
+```
+**Explanation:**
+- We divide each row by its length. Now a dot product is a cosine.
+- `np.argsort` sorts from small to big. The minus turns it around, so the nearest comes first.
+- `[1:6]` leaves out the first one, because it is the word itself.
+- The neighbours of 7 are other numbers, and the neighbours of a function are other functions.
 Nobody told the model that these words are related. It saw them in the same places of the sentences, so their lines moved to the same zone. Look at "awful": some of its neighbours are happy words! They are used in the same places, even if the meaning is the opposite.
 
 This model is tiny and saw few sentences. So not every neighbour makes sense.
@@ -267,6 +330,12 @@ def cosine(a, b):
 for w in words:
     # the biggest number (after cat itself) is the nearest: dog
     print(w, round(cosine(words["cat"], words[w]), 3))
+```
+```output
+cat 1.0
+dog 0.997
+car 0.0
+bus -0.447
 ```
 ### practice
 1. `cosine(a, b)`: the cosine of two vectors. If one of them contains only zeros, return `0.0`.
@@ -345,6 +414,8 @@ So we add the position to each embedding. This is the **positional encoding**.
 ### course
 #### Without positions, the order is lost
 Add the embeddings of a sentence. If you change the order, the sum is the same:
+
+**Example 1: the order is lost**
 ```python
 import numpy as np
 
@@ -354,12 +425,21 @@ a = sum(table[w] for w in ["dog", "bites", "man"])
 b = sum(table[w] for w in ["man", "bites", "dog"])
 print(a, b, np.allclose(a, b))
 ```
+```output
+[-1.1 -1.   1.3  1. ] [-1.1 -1.   1.3  1. ] True
+```
+**Explanation:**
+- "dog bites man" and "man bites dog" have opposite meanings.
+- But the sum of their vectors is the same, so `allclose` says True.
+- This is why we must add the position.
 Attention is smarter than a sum, but it has the same problem.
 #### Solution 1: learn the positions
 A second table, with one line for each **position**: 0, 1, 2… The model adds the two lines: `x = token_table[id] + position_table[place]`. GPT-2 does this, and our tiny model too. The limit: the model has no line for a position after the end of the table.
 #### Solution 2: waves
 The first transformer (2017) used sine and cosine with different speeds. No training is needed:
 `P[pos, 2i] = sin(pos / 10000^(2i/d))` and `P[pos, 2i+1] = cos(pos / 10000^(2i/d))`
+
+**Example 2: a vector for each position**
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
@@ -380,6 +460,13 @@ right.plot(P @ P[20])
 right.set(title="dot product with position 20", xlabel="position")
 plt.show()
 ```
+```output
+picture: positional-encoding-2.png | a vector for each position
+```
+**Explanation:**
+- `0::2` takes the columns 0, 2, 4... for the sine. `1::2` takes 1, 3, 5... for the cosine.
+- On the left, each row is the vector of one position. All the rows are different.
+- On the right, the top is at 20: a position is most similar to itself, then to its neighbours.
 It is like the hands of a clock: the first numbers turn fast, the last ones slowly. Together, they give a different line for each place. On the right: the near positions are the most similar.
 #### Today: RoPE
 Most new models (Llama, Qwen, Mistral) use **RoPE**. It turns the vectors by an angle that depends on the position. The result of attention then depends on the **distance** between two tokens. You do not have to write it, but you will see this name.
@@ -413,6 +500,10 @@ for pos in (0, 1):
         line += [math.sin(pos / speed), math.cos(pos / speed)]
     # round and print
     print(pos, [round(v, 3) for v in line])
+```
+```output
+0 [0.0, 1.0, 0.0, 1.0]
+1 [0.841, 0.54, 0.01, 1.0]
 ```
 ### practice
 1. `encode_position(pos, d)`: the list of the `d` numbers for one position, with the formula of the course. `d` is even.
@@ -495,25 +586,38 @@ An embedding is the same in each sentence. After attention, it depends on the se
 1. **Score:** compare the token with each token (dot product).
 2. **Softmax:** change the scores into weights with a sum of 1.
 3. **Mix:** add the vectors, each one multiplied by its weight.
+
+**Example 1: attention by hand**
 ```python
 import numpy as np
 
 words = ["money", "bank", "river"]
-x = np.array([[2.0, 0.0], [1.0, 1.0], [0.0, 2.0]])      # invented: first number = finance, second = nature
+x = np.array([[2.0, 0.0], [1.0, 1.0], [0.0, 2.0]])
 
 def softmax(z):
     e = np.exp(z - z.max(axis=-1, keepdims=True))
     return e / e.sum(axis=-1, keepdims=True)
 
-sentence = x[:2]                      # "money bank"
+sentence = x[:2]
 scores = sentence @ sentence.T
 weights = softmax(scores)
 print(weights.round(2))
 print("bank before:", x[1], " after:", (weights @ sentence)[1].round(2))
 ```
+```output
+[[0.88 0.12]
+ [0.5  0.5 ]]
+bank before: [1. 1.]  after: [1.5 0.5]
+```
+**Explanation:**
+- `sentence @ sentence.T` gives a score for each pair of words.
+- `softmax` changes each row into weights that add up to 1. For bank, they are 0.5 and 0.5.
+- New bank: 0.5 × [2, 0] + 0.5 × [1, 1] = [1.5, 0.5]. It is now nearer to finance.
 In "money bank", the vector of *bank* moves in the direction of finance.
 #### A real map
 Each line is a token, and shows where it looks:
+
+**Example 2: where each token looks**
 ```python
 import matplotlib.pyplot as plt
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -522,7 +626,7 @@ tokenizer = AutoTokenizer.from_pretrained("tiny")
 model = AutoModelForCausalLM.from_pretrained("tiny")
 ids = tokenizer("The capital of France is Paris.", return_tensors="pt").input_ids
 names = tokenizer.convert_ids_to_tokens(ids[0].tolist())
-maps = model(ids, output_attentions=True).attentions      # one per layer: (1, heads, tokens, tokens)
+maps = model(ids, output_attentions=True).attentions
 
 figure, axes = plt.subplots(1, 4, figsize=(14, 3.8))
 for layer, ax in enumerate(axes):
@@ -533,6 +637,13 @@ for layer, ax in enumerate(axes):
 plt.tight_layout()
 plt.show()
 ```
+```output
+picture: attention-2.png | where each token looks
+```
+**Explanation:**
+- `output_attentions=True` asks the model to give its weights too.
+- `.mean(0)` takes the mean of the heads, so we have one picture for each layer.
+- A light square means: this token looks a lot at that token.
 The top right is black. A language model must guess the next token, so it is not allowed to look at the future. This is the **causal mask**: before the softmax, the scores of the future become −∞, and their weight becomes 0.
 #### By hand, for one word
 Take the word *bank* in "money bank", with the numbers of the first program: money = [2, 0] and bank = [1, 1].
@@ -585,6 +696,9 @@ scores = np.where(allowed, scores, -np.inf)
 e = np.exp(scores - scores.max())
 # divide by the sum: the future gets exactly 0
 print((e / e.sum()).round(3))
+```
+```output
+[0.731 0.269 0.   ]
 ```
 ### practice
 1. `softmax(z)`: on the last axis, for an array with 1 or 2 axes. Big scores like 1000 must work.
@@ -664,16 +778,29 @@ In the last lesson, one vector had three jobs. A real model makes three vectors 
 With one vector for each word, the score of the pair (it, cat) is the same as the score of (cat, it). A dot product does not have a direction. But in a sentence, *it* needs *cat* very much, and *cat* does not need *it*.
 
 With a query and a key, the two scores can be different:
+
+**Example 1: two different questions**
 ```python
 import numpy as np
 
-x = np.array([[1.0, 0.0], [1.0, 2.0]])          # cat, it
-print("one vector:\n", x @ x.T)                 # the same number in the two corners
+x = np.array([[1.0, 0.0], [1.0, 2.0]])
+print("one vector:\n", x @ x.T)
 
-q = np.array([[0.0, 1.0], [3.0, 0.0]])          # what each word looks for
-k = np.array([[2.0, 0.0], [0.0, 1.0]])          # what each word offers
+q = np.array([[0.0, 1.0], [3.0, 0.0]])
+k = np.array([[2.0, 0.0], [0.0, 1.0]])
 print("query and key:\n", q @ k.T)
 ```
+```output
+one vector:
+ [[1. 1.]
+ [1. 5.]]
+query and key:
+ [[0. 1.]
+ [6. 0.]]
+```
+**Explanation:**
+- With one vector, "cat with it" and "it with cat" have the same score: 1.
+- With a query and a key, *it* gives 6 to cat: 3 × 2 + 0 × 0. But cat gives only 1 to it: 0 × 0 + 1 × 1.
 In the second table, the line of *it* gives 6 to *cat*. In the other direction, the line of *cat* gives only 1 to *it*. Each word now has its own question.
 
 The **value** is the third job: what is good to **find** a word is not always what is good to **give**.
@@ -683,26 +810,39 @@ You arrive with a question (the query). Each book has a label on its back (the k
 Three linear layers make Q, K and V from the same x. Training finds their numbers. Then:
 
 `attention = softmax(Q Kᵀ / √d) V`
+
+**Example 2: the full formula in PyTorch**
 ```python
 import torch
 import torch.nn.functional as F
 from torch import nn
 
 torch.manual_seed(0)
-x = torch.randn(5, 16)                       # 5 tokens, 16 numbers each
+x = torch.randn(5, 16)
 to_q, to_k, to_v = (nn.Linear(16, 8, bias=False) for _ in range(3))
 
 q, k, v = to_q(x), to_k(x), to_v(x)
 scores = q @ k.t() / 8 ** 0.5
 future = torch.arange(5).reshape(5, 1) < torch.arange(5).reshape(1, 5)
-scores = scores + future.float() * -1e9        # the future gets a very small score
+scores = scores + future.float() * -1e9
 weights = F.softmax(scores, dim=1)
 print("Q, K, V:", q.shape, k.shape, v.shape)
 print("scores:", scores.shape, " result:", (weights @ v).shape)
 ```
+```output
+Q, K, V: torch.Size([5, 8]) torch.Size([5, 8]) torch.Size([5, 8])
+scores: torch.Size([5, 5])  result: torch.Size([5, 8])
+```
+**Explanation:**
+- Three layers make Q, K and V. Each token now has 8 numbers in each one.
+- `/ 8 ** 0.5` divides by the square root of 8.
+- `future` is True for the tokens that come later. We add -1000000000 to their score, so softmax gives them 0.
+- At the end, each of the 5 tokens has a new vector with 8 numbers.
 Follow the shapes. `(5, 8) @ (8, 5)` gives `(5, 5)`: one score for each pair of tokens. Then `(5, 5) @ (5, 8)` gives `(5, 8)`: one new vector for each token.
 #### Why divide by √d?
 A dot product of long vectors gives big numbers. With big scores, softmax puts almost everything on one token, and the gradient becomes almost 0. Dividing by √d keeps the scores near 1:
+
+**Example 3: why we divide**
 ```python
 import numpy as np
 
@@ -711,6 +851,15 @@ for d in (4, 64, 1024):
     dots = (rng.normal(size=(5000, d)) * rng.normal(size=(5000, d))).sum(1)
     print(d, "std of the scores:", dots.std().round(1), " after the division:", (dots / d ** 0.5).std().round(2))
 ```
+```output
+4 std of the scores: 2.0  after the division: 1.0
+64 std of the scores: 8.0  after the division: 1.0
+1024 std of the scores: 32.1  after the division: 1.0
+```
+**Explanation:**
+- The scores are bigger when the vectors are longer: the std goes from 2 to 32.
+- After the division by √d, the std is always 1.
+- So softmax works in the same way for small and big models.
 #### Price
 For n tokens there are n × n scores. A text that is 2 times longer costs 4 times more. This is why long texts are expensive.
 #### When do you need it?
@@ -754,6 +903,9 @@ scores = K @ q / np.sqrt(4)
 w = np.exp(scores) / np.exp(scores).sum()
 # the weights, then the mix of the values
 print(w.round(3), w @ V)
+```
+```output
+[0.468 0.063 0.468] 20.0
 ```
 ### practice
 1. `attend(Q, K, V, mask=None)`: Q is (n, d), K is (m, d), V is (m, p). Return `(weights, result)` with the formula of the course. `mask` is an array (n, m) of booleans: False means "it is forbidden to look here".
@@ -837,6 +989,8 @@ With 64 numbers per token and 4 heads, each head works with 16 numbers:
 5. One last linear layer mixes the results of the heads.
 
 The price is almost the same as one big attention, because each head is small.
+
+**Example 1: four heads in one layer**
 ```python
 import torch
 import torch.nn.functional as F
@@ -849,15 +1003,15 @@ class MultiHead(nn.Module):
         self.heads, self.each = heads, size // heads
         self.q, self.k, self.v, self.out = (nn.Linear(size, size, bias=False) for _ in range(4))
 
-    def split(self, x):                                  # (n, size) -> (heads, n, each)
+    def split(self, x):
         return x.reshape(len(x), self.heads, self.each).permute(1, 0, 2)
 
     def forward(self, x):
         n = len(x)
         q, k, v = self.split(self.q(x)), self.split(self.k(x)), self.split(self.v(x))
-        scores = q @ k.transpose(1, 2) / self.each ** 0.5             # (heads, n, n)
+        scores = q @ k.transpose(1, 2) / self.each ** 0.5
         weights = F.softmax(scores, dim=2)
-        mixed = weights @ v                                           # (heads, n, each)
+        mixed = weights @ v
         return self.out(mixed.permute(1, 0, 2).reshape(n, -1))
 
 torch.manual_seed(0)
@@ -866,8 +1020,18 @@ x = torch.randn(10, 64)
 print(x.shape, "->", layer(x).shape)
 print("weights:", sum(p.numel() for p in layer.parameters()))
 ```
+```output
+torch.Size([10, 64]) -> torch.Size([10, 64])
+weights: 16384
+```
+**Explanation:**
+- `64 // 4` gives 16 numbers for each head.
+- `split` cuts the vector in 4 parts, and each head works alone with its part.
+- `transpose(1, 2)` turns K around, as `K.T` does for one head.
+- The shape stays (10, 64). There are 4 layers of 64 × 64, so 16384 weights.
 This example has no causal mask, to stay short.
 #### The heads of a real model look at different things
+**Example 2: four heads, four pictures**
 ```python
 import matplotlib.pyplot as plt
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -876,7 +1040,7 @@ tokenizer = AutoTokenizer.from_pretrained("tiny")
 model = AutoModelForCausalLM.from_pretrained("tiny")
 ids = tokenizer("Say hello to Lina", return_tensors="pt").input_ids
 names = tokenizer.convert_ids_to_tokens(ids[0].tolist())
-layer = model(ids, output_attentions=True).attentions[1][0]        # layer 2: (heads, n, n)
+layer = model(ids, output_attentions=True).attentions[1][0]
 
 figure, axes = plt.subplots(1, 4, figsize=(13, 3.6))
 for h, ax in enumerate(axes):
@@ -887,6 +1051,13 @@ for h, ax in enumerate(axes):
 plt.tight_layout()
 plt.show()
 ```
+```output
+picture: multi-head-attention-2.png | four heads, four pictures
+```
+**Explanation:**
+- `.attentions[1]` is layer 2, and `[0]` is our sentence.
+- Each picture is one head. They are different, so each head looks at other tokens.
+- `vmin=0, vmax=1` uses the same scale of colors for all of them.
 Nobody chose the job of each head. Often you cannot explain in words what a head does.
 ### solved
 x has the shape (3, 4): 3 tokens, 4 numbers. Cut it into 2 heads. What is in head 0 for token 1?
@@ -922,6 +1093,10 @@ wrong = x.reshape(2, 3, 2)
 print("head 0, token 1:", right[0, 1])
 # here the numbers come from another place
 print("the trap:       ", wrong[0, 1])
+```
+```output
+head 0, token 1: [4 5]
+the trap:        [2 3]
 ```
 ### practice
 1. `split_heads(x, heads)`: (n, size) → (heads, n, size / heads). If `size` cannot be divided by `heads`, raise a `ValueError`.
@@ -1009,12 +1184,14 @@ Around each part there is a **normalization** and a **residual connection** (you
 `x = x + mlp(norm2(x))`
 
 The `x +` lets the information and the gradient go straight through all the blocks.
+
+**Example 1: a complete block**
 ```python
 import torch
 import torch.nn.functional as F
 from torch import nn
 
-class Norm(nn.Module):                     # LayerNorm: each token alone gets mean 0 and std 1
+class Norm(nn.Module):
     def __init__(self, size):
         super().__init__()
         self.gain, self.bias = nn.Parameter(torch.ones(size)), nn.Parameter(torch.zeros(size))
@@ -1048,12 +1225,23 @@ x = torch.randn(10, 64)
 print(x.shape, "->", block(x).shape)
 print("weights in one block:", sum(p.numel() for p in block.parameters()))
 ```
+```output
+torch.Size([10, 64]) -> torch.Size([10, 64])
+weights in one block: 49984
+```
+**Explanation:**
+- `Norm` gives each token a mean of 0 and a std of 1. Then `gain` and `bias` can change the scale.
+- First part: the tokens exchange information, with the attention.
+- Second part: each token works alone, in the small network `mlp`.
+- The two `x +` are the residual connections. (10, 64) goes in and comes out.
 The shape does not change. So you can put 4 blocks, or 80, one after the other.
 #### The full model
 1. tokens → embeddings + positions
 2. block, block, block…
 3. last norm
 4. a linear layer: one score for each token of the vocabulary. These scores are the **logits**.
+
+**Example 2: all the tables of the model**
 ```python
 from transformers import AutoModelForCausalLM
 
@@ -1063,6 +1251,29 @@ for name, w in model.state_dict().items():
         print(f"{name:26} {list(w.shape)}")
 print("all weights:", model.num_parameters())
 ```
+```output
+embed.weight               [420, 64]
+position.weight            [128, 64]
+layers.0.norm1.weight      [64]
+layers.0.norm1.bias        [64]
+layers.0.query.weight      [64, 64]
+layers.0.key.weight        [64, 64]
+layers.0.value.weight      [64, 64]
+layers.0.out.weight        [64, 64]
+layers.0.norm2.weight      [64]
+layers.0.norm2.bias        [64]
+layers.0.up.weight         [64, 256]
+layers.0.up.bias           [256]
+layers.0.down.weight       [256, 64]
+layers.0.down.bias         [64]
+norm.weight                [64]
+norm.bias                  [64]
+all weights: 234112
+```
+**Explanation:**
+- `embed` has one row for each token, and `position` has one for each of the 128 places.
+- The condition shows only layer 0, because all the layers have the same tables.
+- The last line counts all the weights of the model.
 #### Compare
 | Model | Blocks | Numbers per token | Weights |
 |---|---|---|---|
@@ -1095,6 +1306,9 @@ mlp = (size * 4 * size + 4 * size) + (4 * size * size + size)
 norms = 2 * 2 * size
 # the four parts, and the total
 print(attention, mlp, norms, "=", attention + mlp + norms)
+```
+```output
+16384 33088 256 = 49728
 ```
 ### practice
 1. `layer_norm(x)`: `x` is (n, size). Each line gets a mean of 0 and a std of 1. Add `1e-5` to the variance, before the root. There is no gain and no bias.
@@ -1176,6 +1390,7 @@ The **context window** is the biggest number of tokens that a model can see at o
 What is outside does not exist for the model. It has no other memory of your conversation.
 ### course
 #### Our model: 128 tokens
+**Example: a text that is too long**
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -1190,6 +1405,14 @@ for text in ["What is 3 plus 5?", "What is 3 plus 5? " * 30]:
     except IndexError as e:
         print("Error:", e)
 ```
+```output
+6 tokens: it fits
+Error: 181 tokens, but the context window of the tiny model has 128.
+```
+**Explanation:**
+- `"..." * 30` repeats the question 30 times.
+- The short text has 6 tokens, so it fits.
+- The long one has 181, but the model has only 128 places. So we get an error.
 Models of today have from 8,000 to more than 1,000,000 tokens. For English, think of 1 token ≈ 4 letters, or 100 tokens ≈ 75 words. For Arabic and for code, you often need more tokens. **Measure with the tokenizer, do not guess.**
 #### A chat has no memory
 Each time, your program sends **all** the old messages again. The conversation grows, and one day it does not fit. Then you must choose:
@@ -1242,6 +1465,9 @@ def choose(system, messages, window, answer):
 
 # 65 places: 10, 20 and 25 fit
 print(choose(15, [30, 25, 20, 10], 100, 20))
+```
+```output
+[25, 20, 10]
 ```
 ### practice
 Write `fit(messages, count, window, answer)`.
@@ -1322,6 +1548,8 @@ A chat model is made in two steps:
 ### course
 #### The question contains its answer
 For pretraining, nobody writes labels. The text itself gives them: the next token is the target.
+
+**Example 1: one sentence, many exercises**
 ```python
 from transformers import AutoTokenizer
 
@@ -1330,9 +1558,28 @@ tokens = tokenizer.tokenize("The capital of France is Paris.")
 for i in range(1, len(tokens)):
     print(f"{''.join(tokens[:i]):32} -> {tokens[i]!r}")
 ```
+```output
+The                              -> ' capital'
+The capital                      -> ' of'
+The capital of                   -> ' F'
+The capital of F                 -> 'r'
+The capital of Fr                -> 'an'
+The capital of Fran              -> 'ce'
+The capital of France            -> ' is'
+The capital of France is         -> ' P'
+The capital of France is P       -> 'ar'
+The capital of France is Par     -> 'is'
+The capital of France is Paris   -> '.'
+```
+**Explanation:**
+- In each row, the text on the left is the question, and the token on the right is the answer.
+- "The capital of France is" must give " P", then "ar", then "is".
+- `!r` shows the quotes, so you can see the space at the start of a token.
 One sentence gives many exercises. The loss is the cross-entropy, that you know from the multilayer perceptron: a classification with as many classes as tokens.
 #### A model that only continues
 Our tiny model saw plain texts and chats. If we write without the roles of a chat, it continues like a web page:
+
+**Example 2: with and without the roles**
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -1348,6 +1595,14 @@ question = "What is the capital of France?"
 print("plain text:", complete(question))
 print("with roles:", complete(f"<|system|>You are a helpful assistant.<|end|><|user|>{question}<|end|><|assistant|>"))
 ```
+```output
+plain text:  What is the capital of Ireland? What is the capital of Sene
+with roles: The capital of France is Paris.
+```
+**Explanation:**
+- `complete` gives the text to the model and returns only the new tokens.
+- Without the roles, the model continues the text with other questions.
+- With the roles, it sees that it is the turn of the assistant, so it answers.
 The first text is not a mistake. In its training texts, a question was often followed by another question, like in a quiz. The second format was only used with answers, so the model answers.
 #### After that: preferences
 Many models have a third step. People (or another model) compare two answers, and the model learns to prefer the better one. You will see the names **RLHF** and **DPO**.
@@ -1384,6 +1639,9 @@ p = [0.5, 0.25, 0.125]
 loss = -sum(math.log(x) for x in p) / len(p)
 # e^loss: the model hesitates between about 4 tokens
 print(round(loss, 3), round(math.exp(loss), 3))
+```
+```output
+1.386 4.0
 ```
 ### practice
 1. `make_examples(ids, size)`: `ids` is a list of token numbers. Return the list of pairs `(seen, next)`, where `seen` is a list of at most `size` tokens before `next`. For `[1, 2, 3]` and `size=2`: `[([1], 2), ([1, 2], 3)]`.
@@ -1458,6 +1716,8 @@ A **hallucination** is an answer that looks right but is false. The model does n
 ### course
 #### See it happen
 Our tiny model learned 24 capitals, and sums of numbers from 0 to 9. What does it do with other questions?
+
+**Example: it answers even when it does not know**
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -1473,6 +1733,16 @@ def ask(question):
 for q in ["What is the capital of Japan?", "What is the capital of Atlantis?", "What is 4 plus 5?", "What is 47 plus 85?"]:
     print(q, "->", ask(q))
 ```
+```output
+What is the capital of Japan? -> The capital of Japan is Tokyo.
+What is the capital of Atlantis? -> The capital of Austria is Vienna.
+What is 4 plus 5? -> 4 plus 5 is 9.
+What is 47 plus 85? -> 4 plus 8 is 12.
+```
+**Explanation:**
+- Japan and 4 plus 5 were in its training, so the answers are right.
+- Atlantis does not exist, but the model still gives a capital, and it even changes the country.
+- For 47 plus 85, it answers 4 plus 8: it never learned big numbers.
 Atlantis does not exist. But in all its training texts, a question about a capital had an answer. "I do not know" was never an example, so it never says it. The form of the sentence is perfect, and the content is invented.
 #### Why it happens
 - The answer was not in the training data, or it was rare.
@@ -1525,6 +1795,10 @@ source = "The lamp costs 25 euros and the table costs 80 euros."
 print(new_numbers("The lamp costs 35 euros", source))
 # everything is in the source
 print(new_numbers("The lamp costs 25 euros", source))
+```
+```output
+['35']
+[]
 ```
 ### practice
 Three small guards against invented answers:

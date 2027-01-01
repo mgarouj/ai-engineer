@@ -26,6 +26,8 @@ The borders are not clean. Read the tasks, and not the title.
 
 #### An offer is a list of wishes
 Companies often write more than they expect. Separate **must** ("you have", "required") from **nice** ("a plus", "ideally"). If you have most of the **must** list, apply. For the rest, know one good sentence: what it is, and how you would learn it.
+
+**Example: compare yourself with a job offer**
 ```python
 must = {"python", "rag", "docker", "sql"}
 nice = {"kubernetes", "go"}
@@ -33,6 +35,15 @@ me = {"python", "rag", "docker", "react", "typescript"}
 print("must:", len(must & me), "of", len(must), " absent:", must - me)
 print("extra that I bring:", me - must - nice)
 ```
+```output
+must: 3 of 4  absent: {'sql'}
+extra that I bring: {'react', 'typescript'}
+```
+**Explanation:**
+- `must & me` keeps what is in both: python, rag and docker. This is 3 of 4.
+- `must - me` keeps what you do not have: sql.
+- `me - must - nice` shows what you have more than they ask.
+- You have most of the must list, so apply.
 #### What you bring from web development
 Many AI products are 20% model and 80% normal software: API, login, database, page, tests. If you know web tools, this is not "something else". Say it: "I can bring an AI function from the notebook to the user."
 ### solved
@@ -62,6 +73,9 @@ for word, prepare in topics.items():
     if word in offer.lower():
         # then prepare these topics
         print("prepare:", ", ".join(prepare))
+```
+```output
+prepare: RAG, citing sources, privacy
 ```
 ### practice
 1. `read_offer(text)`: the text has lines. After a line `Required:` come lines `- skill`, and after a line `Nice to have:` too. Return a dict `must` and `nice`: lists of the skills in small letters, without spaces at the ends. Any other line that does not start with `- ` ends the list. A `- ` line outside of a list is ignored.
@@ -141,11 +155,21 @@ strong:  Built a search over 1,200 pages of school rules that answers with the p
 The strong line has four things: **a verb**, **what it does for somebody**, **a number**, **the tools**. And a link.
 #### Which numbers?
 You measured them in the projects: recall@5, part of right answers, seconds per answer, cost per 1,000 questions, size of the data. A small honest number ("50 questions") is better than a big invented one. You **will** be asked how you measured it.
+
+**Example: what does one question change?**
 ```python
 right, total = 43, 50
 print(f"{right} of {total} questions = {right / total:.0%}")
 print("one question more or less changes it by", f"{1 / total:.0%}")
 ```
+```output
+43 of 50 questions = 86%
+one question more or less changes it by 2%
+```
+**Explanation:**
+- 43 / 50 = 86%.
+- 1 / 50 = 2%, so one question moves the result by 2%.
+- So 86% and 88% are almost the same result. Say it honestly.
 #### The order on the page
 1. Name, city, email, links (GitHub, demo)
 2. Two sentences: what you do, and what you search
@@ -185,6 +209,10 @@ line = ("Trained an image classifier that finds 8 plant diseases from a photo: 9
 print(len(line.split()), "words")
 # look at the line
 print(line)
+```
+```output
+25 words
+Trained an image classifier that finds 8 plant diseases from a photo: 94% right on 800 new photos. Balanced rare classes with augmentation. PyTorch, OpenCV.
 ```
 ### practice
 1. `check_line(line)`: return a list of problems, in this order: `no verb` (the first word, in small letters, is not in `VERBS`), `no number` (no digit), `too long` (more than 35 words), `empty words: …` (all words of `EMPTY` that are in the line, whole words, in the order of `EMPTY`, joined with `, `).
@@ -267,11 +295,21 @@ Lina
 ```
 Five sentences: why them, one proof, what you want, one question. No long story of your life.
 #### Look at the numbers
+**Example: where do you lose people?**
 ```python
 steps = [("applications", 40), ("first talk", 6), ("technical round", 3), ("offer", 1)]
 for (name, n), (after, m) in zip(steps, steps[1:]):
     print(f"{name:16} {n:3} -> {after:16} {m:3}   {m / n:.0%}")
 ```
+```output
+applications      40 -> first talk         6   15%
+first talk         6 -> technical round    3   50%
+technical round    3 -> offer              1   33%
+```
+**Explanation:**
+- `zip(steps, steps[1:])` gives each step with the next one.
+- 6 / 40 = 15% go to the first talk, and 3 / 6 = 50% go on after it.
+- In this example, the first step is the weakest. So you would work on the CV first.
 The numbers are invented. Your own numbers show where to work:
 
 - few first talks → change the CV, the message, or the kind of offers
@@ -302,6 +340,10 @@ for name, sent, talks, rounds in [("Lina", 30, 1, 0), ("Omar", 30, 9, 0)]:
     rate = talks / sent
     # few talks: change the CV. Many talks but no round: practise the first talk
     print(name, f"{rate:.0%}", "-> CV and offers" if rate < 0.1 else "-> the talk" if rounds == 0 else "-> technical")
+```
+```output
+Lina 3% -> CV and offers
+Omar 30% -> the talk
 ```
 ### practice
 An application is a dict: `company`, `sent` (number of the day), `state`: `"sent"`, `"talk"`, `"technical"`, `"offer"` or `"no"`, and `reached`: the highest state that it had (also if it is `"no"` now).

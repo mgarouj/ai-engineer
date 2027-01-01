@@ -27,6 +27,7 @@ Small companies have two or three rounds, big ones often four or five. For an in
 #### May I use AI in the interview?
 Some companies forbid it, and some want to see how you work with it. **Ask before.** If it is allowed: say loudly what you ask it, read the answer, and test it. If it is forbidden: do not. Cheating in an interview is easy to notice, because you cannot explain the next question.
 #### Many rounds, small chances
+**Example: the chance to get an offer**
 ```python
 rounds = {"first talk": 0.6, "technical": 0.5, "coding": 0.6, "team": 0.8}
 chance = 1
@@ -35,6 +36,17 @@ for name, p in rounds.items():
     print(f"after {name:11} {chance:.0%}")
 print("at least one offer in 8 processes:", f"{1 - (1 - chance) ** 8:.0%}")
 ```
+```output
+after first talk  60%
+after technical   30%
+after coding      18%
+after team        14%
+at least one offer in 8 processes: 71%
+```
+**Explanation:**
+- We multiply the chances: 0.6 × 0.5 × 0.6 × 0.8 = 0.144, so 14%.
+- `(1 - chance) ** 8` is the chance to have 8 times no.
+- 1 minus this is the chance to have at least one yes: 71%.
 The numbers are invented. But look: good in each round, and still only one chance of seven. So one "no" is normal, and several processes at the same time are better than one.
 #### The day itself
 - Try camera, sound and internet 15 minutes before.
@@ -64,6 +76,13 @@ days = ["company and offer", "my two projects", "live coding with a clock", "wea
 for i, work in enumerate(days, 1):
     # print the plan
     print(f"day {i}: {work}")
+```
+```output
+day 1: company and offer
+day 2: my two projects
+day 3: live coding with a clock
+day 4: weak topics
+day 5: mock interview, sleep
 ```
 ### practice
 1. `chances(rounds)`: `rounds` is a list of `(name, p)`. Return the list of the chances to pass this round **and** all before, rounded to 3.
@@ -148,6 +167,8 @@ Limit:  If the search does not find the right page, the answer is wrong too. So 
 ```
 #### How long is one minute?
 Most people speak about 130 words in one minute:
+
+**Example: how long is your answer?**
 ```python
 answer = """RAG means that before the model answers we search fitting texts and give them to it.
 The model does not know our private documents, so without this it invents. We cut the documents into parts,
@@ -155,6 +176,13 @@ and search the best five for the question. If the search is wrong, the answer is
 words = len(answer.split())
 print(words, "words =", round(words / 130 * 60), "seconds")
 ```
+```output
+58 words = 27 seconds
+```
+**Explanation:**
+- `split()` cuts the text into words, and `len` counts them: 58.
+- 58 / 130 × 60 = 27 seconds.
+- This is a good length for a first answer.
 #### If you do not know it
 Say it directly, and show how you think: "I never used it. I think it is a kind of quantization, because the name contains 4-bit. I would first look at the memory and the quality on my evaluation set." This is much better than inventing. They want to know what you do on a day when you do not know something, and this will be most days.
 #### If the question is too open
@@ -193,6 +221,10 @@ text = " ".join(answer.values())
 print(text)
 # people say about 130 words in one minute
 print(round(len(text.split()) / 130 * 60), "seconds")
+```
+```output
+The model learns the training data by heart, so it is bad on new data. The training numbers look great, but users only bring new data. I see it when the validation loss goes up while the training loss still goes down. More data or regularization helps, but too much regularization makes the model too simple.
+26 seconds
 ```
 ### practice
 1. `seconds(text, speed=130)`: the time to say the text, with `speed` words per minute, rounded to a whole number.
@@ -324,6 +356,13 @@ for part, text in story:
     # print the story
     print(f"{part + ':':11}{text}")
 ```
+```output
+Problem:   Our club has 300 pages of notes, and nobody finds anything.
+I did:     I built a search with answers and sources.
+Difficult: It answered old rules. The date was not in the parts, so I added it, and filtered by year.
+Result:    44 of 50 test questions are right. Before the change it was 31.
+Next time: I would talk with three users before I start.
+```
 ### practice
 The parts are `problem`, `did`, `difficult`, `result`, `next`.
 
@@ -410,6 +449,7 @@ Lesson:    Now I say it on the first day when something becomes late.
 #### A real mistake
 "I work too much" is not a mistake, and everybody hears it. Take a real one that is not terrible, where you changed something after it.
 #### Five stories, many questions
+**Example: one story for many questions**
 ```python
 stories = {
     "late parser": {"mistake", "deadline", "team"},
@@ -419,6 +459,13 @@ stories = {
 question = "conflict"
 print([name for name, themes in stories.items() if question in themes])
 ```
+```output
+['evaluation with angry student']
+```
+**Explanation:**
+- Each story has a set of themes.
+- We keep the stories that have the theme conflict: only one here.
+- With five stories, look if a theme is missing.
 The usual themes: mistake, conflict, deadline, learning something new, feedback, a decision without enough information, a thing that you are proud of.
 #### "Why us?" and "Why AI?"
 Say one thing that is true only for this company: a product that you tried, an article of their team. For "Why AI?", tell a moment: "My first model predicted a price from 24 lines of code. I wanted to know what is behind the bigger ones."
@@ -458,6 +505,12 @@ answer = {
 for part, text in answer.items():
     # print the answer
     print(f"{part + ':':11}{text}")
+```
+```output
+Situation: Two of us, two weeks, three small pages. I wanted React, my partner wanted plain HTML.
+Action:    I asked why. They had never used React. We listed what the pages must do, and I saw that HTML was enough.
+Result:    We finished in 9 days.
+Lesson:    Since then I write down the needs before I talk about tools.
 ```
 ### practice
 1. `best_story(stories, themes, used=())`: `stories` is a dict name → set of themes. `themes` is a set of the themes in the question. Return the name of the story with the most themes in common that is not in `used`. If equal, the story with **fewer** themes in total (you save the others), then by name. Without a common theme: `None`.

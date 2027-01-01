@@ -23,6 +23,8 @@ The training loop is almost the same. You already know the most difficult part.
 - **Multiclass:** more than two, but only one is right. Your project has four houses.
 #### Why not use a line?
 You could write yes = 1 and no = 0, and train a normal line. Look at what happens with one extreme student:
+
+**Example: why a line is not enough**
 ```python
 import numpy as np
 
@@ -31,11 +33,19 @@ passed = np.array([0, 0, 0, 1, 1, 1])
 b, a = np.polyfit(hours, passed, 1)
 print("guess for 5 h:", round(a + b * 5, 2), "| for 20 h:", round(a + b * 20, 2))
 
-hours = np.append(hours, 40)      # one student who studies a lot
+hours = np.append(hours, 40)
 passed = np.append(passed, 1)
 b, a = np.polyfit(hours, passed, 1)
 print("guess for 5 h:", round(a + b * 5, 2), "| for 6 h:", round(a + b * 6, 2))
 ```
+```output
+guess for 5 h: 0.59 | for 20 h: 3.3
+guess for 5 h: 0.48 | for 6 h: 0.5
+```
+**Explanation:**
+- `np.polyfit(..., 1)` finds the best line. It gives the slope first, then the start.
+- For 20 hours, the line says 3.3. A probability cannot be more than 1.
+- After one student with 40 hours, the guess for 5 hours falls from 0.59 to 0.48. The answer changes from yes to no.
 Two problems. The line gives 3.3 for 20 hours, and this is not a probability. And one normal student, who studied 40 hours and passed, moved the line: the student with 6 hours, who passed, is now only at 0.5. We need another shape, and that is the next lesson.
 ### solved
 For each question, choose regression or classification: the age of a person in a photo, the language of a text, the number of clients tomorrow.
@@ -63,6 +73,11 @@ answers = {
 for question, kind in answers.items():
     # print it
     print(question, "->", kind)
+```
+```output
+age in a photo -> regression
+language of a text -> classification
+clients tomorrow -> regression
 ```
 ### practice
 Before any machine learning, write a simple classifier by hand. Look at the pair plot lesson again, and write `guess_house(potions, runes)` with only `if`.
@@ -143,6 +158,8 @@ The sigmoid presses every number between 0 and 1, and keeps the order: a bigger 
 sigmoid(z) = 1 / (1 + e^(-z))
 ```
 `e` is a constant, about 2.718. In NumPy, `e^x` is `np.exp(x)`.
+
+**Example 1: from any number to a probability**
 ```python
 import numpy as np
 
@@ -152,11 +169,23 @@ def sigmoid(z):
 for z in [-10, -2, 0, 2, 10]:
     print(z, round(float(sigmoid(z)), 4))
 ```
+```output
+-10 0.0
+-2 0.1192
+0 0.5
+2 0.8808
+10 1.0
+```
+**Explanation:**
+- -10 gives almost 0, and 10 gives almost 1.
+- 0 gives exactly 0.5: the model does not know.
+- -2 and 2 give 0.12 and 0.88. Together they make 1.
 #### Three facts to remember
 - `sigmoid(0) = 0.5`: the model does not know.
 - It is symmetric: `sigmoid(-z) = 1 − sigmoid(z)`.
 - It never reaches 0 or 1 exactly. The model is never 100% sure.
 #### See the curve
+**Example 2: the S of the sigmoid**
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
@@ -168,6 +197,12 @@ plt.xlabel("z")
 plt.ylabel("sigmoid(z)")
 plt.show()
 ```
+```output
+picture: sigmoid-function-2.png | the S of the sigmoid
+```
+**Explanation:**
+- The curve starts near 0, goes up in the middle and ends near 1.
+- `plt.axhline(0.5)` draws the horizontal line at 0.5. The curve crosses it at z = 0.
 #### A technical problem
 `np.exp(1000)` is too big for the computer: it becomes `inf`, and NumPy shows a warning. The simplest solution is to keep z between −500 and 500 with `np.clip(z, -500, 500)`. The result does not change, because at 500 the sigmoid is already 1.
 #### When do you use it?
@@ -205,6 +240,9 @@ def sigmoid(z):
 
 # z and −z give two probabilities with a total of 1
 print(round(sigmoid(1.5), 3), round(sigmoid(-1.5), 3))
+```
+```output
+0.818 0.182
 ```
 ### practice
 Write two functions that work with one number and with NumPy arrays:
@@ -291,17 +329,26 @@ sigmoid(0.4) = 0.6     60% "yes", so the answer is yes
 ```
 The Potions grade pushed to "yes" with 1.6. The Runes grade pushed a little to "no". The next program does the same calculation.
 #### From grades to a probability
+**Example 1: the answer for one student**
 ```python
 import numpy as np
 
-theta = np.array([-1.0, 2.0, 0.5])       # start, Potions, Runes
-student = np.array([1.0, 0.8, -0.4])     # 1, then the standardized grades
+theta = np.array([-1.0, 2.0, 0.5])
+student = np.array([1.0, 0.8, -0.4])
 
 z = theta @ student
 p = 1 / (1 + np.exp(-z))
 print("z", z, "probability", round(p, 3))
 print("answer:", "yes" if p >= 0.5 else "no")
 ```
+```output
+z 0.4000000000000001 probability 0.599
+answer: yes
+```
+**Explanation:**
+- z = -1 × 1 + 2 × 0.8 + 0.5 × (-0.4) = -1 + 1.6 - 0.2 = 0.4.
+- The sigmoid changes 0.4 into a probability: 0.599.
+- It is more than 0.5, so the answer is yes.
 Each theta says how much a feature pushes. Positive: a bigger grade means more "yes". Negative: more "no". Near 0: the feature does not matter.
 #### The training
 The gradient has the **same shape** as in linear regression. Only the guess is different, because it goes through the sigmoid.
@@ -311,6 +358,8 @@ gradient = X.T @ error / m
 theta    = theta - rate × gradient
 ```
 `X.T @ error` does "error times feature, then sum" for every feature at once. It is the vector version of what you wrote with tmp0 and tmp1.
+
+**Example 2: train the classifier**
 ```python
 import numpy as np
 
@@ -326,6 +375,14 @@ for step in range(1000):
 print("theta", theta.round(2))
 print("probabilities", (1 / (1 + np.exp(-(X @ theta)))).round(2))
 ```
+```output
+theta [0.   7.68]
+probabilities [0.   0.   0.02 0.98 1.   1.  ]
+```
+**Explanation:**
+- `np.ones(len(x))` adds the column of 1 for the start.
+- `p - y` is the error of each example. We do 1000 small steps.
+- The three negative x get a probability near 0, and the three positive ones get almost 1. This is right.
 #### Two details
 - y must be 0 or 1. Never text, and never 1 to 4.
 - Standardize the features first, as always with gradient descent.
@@ -367,6 +424,11 @@ for step in range(3):
     print(f"step {step}: p = {p:.3f}")
     # move the thetas in the opposite direction, with a rate of 1
     t0, t1 = t0 - error, t1 - error * x
+```
+```output
+step 0: p = 0.500
+step 1: p = 0.924
+step 2: p = 0.947
 ```
 ### practice
 Write the two functions of a logistic regression. `X` already has the column of ones.
@@ -460,6 +522,7 @@ To draw it, choose x1 and find x2:
 x2 = -(theta0 + theta1 × x1) / theta2
 ```
 #### Draw it
+**Example: draw the border**
 ```python
 import numpy as np
 import pandas as pd
@@ -486,6 +549,13 @@ plt.ylabel("Runes (standardized)")
 plt.legend()
 plt.show()
 ```
+```output
+picture: decision-boundary-1.png | draw the border
+```
+**Explanation:**
+- We train a classifier for Gryffindor with two courses.
+- On the black line, z is 0, so the probability is 0.5. We write `theta0 + theta1·x1 + theta2·x2 = 0` and we find x2.
+- `*Z[y == 1].T` gives the two columns of the Gryffindor students to `scatter`, as x and y.
 On one side of the line the answer is yes, and on the other side it is no.
 #### You can move the limit
 0.5 is only a habit. For a serious disease, you prefer to warn too often: use 0.2. To send an email to the spam folder, you want to be sure: use 0.9.
@@ -518,6 +588,11 @@ for x1, x2 in [(1, 1), (3, 2), (1, 2)]:
     z = theta @ [1, x1, x2]
     # above 0 is yes, below 0 is no, and 0 is the boundary
     print((x1, x2), "z =", z, "yes" if z > 0 else "no" if z < 0 else "exactly on the boundary")
+```
+```output
+(1, 1) z = -1 no
+(3, 2) z = 2 yes
+(1, 2) z = 0 exactly on the boundary
 ```
 ### practice
 Write two functions:
@@ -588,12 +663,25 @@ It takes the place of the mean squared error that you used in step 1.
 ### course
 #### The idea
 Look at the probability that the model gave to the **right** answer. Take `−log` of it.
+
+**Example 1: a bad surprise costs a lot**
 ```python
 import math
 
 for p in [0.99, 0.9, 0.5, 0.1, 0.01]:
     print(f"gave {p} to the right answer: cost {-math.log(p):.2f}")
 ```
+```output
+gave 0.99 to the right answer: cost 0.01
+gave 0.9 to the right answer: cost 0.11
+gave 0.5 to the right answer: cost 0.69
+gave 0.1 to the right answer: cost 2.30
+gave 0.01 to the right answer: cost 4.61
+```
+**Explanation:**
+- The model gave 0.99 to the right answer: it was sure and right, so it costs 0.01.
+- It gave 0.01 to the right answer: it was sure and wrong, so it costs 4.61.
+- `math.log` is the logarithm. It is negative for a number under 1, and the minus makes the cost positive.
 With 0.99, the cost is almost 0. With 0.01, it is 4.6. If the model gives 0 to the right answer, the cost is infinite.
 #### The formula
 ```text
@@ -603,6 +691,8 @@ It looks difficult, but y is 0 or 1, so one half always disappears:
 
 - y = 1: only `log(p)` is left
 - y = 0: only `log(1 − p)` is left
+
+**Example 2: the log loss of three students**
 ```python
 import numpy as np
 
@@ -612,16 +702,32 @@ each = -(y * np.log(p) + (1 - y) * np.log(1 - p))
 print("each student:", each.round(3))
 print("log loss:", round(each.mean(), 3))
 ```
+```output
+each student: [0.105 0.223 0.511]
+log loss: 0.28
+```
+**Explanation:**
+- For the first student, y is 1, so the cost is -log(0.9) = 0.105.
+- For the second one, y is 0, so the cost is -log(1 - 0.2) = 0.223.
+- The log loss is the mean of the three costs: 0.28.
 #### Why not the mean squared error?
 With a sigmoid inside, the MSE has flat areas where the gradient is almost 0. A model that is very wrong would learn very slowly. Log loss is a clean bowl, and its gradient is simple: `X.T @ (p − y) / m`. This is the formula you already use.
 #### Never compute log(0)
 If p is exactly 0 or 1, the logarithm is infinite. Keep p a little away from both:
+
+**Example 3: never exactly 0 or 1**
 ```python
 import numpy as np
 
 p = np.array([0.0, 0.5, 1.0])
 print(np.clip(p, 1e-15, 1 - 1e-15))
 ```
+```output
+[1.e-15 5.e-01 1.e+00]
+```
+**Explanation:**
+- `np.clip(p, low, high)` keeps every value between the two limits.
+- 0 becomes `1.e-15`, a very small number. 1 becomes a little less than 1, but the screen shows `1.e+00`.
 ### solved
 Two models look at two students with y = [1, 1]. Model A gives [0.6, 0.6]. Model B gives [0.99, 0.05]. Which one has the smaller log loss?
 ```begin
@@ -647,6 +753,10 @@ for name, probabilities in [("A", [0.6, 0.6]), ("B", [0.99, 0.05])]:
     costs = [-math.log(p) for p in probabilities]
     # one answer that is sure and wrong makes the average big
     print(name, [round(c, 2) for c in costs], "average", round(sum(costs) / 2, 2))
+```
+```output
+A [0.51, 0.51] average 0.51
+B [0.01, 3.0] average 1.5
 ```
 ### practice
 Write `log_loss(y, p)` for NumPy arrays. It must never give `inf` or `nan`, even if p contains 0 or 1. Use a limit of `1e-15`.
@@ -724,6 +834,8 @@ An **epoch** is one pass over all the data. With 200 students:
 | Stochastic | 1 | 200 |
 #### Shuffle first
 If the file is sorted by house, one group contains only one house, and the model learns something false for a moment. So mix the students at the start of **each** epoch.
+
+**Example 1: mix, then cut in groups of 4**
 ```python
 import numpy as np
 
@@ -733,8 +845,19 @@ print("order:", order)
 for start in range(0, 10, 4):
     print("group:", order[start:start + 4])
 ```
+```output
+order: [4 6 2 7 3 5 9 0 8 1]
+group: [4 6 2 7]
+group: [3 5 9 0]
+group: [8 1]
+```
+**Explanation:**
+- `permutation(10)` gives the numbers 0 to 9 in a random order.
+- `range(0, 10, 4)` gives 0, 4, 8: the start of each group.
+- 10 students in groups of 4: two full groups, and one with 2.
 The last group is smaller. This is normal, and Python does not complain.
 #### Compare them
+**Example 2: three sizes of groups**
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
@@ -760,6 +883,13 @@ plt.ylabel("Log loss")
 plt.legend()
 plt.show()
 ```
+```output
+picture: batch-stochastic-and-mini-batch-gradient-2.png | three sizes of groups
+```
+**Explanation:**
+- `size` is the number of students for one step: 200, 32 or 1.
+- After each step, we keep the log loss, and we draw one line for each size.
+- `order[s:s + size]` takes the next group of the mixed students.
 In 3 epochs, batch has done only 3 steps. Stochastic arrives fast, but its line shakes and never becomes calm.
 #### What to use in dslr
 The dataset is small, so batch is fine. Check the bonus part of your subject: other versions of gradient descent can appear there.
@@ -791,6 +921,11 @@ print("steps in one epoch:", steps)
 print("total:", steps * epochs)
 # what remains after the full groups
 print("last group:", n - (steps - 1) * size)
+```
+```output
+steps in one epoch: 16
+total: 80
+last group: 40
 ```
 ### practice
 Write `batches(n, size, rng)`. It returns a list of arrays of positions. Together they contain every number from 0 to n − 1 exactly once, in a **random** order. Each group has `size` numbers, except perhaps the last one.
@@ -868,6 +1003,7 @@ Logistic regression answers yes or no. You have **four** houses. The solution: t
 To predict, ask all four, and choose the one with the highest probability. This is **one-vs-all**, and `dslr` asks for it.
 ### course
 #### Four targets from one column
+**Example 1: one question for each house**
 ```python
 import numpy as np
 
@@ -875,18 +1011,36 @@ houses = np.array(["Ravenclaw", "Gryffindor", "Slytherin", "Ravenclaw"])
 for house in ["Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"]:
     print(f"{house:11}", (houses == house).astype(int))
 ```
+```output
+Gryffindor  [0 1 0 0]
+Hufflepuff  [0 0 0 0]
+Ravenclaw   [1 0 0 1]
+Slytherin   [0 0 1 0]
+```
+**Explanation:**
+- `houses == house` asks: is this student in this house?
+- Ravenclaw gives [1 0 0 1], because the first and the last students are in it.
+- Nobody is in Hufflepuff here, so it has only 0.
 The features stay the same for all the models. Only y changes.
 #### Choose the winner
+**Example 2: take the highest probability**
 ```python
 import numpy as np
 
 names = np.array(["Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"])
-# one row per student, one column per model
 P = np.array([[0.91, 0.02, 0.20, 0.01],
               [0.10, 0.30, 0.15, 0.25]])
 print(P.argmax(axis=1))
 print(names[P.argmax(axis=1)])
 ```
+```output
+[0 1]
+['Gryffindor' 'Hufflepuff']
+```
+**Explanation:**
+- `argmax(axis=1)` gives, for each row, the position of the biggest value.
+- First student: 0.91 is at position 0, so Gryffindor.
+- `names[...]` changes the positions into names.
 The second student has no probability above 0.5. We still choose the highest one, Hufflepuff.
 #### The four probabilities do not add up to 1
 Each model works alone and does not know the others. This is not a problem, because you only compare them. In the next project you will learn **softmax**, which gives probabilities that add up to 1.
@@ -921,6 +1075,10 @@ for x in (1, -0.2):
     z = thetas @ np.array([1, x])
     # argmax gives the place of the biggest score
     print("x =", x, "z =", z, "->", names[z.argmax()])
+```
+```output
+x = 1 z = [-2 -1  2] -> bird
+x = -0.2 z = [ 0.4 -1.  -0.4] -> cat
 ```
 ### practice
 Write the full one-vs-all:

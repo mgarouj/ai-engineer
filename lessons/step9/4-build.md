@@ -48,6 +48,9 @@ parts = {"intro": (60, 30), "projects": (380, 200), "work": (150, 100), "school"
 # the two totals
 print("before:", sum(a for a, _ in parts.values()), " after:", sum(b for _, b in parts.values()))
 ```
+```output
+before: 740  after: 400
+```
 ### practice
 `check_cv(text, wanted)`: `wanted` is a list of words of the offer. Return a list of problems, in this order:
 
@@ -159,6 +162,9 @@ answer = ["At the beginning, because I already knew Postgres.",
 # say it as one answer
 print(" ".join(answer))
 ```
+```output
+At the beginning, because I already knew Postgres. For 40,000 parts it needs 20 ms, and I can filter by user in the same query. With many millions of vectors I would measure again.
+```
 ### practice
 `ready(project)`: a project is a dict:
 
@@ -238,6 +244,7 @@ The page shows new questions first, and then those with the fewest points. In **
 #### Record yourself
 Use the recorder of your phone for three answers per week. Listen: is the first sentence already the answer? How often do you say "ehm"? It is not nice, and it works.
 #### Two weeks
+**Example: two weeks of practice**
 ```python
 topics = ["language models", "prompts", "RAG", "agents", "evaluation", "machine learning", "deep learning", "Python", "production",
           "system design", "using AI", "about you"]
@@ -248,6 +255,26 @@ for day in range(1, 15):
         i = day - 1 - day // 7
         print(f"day {day:2}: {topics[i]}")
 ```
+```output
+day  1: language models
+day  2: prompts
+day  3: RAG
+day  4: agents
+day  5: evaluation
+day  6: machine learning
+day  7: mock interview
+day  8: deep learning
+day  9: Python
+day 10: production
+day 11: system design
+day 12: using AI
+day 13: about you
+day 14: mock interview
+```
+**Explanation:**
+- `day % 7 == 0` is True on the days 7 and 14: these are for the mock interview.
+- `day // 7` is the number of mock interviews before. We subtract it, so no topic is lost.
+- 12 topics and 2 interviews make 14 days.
 #### The answers are not a law
 Technology changes, and for many questions there are several good answers. Learn the **points**, and not the sentences. If you know a better reason, use yours.
 ### solved
@@ -271,6 +298,12 @@ weight = {"RAG": 3, "agents": 3, "evaluation": 3, "deep learning": 1}
 for t in sorted(known, key=lambda t: -(1 - known[t]) * weight[t]):
     # start at the top of the list
     print(f"{t:14} {(1 - known[t]) * weight[t]:.2f}")
+```
+```output
+agents         1.65
+evaluation     1.50
+deep learning  0.60
+RAG            0.60
 ```
 ### practice
 1. `next_topics(known, weight, n=3)`: `known` is a dict topic → part of the points (0 to 1). A topic in `weight` without an entry in `known` was never practiced (0). Return the n topics with the biggest `(1 - known) × weight`, the biggest first (if equal, by name). Topics that are not in `weight` have the weight 1.
@@ -380,6 +413,12 @@ for name, m in marks.items():
     # lowest, and it does not move
     print(f"{name:15} mean {sum(m) / len(m):.1f}   change {m[-1] - m[0]:+d}")
 ```
+```output
+clear           mean 2.3   change +1
+correct         mean 3.3   change +1
+honest          mean 4.0   change +0
+questions back  mean 1.0   change +0
+```
 ### practice
 1. `summary(interviews)`: a list of dicts name → mark (1 to 4), in the order of time. A name can be absent in some. Return a dict name → `(mean rounded to 1, last mark - first mark)`.
 2. `train_next(interviews)`: the name with the lowest mean (not rounded). If equal, the one with the smaller change. If also equal, by name. Without interviews: `None`.
@@ -470,10 +509,18 @@ A no is about one job on one day. It is not a mark for you.
 #### If the answer is yes
 Read the contract calmly. Compare: what will I learn, who helps me, how do they measure quality, money, place. For the first job, the people from whom you learn count a lot.
 #### Stay awake
+**Example: hours in one week**
 ```python
 week = {"build something small": 3, "read one paper or article": 1, "practice questions": 1, "help somebody": 1}
 print(sum(week.values()), "hours per week")
 ```
+```output
+6 hours per week
+```
+**Explanation:**
+- `week.values()` gives the hours: 3, 1, 1 and 1.
+- The sum is 6 hours. This is less than one hour each day.
+- Half of it is for building, because you learn the most there.
 Tools change every month. The base stays: data, evaluation, clear thinking. You have it now.
 ### solved
 After 4 interviews your list shows: "How do you evaluate?" 4 times (weak 3 times), "Python generators" 1 time (weak), "Tell me about yourself" 4 times (good). What do you do this week?
@@ -496,6 +543,11 @@ log = {"evaluation": (4, 3), "generators": (1, 1), "about yourself": (4, 0)}
 for q, (asked, weak) in sorted(log.items(), key=lambda x: -x[1][1]):
     # start with evaluation
     print(f"{q:16} asked {asked}, weak {weak}")
+```
+```output
+evaluation       asked 4, weak 3
+generators       asked 1, weak 1
+about yourself   asked 4, weak 0
 ```
 ### practice
 1. `learn_next(interviews, n=3)`: each interview is a list of `(question, good)`. Return the n questions with the most weak answers (at least 1), the most first. If equal, the one that was asked more often, then by name. A question whose **last two** answers were good is learned: leave it out.

@@ -14,6 +14,8 @@ A photo of 224 × 224 with 3 colors has 150,528 numbers. One Linear layer with 1
 A filter of 3 × 3 has 9 weights per channel, and it finds the spot everywhere.
 #### One step by hand
 Put the filter on a zone of the same size, multiply each pair, and add:
+
+**Example 1: a filter by hand**
 ```python
 import numpy as np
 
@@ -26,8 +28,16 @@ kernel = np.array([[-1, 0, 1],
 print("on a border:", (zone * kernel).sum())
 print("on a flat zone:", (np.full((3, 3), 50) * kernel).sum())
 ```
+```output
+on a border: 240
+on a flat zone: 0
+```
+**Explanation:**
+- On the border, each row gives 10 × (-1) + 10 × 0 + 90 × 1 = 80. Three rows give 240.
+- `np.full((3, 3), 50)` is a zone where everything is 50. Each row gives -50 + 50 = 0.
 This filter calculates "right minus left". On a flat zone the result is 0. On a vertical border it is big. So it is a detector of vertical borders.
 #### On a real photo
+**Example 2: three filters on the leaf**
 ```python
 import cv2
 import matplotlib.pyplot as plt
@@ -47,9 +57,17 @@ for ax, (name, kernel) in zip(axes, kernels.items()):
     ax.axis("off")
 plt.show()
 ```
+```output
+picture: convolution-and-filters-2.png | three filters on the leaf
+```
+**Explanation:**
+- `filter2D` moves the filter over the full photo. `-1` means: keep the same type of numbers.
+- `np.abs` removes the minus, because a border can go from light to dark or from dark to light.
+- In the blur, each of the 9 pixels counts for 1/9: it is a mean.
 #### In a network, nobody writes the filters
 The numbers of the filters are **weights**. They start at random, and gradient descent finds them, exactly like the weights of a Linear layer. The first layers usually find borders and colors. The next layers find corners, circles, and parts of objects.
 #### In PyTorch
+**Example 3: a layer of filters**
 ```python
 import torch
 from torch import nn
@@ -59,9 +77,19 @@ x = torch.rand(1, 3, 32, 32)
 print(layer(x).shape)
 print("weights:", layer.weight.shape, "bias:", layer.bias.shape)
 ```
+```output
+torch.Size([1, 8, 30, 30])
+weights: torch.Size([8, 3, 3, 3]) bias: torch.Size([8])
+```
+**Explanation:**
+- 3 channels go in, and 8 filters give 8 channels.
+- The weights are (8, 3, 3, 3): 8 filters, each one with 3 channels of 3 × 3.
+- There is one bias for each filter: 8.
 The result has 8 channels, one for each filter. It has 30 × 30 pixels and not 32 × 32, because the filter cannot go out of the image. The next lesson explains this.
 #### See it move
 A filter works in the same way on a simple row of numbers. This one calculates "right minus left", with only 2 weights:
+
+**Example 4: a filter on a row of numbers**
 ```python
 import numpy as np
 
@@ -71,6 +99,16 @@ for i in range(len(row) - 1):
     zone = row[i:i + 2]
     print("place", i, zone, "->", (zone * kernel).sum())
 ```
+```output
+place 0 [0 0] -> 0
+place 1 [0 5] -> 5
+place 2 [5 5] -> 0
+place 3 [5 0] -> -5
+```
+**Explanation:**
+- `row[i:i + 2]` takes two neighbours.
+- At place 1, we have 0 and 5: 0 × (-1) + 5 × 1 = 5. The light goes up.
+- At place 3, we have 5 and 0: -5. The light goes down.
 The result is 0 where nothing changes, 5 where the light starts, and −5 where it stops. The same two weights worked at every place.
 #### When do you use it?
 | Data | Convolution? | Why |
@@ -115,6 +153,10 @@ kernel = torch.tensor([[1., 0], [0, 1]])
 # conv2d wants (batch, channels, height, width), so add two axes of size 1
 # put the filter on each place, multiply and add
 print(F.conv2d(image.reshape(1, 1, 3, 3), kernel.reshape(1, 1, 2, 2)).reshape(2, 2))
+```
+```output
+tensor([[2., 5.],
+        [1., 2.]])
 ```
 ### practice
 1. `convolve(image, kernel)`: the convolution of a 2D array with a 2D filter, without border and with a step of 1. The filter can have any size, and it is not always a square. Do not use a library function for the convolution.
@@ -198,6 +240,8 @@ Two settings decide the size of the result:
 A 3 × 3 filter has no place on the last column: it would go out. So each layer removes 2 rows and 2 columns. After 10 layers, 20 are gone. The pixels near the border are also used less than the others.
 
 With `padding=1`, you add one line of zeros on each side. For a 3 × 3 filter, the size stays the same.
+
+**Example: three ways to move the filter**
 ```python
 import torch
 from torch import nn
@@ -207,6 +251,15 @@ for padding, stride in [(0, 1), (1, 1), (1, 2)]:
     layer = nn.Conv2d(3, 8, kernel_size=3, stride=stride, padding=padding)
     print(f"padding {padding}, stride {stride}:", tuple(layer(x).shape))
 ```
+```output
+padding 0, stride 1: (1, 8, 30, 30)
+padding 1, stride 1: (1, 8, 32, 32)
+padding 1, stride 2: (1, 8, 16, 16)
+```
+**Explanation:**
+- No padding: the filter cannot go out, so 32 becomes 30.
+- `padding=1` adds a line of zeros around the image, so the size stays 32.
+- `stride=2` moves by 2 pixels, so the size is cut in half: 16.
 #### Stride: go faster
 With `stride=2`, the filter jumps 2 pixels. The result is 2 times smaller in each direction, so the next layers have 4 times less work.
 #### The formula
@@ -255,6 +308,11 @@ for layer in [nn.Conv2d(1, 1, 5, padding=2), nn.Conv2d(1, 1, 3, padding=1, strid
     x = layer(x)
     # look at the size: 64, then 32, then 30
     print(tuple(x.shape))
+```
+```output
+(1, 1, 64, 64)
+(1, 1, 32, 32)
+(1, 1, 30, 30)
 ```
 ### practice
 1. `output_size(n, kernel, stride=1, padding=0)` returns the size for one direction. If the filter is bigger than the image with its border, raise a `ValueError`.
@@ -338,6 +396,8 @@ The feature maps of one layer are the channels of the next layer.
 ### course
 #### A filter looks at all the channels
 The input has 3 channels (red, green, blue), so one filter is not 3 × 3 but **3 × 3 × 3**. It adds the results of the three channels, then the bias. One filter gives one map.
+
+**Example 1: one map for each filter**
 ```python
 import torch
 from torch import nn
@@ -346,12 +406,22 @@ layer = nn.Conv2d(3, 16, kernel_size=3, padding=1)
 print("weights:", tuple(layer.weight.shape), "= (filters, input channels, height, width)")
 print("maps:   ", tuple(layer(torch.rand(1, 3, 32, 32)).shape))
 ```
+```output
+weights: (16, 3, 3, 3) = (filters, input channels, height, width)
+maps:    (1, 16, 32, 32)
+```
+**Explanation:**
+- We ask for 16 filters, so 16 maps come out.
+- Each filter has 3 × 3 numbers for each of the 3 colors.
+- The size stays 32 × 32, because we use `padding=1`.
 #### Count the parameters
 `parameters = filters × (input channels × kernel × kernel + 1)`
 
 The + 1 is the bias. For the layer above: 16 × (3 × 9 + 1) = 448. This number does **not** depend on the size of the photo.
 #### Look at the maps of a trained network
 `pretrained` is a small file of this page. It contains a network that already learned to recognize simple drawings.
+
+**Example 2: what 8 filters see**
 ```python
 import matplotlib.pyplot as plt
 import torch
@@ -362,7 +432,7 @@ X, y, names = load_folder("leaves", 32)
 model = small_net().eval()
 photo = X[y == 0][3]
 with torch.no_grad():
-    maps = model.features[:3](photo.unsqueeze(0))[0]      # convolution, batch norm, ReLU
+    maps = model.features[:3](photo.unsqueeze(0))[0]
 figure, axes = plt.subplots(1, 9, figsize=(14, 2))
 axes[0].imshow(photo.permute(1, 2, 0))
 axes[0].set_title("photo")
@@ -373,6 +443,14 @@ for ax in axes:
     ax.axis("off")
 plt.show()
 ```
+```output
+picture: feature-maps-2.png | what 8 filters see
+```
+**Explanation:**
+- `X[y == 0][3]` is one photo of class 0.
+- `model.features[:3]` runs only the first three layers of the network.
+- `unsqueeze(0)` adds an axis for the batch: the model wants a group of photos, even for one. `[0]` takes it away again.
+- Each small picture is one map: white means that the filter found its form there.
 Some maps show the borders, others show one color. Some are almost empty for this photo.
 #### Deeper means bigger zones
 A pixel in the first maps comes from 3 × 3 pixels of the photo. A pixel in the second layer looks at 3 × 3 pixels of the first maps, so at **5 × 5** pixels of the photo. This zone is the **receptive field**. It grows with each layer, and even faster after a layer that makes the maps smaller.
@@ -403,6 +481,12 @@ for layer in model:
     print(sum(p.numel() for p in layer.parameters()))
 # the sum of all of them
 print("total:", sum(p.numel() for p in model.parameters()))
+```
+```output
+448
+4640
+18496
+total: 23584
 ```
 ### practice
 1. `conv_layer(x, W, b)`: a full convolution layer with NumPy, for one image. x has the shape (C, H, W), the weights (F, C, k, k) and the biases (F,). It returns (F, H − k + 1, W − k + 1). No padding, stride 1.
@@ -480,6 +564,7 @@ important
 The question changes from "exactly where is the border?" to "is there a border in this zone?".
 ### course
 #### Max pooling
+**Example 1: make a map smaller**
 ```python
 import torch
 from torch import nn
@@ -488,6 +573,16 @@ x = torch.tensor([[1., 3, 2, 0], [4, 2, 1, 1], [0, 0, 5, 6], [1, 2, 7, 8]]).resh
 print(nn.MaxPool2d(2)(x))
 print(nn.AvgPool2d(2)(x))
 ```
+```output
+tensor([[[[4., 2.],
+          [2., 8.]]]])
+tensor([[[[2.5000, 1.0000],
+          [0.7500, 6.5000]]]])
+```
+**Explanation:**
+- The 4 × 4 map is cut in four squares of 2 × 2.
+- The first square is 1, 3, 4, 2. Its maximum is 4, and its mean is 2.5.
+- So 16 numbers become 4.
 - **Max:** the strongest signal of the zone. Used between the layers.
 - **Average:** the mean of the zone.
 #### Why do we use it?
@@ -498,6 +593,8 @@ print(nn.AvgPool2d(2)(x))
 Pooling has **no weights**. It has nothing to learn. The number of channels does not change.
 #### Global average pooling
 At the end of the network, you can take the mean of each **whole** map. From (N, 32, 4, 4) you get (N, 32): one number per map.
+
+**Example 2: from maps to one row**
 ```python
 import torch
 from torch import nn
@@ -507,6 +604,15 @@ print("flatten:       ", tuple(nn.Flatten()(x).shape))
 print("global average:", tuple(x.mean(dim=(2, 3)).shape))
 print("with a layer:  ", tuple(nn.AdaptiveAvgPool2d(1)(x).shape))
 ```
+```output
+flatten:        (8, 512)
+global average: (8, 32)
+with a layer:   (8, 32, 1, 1)
+```
+**Explanation:**
+- `Flatten` puts all the numbers of a photo in one row: 32 × 4 × 4 = 512.
+- `mean(dim=(2, 3))` takes the mean of each map, so 32 numbers are left.
+- `AdaptiveAvgPool2d(1)` does the same, but it keeps two axes of size 1.
 The advantage: the last Linear layer is small, and the network accepts photos of any size. With a flatten, the size of the photo is fixed.
 #### The gradient
 In the backward pass, only the pixel that was the maximum receives the gradient. The three others get 0, because changing them a little changes nothing.
@@ -541,6 +647,12 @@ for _ in range(3):
     print(tuple(x.shape), x.numel(), "numbers")
 # with an odd size, the last row and column are lost
 print("odd size:", tuple(nn.MaxPool2d(2)(torch.rand(1, 1, 5, 5)).shape))
+```
+```output
+(1, 1, 16, 16) 256 numbers
+(1, 1, 8, 8) 64 numbers
+(1, 1, 4, 4) 16 numbers
+odd size: (1, 1, 2, 2)
 ```
 ### practice
 With NumPy only. x has the shape (channels, height, width).
@@ -634,6 +746,8 @@ The photo becomes smaller and smaller, and the number of channels grows.
 `Conv2d → BatchNorm2d → ReLU → MaxPool2d`
 
 The next lesson explains the batch norm. The other three you know already.
+
+**Example 1: follow the size through the network**
 ```python
 import torch
 from torch import nn
@@ -659,6 +773,18 @@ for layer in model:
     print(f"{type(layer).__name__:11} {tuple(x.shape)}")
 print("parameters:", sum(p.numel() for p in model.parameters()))
 ```
+```output
+Sequential  (2, 8, 16, 16)
+Sequential  (2, 16, 8, 8)
+Sequential  (2, 32, 4, 4)
+Flatten     (2, 512)
+Linear      (2, 4)
+parameters: 8196
+```
+**Explanation:**
+- Each block finds features, then `MaxPool2d(2)` cuts the size in half: 32, 16, 8, 4.
+- The number of channels grows: 3, 8, 16, 32.
+- At the end, 512 numbers go in the last layer, and 4 scores come out: one for each class.
 #### Read the shapes
 - Each block divides the height and the width by 2: 32 → 16 → 8 → 4.
 - The channels go 3 → 8 → 16 → 32. We lose the exact position, but we know more about **what** is there.
@@ -668,6 +794,7 @@ If the number is wrong, PyTorch says `mat1 and mat2 shapes cannot be multiplied 
 #### No softmax at the end
 The model returns 4 raw scores. `CrossEntropyLoss` does the softmax itself, like in the last step.
 #### Does it work on the leaves?
+**Example 2: train it on the leaves**
 ```python
 import torch
 from torch import nn
@@ -685,6 +812,14 @@ print("first and last loss:", round(losses[0], 3), round(losses[-1], 3))
 print("training accuracy:  ", round(accuracy(model, X[training], y[training]), 2))
 print("validation accuracy:", round(accuracy(model, X[validation], y[validation]), 2))
 ```
+```output
+first and last loss: 1.708 0.305
+training accuracy:   0.9
+validation accuracy: 0.86
+```
+**Explanation:**
+- `losses[0]` is the first loss and `losses[-1]` is the last one. It goes from 1.708 to 0.305: the network learns.
+- It is right for 90% of the training photos, and for 86% of the new ones.
 `leaf_tools` contains the training loop of step 3, to keep the example short. You will write it yourself in the project. The validation part has only 28 photos here, so one photo changes the score by 3.6%.
 #### Famous architectures
 | Name | Year | The idea |
@@ -718,6 +853,14 @@ for c in channels:
     print(f"{c} maps of {size} x {size}")
 # flatten keeps all the places, the average keeps one number for each map
 print("flatten:", channels[-1] * size * size, " global average:", channels[-1])
+```
+```output
+16 maps of 64 x 64
+32 maps of 32 x 32
+64 maps of 16 x 16
+128 maps of 8 x 8
+128 maps of 4 x 4
+flatten: 2048  global average: 128
 ```
 ### practice
 Write the class `LeafNet(nn.Module)`:
@@ -826,6 +969,8 @@ For each channel, over all the images of the batch and all the pixels:
 3. `output = weight × z + bias`
 
 In point 3, `weight` and `bias` are two **learned** numbers per channel. They start at 1 and 0. So the network can choose another scale if it needs one.
+
+**Example 1: three channels with the same scale**
 ```python
 import torch
 from torch import nn
@@ -837,11 +982,21 @@ out = layer(x)
 print("std of each channel, before:", x.std(dim=(0, 2, 3)))
 print("std of each channel, after: ", out.std(dim=(0, 2, 3)))
 ```
+```output
+std of each channel, before: tensor([9.8364e-01, 5.0949e+01, 9.8606e-03])
+std of each channel, after:  tensor([1.0005, 1.0005, 0.9527], grad_fn=<SqrtBackward0>)
+```
+**Explanation:**
+- We multiply the channels by 1, 50 and 0.01, so their scales are very different.
+- `reshape(1, 3, 1, 1)` gives one number to each channel.
+- After the layer, the three stds are about 1.
 The third channel stays a little under 1, because of `eps`: its variance is very small.
 #### Training and prediction are different
 During the training, the mean comes from the batch. But for a prediction, you often have **one** photo. The result must not depend on the other photos in the batch.
 
 So during the training, the layer also keeps a moving average of the mean and of the variance: `running_mean` and `running_var`. In evaluation mode, it uses these numbers.
+
+**Example 2: training mode and evaluation mode**
 ```python
 import torch
 from torch import nn
@@ -857,6 +1012,16 @@ print("training mode:  ", layer(one)[0, 0, 0, 0].item())
 layer.eval()
 print("evaluation mode:", round(layer(one)[0, 0, 0, 0].item(), 2))
 ```
+```output
+running mean: tensor([9.9618]) variance: tensor([3.9317])
+training mode:   0.0
+evaluation mode: 1.93
+```
+**Explanation:**
+- We show 50 batches with a mean of 10 and a std of 2. The layer remembers 9.96 and a variance of 3.93 (2 × 2 = 4).
+- Then we give one image where every pixel is 14.
+- In training mode it gives 0, and this is useless.
+- In evaluation mode it gives about (14 - 10) / 2 = 2.
 In training mode, the photo is compared with itself: the result is always 0, and the information is lost. In evaluation mode, 14 is about 2 std above the mean, which is right.
 
 **If you forget `model.eval()`, your predictions are wrong.** With a CNN, this is one of the most common bugs.
@@ -890,6 +1055,9 @@ from torch import nn
 x = torch.tensor([2., 4., 4., 6.]).reshape(4, 1, 1, 1)
 # subtract the mean 4, divide by the std: the weight is 1 and the bias is 0
 print(nn.BatchNorm2d(1)(x).reshape(4))
+```
+```output
+tensor([-1.4142,  0.0000,  0.0000,  1.4142], grad_fn=<ReshapeBackward0>)
 ```
 ### practice
 Write the class `BatchNorm` with NumPy, for arrays of the shape (N, C, H, W):
@@ -984,6 +1152,8 @@ More layers should be better. But in 2015, a normal network with 56 layers was w
 A block that should change nothing must learn to copy its input exactly. With convolutions and ReLU, this is difficult. With `F(x) + x`, it is easy: F only has to give 0.
 #### The gradient has a free road
 The derivative of `F(x) + x` is `F'(x) + 1`. Even if F'(x) is almost 0, the gradient still passes, thanks to the 1.
+
+**Example 1: the gradient after 30 layers**
 ```python
 import torch
 from torch import nn
@@ -1001,6 +1171,14 @@ def first_gradient(residual, layers=30):
 print(f"30 layers, normal:   {first_gradient(False):.1e}")
 print(f"30 layers, residual: {first_gradient(True):.1e}")
 ```
+```output
+30 layers, normal:   4.0e-18
+30 layers, residual: 1.6e+00
+```
+**Explanation:**
+- `.1e` writes a small number in a short way: `4.0e-18` has 17 zeros after the point.
+- Without the `+ x`, almost nothing arrives at the first layer.
+- With it, the gradient is 1.6: the first layer can learn.
 In the normal network, the first layer receives almost nothing: the vanishing gradient of step 3.
 #### The block of ResNet
 ```text
@@ -1010,6 +1188,8 @@ x ──► conv 3×3 ─► batch norm ─► ReLU ─► conv 3×3 ─► batc
 The second ReLU comes **after** the sum.
 #### When the shapes are different
 You can only add two tensors with the same shape. If the block changes the number of channels or the size, x must change too. A convolution of **1 × 1** does this: it mixes the channels, pixel by pixel. With `stride=2`, it also divides the size.
+
+**Example 2: change the shape of x**
 ```python
 import torch
 from torch import nn
@@ -1017,6 +1197,12 @@ from torch import nn
 x = torch.rand(2, 16, 8, 8)
 print(tuple(nn.Conv2d(16, 32, kernel_size=1, stride=2)(x).shape))
 ```
+```output
+(2, 32, 4, 4)
+```
+**Explanation:**
+- A 1 × 1 filter looks at one pixel at a time. It changes the channels from 16 to 32.
+- `stride=2` cuts the size in half: 8 becomes 4.
 #### ResNet-18
 The famous small version: one first layer, then 8 blocks of 2 convolutions, then a global average and one Linear layer. 1 + 16 + 1 = 18 layers with weights, 11.7 million parameters. You will reuse it in the lesson about transfer learning.
 ### solved
@@ -1055,6 +1241,10 @@ with torch.no_grad():
     print("normal:  ", f(x))
     # with the shortcut, the input comes out unchanged
     print("residual:", f(x) + x)
+```
+```output
+normal:   tensor([[0., 0., 0.]])
+residual: tensor([[1., 2., 3.]])
 ```
 ### practice
 Write `ResidualBlock(nn.Module)`:

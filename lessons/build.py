@@ -15,6 +15,8 @@ Steps:   small exercises. Each one is "#### title", text, then ```starter, ```te
          Never put the answer of the practice in them: use other data.
 Quiz:    "? question", then "+ right answer" (one), "- wrong answer" (two or more),
          "@ a #### title of the course" to read again after a wrong answer, "> why" for the right one
+Example: "**Example 1: what it does**", ```python (clean, no comments), ```output (what it prints, and for a chart
+         a line "picture: file in assets/outputs | what it shows"), then "**Explanation:**" and a list: the shapes, each strange name or option, and one line of the output calculated by hand
 Picture: a ```picture block. First line "file in assets/pictures | what the picture shows".
          Then one line for each mark: "x y width height side | text". The numbers are pixels of the file.
          side (above, below, left or right) is where the number of the mark goes.
@@ -81,6 +83,24 @@ def picture(text):
         items += f"<li><b>{n}</b><span>{inline(says)}</span></li>"
     return f'<figure class="picture"><div><img src="assets/pictures/{name}" width="{w}" height="{h}" alt="{html.escape(alt)}"><span aria-hidden="true">{marks}</span></div><ol>{items}</ol></figure>'
 
+def protect(text):
+    """An output can contain lines that start with ##. Put a mark before them, so they are not read as titles."""
+    return re.sub(r"^```output\n.*?^```", lambda m: re.sub(r"^(?=##)", "\1", m[0], flags=re.M), text, flags=re.S | re.M)
+
+def output(text):
+    """What an example prints. A line "picture: file | what it shows" is a chart from assets/outputs."""
+    lines = text.replace("\1", "").rstrip().split("\n")
+    printed = "\n".join(l for l in lines if not l.startswith("picture: "))
+    inside = f"<pre>{html.escape(printed)}</pre>" if printed.strip() else ""
+    for l in lines:
+        if not l.startswith("picture: "): continue
+        name, alt = l[9:].split(" | ", 1)
+        file = HERE.parent / "assets/outputs" / name
+        if not file.exists(): sys.exit(f"no picture: {file}")
+        w, h = struct.unpack(">II", file.read_bytes()[16:24])
+        inside += f'<img src="assets/outputs/{name}" width="{w}" height="{h}" alt="{html.escape(alt)}" loading="lazy">'
+    return f'<p class="label">Output</p><div class="code result-of"><div class="out">{inside}</div></div>'
+
 def blocks(text, lesson):
     out = []
     for i, bit in enumerate(re.split(r"^```(\w+)\n(.*?)^```\s*$", text, flags=re.S | re.M)):
@@ -90,6 +110,7 @@ def blocks(text, lesson):
         elif kind == 2:
             if lang in ("begin", "starter", "tests", "answer"): lesson[lang] = bit.rstrip("\n") + "\n"
             elif lang == "picture": out.append({"h": picture(bit)})
+            elif lang == "output": out.append({"h": output(bit)})
             elif lang == "text": out.append({"h": f'<div class="code"><div class="out" style="border:0"><pre>{html.escape(bit.rstrip())}</pre></div></div>'})
             else: out.append({"c": bit.rstrip("\n")})
     return out
@@ -120,7 +141,7 @@ def quiz(text, lesson, where):
 def build(step):
     lessons = {}
     for f in sorted((HERE / step).glob("*.md")):
-        head, *found = re.split(r"^## ", f.read_text(), flags=re.M)
+        head, *found = re.split(r"^## ", protect(f.read_text()), flags=re.M)
         project, group = head.strip()[2:].split(" :: ")
         for text in found:
             name, body = text.split("\n", 1)

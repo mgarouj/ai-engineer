@@ -10,11 +10,27 @@ These pages guide you and check the pieces. They use the invented class, not the
 ### course
 #### What the table contains
 One column per numeric feature, and one row for each of these: count, mean, std, min, 25%, 50%, 75% and max. Check in your subject the exact list, and which functions are forbidden.
+
+**Example: the result to compare with**
 ```python
 import pandas as pd
 
 print(pd.read_csv("students.csv")[["Potions", "Runes"]].describe())
 ```
+```output
+          Potions       Runes
+count  196.000000  199.000000
+mean    58.943878    8.591256
+std     16.309299    3.834846
+min     24.300000    1.330000
+25%     43.650000    4.930000
+50%     62.650000    9.580000
+75%     72.425000   12.080000
+max     92.900000   15.860000
+```
+**Explanation:**
+- Each column is one course, and each row is one number that you must calculate.
+- The count is 196 for Potions, because 4 grades are missing.
 Use this output to check your own program. It is not the answer.
 #### Which columns are numeric?
 A column is numeric if every value that exists can become a number. The names, houses and hands must not appear. Think about the index: it is a number, but do statistics on it make sense?
@@ -47,6 +63,12 @@ print(" " * 6 + "".join(f"{name[:12]:>14}" for name in stats))
 for i, label in enumerate(["count", "mean", "min"]):
     # the label on the left, then the values with 2 numbers after the dot
     print(f"{label:6}" + "".join(f"{values[i]:>14.2f}" for values in stats.values()))
+```
+```output
+             Potions  A very long
+count         196.00        199.00
+mean           58.94          8.59
+min            24.30          1.33
 ```
 ### practice
 Write `describe(rows)`. `rows` is a list of dicts with texts, as `csv.DictReader` gives them. Return a dict from each **numeric** column to its statistics:
@@ -130,6 +152,8 @@ Three programs, and each one answers a question with an image. Read the exact qu
 - **Pair plot:** which features will you use to train?
 #### Prepare colors once
 Use the same color for a house in every chart. Then your eyes learn it.
+
+**Example: always the same colors**
 ```python
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -143,6 +167,13 @@ plt.ylabel("Number of students")
 plt.legend()
 plt.show()
 ```
+```output
+picture: draw-the-histogram-scatter-plot-and-pair-1.png | always the same colors
+```
+**Explanation:**
+- `COLORS` gives one color to each house, and `.items()` gives the house and its color.
+- `df.loc[condition, "Flying"]` takes the rows of one house and the column Flying.
+- You can use the same `COLORS` in all your charts.
 #### Do not trust only your eyes
 With many courses, several histograms can look almost the same. Use your eyes first, then confirm with a number: the `spread` function of the histogram lesson, or the correlation for the scatter plot.
 #### At the evaluation
@@ -198,6 +229,9 @@ for ax, course in zip(axes.flat, courses):
 plt.tight_layout()
 # show the image
 plt.show()
+```
+```output
+picture: draw-the-histogram-scatter-plot-and-pair-solution.png | Draw the histogram, scatter plot and pair plot
 ```
 ### practice
 Write `draw_histogram(df, course)`. One histogram per house on the same chart, with:
@@ -349,6 +383,13 @@ for c in everything:
     # if the score does not fall, the feature is not necessary
     print("without", c, score([x for x in everything if x != c]))
 ```
+```output
+all 0.978
+without Potions 0.753
+without Runes 0.624
+without Flying 0.946
+without History 0.978
+```
 ### practice
 Write `analyse(df, courses)`. It returns a dict with a decision for each course, following these rules in this order:
 
@@ -426,6 +467,8 @@ The prediction program knows nothing except this file. So save:
 - the names of the features, in order
 - the values for the holes, the means and the stds
 - the thetas of each house
+
+**Example: arrays in a JSON file**
 ```python
 import json
 import numpy as np
@@ -435,6 +478,13 @@ ready = {"features": model["features"], "mean": model["mean"].tolist(),
          "thetas": {h: t.tolist() for h, t in model["thetas"].items()}}
 print(json.dumps(ready))
 ```
+```output
+{"features": ["Potions"], "mean": [58.9], "thetas": {"Ravenclaw": [0.1, 2.3]}}
+```
+**Explanation:**
+- `.tolist()` changes an array into a normal list, and JSON accepts lists.
+- `{h: t.tolist() for h, t in ...}` does it for the thetas of each house.
+- `json.dumps` gives the text, without a file. It is good to check before you save.
 JSON does not understand NumPy arrays, so use `.tolist()`.
 #### Check that it learns
 Print the log loss of each house from time to time. It must go down from 0.693. If it does not, look at the sign, the learning rate and the scaling.
@@ -488,6 +538,12 @@ for step in range(10001):
         before = cost
     # one step of gradient descent
     theta -= 0.5 * X.T @ (p - y) / len(y)
+```
+```output
+0 0.69315
+100 0.40682
+200 0.40649
+300 0.40649
 ```
 ### practice
 Write `train_model(df, features, target)`. `df` can have holes in the features. Return a dict that **JSON can save**, with these keys:
@@ -577,6 +633,8 @@ The second program: read the file without houses, load the model, and write one 
 If you compute a new mean here, the thetas no longer have the right meaning.
 #### Write the file
 Check the exact format in your subject: the names of the columns, and their order. An automatic check does not forgive a missing column.
+
+**Example: write a CSV file**
 ```python
 import csv
 
@@ -587,6 +645,15 @@ with open("result.csv", "w", newline="") as f:
     w.writerow([1, "Hufflepuff"])
 print(open("result.csv").read())
 ```
+```output
+Index,Hogwarts House
+0,Gryffindor
+1,Hufflepuff
+```
+**Explanation:**
+- `csv.writer(f)` writes the commas for you. `writerow` writes one line.
+- `newline=""` stops empty lines between the rows on Windows.
+- We read the file again to check it: one line of names, then one line for each student.
 #### Difficult cases
 - The model file does not exist: say "train first", and stop.
 - A feature is missing in the new file: show a clear message.
@@ -633,6 +700,10 @@ for i, row in enumerate(rows):
     if row["Hogwarts House"] not in houses:
         # say where the error is
         print(f"line {i + 2}: unknown house {row['Hogwarts House']}")
+```
+```output
+line 3: the index is 2, but it should be 1
+line 3: unknown house Slitherin
 ```
 ### practice
 Write `predict_file(model, df, path)`. `model` is the dict of the last page. Write a CSV file in `path`, with the header `Index,Hogwarts House` and one line per student, in the same order. The index starts at 0.
@@ -708,6 +779,7 @@ important
 Your subject asks for a minimum accuracy of 98%. If you are at 90%, do not change things at random. Look at the mistakes and follow a method.
 ### course
 #### Look at the wrong students
+**Example: who is wrong?**
 ```python
 import numpy as np
 import pandas as pd
@@ -721,6 +793,18 @@ print("accuracy", (guess == y).mean().round(3))
 wrong = df[guess != y].assign(guess=guess[guess != y])
 print(wrong[["House", "guess", "Potions", "Runes", "Flying"]])
 ```
+```output
+accuracy 0.978
+          House       guess  Potions  Runes  Flying
+24   Gryffindor  Hufflepuff     51.1   7.13    81.1
+99    Ravenclaw   Slytherin     76.4   8.51    62.5
+183   Slytherin   Ravenclaw     82.1   8.16    60.0
+192  Hufflepuff  Gryffindor     36.6   8.31    79.3
+```
+**Explanation:**
+- `cross_val_predict` gives a guess for each student, from a model that has not seen this student.
+- The accuracy is 0.978. It is not 98% yet.
+- `df[guess != y]` keeps only the wrong students: 4 of them. `assign` adds the guess as a new column.
 Which houses are mixed? Is there another course that separates them?
 #### A list to follow, in this order
 1. **A bug?** Compare with scikit-learn on the same features. If it is much better, your code has a problem.
@@ -766,6 +850,10 @@ df["Runes"] = df["Runes"].fillna((100 - df["Astronomy"]) / 5)
 df["Astronomy"] = df["Astronomy"].fillna(100 - 5 * df["Runes"])
 # count again: no hole remains
 print("holes after: ", df["Runes"].isna().sum(), "in Runes,", df["Astronomy"].isna().sum(), "in Astronomy")
+```
+```output
+holes before: 1 in Runes, 4 in Astronomy
+holes after:  0 in Runes, 0 in Astronomy
 ```
 ### practice
 The final test. Write `solve(train, test)`. Both are tables like `students.csv`, but `test` has no `House` column. Return the list of houses for `test`.

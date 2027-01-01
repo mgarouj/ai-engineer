@@ -80,7 +80,11 @@ th{background:color-mix(in srgb,var(--a) 17%,transparent)}
 .stdin textarea{font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
 .out{border-top:1px solid var(--line);padding:14px 20px;max-height:420px;overflow:auto}
 .out pre{margin:0;font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.out img{display:block;max-width:100%;margin-top:8px;background:#fff;border-radius:6px}
+.out img{display:block;max-width:100%;height:auto;margin-top:8px;background:#fff;border-radius:6px}
+/* The output under an example: joined to the code, and with its own look */
+.label{font-weight:700;margin:0 0 6px}
+.result-of{background:none;border:1px solid var(--line)}
+.result-of .out{border:0;max-height:none}
 .err{color:var(--bad)}
 .verdict{font-weight:700;font-size:18px!important;margin:0 0 6px!important}
 .verdict.ok{color:var(--good)}

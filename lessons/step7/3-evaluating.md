@@ -10,6 +10,8 @@ A **trace** saves each step: what the model saw, what it chose, what the tool re
 ### course
 #### One line for each step
 The format **JSONL** is simple: one JSON object per line. You can add a line at any time, and if the program crashes, the lines before are safe.
+
+**Example: write and read a trace**
 ```python
 import json
 
@@ -26,6 +28,16 @@ for line in open("trace.jsonl"):
     s = json.loads(line)
     print(f"{s['step']}  {s['tool']:5} {'ok ' if s['ok'] else 'BAD'} {s['seconds']:4} s  {s['tokens']:5} tokens  {s['args']}")
 ```
+```output
+1  read  ok   0.8 s    900 tokens  {'path': 'cart.py'}
+2  test  BAD  3.1 s   1400 tokens  {}
+3  edit  ok   1.0 s   2100 tokens  {'path': 'cart.py'}
+```
+**Explanation:**
+- `"a"` adds at the end of the file. We write one JSON on each line.
+- Then we read the file line by line, and `json.loads` gives the dict again.
+- `:5` and `:4` keep the columns aligned.
+- We see directly that step 2 is the bad one.
 #### What to save
 - the exact **prompt** (or a hash, and the text in another file), the model and its settings
 - the tool, the arguments, the result (cut), the error
@@ -57,6 +69,11 @@ total = sum(r[1] for r in rows)
 for name, sec, tok, ok in rows:
     # its part of the time, and a mark on the step that failed
     print(f"{name:5} {sec / total:4.0%} {'' if ok else '<- look here first'}")
+```
+```output
+read   16%
+test   63% <- look here first
+edit   20%
 ```
 ### practice
 1. Class `Trace(path, clock)`: 
@@ -155,14 +172,27 @@ Some errors disappear if you **wait and try again**. Others never disappear. The
 
 #### Wait longer each time
 If 1,000 clients try again after exactly 1 second, the server falls again. So double the time each time (**exponential backoff**), and add some luck (**jitter**):
+
+**Example: wait longer each time**
 ```python
 import random
 
 rng = random.Random(0)
 for attempt in range(5):
-    top = min(30, 1 * 2 ** attempt)                            # 1, 2, 4, 8, 16... at most 30 seconds
+    top = min(30, 1 * 2 ** attempt)
     print(f"after error {attempt + 1}: wait between 0 and {top:2} s, for example {rng.uniform(0, top):.1f}")
 ```
+```output
+after error 1: wait between 0 and  1 s, for example 0.8
+after error 2: wait between 0 and  2 s, for example 1.5
+after error 3: wait between 0 and  4 s, for example 1.7
+after error 4: wait between 0 and  8 s, for example 2.1
+after error 5: wait between 0 and 16 s, for example 8.2
+```
+**Explanation:**
+- `2 ** attempt` gives 1, 2, 4, 8, 16. `min(30, ...)` never goes over 30.
+- `rng.uniform(0, top)` takes a random time between 0 and the limit.
+- So many clients do not come back at the same moment.
 #### Two times the same action?
 You send "pay 5 euros". The answer is lost. Was it done or not? If you try again, maybe you pay 2 times. Solution: send a unique number with the action (**idempotency key**). The server sees the same number, and does not do it again.
 #### Errors for the model
@@ -188,6 +218,11 @@ requests = 1000
 for tries in (1, 2, 3):
     # all the tries must fail: 0.1 × 0.1 × 0.1
     print(tries, "tries:", round(1000 * 0.1 ** tries, 1), "of 1000 fail")
+```
+```output
+1 tries: 100.0 of 1000 fail
+2 tries: 10.0 of 1000 fail
+3 tries: 1.0 of 1000 fail
 ```
 ### practice
 1. `retry(function, tries, sleep, luck, base=1, top=30)`: call `function()`.
@@ -290,6 +325,8 @@ So one try says almost nothing. Run many tasks, several times, and calculate the
 ### course
 #### How sure is the number?
 7 of 10 is 70%. But with 10 other tasks it can be 50% or 90%. The **Wilson interval** gives the zone where the true value probably is (95%):
+
+**Example 1: how sure is 70%?**
 ```python
 import math
 
@@ -303,17 +340,37 @@ for good, n in ((7, 10), (70, 100), (700, 1000)):
     low, high = zone(good, n)
     print(f"{good:3} of {n:4}: 70%, but maybe from {low:.0%} to {high:.0%}")
 ```
+```output
+  7 of   10: 70%, but maybe from 40% to 89%
+ 70 of  100: 70%, but maybe from 60% to 78%
+700 of 1000: 70%, but maybe from 67% to 73%
+```
+**Explanation:**
+- `zone` uses the Wilson formula. 1.96 is the number for 95%.
+- 7 of 10: the true value can be between 40% and 89%. We know almost nothing.
+- 700 of 1000: between 67% and 73%. Now we know it well.
 With 10 tasks, "from 60% to 70%" is no progress that you can prove.
 #### Once, or always?
 Let each task run k times. Two different questions:
 
 - **pass@k:** is it solved **at least one time** in k tries? Good if a test can choose the right try.
 - **pass^k:** is it solved **every** time? This is what a user needs: an agent that works each time.
+
+**Example 2: one time or every time**
 ```python
 p = 0.8
 for k in (1, 3, 8):
     print(f"k = {k}: at least one {1 - (1 - p) ** k:.0%}, every time {p ** k:.0%}")
 ```
+```output
+k = 1: at least one 80%, every time 80%
+k = 3: at least one 99%, every time 51%
+k = 8: at least one 100%, every time 17%
+```
+**Explanation:**
+- At least one: 1 - the chance that all of them fail. For k = 3: 1 - 0.2³ = 99%.
+- Every time: 0.8³ = 51%.
+- With 8 tries, "at least one" is almost 100%, but "every time" is only 17%.
 An agent with 80% is right 8 times one after the other only in 17% of the cases.
 #### Who decides "success"?
 The final **state**, checked by program: the tests pass, the file exists, the row is in the database. Not the sentence "I did it!" of the agent.
@@ -337,6 +394,9 @@ runs = {"task 1": [1, 1, 1], "task 2": [0, 1, 0], "task 3": [0, 0, 0]}
 tries = [x for r in runs.values() for x in r]
 # the mean of all, then "at least one time good", then "always good"
 print(round(sum(tries) / len(tries), 2), round(sum(any(r) for r in runs.values()) / 3, 2), round(sum(all(r) for r in runs.values()) / 3, 2))
+```
+```output
+0.44 0.67 0.33
 ```
 ### practice
 `rows` is a list of dicts `{"task", "kind", "ok"}`, one for each try. The tries of one task are not always together.
@@ -417,6 +477,8 @@ A **benchmark** is a public list of tasks with a judge. Everybody uses the same 
 ### course
 #### MBPP
 974 small tasks ("Mostly Basic Python Problems"). Each one has a text, a solution, and three `assert` lines. This one is invented, in the same form:
+
+**Example: test a solution**
 ```python
 task = {
     "task_id": 1,
@@ -431,6 +493,13 @@ for test in task["test_list"]:
     exec(test, names)
 print("all the tests pass")
 ```
+```output
+all the tests pass
+```
+**Explanation:**
+- `exec(solution, names)` runs the text, and puts the function in `names`.
+- Then we run each `assert` with the same names.
+- An `assert` that is wrong raises an error. There is no error here, so the last line is printed.
 The name of the function is only in the tests. So the model must see at least one test. And never run unknown code like this on your computer: use the sandbox.
 #### SWE-bench
 Each task is: a project at an exact commit, and the text of a real issue. The agent must change the code. Then the judge runs the tests of the project:
@@ -478,6 +547,11 @@ print(resolved({"new": "passed", "old": "failed"}, ["new"], ["old"]))
 print(resolved({"new": "passed"}, ["new"], ["old"]))
 # everything passed: yes
 print(resolved({"new": "passed", "old": "passed"}, ["new"], ["old"]))
+```
+```output
+False
+False
+True
 ```
 ### practice
 1. `read_code(answer)`: the model writes text with blocks of code (```` ``` ````). Return the content of the **last** block with the language `python` or `py` (or without a language, if there is no other). Without a block, return the full text. An open block at the end counts until the end.
@@ -555,23 +629,43 @@ An agent reads its full history at **each** step. So a long task is much more ex
 Decide a **budget** before the start, count while it runs, and stop in time.
 ### course
 #### The square again
+**Example 1: the cost grows fast**
 ```python
 start, per_step, output_tokens = 3000, 800, 150
-price_in, price_out = 1.0, 5.0                                  # invented: euros for 1 million tokens
+price_in, price_out = 1.0, 5.0
 for steps in (5, 20, 50):
     read = sum(start + i * per_step for i in range(steps))
     written = steps * output_tokens
     print(f"{steps:2} steps: {read:9,} read, {written:6,} written, {(read * price_in + written * price_out) / 1e6:.3f} euro")
 ```
+```output
+ 5 steps:    23,000 read,    750 written, 0.027 euro
+20 steps:   212,000 read,  3,000 written, 0.227 euro
+50 steps: 1,130,000 read,  7,500 written, 1.167 euro
+```
+**Explanation:**
+- At each step, the model reads everything again: 3000 tokens + 800 for each step before.
+- 5 steps read 23,000 tokens, and 50 steps read 1,130,000.
+- `/ 1e6` is there because the prices are for 1 million tokens.
 10 times more steps (5 → 50) cost about 40 times more.
 #### The cache helps
 The start of the prompt is the same at each step. Many providers sell tokens that they have in the **cache** much cheaper. So put new things at the **end**, and do not change old messages. Look at the price list of your provider.
 #### Cost per **solved** task
 Agent A costs 0.02 euro and solves 40%. Agent B costs 0.04 and solves 90%. B is cheaper:
+
+**Example 2: the price of one success**
 ```python
 for name, cost, rate in (("A", 0.02, 0.40), ("B", 0.04, 0.90)):
     print(name, f"{cost / rate:.3f} euro for each solved task")
 ```
+```output
+A 0.050 euro for each solved task
+B 0.044 euro for each solved task
+```
+**Explanation:**
+- A: 0.02 / 0.40 = 0.050 euro for each solved task.
+- B: 0.04 / 0.90 = 0.044 euro.
+- B costs two times more for each try, but it fails less. So it is cheaper.
 #### Ways to save
 - fewer steps: better tools, better errors
 - short results of the tools
@@ -605,6 +699,9 @@ while used + last <= budget - reserve:
     steps += 1
 # one step is possible, two are not
 print(steps, "more step, then finish. Used:", round(used, 3))
+```
+```output
+1 more step, then finish. Used: 0.082
 ```
 ### practice
 1. `task_cost(start, step, out, n, prices)`: the cost of n steps. Step i (from 0) reads `start + i × step` tokens and writes `out`. `prices` is a dict with `input`, `output` and `cached` (for 1 million tokens). At each step after the first, the tokens that the step **before** has read are in the cache (price `cached`), and only the others cost `input`.
@@ -687,6 +784,7 @@ You change one sentence in the prompt to repair one case. It works! And three ot
 A **regression test** runs all the old cases after each change, like the unit tests of normal code.
 ### course
 #### A case
+**Example: check the properties of an answer**
 ```python
 cases = [
     {"name": "simple sum", "input": "What is 2 + 3?", "must": ["5"], "never": ["Error"]},
@@ -698,6 +796,14 @@ def check(case, answer):
 
 print(check(cases[0], "The result is 5."), check(cases[1], "I use the calculator"))
 ```
+```output
+True False
+```
+**Explanation:**
+- `must` has the texts that must be there, and `never` has the forbidden ones.
+- `all(...)` wants all of them, and `any(...)` finds one bad text.
+- The first answer has 5, so it is good: True.
+- The second one has no Hello and speaks about the calculator: False.
 Check **properties**, not the full text: the words change each time. Good checks: contains the number, is valid JSON, called the tool `add`, has less than 100 words.
 #### Each bug becomes a case
 A user finds an error → first write the case (it fails) → then change the prompt → the case passes, and it stays in the list for ever.
@@ -735,6 +841,9 @@ old, new, always = {"sum": 5, "dates": 1, "secrets": 5}, {"sum": 5, "dates": 5, 
 bad = [c for c in new if (c in always and new[c] < 5) or new[c] <= old[c] - 2]
 # one bad case is enough to refuse
 print("accept" if not bad else f"refuse, because of {bad}")
+```
+```output
+refuse, because of ['secrets']
 ```
 ### practice
 1. `check(case, answer)`: return the list of the broken rules, in this order. The keys of `case` are optional:

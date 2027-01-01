@@ -21,6 +21,8 @@ smith/
 Read your subject first: it can fix the names, the format of the results, and the allowed libraries.
 #### Give the parts from outside
 The loop does not create the model or the tools. It **receives** them. So a test can give a script in place of a model:
+
+**Example: a loop that you can test**
 ```python
 from fake_llm import Script
 
@@ -38,6 +40,13 @@ def loop(task, model, tools, max_steps):
 model = Script({"tool": "read", "args": {"path": "a.py"}}, {"tool": "finish", "args": {"text": "It is good."}})
 print(loop("Check a.py", model, {"read": lambda path: "x = 1"}, 5))
 ```
+```output
+('finished', 2, 'It is good.')
+```
+**Explanation:**
+- The model and the tools come from outside, as arguments.
+- The function gives three things: why it stopped, the number of steps and the answer.
+- Here `Script` plays the model. Step 1 reads the file, and step 2 finishes.
 #### "finish" is a tool too
 A tool `finish` is clearer than guessing from the text that the model is done. And your code can **refuse** it: "The tests do not pass yet. Continue."
 #### The system message
@@ -75,6 +84,10 @@ for attempt in range(1, 4):
     refused += 1
     # give the reason back to the model, and it works again
     print("attempt", attempt, "refused:", why)
+```
+```output
+attempt 1 refused: test_total: expected 5, got 4
+attempt 2 finished
 ```
 ### practice
 Write `solve(task, model, tools, verify, max_steps=20, max_refused=3)`.
@@ -148,6 +161,8 @@ An agent that programs needs few tools: **list**, **search**, **read**, **edit**
 ### course
 #### Read with numbers
 Line numbers help the model to speak about places. And read only a part of a big file:
+
+**Example 1: show a part of a big file**
 ```python
 text = "\n".join(f"value_{i} = {i}" for i in range(1, 500))
 
@@ -160,10 +175,23 @@ def show(text, first=1, count=4):
 
 print(show(text, 200))
 ```
+```output
+ 200 | value_200 = 200
+ 201 | value_201 = 201
+ 202 | value_202 = 202
+ 203 | value_203 = 203
+[296 more lines. Next: first=204]
+```
+**Explanation:**
+- `first - 1` is there because lists start at 0, and lines start at 1.
+- `{n:4} | ` writes the number of each line.
+- The last line says how many lines are left and where to continue. So the model knows what to ask next.
 #### Edit by exact text
 As in the lesson "Tool design": give the old text and the new text. The old text must be there exactly one time. After the edit, show the new lines, so the model sees the result.
 #### Check at once
 After an edit of a Python file, test the syntax directly, and say it in the result:
+
+**Example 2: test the syntax after an edit**
 ```python
 import ast
 
@@ -176,6 +204,13 @@ def syntax(text):
 
 print(syntax("def f(:\n    pass"))
 ```
+```output
+syntax error on line 1: invalid syntax
+```
+**Explanation:**
+- `ast.parse` reads the code, but it does not run it.
+- If the code is broken, it raises a `SyntaxError` with the line and the message.
+- Here the parenthesis is not closed, so we get an error on line 1.
 The model repairs it in the next step, and not five steps later.
 #### Search
 `search("def total")` → file, line number, text. At most 50 results. It is much cheaper than reading all the files.
@@ -208,6 +243,14 @@ old, new = "def reset():\n    x = 1", "def reset():\n    x = 2"
 print(text.count("x = 1"), text.count(old))
 # only the second function changed
 print(text.replace(old, new))
+```
+```output
+2 1
+def start():
+    x = 1
+
+def reset():
+    x = 2
 ```
 ### practice
 Write the class `Workspace(root)`. All the names are paths inside `root`. A path outside raises a `PermissionError`. Files are UTF-8.
@@ -292,17 +335,25 @@ Each piece of code that the agent wrote runs in the container, and never directl
 This part starts the container, waits, stops it, and gives back a clean result.
 ### course
 #### The result
+**Example: one form for all the results**
 ```python
 from dataclasses import dataclass, asdict
 
 @dataclass
 class Result:
-    status: str          # ok, error, too slow, killed, sandbox error
-    output: str          # cut to a maximum
+    status: str
+    output: str
     seconds: float
 
 print(asdict(Result("error", "ValueError: bad price", 0.4)))
 ```
+```output
+{'status': 'error', 'output': 'ValueError: bad price', 'seconds': 0.4}
+```
+**Explanation:**
+- `@dataclass` writes the `__init__` for you, from the list of fields.
+- `status` always has one of five words, so the program can decide what to do.
+- `asdict` changes the object into a dict, and you can save it as JSON.
 #### On your computer
 ```text
 import subprocess, uuid
@@ -351,6 +402,9 @@ def status(code):
 
 # check the four cases
 print([status(c) for c in (0, 1, 137, 125)])
+```
+```output
+['ok', 'error', 'killed', 'sandbox error']
 ```
 ### practice
 Write `run_python(files, main, run, make_folder, limit=10, max_output=2000)`.
@@ -452,6 +506,7 @@ The first real test of your agent: many short problems. For each one: write a fu
 Here the loop is simple, so it is the best place to find the errors of your system.
 ### course
 #### The loop for one problem
+**Example: try, test, and try again**
 ```python
 from fake_llm import Script
 
@@ -472,6 +527,15 @@ for attempt in (1, 2, 3):
         print("attempt", attempt, "failed")
         prompt += f"\n\nYour program:\n{program}\n\nThis test fails:\n{tests[0]}"
 ```
+```output
+attempt 1 failed
+solved at attempt 2
+```
+**Explanation:**
+- The first program gives the first number. 1 is not 5, so the test fails.
+- We add the bad program and the failed test to the prompt.
+- The second program uses `max`, and it passes.
+- `break` stops the loop at the first success.
 (`exec` is acceptable here, because both programs are written in this page. Yours must use the sandbox.)
 #### What to say after an error
 - the program that failed
@@ -507,6 +571,12 @@ for attempt, rate in enumerate([0.6, 0.3, 0.3, 0.3], 1):
     solved += rate * (100 - solved)
     # each new attempt helps less and costs the same
     print(attempt, round(solved, 1))
+```
+```output
+1 60.0
+2 72.0
+3 80.4
+4 86.3
 ```
 ### practice
 Write `solve_task(task, model, execute, tries=3)`.
@@ -626,6 +696,7 @@ Most of the work is to **find the place**. The change itself often has only a fe
 4. **Change** as little as possible.
 5. **Run** your small program again, and then the tests of the project near this place.
 #### Find the names in the issue
+**Example 1: find the names in an issue**
 ```python
 import re
 
@@ -635,9 +706,19 @@ TypeError: unsupported operand"""
 print(re.findall(r'File "([^"]+)", line (\d+)', issue))
 print(re.findall(r"`([^`]+)`", issue))
 ```
+```output
+[('src/cart.py', '27')]
+['Cart.total()']
+```
+**Explanation:**
+- The first pattern takes the file and the line from the error message.
+- The second one takes what is between two backticks: the name of the function.
+- Now the agent knows where to start: cart.py, line 27.
 A traceback in the issue is gold: it gives the file and the line.
 #### The result is a patch
 The judge does not want a story. It wants the difference of the files:
+
+**Example 2: show only the difference**
 ```python
 import difflib
 
@@ -645,6 +726,18 @@ old = ["def total(price, percent):\n", "    return price * percent / 100\n"]
 new = ["def total(price, percent):\n", "    return price * (100 - percent) / 100\n"]
 print("".join(difflib.unified_diff(old, new, "a/src/cart.py", "b/src/cart.py")))
 ```
+```output
+--- a/src/cart.py
++++ b/src/cart.py
+@@ -1,2 +1,2 @@
+ def total(price, percent):
+-    return price * percent / 100
++    return price * (100 - percent) / 100
+```
+**Explanation:**
+- `unified_diff` compares two lists of lines.
+- The line with `-` is the old one, and the line with `+` is the new one.
+- The first line has no sign, because it did not change.
 In your project, `git diff` writes it for you. A line with `-` disappears, a line with `+` is new, `@@ -1,2 +1,2 @@` gives the places.
 #### Check before you send it
 - Is the patch empty? (Very frequent!)
@@ -673,6 +766,9 @@ changed = {"src/cart.py": "changed", "tests/test_cart.py": "changed", "reproduce
 keep = [f for f, how in changed.items() if how == "changed" and not f.startswith("tests/")]
 # only the repair is sent
 print(keep)
+```
+```output
+['src/cart.py']
 ```
 ### practice
 1. `read_patch(patch)`: a dict file → `{"added": n, "removed": n, "new": bool}`. A file starts with the lines `--- a/NAME` (or `--- /dev/null` for a new file) and `+++ b/NAME` (for a deleted file: `+++ /dev/null`, use the name of the `---` line). Count the lines that start with `+` and `-` **inside** the parts `@@` only: use the numbers of `@@ -a,b +c,d @@` (`b` old lines and `d` new lines; without a number it is 1) to know where a part ends. So a removed line `-- x` (written `--- x`) is counted right.
@@ -769,6 +865,7 @@ important
 The last part: a table that says honestly what your agent can do. How many tasks are solved, with how many steps, how much time, and how much money? And **why** do the others fail?
 ### course
 #### The summary
+**Example: the final numbers**
 ```python
 rows = [
     {"task": 1, "solved": True, "steps": 3, "cost": 0.002, "reason": "finished"},
@@ -781,6 +878,15 @@ print(f"solved: {len(solved)} of {len(rows)}")
 print(f"cost: {sum(r['cost'] for r in rows):.3f}, for each solved task {sum(r['cost'] for r in rows) / len(solved):.4f}")
 print("reasons:", [r["reason"] for r in rows if not r["solved"]])
 ```
+```output
+solved: 2 of 4
+cost: 0.038, for each solved task 0.0190
+reasons: ['too many steps', 'finished']
+```
+**Explanation:**
+- `solved` keeps only the rows with True: 2 of 4.
+- The total cost is 0.038. We divide it by the 2 solved tasks: 0.019.
+- For the others, we print the reason. "finished" is the dangerous one: the agent thought that it was right.
 Look at task 4: the agent said "finished", but it was wrong. This is the most dangerous kind: **it was sure and wrong**.
 #### Read the failures by hand
 Take 10 failed traces and give each one a name: wrong file, wrong idea, broken edit, test not run, too slow, circle. Then count. If 6 of 10 are "broken edit", you know what to do tomorrow.
@@ -810,25 +916,29 @@ for name, solved, cost in (("v1", 30, 1.50), ("v2", 34, 3.40)):
     # the success rate, and the total cost divided by the solved tasks
     print(name, f"{solved / 50:.0%}", f"{cost / solved:.2f} for each solved task")
 ```
+```output
+v1 60% 0.05 for each solved task
+v2 68% 0.10 for each solved task
+```
 ### practice
 `rows` are dicts with `task`, `solved`, `steps`, `cost`, `reason`.
 
 1. `summary(rows)`: a dict with `tasks`, `solved` (number), `rate`, `steps` (the **median** of the solved tasks, or `None`), `cost` (total), `cost_per_solved` (total cost of **all** the tasks / solved, or `None`), `sure_and_wrong` (not solved, but the reason is `finished`), and `reasons` (a dict reason → number, only for the tasks that are not solved, the most frequent first; if equal, by name).
 2. `changes(old, new)`: compare by task. Return `(better, worse)`: the sorted lists of the tasks that are solved only in new, and only in old. Only tasks that are in **both**.
 3. `report(rows, title)`: a Markdown text, exactly:
-   ```text
-   # TITLE
+```text
+# TITLE
 
-   - solved: 2 of 4 (50%)
-   - steps (median): 4
-   - cost: 0.038 (0.019 for each solved task)
+- solved: 2 of 4 (50%)
+- steps (median): 4
+- cost: 0.038 (0.019 for each solved task)
 
-   | reason | tasks |
-   |---|---|
-   | finished | 1 |
-   | too many steps | 1 |
-   ```
-   Without solved tasks: `- steps (median): -` and only `- cost: 0.038`. Without failures, no table (and no empty line before it). The median is written with `:g`, the costs with 3 decimals.
+| reason | tasks |
+|---|---|
+| finished | 1 |
+| too many steps | 1 |
+```
+Without solved tasks: `- steps (median): -` and only `- cost: 0.038`. Without failures, no table (and no empty line before it). The median is written with `:g`, the costs with 3 decimals.
 ```starter
 from statistics import median
 

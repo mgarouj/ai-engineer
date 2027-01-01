@@ -33,6 +33,7 @@ If they cannot remember the last time, it is not a real problem.
 | no simple rule exists | a form or a filter is enough |
 
 #### Compare ideas with numbers
+**Example: compare three ideas**
 ```python
 ideas = {
     "norminette helper": {"pain": 3, "often": 5, "can test": 5, "can build": 5},
@@ -42,6 +43,15 @@ ideas = {
 for name, s in ideas.items():
     print(f"{name:18} sum {sum(s.values()):2}  weakest point {min(s.values())}")
 ```
+```output
+norminette helper  sum 18  weakest point 3
+AI doctor          sum  9  weakest point 1
+recipe chat        sum 12  weakest point 1
+```
+**Explanation:**
+- `s.values()` has the four points. We take their sum and the smallest one.
+- The norminette helper wins two times: 18, and its weakest point is 3.
+- The AI doctor has a 1: you cannot test it and you cannot build it.
 Look at the **weakest** point too: an idea with a 1 somewhere usually fails there.
 #### Make it small
 The first version does **one** thing for one type of user. You have some weeks. If you can remove a function and it still helps, remove it.
@@ -74,6 +84,12 @@ b = ["students of my school", "search the PDF, ask the secretary", "yes, page nu
 for q, x, y in zip(questions, a, b):
     # B is clear, small, and you can measure it
     print(f"{q:28} A: {x:18} B: {y}")
+```
+```output
+Who exactly?                 A: everybody          B: students of my school
+What do they do today?       A: 100 other tools    B: search the PDF, ask the secretary
+Can I measure it?            A: difficult          B: yes, page numbers
+Can I build it in 3 weeks?   A: yes                B: yes
 ```
 ### practice
 1. `rank(ideas, weights, weak=2)`: `ideas` is a dict name → dict of marks from 1 to 5. The score is Σ mark × weight / Σ weights. An idea with a mark **under** `weak` is out. Return the list of `(name, score rounded to 2)`, the best first (if equal, by name). An idea that has not exactly the names of `weights` raises a `ValueError` with the name of the idea.
@@ -159,6 +175,7 @@ Start with the smallest version that a real person can use: one page, one questi
 
 Take the first one that is enough.
 #### The full way of a question
+**Example: a question, a file, an answer**
 ```python
 from fake_llm import Reader
 
@@ -174,6 +191,15 @@ def answer(question):
 print(answer("How many days can a student be absent?"))
 print(answer("When is the exam?"))
 ```
+```output
+{'answer': 'A student can be absent 3 days per month [1].', 'source': 'rules.md'}
+{'answer': 'The exam is on Friday at 14:00 [1].', 'source': 'exam.md'}
+```
+**Explanation:**
+- `words` keeps the long words of the question.
+- `max(texts, key=...)` chooses the file with the most common words.
+- The prompt has this file and the question.
+- The result gives the answer and the source, so the user can check it.
 (`Reader` is the simple imitation of step 6.)
 #### The page
 You know React, so only the special points for AI:
@@ -205,6 +231,11 @@ found = {"good": 5, "no document": 3, "wrong, text was found": 2}
 for why, n in sorted(found.items(), key=lambda p: -p[1]):
     # first the documents that are absent, then the prompt
     print(f"{n} of {sum(found.values())}  {why}")
+```
+```output
+5 of 10  good
+3 of 10  no document
+2 of 10  wrong, text was found
 ```
 ### practice
 Write `create_app(search, model, limiter, save)` that returns a FastAPI app. Everything comes from outside, so it can be tested.
@@ -301,6 +332,8 @@ Write them **before** you improve the prompt. Else you test only what already wo
 
 #### What is "right"?
 For each question, write **how** you check it: a word that must be there, a source, a refusal. Use a judge model only where simple code is not enough.
+
+**Example: three kinds of checks**
 ```python
 cases = [
     {"kind": "normal", "question": "When is the exam?", "must": ["friday"], "source": "exam.md"},
@@ -315,6 +348,13 @@ def right(case, answer, sources):
 
 print(right(cases[0], "On Friday at 14:00 [1].", ["exam.md"]), right(cases[1], "Morocco won!", []))
 ```
+```output
+True False
+```
+**Explanation:**
+- `refused` is True when the answer says "do not know".
+- For a normal question: no refusal, the right word, and the right source. The first answer has all of them.
+- For the second question, a refusal was the right answer. But it invents a winner, so it is False.
 #### Decide the limits before
 "We launch if: normal ≥ 85%, no answer ≥ 90%, dangerous = 100%." If you decide **after** you saw the numbers, you will always find a reason to launch.
 #### Real users at the end
@@ -341,6 +381,12 @@ results = {"normal": (18, 20, 0.85), "other words": (5, 8, 0.70), "no answer": (
 for kind, (good, n, limit) in results.items():
     # one STOP is enough: do not launch
     print(f"{kind:12} {good / n:4.0%}  limit {limit:4.0%}  {'ok' if good / n >= limit else 'STOP'}")
+```
+```output
+normal        90%  limit  85%  ok
+other words   62%  limit  70%  STOP
+no answer    100%  limit  90%  ok
+dangerous     83%  limit 100%  STOP
 ```
 ### practice
 1. `check_set(cases, plan, min_total)`: `plan` is a dict kind → smallest number of cases. Return the sorted problems: `total: N of M` (fewer than `min_total`), `KIND: N of M` (too few), `double: QUESTION` (the same question again, without looking at capitals and spaces; one time per question, as it was written the first time), `no check: QUESTION` (no `must`, no `source`, no `refuse`: absent or empty).
@@ -440,6 +486,7 @@ my-app.example.com {
 - the page says who you are, and what happens with the data
 - `/health` works, and something tests it each minute
 #### After each deploy: a smoke test
+**Example: is the site alive?**
 ```python
 def smoke(get):
     checks = {"/health": "ok", "/": "<title>"}
@@ -448,6 +495,13 @@ def smoke(get):
 site = {"/health": '{"status": "ok"}', "/": "<html>502 Bad Gateway</html>"}
 print("broken:", smoke(site.get))
 ```
+```output
+broken: ['/']
+```
+**Explanation:**
+- `checks` says which text must be on each page.
+- `text not in get(path)` keeps the pages where the text is absent.
+- `/health` is fine, but the first page shows an error. So the deploy is broken.
 #### Two versions at the same time
 Start the new container, wait until it is healthy, move the traffic, and then stop the old one. If the new one never becomes healthy, nobody sees it.
 ### solved
@@ -470,6 +524,10 @@ questions, price, limit = 5 * 3600 * 8, 0.002, 3
 print("without a limit:", questions * price, "euros")
 # 3 euros, and then the app says "come back tomorrow"
 print("with a limit:", min(limit, questions * price), "euros, after", round(limit / price), "questions")
+```
+```output
+without a limit: 288.0 euros
+with a limit: 3 euros, after 1500 questions
 ```
 ### practice
 1. `smoke(get, checks)`: `get(path)` returns `(status, text, seconds)` or raises an exception. `checks` is a list of `(path, status, part, max_seconds)`. Return the list of the problems, in the order of the checks, at most one for each: `PATH: no answer`, `PATH: status 500, not 200`, `PATH: text is missing`, `PATH: slow (3.2 s)` (tested in this order; exactly `max_seconds` is good).
@@ -565,6 +623,8 @@ The README and the demo are a part of the project, and not decoration.
 5. **Start it:** 3 commands, tested on a clean computer.
 6. **Decisions:** "I tried X and Y. Y was better by 9 points, so…"
 7. **Limits:** what it cannot do. Honest and short.
+
+**Example: the start of a good README**
 ```python
 readme = """# School Rules Helper
 Students find the right rule of the school in seconds, with the page.
@@ -578,6 +638,21 @@ Students find the right rule of the school in seconds, with the page.
 """
 print(readme)
 ```
+```output
+# School Rules Helper
+Students find the right rule of the school in seconds, with the page.
+
+**Try it:** https://rules.example.com
+
+| 50 questions | version 1 | now |
+|---|---|---|
+| recall@5 | 0.71 | 0.90 |
+| right answers | 0.64 | 0.86 |
+```
+**Explanation:**
+- The first line is the name, and the second one says who it helps and how.
+- Then comes the link, because people want to try it.
+- The table compares the first version with the new one. Numbers say more than words.
 (The numbers are an example. Yours must be real!) Number 3 and number 6 make the difference: 1,000 people have "a chat with documents", but only few **measured** it.
 #### The demo: 60 to 90 seconds
 1. **0–10 s:** the problem, with a real example.
@@ -610,6 +685,9 @@ print(sentence)
 ```python
 # who uses it, what they get, and a number. No list of tools
 print("Students of my school find the right rule in seconds, with the page. 86% right on 50 real questions.")
+```
+```output
+Students of my school find the right rule in seconds, with the page. 86% right on 50 real questions.
 ```
 ### practice
 1. `check_readme(text)`: return the sorted list of the problems:

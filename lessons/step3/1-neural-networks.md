@@ -15,6 +15,8 @@ z = w1 * x1 + w2 * x2 + ... + b
 - **x**: the inputs, for example the radius and the texture of a tumor.
 - **w**: one weight per input. A big weight means "this input is important". A negative weight means "this input says no".
 - **b**: the bias. It moves the limit, even when all the inputs are 0.
+
+**Example: one neuron, two ways**
 ```python
 import numpy as np
 
@@ -24,6 +26,13 @@ b = 4.0
 print(2 * 0.5 + 3 * -1 + 4)
 print(x @ w + b)
 ```
+```output
+2.0
+2.0
+```
+**Explanation:**
+- By hand: 2 × 0.5 + 3 × (-1) + 4 = 2.
+- `x @ w` does the products and the sum, and `+ b` adds the bias. We get the same 2.
 The two lines give the same number. `@` is the dot product of step 1.
 #### A neuron makes a decision
 Say that the neuron answers "yes" if z is more than 0. Then the weights and the bias draw a line that cuts the plane in two, like the decision boundary of dslr.
@@ -58,6 +67,12 @@ w, b = np.array([1, 1]), -1.5
 for x, z in zip(X, X @ w + b):
     # above 0 is yes: only for (1, 1)
     print(x, "z =", z, "yes" if z > 0 else "no")
+```
+```output
+[0 0] z = -1.5 no
+[0 1] z = -0.5 no
+[1 0] z = -0.5 no
+[1 1] z = 0.5 yes
 ```
 ### practice
 1. Write `neuron(X, w, b)`. X is a table with one example per row. It returns one z per row.
@@ -136,6 +151,8 @@ Two layers with no activation: first `z = 2x + 1`, then `y = 3z + 4`. Replace z:
 | Tanh | (e^z − e^−z) / (e^z + e^−z) | −1 to 1 | hidden layers, older networks |
 | ReLU | z if z > 0, else 0 | 0 and more | hidden layers, the usual first choice |
 
+
+**Example: three activation functions**
 ```python
 import numpy as np
 
@@ -144,6 +161,15 @@ print("sigmoid", (1 / (1 + np.exp(-z))).round(3))
 print("tanh   ", np.tanh(z).round(3))
 print("relu   ", np.maximum(0, z))
 ```
+```output
+sigmoid [0.    0.269 0.5   0.731 1.   ]
+tanh    [-1.    -0.762  0.     0.762  1.   ]
+relu    [ 0.  0.  0.  1. 10.]
+```
+**Explanation:**
+- The sigmoid puts everything between 0 and 1.
+- tanh puts everything between -1 and 1.
+- `np.maximum(0, z)` is ReLU: the negative numbers become 0, and the others do not change.
 #### Their slopes
 To learn, the network needs the slope of these curves. All three are easy:
 
@@ -180,6 +206,9 @@ x = np.array([-1, 0, 0.5, 1, 1.5, 2, 3])
 # the first one goes up from 0, the second turns down at 1, the third stops the fall
 # at 2
 print(relu(x) - 2 * relu(x - 1) + relu(x - 2))
+```
+```output
+[0.  0.  0.5 1.  0.5 0.  0. ]
 ```
 ### practice
 Write five functions. Each one receives a NumPy array z and returns an array of the same shape:
@@ -278,6 +307,7 @@ W  has the shape (inputs, neurons)
 b  has the shape (neurons,)
 Z = X @ W + b  has the shape (examples, neurons)
 ```
+**Example: follow the shapes in a layer**
 ```python
 import numpy as np
 
@@ -287,6 +317,13 @@ W = rng.normal(size=(4, 16))
 b = np.zeros(16)
 print((X @ W + b).shape)
 ```
+```output
+(5, 16)
+```
+**Explanation:**
+- X has 5 examples with 4 features. W connects 4 inputs to 16 neurons.
+- (5, 4) @ (4, 16) gives (5, 16): 16 results for each example.
+- `b` has 16 numbers, one for each neuron. Broadcasting adds it to every row.
 The two numbers in the middle must be the same: (5, **4**) @ (**4**, 16). The result keeps the outside: (5, 16).
 
 Some courses put W the other way. Both are right. Choose one and write it in your code as a comment.
@@ -321,6 +358,12 @@ for n_in, n_out in zip(sizes, sizes[1:]):
     total += n
 # all the parameters
 print("total:", total)
+```
+```output
+30 -> 24: 744
+24 -> 24: 600
+24 -> 2: 50
+total: 1394
 ```
 ### practice
 `sizes` is a list such as `[4, 16, 16, 2]`.
@@ -402,6 +445,8 @@ In your first project, theta started at 0 and it was fine. In a network it is a 
 Random values make the neurons different from the start.
 #### Why the size matters
 Look at the numbers after 10 layers, for three different sizes of weights:
+
+**Example: the size of the first weights**
 ```python
 import numpy as np
 
@@ -412,6 +457,16 @@ for name, size in [("too small", 0.05), ("too big", 0.5), ("He", np.sqrt(2 / 100
         A = np.maximum(0, A @ rng.normal(0, size, (100, 100)))
     print(f"{name:10} after 10 layers: {A.std():.6f}")
 ```
+```output
+too small  after 10 layers: 0.000022
+too big    after 10 layers: 334899.323032
+He         after 10 layers: 0.594144
+```
+**Explanation:**
+- We send random data through 10 layers, and we look at how big the numbers are at the end.
+- With 0.05, almost nothing is left: 0.000022.
+- With 0.5, the numbers explode: 334899.
+- `np.sqrt(2 / 100)` is the He method for 100 inputs. The numbers keep a normal size: 0.59.
 Too small: the signal disappears. Too big: it explodes. With the good size, it keeps a normal size, even after 10 layers.
 #### The two famous rules
 | Name | Std of the weights | With |
@@ -469,6 +524,16 @@ def one_step(W, v):
 print("same start:\n", one_step(np.full((3, 2), 0.5), np.full(2, 0.5)).round(3))
 # the two columns are different
 print("random start:\n", one_step(rng.normal(size=(3, 2)), rng.normal(size=2)).round(3))
+```
+```output
+same start:
+ [[0.495 0.495]
+ [0.494 0.494]
+ [0.493 0.493]]
+random start:
+ [[-0.284  0.082]
+ [-0.848 -0.511]
+ [-0.016 -1.485]]
 ```
 ### practice
 Write `init_network(sizes, seed)`. It returns a list with one `(W, b)` per layer.
@@ -549,6 +614,7 @@ for each layer:
     A = activation(Z)
 the last A is the answer
 ```
+**Example: two layers by hand**
 ```python
 import numpy as np
 
@@ -562,6 +628,13 @@ A1 = relu(Z1)
 Z2 = A1 @ W2 + b2
 print("Z1", Z1, "A1", A1, "Z2", Z2)
 ```
+```output
+Z1 [[2. 2.]] A1 [[2. 2.]] Z2 [[8.5]]
+```
+**Explanation:**
+- First layer, first neuron: 1 × 1 + 2 × 0.5 + 0 = 2. Second neuron: 1 × (-1) + 2 × 2 - 1 = 2.
+- Both are positive, so ReLU changes nothing.
+- Last layer: 2 × 1 + 2 × 3 + 0.5 = 8.5.
 Check the first neuron by hand: 1 × 1 + 2 × 0.5 + 0 = 2.
 #### The last layer is different
 The hidden layers use ReLU (or tanh). The last layer must give an answer, so its activation depends on the question:
@@ -611,6 +684,14 @@ hidden = np.maximum(0, X @ W1 + b1)
 print("hidden:\n", hidden)
 # the answer: 0, 1, 1, 0
 print("answer:", (hidden @ W2 + b2).ravel())
+```
+```output
+hidden:
+ [[0 0]
+ [1 0]
+ [1 0]
+ [2 1]]
+answer: [0 1 1 0]
 ```
 ### practice
 Write `forward(X, layers)`. `layers` is a list of `(W, b)`, any number of them.
@@ -696,6 +777,8 @@ p_i = e^(z_i) / (sum of e^(z) for all the classes)
 ```
 1. The exponential makes every score positive.
 2. The division makes the sum equal to 1.
+
+**Example 1: scores become probabilities**
 ```python
 import numpy as np
 
@@ -704,10 +787,20 @@ e = np.exp(z)
 print("exp:", e.round(3))
 print("softmax:", (e / e.sum()).round(3))
 ```
+```output
+exp: [7.389 2.718 0.368]
+softmax: [0.705 0.259 0.035]
+```
+**Explanation:**
+- `np.exp` makes every score positive: even -1 becomes 0.368.
+- We divide by the sum: 7.389 / 10.475 = 0.705.
+- The three results add up to 1 (here 0.999, because they are rounded).
 #### Only the differences count
 Add 100 to all the scores: the result does not change. This is useful, because of the next problem.
 #### The overflow problem
 `e^1000` is too big for a computer. It becomes `inf`, and `inf / inf` is `nan`. The solution: remove the biggest score first. The biggest becomes 0, the others are negative, and nothing explodes.
+
+**Example 2: scores that are too big**
 ```python
 import numpy as np
 
@@ -716,6 +809,12 @@ z = z - z.max()
 e = np.exp(z)
 print(e / e.sum())
 ```
+```output
+[0.73105858 0.26894142]
+```
+**Explanation:**
+- `z - z.max()` changes [1000, 999] into [0, -1]. Now `exp` gives normal numbers.
+- The result is 0.73 and 0.27. It is the same as without the trick, because only the differences count.
 #### Softmax or sigmoid?
 With two classes, a softmax on the scores `[z0, z1]` gives for class 1 exactly `sigmoid(z1 - z0)`. The sigmoid is the small version for two classes.
 
@@ -747,6 +846,11 @@ for scores in ([3, 3], [3, 1], [30, 10]):
     e = np.exp(z - z.max())
     # divide by the sum: the total is 1
     print(scores, (e / e.sum()).round(4))
+```
+```output
+[3, 3] [0.5 0.5]
+[3, 1] [0.8808 0.1192]
+[30, 10] [1. 0.]
 ```
 ### practice
 1. Write `softmax(Z)`. Z has the shape (examples, classes). Each **row** of the result has a sum of 1. It must work with a score of 1000.
@@ -831,6 +935,8 @@ It is the log loss of dslr, for any number of classes.
 A sure and wrong answer costs a lot.
 #### Many examples
 Take the mean of the losses. To pick the right probability in each row, NumPy accepts two lists of positions:
+
+**Example: the loss of three examples**
 ```python
 import numpy as np
 
@@ -842,6 +948,14 @@ right = P[np.arange(3), y]
 print("right classes:", right)
 print("loss:", -np.log(right).mean())
 ```
+```output
+right classes: [0.7 0.8 0.3]
+loss: 0.594597099859626
+```
+**Explanation:**
+- `P[np.arange(3), y]` takes one value in each row: row 0 column 0, row 1 column 1, row 2 column 0.
+- So we get the probability of the right class: 0.7, 0.8 and 0.3.
+- The loss is the mean of their `-log`: 0.59. The 0.3 costs the most.
 #### With two classes
 Your subject gives a formula called **binary cross-entropy**, with p the probability of class 1:
 ```text
@@ -902,6 +1016,10 @@ slopes = [(loss(z + h * np.eye(3)[i]) - loss(z)) / h for i in range(3)]
 print("small steps:", np.round(slopes, 4))
 # the formula: the two lines are the same
 print("P - Y:      ", (softmax(z) - np.eye(3)[right]).round(4))
+```
+```output
+small steps: [ 0.7054 -0.7405  0.0351]
+P - Y:       [ 0.7054 -0.7405  0.0351]
 ```
 ### practice
 P has the shape (examples, classes), and y contains the number of the right class of each example.

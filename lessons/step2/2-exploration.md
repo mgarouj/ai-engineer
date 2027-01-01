@@ -9,6 +9,7 @@ A **histogram** cuts the values into small ranges, called **bins**, and draws on
 In `dslr` you use it to compare the four houses in one course.
 ### course
 #### Your first one
+**Example 1: the grades in Potions**
 ```python
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -19,8 +20,15 @@ plt.xlabel("Grade in Potions")
 plt.ylabel("Number of students")
 plt.show()
 ```
+```output
+picture: histogram-1.png | the grades in Potions
+```
+**Explanation:**
+- `dropna()` removes the missing grades.
+- `bins=20` makes 20 bars. The height of a bar is the number of students.
 There are two bells. Something separates the class into two groups.
 #### Draw each house
+**Example 2: one color for each house**
 ```python
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -34,6 +42,13 @@ for ax, course in zip(axes, ["Potions", "History"]):
 axes[0].legend()
 plt.show()
 ```
+```output
+picture: histogram-2.png | one color for each house
+```
+**Explanation:**
+- `groupby("House")` gives the name of a house and its students, one house after the other.
+- `alpha=0.5` makes the bars half transparent, so you see the ones behind.
+- `zip(axes, [...])` gives the first chart to Potions and the second one to History.
 - In **Potions**, the houses are in different places. This course helps you to guess the house.
 - In **History**, all the houses are on top of each other. We say that the distribution is **homogeneous**. This course cannot help you.
 
@@ -77,6 +92,9 @@ for v in values:
     counts[i] += 1
 # print the counters
 print(counts)
+```
+```output
+[3, 1, 2]
 ```
 ### practice
 You cannot look at 13 charts and only say "this one looks flat". Let us measure it.
@@ -145,6 +163,7 @@ A **scatter plot** draws one point per student, with one course on x and another
 In `dslr`, you use it to find two features that say the same thing.
 ### course
 #### Three things to look for
+**Example 1: three pairs of courses**
 ```python
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -159,10 +178,18 @@ for ax, (a, b) in zip(axes, pairs):
 plt.tight_layout()
 plt.show()
 ```
+```output
+picture: scatter-plot-1.png | three pairs of courses
+```
+**Explanation:**
+- Each pair gives the names for x and y. `s=10` is the size of the points.
+- `set_xlabel` is the same as `plt.xlabel`, but for one chart.
+- `tight_layout()` makes some space, so the texts do not touch.
 1. **A line:** the two features are similar. You need only one.
 2. **A cloud:** no connection.
 3. **Separate groups:** very good for a classifier.
 #### Add the houses
+**Example 2: see the four groups**
 ```python
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -175,6 +202,12 @@ plt.ylabel("Runes")
 plt.legend()
 plt.show()
 ```
+```output
+picture: scatter-plot-2.png | see the four groups
+```
+**Explanation:**
+- The loop draws one group for each house, and each group gets its own color.
+- `label=house` and `legend()` show which color is which house.
 With only two courses, the four houses are almost completely separated. Now you can already guess the house of a new student with your eyes. Your program will do the same with numbers.
 ### solved
 You have 5 numeric courses. How many different pairs can you draw? Make the list.
@@ -203,6 +236,10 @@ for i in range(len(courses)):
 print(len(pairs))
 # look at the first three
 print(pairs[:3])
+```
+```output
+10
+[('Potions', 'Runes'), ('Potions', 'Flying'), ('Potions', 'History')]
 ```
 ### practice
 Write `most_similar(df, courses)`. It returns the two courses with the strongest correlation, positive **or negative**, as a tuple in the same order as in `courses`.
@@ -266,6 +303,8 @@ It is the best image to choose your features.
 ### course
 #### How to read it
 Row = the course on y. Column = the course on x. The charts above the diagonal are the same as below, turned around.
+
+**Example: all the pairs in one picture**
 ```python
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -290,6 +329,13 @@ for i, y in enumerate(courses):
 plt.tight_layout()
 plt.show()
 ```
+```output
+picture: pair-plot-1.png | all the pairs in one picture
+```
+**Explanation:**
+- `subplots(n, n)` makes 4 × 4 charts. `i` is the row and `j` is the column.
+- When `i == j`, a course meets itself, so we draw a histogram. In the other places, we draw points.
+- The names are written only on the bottom row and the left column, to keep it clean.
 #### What you should see here
 - **Potions with Runes:** four clean groups. Excellent.
 - **Flying:** one house is higher than the others.
@@ -318,6 +364,11 @@ print("cells", n * n)
 print("histograms", n)
 # A with B is the same as B with A, so divide by 2
 print("different pairs", n * (n - 1) // 2)
+```
+```output
+cells 169
+histograms 13
+different pairs 78
 ```
 ### practice
 Write `pair_plot(df, courses)`: a grid with one row and one column per course.
@@ -393,6 +444,7 @@ Real data has holes: a student was absent, or somebody forgot to write a grade. 
 One `NaN` is enough to break a training: every calculation that touches it becomes `NaN` too.
 ### course
 #### Find them
+**Example 1: count the holes**
 ```python
 import pandas as pd
 
@@ -400,7 +452,23 @@ df = pd.read_csv("students.csv")
 print(df.isna().sum())
 print("students with no hole:", len(df.dropna()), "of", len(df))
 ```
+```output
+Index        0
+House        0
+Hand         0
+Potions      4
+Runes        1
+Flying       3
+History      3
+Astronomy    4
+dtype: int64
+students with no hole: 186 of 200
+```
+**Explanation:**
+- `isna().sum()` counts the missing values of each column: 4 in Potions, 1 in Runes...
+- `dropna()` removes each student with at least one hole. 186 of 200 stay, so we lose 14 students.
 #### Why they are dangerous
+**Example 2: one hole breaks the mean**
 ```python
 import numpy as np
 
@@ -409,6 +477,14 @@ print("mean:", x.mean())
 print("mean without the holes:", np.nanmean(x))
 print("nan == nan:", np.nan == np.nan)
 ```
+```output
+mean: nan
+mean without the holes: 12.0
+nan == nan: False
+```
+**Explanation:**
+- Any calculation with `nan` gives `nan`, so the normal mean is lost.
+- `np.nanmean` leaves the holes out: (10 + 14) / 2 = 12.
 `NaN` is not even equal to itself. To test for it, use `np.isnan(x)` or `df.isna()`.
 #### Three ways to fix them
 | Method | Good | Bad |
@@ -419,6 +495,7 @@ print("nan == nan:", np.nan == np.nan)
 
 For the **training**, removing a few rows is often fine. For the **prediction** you cannot remove anybody: you must give an answer for every student, even with holes.
 #### Fill with the numbers of the training
+**Example 3: use the same number for the test**
 ```python
 import pandas as pd
 
@@ -429,6 +506,14 @@ middle = train["grade"].median()
 print(train["grade"].fillna(middle).tolist())
 print(test["grade"].fillna(middle).tolist())
 ```
+```output
+[10.0, 12.0, 14.0]
+[12.0, 18.0]
+```
+**Explanation:**
+- The median of the training grades is 12.
+- The hole of the training part becomes 12, and the hole of the test part becomes 12 too.
+- We do not calculate a new median on the test part. It is data that the model must not see.
 Save this number with your model. The prediction program must use the same one.
 ### solved
 A table has 3 columns. In each one, 10% of the values are missing at random places. About how many rows remain after `dropna()`?
@@ -449,6 +534,11 @@ missing = 0.10
 for columns in (1, 3, 13):
     # a row stays only if no column is empty: 0.9 × 0.9 × ...
     print(columns, "columns:", round(0.9 ** columns, 3), "of the rows remain")
+```
+```output
+1 columns: 0.9 of the rows remain
+3 columns: 0.729 of the rows remain
+13 columns: 0.254 of the rows remain
 ```
 ### practice
 Write two functions for arrays with `np.nan` inside:
@@ -527,12 +617,24 @@ You must be careful: the numbers must not say something false.
 If you write Gryffindor = 0, Hufflepuff = 1, Ravenclaw = 2, Slytherin = 3, you tell the model that Slytherin is "bigger" than Gryffindor, and that Hufflepuff is exactly between Gryffindor and Ravenclaw. This is false.
 #### One-hot encoding
 Make one column per category. Only one of them is 1.
+
+**Example 1: one column for each house**
 ```python
 import pandas as pd
 
 df = pd.DataFrame({"House": ["Ravenclaw", "Gryffindor", "Ravenclaw"]})
 print(pd.get_dummies(df["House"], dtype=int))
 ```
+```output
+   Gryffindor  Ravenclaw
+0           0          1
+1           1          0
+2           0          1
+```
+**Explanation:**
+- `get_dummies` makes a column for Gryffindor and one for Ravenclaw.
+- The first student is in Ravenclaw: 0 and 1.
+- `dtype=int` writes 0 and 1, and not False and True.
 #### Which one to use
 | Kind | Example | Encoding |
 |---|---|---|
@@ -541,6 +643,8 @@ print(pd.get_dummies(df["House"], dtype=int))
 | No order | houses, colors | one-hot |
 #### The target of your project
 You will train one classifier per house. For each one, the target is one column of the one-hot table: "is it a Gryffindor, yes or no?"
+
+**Example 2: yes or no for one house**
 ```python
 import pandas as pd
 
@@ -549,6 +653,14 @@ y = (df["House"] == "Gryffindor").astype(int)
 print(df["House"].head(8).tolist())
 print(y.head(8).tolist())
 ```
+```output
+['Gryffindor', 'Hufflepuff', 'Slytherin', 'Slytherin', 'Hufflepuff', 'Ravenclaw', 'Hufflepuff', 'Ravenclaw']
+[1, 0, 0, 0, 0, 0, 0, 0]
+```
+**Explanation:**
+- `== "Gryffindor"` gives True or False for each student.
+- `astype(int)` changes True into 1 and False into 0.
+- Only the first of these 8 students is in Gryffindor, so only the first number is 1.
 ### solved
 Encode ["cat", "dog", "cat", "bird"] as one-hot, without Pandas.
 ```begin
@@ -575,6 +687,13 @@ print(categories)
 for row in table:
     # print it
     print(row)
+```
+```output
+['bird', 'cat', 'dog']
+[0, 1, 0]
+[0, 0, 1]
+[0, 1, 0]
+[1, 0, 0]
 ```
 ### practice
 Write two functions:
@@ -646,6 +765,7 @@ important
 Without it, gradient descent is slow or explodes, because the columns have different scales.
 ### course
 #### One line for the whole table
+**Example: the first student, before and after**
 ```python
 import pandas as pd
 
@@ -658,6 +778,15 @@ print("before", X[0])
 print("after ", Z[0].round(2))
 print("means ", Z.mean(axis=0).round(6), "stds", Z.std(axis=0))
 ```
+```output
+before [45.8  13.11 80.2 ]
+after  [-0.8   1.18  1.7 ]
+means  [ 0. -0.  0.] stds [1. 1. 1.]
+```
+**Explanation:**
+- The Potions grade 45.8 becomes -0.8: a bit under the mean.
+- Flying becomes 1.7: far over the mean.
+- After the change, each column has a mean of 0 and a std of 1. `-0.` is only 0.
 `axis=0` goes down the rows, so you get one result per column. Broadcasting does the subtraction for every student.
 #### Learn on the training data, use everywhere
 This is the most important rule. Compute the mean and the std on the **training** data. Save them. Use the **same** numbers for the test data.
@@ -685,6 +814,11 @@ mean, std = 50, 10
 for grade in (50, 65, 20):
     # subtract the mean, divide by the std
     print(grade, (grade - mean) / std)
+```
+```output
+50 0.0
+65 1.5
+20 -3.0
 ```
 ### practice
 Write a class `Scaler`, like the one of scikit-learn:
@@ -766,6 +900,8 @@ More columns is not always better. Useless ones add noise, slow the training, an
 3. **It has nothing to do with the question.** For example the index, the name, or the birthday.
 #### Measure how well a column separates
 Compare two distances: between the houses, and inside a house. A good feature has houses far from each other, and students of one house close together.
+
+**Example: give a score to each course**
 ```python
 import pandas as pd
 
@@ -776,6 +912,17 @@ for course in ["Potions", "Runes", "Flying", "History", "Astronomy"]:
     within = g.std().mean()
     print(f"{course:10} between {between:6.2f}  within {within:5.2f}  score {between / within:.2f}")
 ```
+```output
+Potions    between  17.24  within  6.79  score 2.54
+Runes      between   4.12  within  1.42  score 2.91
+Flying     between   9.82  within  8.56  score 1.15
+History    between   1.03  within 10.09  score 0.10
+Astronomy  between  20.52  within  7.12  score 2.88
+```
+**Explanation:**
+- `g.mean().std()` says how far the houses are from each other.
+- `g.std().mean()` says how different the students are inside a house.
+- Potions: 17.24 / 6.79 = 2.54. A big score means that the houses are easy to separate.
 History has a score near 0, so it does not help. Runes and Astronomy have the best scores, and they are almost equal, because they carry the same information. Potions comes next, and it brings something new.
 #### One column alone is not always enough
 Potions alone gives two groups, not four. Runes alone also gives two. **Together** they give four. So look at pairs too, with the pair plot.
@@ -808,6 +955,11 @@ print(minutes)
 print("minutes / hours is always", {m / h for m, h in zip(minutes, hours)})
 # shoe size and student id do not help either
 print("keep:", ["hours of study"])
+```
+```output
+[60, 120, 180, 240]
+minutes / hours is always {60.0}
+keep: ['hours of study']
 ```
 ### practice
 Write `choose(scores, similar, limit)`:

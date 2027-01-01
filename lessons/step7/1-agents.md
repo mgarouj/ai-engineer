@@ -9,12 +9,13 @@ In a **workflow**, your code decides the steps: first A, then B, then C. The lan
 In an **agent**, the model decides the next step itself, in a loop, until the task is done.
 ### course
 #### The difference in code
+**Example: a workflow and an agent**
 ```python
-def workflow(text, model):                                    # always the same 2 steps
+def workflow(text, model):
     summary = model("Summarize: " + text)
     return model("Translate to French: " + summary)
 
-def agent(task, model, tools):                                # the model chooses, and we do not know how many steps
+def agent(task, model, tools):
     history = [task]
     while True:
         choice = model(history)
@@ -25,6 +26,14 @@ def agent(task, model, tools):                                # the model choose
 script = iter([{"tool": "read", "value": "a.txt"}, {"tool": "finish", "value": "It has 3 words"}])
 print(agent("Count the words of a.txt", lambda h: next(script), {"read": lambda name: "red blue green"}))
 ```
+```output
+It has 3 words
+```
+**Explanation:**
+- `workflow` always makes the same two steps.
+- In `agent`, the model chooses a tool, and we give the result back to it. It stops when it says `finish`.
+- `script` has two answers that we wrote before. `next(script)` gives one each time.
+- The print shows the value of the last answer.
 Here, `script` plays the role of the model: it gives prepared answers. The page has no real language model, and this trick is also the normal way to **test** an agent.
 #### Which one?
 | | Workflow | Agent |
@@ -69,6 +78,12 @@ tasks = {"translate texts": True, "repair the tests": False, "read an invoice": 
 for name, steps_known in tasks.items():
     # known steps: workflow. Unknown steps: agent
     print(f"{name:20} -> {'workflow' if steps_known else 'agent'}")
+```
+```output
+translate texts      -> workflow
+repair the tests     -> agent
+read an invoice      -> workflow
+find the best price  -> agent
 ```
 ### practice
 Write the three workflows. A step is a function with one argument.
@@ -163,6 +178,8 @@ round 5   the model gives the final answer
 Nobody wrote this list before. The model chose each action after it saw the last result. This is the difference between an agent and a normal program.
 #### The model never does the action
 The model only writes **text**: the name of a tool and its arguments (you did it in Call Me Maybe). **Your code** executes it. So your code can also refuse it.
+
+**Example: the full loop**
 ```python
 from fake_llm import Script
 
@@ -188,6 +205,17 @@ model = Script(
 print(agent("What does the program do?", model))
 print("the third call received", len(model.seen[2]), "messages")
 ```
+```output
+step 1: list_files({}) -> main.py  test.py
+step 2: read_file({'name': 'main.py'}) -> print('hi')
+main.py prints 'hi'.
+the third call received 5 messages
+```
+**Explanation:**
+- `messages` keeps everything: the task, each answer of the model and each result.
+- `tools[reply["tool"]](**reply["args"])` finds the function and calls it with its arguments.
+- Step 1 lists the files and step 2 reads one. Then the model gives its answer, and the loop stops.
+- The third call receives 5 messages: 1 task, 2 answers and 2 results.
 #### The history is the memory
 A language model remembers nothing between two calls. Everything that it must know is in `messages`. So the messages grow with each step, and each call costs more.
 #### With a real model
@@ -226,6 +254,9 @@ def tokens(calls, start=500, step=500):
 
 # 2 times more calls cost almost 4 times more
 print(tokens(5), tokens(10), tokens(20))
+```
+```output
+7500 27500 105000
 ```
 ### practice
 Write `agent(task, model, tools, max_steps=10)`.
@@ -349,6 +380,8 @@ Answer: Change + to - on line 30 of src/cart.py.
 The model writes Thought, Action and Input. **Your code** writes the Observation.
 #### The classic problem
 The model has seen many such texts, so it can continue alone and **invent** the observation:
+
+**Example: cut what the model invented**
 ```python
 reply = """Thought: I search for it.
 Action: search
@@ -358,6 +391,15 @@ Thought: I found it."""
 
 print(reply.split("\nObservation:")[0])
 ```
+```output
+Thought: I search for it.
+Action: search
+Input: def total
+```
+**Explanation:**
+- The model wrote the observation alone, but it did not really search.
+- `split("\nObservation:")[0]` keeps only the text before it.
+- So three lines stay, and the real result comes from your code.
 Two solutions: give `Observation:` as a **stop text** to the model, and also cut the reply in your code.
 #### Today
 Models that know tools return the action in a separate field, and many of them reason before they act (reasoning models). Then you do not need this text format. But the idea stays the same: think, act, look.
@@ -393,6 +435,9 @@ reply = "Thought: The test fails because of a wrong type.\nAction: read\nInput: 
 parts = dict(re.findall(r"^(Thought|Action|Input|Answer): (.*)$", reply, re.M))
 # the code needs Action and Input: it runs read with this path
 print(parts)
+```
+```output
+{'Thought': 'The test fails because of a wrong type.', 'Action': 'read', 'Input': 'tests/test_cart.py'}
 ```
 ### practice
 1. `parse(reply)`: return a dict with `thought` and also `action` + `input`, or `answer`.
@@ -487,6 +532,8 @@ good:  search_orders(customer_email, status="open")
 - **Difficult to use wrongly:** an absolute path is safer than a relative one, a list of allowed values is safer than free text.
 #### From a Python function
 The signature and the docstring already contain almost everything:
+
+**Example: a description from the function**
 ```python
 import inspect, json
 
@@ -505,6 +552,30 @@ print(json.dumps({
     },
 }, indent=1))
 ```
+```output
+{
+ "name": "read_file",
+ "description": "Read a file of the project. Returns at most 200 lines, with their numbers.",
+ "parameters": {
+  "type": "object",
+  "properties": {
+   "path": {
+    "type": "string"
+   },
+   "first_line": {
+    "type": "integer"
+   }
+  },
+  "required": [
+   "path"
+  ]
+ }
+}
+```
+**Explanation:**
+- `inspect.signature` gives the arguments with their types.
+- `inspect.getdoc` gives the text between the three quotes.
+- `p.default is p.empty` means that there is no default value. So `path` is required, and `first_line` is not.
 #### Test your tools with a model
 Look at the traces: which tool is called with wrong arguments? Change the description, not only the code. It is often the cheapest way to make an agent better.
 ### solved
@@ -544,6 +615,10 @@ code_text = "a = 1\nb = 1\n"
 print(replace(code_text, "1", "2"))
 # "b = 1" is there one time: ok
 print(replace(code_text, "b = 1", "b = 2"))
+```
+```output
+('a = 1\nb = 1\n', 'Error: the old text is there 2 times. It must be there exactly 1 time. Give more lines around it.')
+('a = 1\nb = 2\n', 'ok')
 ```
 ### practice
 1. `describe(function)`: the dict of the course (`name`, `description`, `parameters`). Raise a `ValueError` if there is no docstring, or if an argument has no type or a type that is not in `NAMES`.
@@ -644,6 +719,8 @@ So the **code around** the model needs its own rules to stop.
 - **Too long:** a maximum of time.
 - **In a circle:** the same call with the same arguments, again and again.
 - **Errors:** 5 errors one after the other.
+
+**Example: find a circle**
 ```python
 calls = ["read a", "test", "edit a", "test", "edit a", "test", "edit a", "test"]
 
@@ -660,6 +737,13 @@ for n in range(1, len(calls) + 1):
         print("circle found after call", n)
         break
 ```
+```output
+circle found after call 7
+```
+**Explanation:**
+- We look at the last 1, 2 or 3 calls. Are they repeated 3 times?
+- `last[:size] * times` writes the group 3 times, and we compare it with the real calls.
+- After call 7, the last 6 calls are 3 times "test, edit a". So the agent turns in a circle.
 #### First a warning, then stop
 Often it helps to **say** it to the model: "You made the same call 3 times with the same result. Try another way." If it continues, stop.
 #### How it ends is important
@@ -694,6 +778,9 @@ while step < 20:
         break
 # the limit of tokens comes first
 print("stopped at step", step, "with", total, "tokens")
+```
+```output
+stopped at step 12 with 51000 tokens
 ```
 ### practice
 Write the class `Guard`.
@@ -782,6 +869,8 @@ You write a tool for your agent. Another person uses another agent, and must wri
 - **Prompts:** ready texts that the user can choose.
 #### The messages
 Under it, there is **JSON-RPC**: small JSON messages with an `id`, a `method` and `params`. The answer has the same `id` and a `result` or an `error`.
+
+**Example: one request and its answer**
 ```python
 import json
 
@@ -795,6 +884,34 @@ answer = {"jsonrpc": "2.0", "id": 2, "result": {
 print(json.dumps(request, indent=1))
 print(answer["result"]["content"][0]["text"])
 ```
+```output
+{
+ "jsonrpc": "2.0",
+ "id": 2,
+ "method": "tools/call",
+ "params": {
+  "name": "add",
+  "arguments": {
+   "a": 1,
+   "b": 2
+  },
+  "_meta": {
+   "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+   "io.modelcontextprotocol/clientInfo": {
+    "name": "my-agent",
+    "version": "1.0"
+   },
+   "io.modelcontextprotocol/clientCapabilities": {}
+  }
+ }
+}
+3
+```
+**Explanation:**
+- `method` says what we want: call a tool. `params` has the name and the arguments.
+- `_meta` says which version of the protocol and which client we use.
+- The answer has the same id (2), so we know which request it belongs to.
+- The last print takes the text of the result: 3.
 The important methods: `server/discover` (who are you?), `tools/list` (which tools?), `tools/call` (use one).
 
 **Old and new:** in the versions until 2025-11-25, a connection started with a message `initialize`. In 2026-07-28, this start was removed, and each request carries its version in `_meta`. You will see both on the internet. When I wrote this lesson (December 2026), 2026-07-28 was the latest version: check the site modelcontextprotocol.io.
@@ -842,6 +959,10 @@ unknown = {"jsonrpc": "2.0", "id": 2, "error": {"code": -32602, "message": "Unkn
 print(failed)
 # the second answer
 print(unknown)
+```
+```output
+{'jsonrpc': '2.0', 'id': 1, 'result': {'resultType': 'complete', 'content': [{'type': 'text', 'text': 'b must not be 0'}], 'isError': True}}
+{'jsonrpc': '2.0', 'id': 2, 'error': {'code': -32602, 'message': 'Unknown tool: fly'}}
 ```
 ### practice
 Write a small server: `handle(message, tools)`. `message` is a dict, `tools` is a dict name → `{"description", "schema", "function"}`. Return the dict of the answer.
@@ -931,12 +1052,23 @@ After 40 steps, the history has thousands of lines: old files, long errors. The 
 **Context management** decides what stays in the prompt.
 ### course
 #### What is big?
+**Example: where do the tokens go?**
 ```python
 sizes = {"system + tools": 3000, "task": 400, "replies of the model": 6000, "results of the tools": 70600}
 total = sum(sizes.values())
 for name, n in sizes.items():
     print(f"{name:22} {n:6}  {'#' * round(40 * n / total)}")
 ```
+```output
+system + tools           3000  ##
+task                      400
+replies of the model     6000  ###
+results of the tools    70600  ###################################
+```
+**Explanation:**
+- The number of `#` is the part of the total, on 40 places.
+- The results of the tools take 70600 of 80000 tokens.
+- So make them shorter first. The task itself is almost nothing.
 These numbers are invented, but this shape is typical: the **results of the tools** take almost everything. So start there.
 #### Four methods
 1. **Do not let it in:** short results (100 lines, not 10,000).
@@ -981,6 +1113,9 @@ while total() > 1000 and i < len(results) - 2:
     i += 1
 # two results are now notes, and it fits
 print(results, total())
+```
+```output
+[10, 300, 200, 100] 790
 ```
 ### practice
 Messages are dicts `role` (`system`, `user`, `assistant`, `tool`) and `content` (text). `count(text)` gives the number of tokens.
@@ -1062,6 +1197,8 @@ When the program ends, the messages disappear. Tomorrow the agent knows nothing 
 - **Long-term:** a file or a database: "The tests start with `make test`", "Sara prefers short answers".
 #### The simplest memory
 A text file that the agent can read and write. At the start of each session, it goes in the prompt. For a project, this is often enough.
+
+**Example 1: notes in a file**
 ```python
 from pathlib import Path
 
@@ -1070,8 +1207,21 @@ notes.write_text("- tests: make test\n- never change the folder vendor/\n")
 prompt = f"You are a coding agent.\n\nNotes from the last sessions:\n{notes.read_text()}"
 print(prompt)
 ```
+```output
+You are a coding agent.
+
+Notes from the last sessions:
+- tests: make test
+- never change the folder vendor/
+```
+**Explanation:**
+- `write_text` saves the notes, and `read_text` reads them in the next session.
+- We put them in the prompt, after the first sentence.
+- So the agent knows the rules without asking again.
 #### When it grows: search
 With 1,000 notes, you cannot put all of them in the prompt. Search the 5 best ones for this question. It is RAG on your own notes.
+
+**Example 2: find the right note**
 ```python
 from sentence_transformers import SentenceTransformer
 
@@ -1081,6 +1231,13 @@ table = model.encode(notes, normalize_embeddings=True)
 question = "What is the name of the pet?"
 print(notes[int((table @ model.encode(question, normalize_embeddings=True)).argmax())])
 ```
+```output
+The dog of Sara is called Rex
+```
+**Explanation:**
+- We make one vector for each note, and one for the question.
+- `argmax()` gives the position of the nearest note.
+- The question says pet and the note says dog. The search still finds it, by meaning.
 #### What to save?
 Good: facts that stay true, decisions **and their reason**, preferences, errors that cost much time. Bad: everything. Too many notes hide the good ones.
 #### Problems
@@ -1122,6 +1279,9 @@ remember("city", "Rabat", "March")
 remember("sister.city", "Fez", "April")
 # look at the memory
 print(memory)
+```
+```output
+{'city': {'value': 'Rabat', 'date': 'March'}, 'sister.city': {'value': 'Fez', 'date': 'April'}}
 ```
 ### practice
 Write the class `Memory` with a JSON file for all the users.
@@ -1202,6 +1362,7 @@ For a big task, the agent first writes a **plan**: a list of small steps. Then i
 A plan helps the model to not forget a part, and helps you to see where it is.
 ### course
 #### A plan is data
+**Example: which step is next?**
 ```python
 plan = [
     {"id": "read", "task": "read the failing test", "needs": []},
@@ -1214,6 +1375,17 @@ for step in plan:
     ready = step["id"] not in done and all(n in done for n in step["needs"])
     print("[x]" if step["id"] in done else "[>]" if ready else "[ ]", step["task"])
 ```
+```output
+[x] read the failing test
+[x] find the function
+[>] repair the function
+[ ] run all the tests
+```
+**Explanation:**
+- `needs` has the steps that must be finished before.
+- `all(n in done ...)` is True when all of them are finished.
+- `[x]` is done and `[>]` can start now. `[ ]` must wait.
+- The repair can start, because the function is found.
 You did something similar in **Fly-in**: tasks that wait for other tasks.
 #### Three styles
 - **No plan:** decide after each step. Good for short tasks.
@@ -1258,6 +1430,9 @@ while len(done) < len(needs):
     done |= set(ready)
 # 3 groups: 3 minutes in place of 4
 print(waves)
+```
+```output
+[['A'], ['B', 'C'], ['D']]
 ```
 ### practice
 A plan is a dict id → list of the ids that it needs.
@@ -1340,6 +1515,8 @@ Then several agents work together, each with its own prompt, its own tools and i
 - **Boss and workers:** one agent cuts the task, gives each part to a worker, and puts the results together.
 - **Writer and reviewer:** one writes, the other criticizes, and the first repairs.
 - **Handoff:** the first agent gives the conversation to a specialist: "money question → money agent".
+
+**Example: a writer and a reviewer**
 ```python
 from fake_llm import Script
 
@@ -1352,6 +1529,15 @@ while (remark := reviewer(draft)) != "ok":
     draft = writer(f"{draft}\nRemark: {remark}")
 print(draft)
 ```
+```output
+review: The sign is wrong
+def add(a, b): return a + b
+```
+**Explanation:**
+- `:=` saves the remark and compares it at the same time.
+- The first draft has a minus, so the reviewer says that the sign is wrong.
+- The writer receives its draft with the remark, and repairs it.
+- The second review says ok, so the loop stops.
 #### Why it can help
 - **Clean context:** a worker reads 50 files and returns 10 lines. The boss never sees the 50 files.
 - **At the same time:** 5 independent searches together.
@@ -1384,6 +1570,10 @@ one, boss, worker, n = 40_000, 10_000, 25_000, 4
 print("tokens:", one, "->", boss + n * worker, f"(x{(boss + n * worker) / one})")
 # but they run at the same time, so count only one of them
 print("minutes:", one / 10_000, "->", (boss + worker) / 10_000)
+```
+```output
+tokens: 40000 -> 110000 (x2.75)
+minutes: 4.0 -> 3.5
 ```
 ### practice
 1. `review_loop(write, review, task, rounds)`: `write(task, draft, remark)` gives a new draft (the first time, draft and remark are `None`). `review(task, draft)` gives a remark, or `None` if it is good. Make at most `rounds` drafts. Return `(draft, ok)`. The last draft is reviewed too.
@@ -1465,6 +1655,8 @@ In the last lesson this was "boss and workers". Here you build it.
 ### course
 #### A subagent is a tool with a loop inside
 For the main agent, `ask_subagent` looks like `read_file`: arguments go in, a text comes out. It does not know that there is a second loop.
+
+**Example 1: a loop inside a loop**
 ```python
 from fake_llm import Script
 
@@ -1498,6 +1690,16 @@ answer, messages = loop("Where is the price?", main_model, {"ask_subagent": ask_
 print("inside the main agent:", sum(len(m["content"].split()) for m in messages), "words")
 print(answer)
 ```
+```output
+inside the subagent: 2737 words
+inside the main agent: 33 words
+Look at page2.txt.
+```
+**Explanation:**
+- `loop` is the normal agent loop. We use it two times: for the main agent and for the subagent.
+- `ask_subagent` starts the second loop, and gives back only its report.
+- The subagent read three long pages: 2737 words.
+- The main agent has only 33 words in its messages, because it sees one sentence.
 The subagent read 2,700 words. The main agent received one sentence.
 #### Four rules
 1. **Empty messages.** The subagent does not see your conversation. Everything that it must know is in the task.
@@ -1506,11 +1708,13 @@ The subagent read 2,700 words. The main agent received one sentence.
 4. **No subagent of a subagent.** Do not give it the tool `ask_subagent`, or the number of agents can grow without end.
 #### At the same time
 Independent subagents do not need to wait for each other. Most of the time they wait for the model, so `asyncio` is enough:
+
+**Example 2: three workers at the same time**
 ```python
 import asyncio, time
 
 async def worker(name, seconds):
-    await asyncio.sleep(seconds)      # here a real worker waits for the model
+    await asyncio.sleep(seconds)
     return f"{name}: finished"
 
 async def main():
@@ -1520,6 +1724,13 @@ async def main():
 
 asyncio.run(main())
 ```
+```output
+['tests: finished', 'docs: finished', 'security: finished'] 0.3 seconds
+```
+**Explanation:**
+- `async def` is a function that can wait, and `await` is the place where it waits.
+- `gather` starts the three together and waits for all of them.
+- The times are 0.3, 0.2 and 0.3, but the total is only 0.3 and not 0.8.
 The reports come in the order of the call, and not in the order of the end.
 #### If one fails
 One subagent that stops must not destroy the others. Give the main agent a normal text: `Error: the worker "docs" stopped after 5 steps`. It can try again, or work without this part.
@@ -1546,6 +1757,9 @@ alone = calls * files * size
 shared = calls * files * report + files * size
 # compare the two
 print(f"alone: {alone:,}   with subagents: {shared:,}")
+```
+```output
+alone: 300,000   with subagents: 42,000
 ```
 ### practice
 1. `pick_tools(tools, allowed)`: return a new dict with only the allowed tools. A name that is not in `tools` raises a `ValueError`. `ask_subagent` is never given, also if it is allowed.

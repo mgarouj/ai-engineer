@@ -17,14 +17,26 @@ Your first model is exactly this: `price = theta0 + theta1 * mileage`.
 - positive slope: the line goes up
 - negative slope: the line goes down
 - slope 0: the line is flat, x changes nothing
+
+**Example: what the slope means**
 ```python
 def price(km):
     return 10000 - 0.04 * km
 
 print(price(0))
-print(round(price(1) - price(0), 4))          # the slope: the change for 1 km
-print(round(price(50001) - price(50000), 4))  # the same everywhere on the line
+print(round(price(1) - price(0), 4))
+print(round(price(50001) - price(50000), 4))
 ```
+```output
+10000.0
+-0.04
+-0.04
+```
+**Explanation:**
+- With 0 km, the price is 10000. This is the intercept.
+- One more km changes the price by -0.04. This is the slope.
+- It is the same between 50000 and 50001: a line has the same slope everywhere.
+- `round(..., 4)` keeps 4 numbers after the point.
 #### Find the line from two points
 The slope is "how much y changed" divided by "how much x changed":
 ```text
@@ -61,6 +73,10 @@ a = y1 - b * x1
 print("slope", b, "intercept", a)
 # use the line for x = 10
 print("y for x = 10:", a + b * 10)
+```
+```output
+slope 2.0 intercept 3.0
+y for x = 10: 23.0
 ```
 ### practice
 Write `line_from(p1, p2)`. It receives two points as tuples and returns `(a, b)`: the intercept, then the slope.
@@ -123,6 +139,7 @@ Three numbers that describe a list of values:
 You need them to scale your data before training, and to measure how good your model is.
 ### course
 #### The same mean, very different data
+**Example 1: compare two groups of data**
 ```python
 import numpy as np
 
@@ -131,12 +148,22 @@ b = np.array([0, 10, 20])
 print(a.mean(), b.mean())
 print(a.std(), b.std())
 ```
+```output
+10.0 10.0
+0.816496580927726 8.16496580927726
+```
+**Explanation:**
+- The two arrays have the same mean: 10.
+- In `a`, the values are near 10, so the std is small: 0.8.
+- In `b`, they are far from 10, so the std is 10 times bigger: 8.2.
 Both have a mean of 10, but the values of `b` are far from it. The std shows that.
 #### Compute the variance step by step
 1. Find the mean.
 2. Subtract the mean from each value.
 3. Square each result.
 4. Take the average of these squares.
+
+**Example 2: calculate the std by hand**
 ```python
 import numpy as np
 
@@ -148,6 +175,13 @@ variance = squared.sum() / len(x)
 std = variance ** 0.5
 print(mean, distance, squared, variance, std)
 ```
+```output
+5.0 [-3. -1.  4.] [ 9.  1. 16.] 8.666666666666666 2.943920288775949
+```
+**Explanation:**
+- The mean is (2 + 4 + 9) / 3 = 5. The distances are -3, -1 and 4.
+- The squares are 9, 1 and 16. Their average is 26 / 3 = 8.67: this is the variance.
+- The std is the square root of the variance: 2.94.
 **New syntax:** `variance ** 0.5` is the square root. The power 2 makes the square, and the power 0.5 does the opposite.
 #### Why square?
 Without the square, the distances always add up to 0: the positive ones cancel the negative ones. The square makes everything positive, and it gives more importance to values that are far away.
@@ -178,6 +212,9 @@ variance = sum((v - mean) ** 2 for v in values) / len(values)
 std = variance ** 0.5
 # print the three results
 print(mean, variance, std)
+```
+```output
+6.0 4.0 2.0
 ```
 **New syntax:** `sum((v - mean) ** 2 for v in values)` is a comprehension inside `sum`, without the brackets. Read it: "for each `v` in values, calculate `(v - mean) ** 2`, and add everything".
 ### practice
@@ -261,14 +298,22 @@ A negative importance means: more of this is bad. Another flat gets another tota
 ```text
 [1, 2, 3] · [4, 5, 6]  =  1×4 + 2×5 + 3×6  =  32
 ```
+**Example 1: the dot product in two ways**
 ```python
 import numpy as np
 
 a = np.array([1, 2, 3])
 b = np.array([4, 5, 6])
 print((a * b).sum())
-print(a @ b)            # @ is the dot product
+print(a @ b)
 ```
+```output
+32
+32
+```
+**Explanation:**
+- `a * b` gives [4, 10, 18], and the sum is 32.
+- `a @ b` does the two steps at once: 32 again.
 Both vectors must have the same length.
 #### Why it matters: a prediction is a dot product
 Put a 1 in front of the mileage. Then the prediction is one dot product:
@@ -276,15 +321,25 @@ Put a 1 in front of the mileage. Then the prediction is one dot product:
 theta0 + theta1 × km  =  [theta0, theta1] · [1, km]
 ```
 With more features, the code does not change. Only the vectors get longer.
+
+**Example 2: a price from several features**
 ```python
 import numpy as np
 
-theta = np.array([10000, -0.04, -150])    # start, km, age
+theta = np.array([10000, -0.04, -150])
 car = np.array([1, 60000, 4])
 print(theta @ car)
 ```
+```output
+7000.0
+```
+**Explanation:**
+- Each number of `theta` meets the number of `car` at the same position.
+- 10000 × 1 + (-0.04 × 60000) + (-150 × 4) = 10000 - 2400 - 600 = 7000.
 #### Length and direction
 The length of a vector is the square root of its dot product with itself. The sign of a dot product tells if two vectors go in the same direction (positive), are perpendicular (0), or go in opposite directions (negative).
+
+**Example 3: the length and the direction**
 ```python
 import numpy as np
 
@@ -293,6 +348,15 @@ print(np.sqrt(v @ v), np.linalg.norm(v))
 print(np.array([1, 0]) @ np.array([0, 1]))
 print(np.array([1, 0]) @ np.array([-2, 0]))
 ```
+```output
+5.0 5.0
+0
+-2
+```
+**Explanation:**
+- The length of [3, 4] is the square root of 9 + 16 = 25, so 5. The two ways give the same number.
+- [1, 0] and [0, 1] make a right angle, so the dot product is 0.
+- [1, 0] and [-2, 0] go in opposite directions, so it is negative.
 **New syntax:** `np.sqrt(...)` is the square root. `np.linalg` is the part of NumPy for vectors and matrices, and `np.linalg.norm(v)` gives the length of `v` directly.
 #### When do you use it?
 | Where | What the dot product means |
@@ -328,6 +392,9 @@ quantity = np.array([3, 1, 4])
 price = np.array([2, 5, 0.5])
 # @ multiplies the pairs and adds them: 3×2 + 1×5 + 4×0.5
 print(quantity @ price)
+```
+```output
+13.0
 ```
 ### practice
 Write `dot(a, b)` with a loop, without NumPy. If the lengths are different, raise a `ValueError`.
@@ -404,6 +471,8 @@ Take a row on the left and a column on the right. Multiply the pairs, then add.
 [3  4]  @  [7  8]  =  [3×5 + 4×7   3×6 + 4×8]  =  [43  50]
 ```
 Do it on paper one time, then check with NumPy:
+
+**Example 1: multiply two small matrices**
 ```python
 import numpy as np
 
@@ -411,34 +480,64 @@ A = np.array([[1, 2], [3, 4]])
 B = np.array([[5, 6], [7, 8]])
 print(A @ B)
 ```
+```output
+[[19 22]
+ [43 50]]
+```
+**Explanation:**
+- Each number is a row of A with a column of B.
+- First number: 1 × 5 + 2 × 7 = 19. Next to it: 1 × 6 + 2 × 8 = 22.
 #### The rule for shapes
 ```text
 (n, k) @ (k, m)  ->  (n, m)
 ```
 The two numbers in the middle must be equal. They disappear, and the outside numbers stay.
+
+**Example 2: follow the shapes**
 ```python
 import numpy as np
 
 A = np.array([[1, 2],
               [3, 4],
-              [5, 6]])        # (3, 2)
+              [5, 6]])
 B = np.array([[10, 0],
-              [0, 100]])      # (2, 2)
+              [0, 100]])
 print(A @ B)
 print((A @ B).shape)
 ```
+```output
+[[ 10 200]
+ [ 30 400]
+ [ 50 600]]
+(3, 2)
+```
+**Explanation:**
+- (3, 2) @ (2, 2): the two numbers in the middle are equal, so it works. The result is (3, 2).
+- First row: 1 × 10 + 2 × 0 = 10, and 1 × 0 + 2 × 100 = 200.
 Position [row, column] of the result is (row of A) · (column of B).
 #### @ is not *
+**Example 3: two signs, two results**
 ```python
 import numpy as np
 
 A = np.array([[1, 2], [3, 4]])
-print(A * A)     # position by position
-print(A @ A)     # rows with columns
+print(A * A)
+print(A @ A)
 ```
+```output
+[[ 1  4]
+ [ 9 16]]
+[[ 7 10]
+ [15 22]]
+```
+**Explanation:**
+- `A * A` works position by position: 1, 4, 9, 16.
+- `A @ A` uses rows with columns. First number: 1 × 1 + 2 × 3 = 7.
 The order also matters: in general, `A @ B` is not the same as `B @ A`.
 #### Transpose
 `.T` turns rows into columns. You use it to make shapes match.
+
+**Example 4: turn a table**
 ```python
 import numpy as np
 
@@ -446,17 +545,38 @@ A = np.array([[1, 2, 3], [4, 5, 6]])
 print(A.shape, A.T.shape)
 print(A.T)
 ```
+```output
+(2, 3) (3, 2)
+[[1 4]
+ [2 5]
+ [3 6]]
+```
+**Explanation:**
+- The shape (2, 3) becomes (3, 2).
+- The first row [1, 2, 3] is now the first column.
 #### Predict all cars at once
 Each row of X is one car, with the 1 in front.
+
+**Example 5: predict all the prices at once**
 ```python
 import numpy as np
 
 km = np.array([20000, 60000, 150000])
-X = np.column_stack([np.ones(3), km])      # (3, 2)
-theta = np.array([10000, -0.04])           # (2,)
+X = np.column_stack([np.ones(3), km])
+theta = np.array([10000, -0.04])
 print(X)
-print(X @ theta)                           # (3,)
+print(X @ theta)
 ```
+```output
+[[1.0e+00 2.0e+04]
+ [1.0e+00 6.0e+04]
+ [1.0e+00 1.5e+05]]
+[9200. 7600. 4000.]
+```
+**Explanation:**
+- `np.ones(3)` gives three times 1. `column_stack` puts this column next to the km.
+- `6.0e+04` is another way to write 60000: 6 with 4 zeros.
+- Second car: 1 × 10000 + 60000 × (-0.04) = 7600.
 **New syntax**
 
 - `np.ones(3)` gives `[1. 1. 1.]`.
@@ -514,6 +634,9 @@ for row in A:
     result.append(line)
 # print the result
 print(result)
+```
+```output
+[[19, 22], [43, 50]]
 ```
 Read `B[k][col]` as "row `k` of B, then position `col` in this row". B is a normal list of lists here, so you need two pairs of brackets. `len(B)` is the number of rows, and `len(B[0])` is the number of columns.
 Three loops: each row, each column, and the dot product inside.
@@ -594,9 +717,11 @@ Think of a machine with one button that you can turn. The machine shows one numb
 You could try every position. That is slow. The derivative answers at once: it says if the error goes up or down when you turn a little to the right, and how fast.
 
 In a model, the button is a parameter. Here the good value of `t` is 2:
+
+**Example 1: the slope of the cost**
 ```python
-def cost(t):                          # the model is: guess = t * x
-    pairs = [(1, 2), (2, 4), (3, 6)]  # x and the real answer
+def cost(t):
+    pairs = [(1, 2), (2, 4), (3, 6)]
     return sum((t * x - y) ** 2 for x, y in pairs) / 3
 
 h = 0.0001
@@ -604,6 +729,15 @@ for t in [1, 2, 3]:
     slope = (cost(t + h) - cost(t)) / h
     print("t =", t, " cost", round(cost(t), 2), " slope", round(slope, 2))
 ```
+```output
+t = 1  cost 4.67  slope -9.33
+t = 2  cost 0.0  slope 0.0
+t = 3  cost 4.67  slope 9.33
+```
+**Explanation:**
+- At t = 1 the slope is negative: the cost goes down when t grows. So make t bigger.
+- At t = 3 it is positive: make t smaller.
+- At t = 2 the slope and the cost are 0. This is the best value.
 **New syntax:** `sum((t * x - y) ** 2 for x, y in pairs)` is a loop inside `sum`. Each pair is taken apart in `x` and `y`, the square is calculated, and `sum` adds all the squares. `round(value, 2)` keeps 2 decimals.
 At `t = 1` the slope is negative: turn to the right, and the cost goes down. At `t = 3` it is positive: go back to the left. At `t = 2` it is almost 0: stop.
 #### From a line to a curve
@@ -611,6 +745,7 @@ A line has the same slope everywhere. On a curve, the slope is different at each
 ```text
 slope at x  ≈  ( f(x + h) - f(x) ) / h      with h very small
 ```
+**Example 2: a smaller and smaller step**
 ```python
 def f(x):
     return x ** 2
@@ -619,6 +754,16 @@ for h in [1, 0.1, 0.01, 0.001]:
     slope = (f(3 + h) - f(3)) / h
     print(h, slope)
 ```
+```output
+1 7.0
+0.1 6.100000000000012
+0.01 6.009999999999849
+0.001 6.000999999999479
+```
+**Explanation:**
+- We calculate the slope of x² near 3, with a step `h`.
+- With h = 1 we get 7. With h = 0.001 we get almost 6.
+- The long numbers like 6.100000000000012 come from the small mistakes of the computer with decimals.
 When h becomes smaller, the result goes to 6. So the derivative of x² at x = 3 is 6.
 #### The rules
 You do not need h every time. These rules give the exact answer. `f'` is read "f prime" and means the derivative of f.
@@ -682,6 +827,12 @@ for x in [2, 3, 4]:
 h = 1e-6
 # how much f changes, divided by the step: it must be near df(4) = 2
 print("check with a small step:", (f(4 + h) - f(4)) / h)
+```
+```output
+2 2 -2
+3 1 0
+4 2 2
+check with a small step: 2.0000010003684565
 ```
 Keep the last line in mind. Comparing your formula with a small step is the best way to find a mistake in a derivative.
 ### practice
@@ -762,6 +913,8 @@ Take `f(a, b) = a² + 3ab`.
 - For **b**: treat a as a constant. a² gives 0, and 3ab gives 3a. Result: `3a`.
 
 We write it with a round d: ∂f/∂a. The rules are the same as for a normal derivative.
+
+**Example: change only one value**
 ```python
 def f(a, b):
     return a ** 2 + 3 * a * b
@@ -771,6 +924,14 @@ a, b = 2, 5
 print("for a:", (f(a + h, b) - f(a, b)) / h, "formula:", 2 * a + 3 * b)
 print("for b:", (f(a, b + h) - f(a, b)) / h, "formula:", 3 * a)
 ```
+```output
+for a: 19.00000100363286 formula: 19
+for b: 5.999999999062311 formula: 6
+```
+**Explanation:**
+- For a, we add `h` to `a` and we do not touch `b`. The formula gives 2 × 2 + 3 × 5 = 19.
+- For b, the formula gives 3 × 2 = 6.
+- The small step gives almost the same numbers, so the formulas are right.
 **New syntax:** `1e-6` is a short way to write a very small number: 1 divided by 10 six times, so 0.000001. In the same way, `1e6` is 1000000.
 Look at the code: only **one** of the two values gets the small h.
 #### The one you need for your project
@@ -807,6 +968,10 @@ a, b, h = 3, 2, 1e-6
 print(2 * a * b, (f(a + h, b) - f(a, b)) / h)
 # move only b: the formula a² + 4, then the check
 print(a ** 2 + 4, (f(a, b + h) - f(a, b)) / h)
+```
+```output
+12 12.000002001855137
+13 13.000000002705292
 ```
 ### practice
 The squared error of one car is `cost = (t0 + t1 * x - y) ** 2`.
@@ -893,6 +1058,8 @@ You have two parameters, and the gradient is `[-4, 0.5]`. Read each number alone
 - `0.5`, the second parameter: the error goes down if this parameter goes **down**. The number is small, so it matters less.
 #### A list of slopes
 For `f(a, b) = a² + b²`, the gradient is `[2a, 2b]`.
+
+**Example 1: the gradient at two places**
 ```python
 import numpy as np
 
@@ -900,20 +1067,41 @@ def gradient(p):
     a, b = p
     return np.array([2 * a, 2 * b])
 
-print(gradient([3, 1]))     # steep in a, less steep in b
-print(gradient([0, 0]))     # flat: this is the bottom
+print(gradient([3, 1]))
+print(gradient([0, 0]))
 ```
+```output
+[6 2]
+[0 0]
+```
+**Explanation:**
+- `a, b = p` takes the two values out of the point.
+- At (3, 1) the gradient is [2 × 3, 2 × 1] = [6, 2]. It is steeper in the direction of a.
+- At (0, 0) it is [0, 0]: we are at the bottom.
 #### Imagine a mountain in the fog
 You want to go down, but you cannot see. You feel the ground with your foot: which direction goes up? You take a small step in the opposite direction. Then you feel the ground again. That is the full algorithm.
+
+**Example 2: walk down in 5 steps**
 ```python
 import numpy as np
 
 p = np.array([3.0, 1.0])
 for step in range(5):
-    g = 2 * p                # the gradient of a² + b²
-    p = p - 0.2 * g          # a small step, opposite to it
+    g = 2 * p
+    p = p - 0.2 * g
     print(step, p.round(3), "height", round((p ** 2).sum(), 4))
 ```
+```output
+0 [1.8 0.6] height 3.6
+1 [1.08 0.36] height 1.296
+2 [0.648 0.216] height 0.4666
+3 [0.389 0.13 ] height 0.168
+4 [0.233 0.078] height 0.0605
+```
+**Explanation:**
+- At the start, p is [3, 1] and the gradient is [6, 2].
+- First step: 3 - 0.2 × 6 = 1.8 and 1 - 0.2 × 2 = 0.6.
+- The height goes from 3.6 to 0.06, so we come near the bottom.
 **New syntax:** `p` keeps the two values together, so one line updates both. `p.round(3)` rounds each value of an array, and `round(x, 4)` rounds one number.
 The height becomes smaller at each step.
 #### The gradient of your model
@@ -961,6 +1149,10 @@ print("gradient", ga, gb)
 a2, b2 = a - 0.1 * ga, b - 0.1 * gb
 # f is smaller after the step
 print(f(a, b), "->", round(f(a2, b2), 2))
+```
+```output
+gradient 6 4
+11 -> 6.48
 ```
 ### practice
 Write `gradient(x, y, t0, t1)` for your model. `x` and `y` are NumPy arrays. Return a tuple with two numbers:

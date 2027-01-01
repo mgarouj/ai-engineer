@@ -9,20 +9,27 @@ A **model** is a function that makes a guess, with some numbers inside that can 
 In normal programming, you write the rules. In machine learning, you give examples and the program finds the rule.
 ### course
 #### Two ways to give a price to a car
+**Example: a rule by hand and a model**
 ```python
-# 1. You write the rule yourself
 def price_by_hand(km):
     if km < 50000:
         return 9000
     return 6000
 
-# 2. A model: the shape is fixed, the two numbers are learned
 def price_by_model(km, theta0, theta1):
     return theta0 + theta1 * km
 
 print(price_by_hand(60000))
 print(price_by_model(60000, 9900, -0.037))
 ```
+```output
+6000
+7680.0
+```
+**Explanation:**
+- By hand: 60000 is not less than 50000, so the answer is 6000.
+- With the model: 9900 - 0.037 × 60000 = 9900 - 2220 = 7680.
+- `theta0` and `theta1` are the two numbers that the training will find.
 The second one is better when you have many examples: nobody has to choose 50000, 9000 or 6000.
 #### Two moments in the life of a model
 - **Training:** slow, done once. It reads the data and saves the numbers it found.
@@ -65,6 +72,11 @@ for name, guesses in models.items():
     distance = [abs(g - r) for g, r in zip(guesses, real)]
     # the average distance: the smallest is the best model
     print(name, sum(distance) / len(distance))
+```
+```output
+A 1000.0
+B 100.0
+C 2000.0
 ```
 **New syntax**
 
@@ -128,15 +140,23 @@ In your project there is one feature, the mileage, and the target is the price.
 ### course
 #### X is a table, y is a column
 Each row is one example. X has one column per feature. By convention X is a capital letter because it is a table, and y is small because it is one column.
+
+**Example 1: separate the features and the target**
 ```python
 import pandas as pd
 
 df = pd.DataFrame({"km": [60000, 20000, 150000], "age": [4, 1, 9], "price": [7700, 9100, 4300]})
 
-X = df[["km", "age"]].to_numpy()     # two brackets: a table
-y = df["price"].to_numpy()           # one bracket: a column
+X = df[["km", "age"]].to_numpy()
+y = df["price"].to_numpy()
 print(X.shape, y.shape)
 ```
+```output
+(3, 2) (3,)
+```
+**Explanation:**
+- X has 3 cars and 2 features, so the shape is (3, 2).
+- y has one price for each car, so the shape is (3,).
 **New syntax:** `df["price"]` takes **one** column. `df[["km", "age"]]` takes **several**: the inside brackets make a list of names, and the outside brackets take these columns. `.to_numpy()` changes the result to a NumPy array.
 The first number of both shapes must be the same: one target for each example.
 #### A good feature
@@ -147,11 +167,21 @@ The first number of both shapes must be the same: one target for each example.
 The second and third mistakes are called **data leakage**. The model looks perfect during the training, and fails in real life.
 #### Is a feature connected? Measure it
 The **correlation** goes from −1 to 1. Near 0 means no straight-line connection. Near −1 or 1 means a strong one.
+
+**Example 2: how strong is the connection?**
 ```python
 import pandas as pd
 df = pd.read_csv("cars.csv")
 print(df.corr())
 ```
+```output
+             km     price
+km     1.000000 -0.998964
+price -0.998964  1.000000
+```
+**Explanation:**
+- The table compares each column with each other column. A column with itself always gives 1.
+- Between km and price we see -0.999. It is very near -1: when the km go up, the price goes down, almost on a straight line.
 ### solved
 You want to guess the exam grade of a student **before** the exam. You have these columns: hours of study, student number, final grade, exam room, grade of the last exam, time when the exam was finished. Which ones are features?
 ```begin
@@ -177,6 +207,10 @@ features = ["hours of study", "grade of the last exam"]
 print("X:", features)
 # y is the usual name of the target
 print("y:", target)
+```
+```output
+X: ['hours of study', 'grade of the last exam']
+y: final grade
 ```
 ### practice
 Prepare `X` and `y` to guess the **price before the sale**. Use only the good features, in the same order as in the table.
@@ -245,6 +279,8 @@ For your project, the subject gives it to you: `estimatePrice(mileage) = theta0 
 ### course
 #### You choose the shape, training finds the numbers
 Choosing a line is a decision. The model can only find lines, even if the data is a curve.
+
+**Example 1: a line cannot follow a curve**
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
@@ -255,15 +291,31 @@ plt.plot(x, -14 + 10 * x, color="red", label="the best line")
 plt.legend()
 plt.show()
 ```
+```output
+picture: hypothesis-function-1.png | a line cannot follow a curve
+```
+**Explanation:**
+- `x ** 2` gives points on a curve.
+- The red line is the best line for these points, but it is far from them in many places.
+- More training does not help: the model has the wrong shape.
 No line can be good here. When the shape is too simple for the data, it is called **underfitting**. Look at your data first, then choose.
 #### As a function in code
+**Example 2: before and after the training**
 ```python
 def estimate_price(mileage, theta0, theta1):
     return theta0 + theta1 * mileage
 
-print(estimate_price(60000, 0, 0))          # before training
-print(estimate_price(60000, 9900, -0.037))  # after training
+print(estimate_price(60000, 0, 0))
+print(estimate_price(60000, 9900, -0.037))
 ```
+```output
+0
+7680.0
+```
+**Explanation:**
+- With the two thetas at 0, the guess is 0 + 0 × 60000 = 0.
+- After the training: 9900 - 0.037 × 60000 = 7680.
+- The formula is the same. Only the two numbers changed.
 Before the training, both thetas are 0, so every guess is 0. The subject asks for exactly this behaviour.
 #### Names you will meet
 The guess is written **ŷ** ("y hat") in books, and `y_pred` in code. The real value is **y**, or `y_true`. The same formula also appears as `y = wx + b`: w (weight) is theta1, and b (bias) is theta0.
@@ -303,6 +355,10 @@ def h2(x): return 5 + 3 * x
 for name, h in [("H1", h1), ("H2", h2)]:
     # guess − real for each point: 0 everywhere means a perfect line
     print(name, [h(x) - y for x, y in data])
+```
+```output
+H1 [4, 3, 1]
+H2 [0, 0, 0]
 ```
 **New syntax:** a function is a value, like a number. Here the list keeps the functions `h1` and `h2`. Without parentheses, `h1` is the function itself; with parentheses, `h1(3)` runs it. It is the same idea as a pointer to a function in C.
 
@@ -379,6 +435,8 @@ Use the sliders in the diagram above and try to pass through the points by hand.
 | Hyperparameter | you, before the training | learning rate, number of epochs |
 #### Save and load them
 The training program writes them in a file, and the prediction program reads them. JSON is simple for this.
+
+**Example: save the thetas, then read them**
 ```python
 import json
 
@@ -389,6 +447,12 @@ with open("theta.json") as f:
     data = json.load(f)
 print(data["theta0"] + data["theta1"] * 60000)
 ```
+```output
+7680.0
+```
+**Explanation:**
+- `json.dump` writes the dict in the file, and `json.load` reads it back.
+- `data["theta0"]` is 9900 again. So the price is 9900 - 0.037 × 60000 = 7680.
 **New syntax:** `json.dump(data, f)` writes a dict in the file `f`. `json.load(f)` reads the file and gives the dict back. The numbers stay numbers, so you do not need `float()`.
 ### solved
 Somebody gives you theta0 = 12000 and theta1 = −0.05. What do they mean? At which mileage does the model say that a car is worth nothing?
@@ -413,6 +477,11 @@ print("for 10000 km:", theta1 * 10000)
 print("zero at:", -theta0 / theta1)
 # after this place the price is negative, and that makes no sense
 print("at 300000 km:", theta0 + theta1 * 300000)
+```
+```output
+for 10000 km: -500.0
+zero at: 240000.0
+at 300000 km: -3000.0
 ```
 ### practice
 Write two functions:
@@ -487,6 +556,8 @@ The most common one for regression is the **mean squared error** (MSE): the aver
 You have two models. Model A is wrong by 100, −200 and 50. Model B is wrong by 0, 10 and −400. Which one is better? You cannot say it by looking. You need **one number** for each model, and then you compare.
 
 The computer needs this number even more than you. It cannot see that a line "looks good". It can only make a number smaller.
+
+**Example 1: why we square the errors**
 ```python
 import numpy as np
 
@@ -495,6 +566,14 @@ errors_b = np.array([0, 10, -400])
 print("mean of the errors:", errors_a.mean().round(1), errors_b.mean().round(1))
 print("MSE:               ", (errors_a ** 2).mean().round(), (errors_b ** 2).mean().round())
 ```
+```output
+mean of the errors: -16.7 -130.0
+MSE:                17500.0 53367.0
+```
+**Explanation:**
+- Model A has the errors 100, -200 and 50. Their mean is only -16.7, because the minus hides a part of the others.
+- With the squares, nothing is hidden: (10000 + 40000 + 2500) / 3 = 17500.
+- Model B has one very big error, -400. Its square is 160000, so the MSE is much bigger.
 Model A has the smaller MSE, so it is better. The big mistake of model B costs a lot.
 #### Build it step by step
 ```text
@@ -502,6 +581,7 @@ error  = guess - real            for each car
 square = error × error
 MSE    = average of the squares
 ```
+**Example 2: calculate the MSE step by step**
 ```python
 import numpy as np
 
@@ -514,16 +594,33 @@ print("errors ", error)
 print("squares", error ** 2)
 print("MSE    ", (error ** 2).mean())
 ```
+```output
+errors  [ 60. 220.  50.]
+squares [ 3600. 48400.  2500.]
+MSE     18166.666666666668
+```
+**Explanation:**
+- First guess: 9900 - 0.037 × 20000 = 9160. The real price is 9100, so the error is 60.
+- The square of 60 is 3600, and the square of 220 is 48400. The big error counts much more.
+- The MSE is the mean of the three squares: 54500 / 3 = 18166.67.
 #### Why square the errors?
 - Without it, +100 and −100 cancel each other, and a bad model looks perfect.
 - One big error costs more than many small ones: an error of 10 costs 100, and an error of 20 costs 400.
 - The curve is smooth, so it has a derivative everywhere. You need this for the training.
 #### A number you can read
 The MSE is in "price squared", which means nothing to a person. Its square root, the **RMSE**, is in the same unit as the price.
+
+**Example 3: go back to the unit of the price**
 ```python
 mse = 18166.67
 print("RMSE:", round(mse ** 0.5), "so the model is wrong by about this amount")
 ```
+```output
+RMSE: 135 so the model is wrong by about this amount
+```
+**Explanation:**
+- `mse ** 0.5` is the square root.
+- The root of 18166.67 is about 135. So the guesses are wrong by about 135 euros.
 #### The shape of the cost
 If you try many values of theta1 and draw the cost of each one, you get a **bowl**. There is only one bottom. For linear regression this is always true, so you cannot get stuck in a wrong place.
 #### When do you use this one?
@@ -568,6 +665,10 @@ def mse(guess, real):
 print("A", mse([4, 4], [3, 5]))
 # the errors are 0 and 2: one big error costs more
 print("B", mse([3, 7], [3, 5]))
+```
+```output
+A 1.0
+B 2.0
 ```
 ### practice
 Write `cost(x, y, theta0, theta1)`, the MSE of your model for NumPy arrays.
@@ -656,11 +757,12 @@ theta1 = theta1 - tmp1
 ```
 Σ means "the sum over all cars", and m is the number of cars. So `(1/m) × Σ` is just an average.
 #### In code
+**Example 1: find the line 1 + 2x**
 ```python
 import numpy as np
 
 x = np.array([1.0, 2.0, 3.0, 4.0])
-y = np.array([3.0, 5.0, 7.0, 9.0])      # the hidden rule is 1 + 2x
+y = np.array([3.0, 5.0, 7.0, 9.0])
 
 t0 = t1 = 0.0
 rate = 0.1
@@ -674,6 +776,19 @@ for step in range(200):
         print(step, round(t0, 3), round(t1, 3), "cost", round((error ** 2).mean(), 5))
 print("result:", round(t0, 2), round(t1, 2))
 ```
+```output
+0 0.6 1.75 cost 41.0
+40 0.846 2.053 cost 0.0041
+80 0.916 2.029 cost 0.00123
+120 0.954 2.016 cost 0.00037
+160 0.975 2.009 cost 0.00011
+result: 0.99 2.0
+```
+**Explanation:**
+- `d0` and `d1` are the two slopes of the cost. Each theta takes a small step in the opposite direction.
+- First step: the mean error is -6, so `t0` becomes 0 + 0.1 × 6 = 0.6.
+- `step % 40 == 0` is True one time every 40 steps, so we do not print 200 lines.
+- The cost goes from 41 to almost 0, and the result is near 1 and 2: the hidden rule.
 **New syntax**
 
 - `t0 -= rate * d0` means `t0 = t0 - rate * d0`.
@@ -692,6 +807,8 @@ Two cars only: x = 1 costs 3, and x = 2 costs 5. We start with `t0 = 0` and `t1 
    new t1         0 - 0.1 × -6.5  = 0.65
 ```
 The guesses were too low, so both parameters went up. Check that the cost is smaller:
+
+**Example 2: check one step**
 ```python
 import numpy as np
 
@@ -703,6 +820,13 @@ def cost(t0, t1):
 print("before:", cost(0, 0))
 print("after: ", round(cost(0.4, 0.65), 2))
 ```
+```output
+before: 17.0
+after:  7.35
+```
+**Explanation:**
+- With 0 and 0, the guesses are 0. The errors are -3 and -5, so the cost is (9 + 25) / 2 = 17.
+- After one step, the cost is 7.35. It is smaller, so the step was in the good direction.
 One step is not enough, but the direction is right. The program only does this again and again.
 #### When do you use it?
 | Model | Gradient descent? |
@@ -747,6 +871,12 @@ for step in range(4):
     d0, d1 = error, error * x
     # move the two parameters in the opposite direction
     t0, t1 = t0 - rate * d0, t1 - rate * d1
+```
+```output
+step 0: guess 0.00, error -10.00
+step 1: guess 5.00, error -5.00
+step 2: guess 7.50, error -2.50
+step 3: guess 8.75, error -1.25
 ```
 **New syntax:** `t0, t1 = new0, new1` changes both at the same time. Python first calculates **everything on the right**, with the old values. Then it saves the two results. So you do not need tmp0 and tmp1.
 The error is divided by 2 at each step.
@@ -815,9 +945,10 @@ The **learning rate** is the size of the steps in gradient descent. You choose i
 - too big: the steps jump over the bottom, and the error grows until it explodes
 ### course
 #### Watch the three cases
+**Example 1: three learning rates**
 ```python
 def descend(rate, steps=8):
-    x = 10.0                      # the bottom of x² is at 0
+    x = 10.0
     path = [x]
     for _ in range(steps):
         x = x - rate * 2 * x
@@ -828,6 +959,15 @@ print("small 0.01", descend(0.01))
 print("good  0.3 ", descend(0.3))
 print("big   1.1 ", descend(1.1))
 ```
+```output
+small 0.01 [10.0, 9.8, 9.6, 9.41, 9.22, 9.04, 8.86, 8.68, 8.51]
+good  0.3  [10.0, 4.0, 1.6, 0.64, 0.26, 0.1, 0.04, 0.02, 0.01]
+big   1.1  [10.0, -12.0, 14.4, -17.28, 20.74, -24.88, 29.86, -35.83, 43.0]
+```
+**Explanation:**
+- With 0.01, x goes from 10 to 8.51 in 8 steps. It works, but it is very slow.
+- With 0.3, x is almost 0 after 8 steps. This is a good rate.
+- With 1.1, each step jumps over the bottom and lands farther: 10, -12, 14.4. The training explodes.
 **New syntax:** in `for _ in range(steps)`, the name `_` says: "I do not use this value, I only want to repeat". `path[-1]` would be the last value of the list.
 With 1.1, the value changes sign at each step and moves further away.
 #### How to recognize the problem
@@ -840,6 +980,8 @@ With 1.1, the value changes sign at each step and moves further away.
 Try values that grow by about 3 each time: 0.001, 0.003, 0.01, 0.03, 0.1, 0.3. Take the biggest one that still goes down smoothly.
 #### Your project has a trap
 With the mileage in km, x is around 100000. The gradient for theta1 is then gigantic, and even a rate of 0.01 explodes at once. Do not fix this with a tiny learning rate. The right answer is **feature scaling**, two lessons from here.
+
+**Example 2: the cost explodes**
 ```python
 import numpy as np
 
@@ -851,6 +993,15 @@ for step in range(4):
     print(step, "cost", (error ** 2).mean())
     t0, t1 = t0 - 0.01 * error.mean(), t1 - 0.01 * (error * km).mean()
 ```
+```output
+0 cost 47207500.0
+1 cost 2.245550688551158e+23
+2 cost 2.3977490780377982e+39
+3 cost 2.5602631330226297e+55
+```
+**Explanation:**
+- `e+23` means: move the point 23 places to the right. It is a gigantic number.
+- The cost must go down. Here it grows at each step, because the km are too big for this learning rate.
 ### solved
 Test several learning rates on the same data, and keep the one with the smallest cost after 50 steps.
 ```begin
@@ -899,6 +1050,13 @@ def final_cost(rate, steps=50):
 for rate in [0.001, 0.01, 0.1, 0.3, 0.6]:
     # the best rate gives the smallest cost
     print(rate, final_cost(rate))
+```
+```output
+0.001 11.153241075272422
+0.01 5.499867558809424
+0.1 0.35613907454910293
+0.3 0.0006364818373434116
+0.6 1.0497006473308568e+19
 ```
 ### practice
 Write `judge(costs)`. It receives the list of costs seen during a training, and returns:
@@ -960,6 +1118,7 @@ An **epoch** is one pass over all the data. In your project, each step of gradie
 **Convergence** is the moment when more training changes almost nothing. You are at the bottom of the bowl.
 ### course
 #### The cost falls fast, then slowly
+**Example 1: draw the cost of each epoch**
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
@@ -979,12 +1138,22 @@ plt.ylabel("Cost")
 plt.show()
 print("first", round(costs[0], 3), "last", round(costs[-1], 5))
 ```
+```output
+first 13.775 last 0.03232
+picture: epochs-and-convergence-1.png | draw the cost of each epoch
+```
+**Explanation:**
+- `costs.append(...)` keeps the cost of each epoch, and `plt.plot(costs)` draws them.
+- The curve falls fast at the start, then it becomes flat.
+- The cost goes from 13.775 to 0.032.
 This chart is the **learning curve**. Always draw it: it is the best tool to see if the training works.
 
 Look at the last cost. It is not 0, and it never will be, because the points are not perfectly on a line. This is normal.
 #### When to stop
 - **A fixed number of epochs.** Simple. Take enough, then check that the curve is flat at the end.
 - **Stop when it does not improve.** Compare the cost with the one before. If the difference is tiny, stop.
+
+**Example 2: stop when nothing changes**
 ```python
 costs = [10.0, 4.0, 2.0, 1.9, 1.8999999]
 tolerance = 1e-4
@@ -995,6 +1164,17 @@ for i in range(1, len(costs)):
         print("converged at", i)
         break
 ```
+```output
+1 6.0
+2 2.0
+3 0.10000000000000009
+4 9.999999983634211e-08
+converged at 4
+```
+**Explanation:**
+- `change` is the old cost minus the new one: 10 - 4 = 6, then 2, then 0.1.
+- `9.99e-08` is 0.0000000999. It is smaller than the tolerance 0.0001.
+- So `break` stops the loop at 4: the training has converged.
 **New syntax**
 
 - `range(1, len(costs))` starts at 1, because the first cost has nothing before it.
@@ -1027,6 +1207,9 @@ while cost >= 1:
     epochs += 1
 # how many epochs, and the last cost
 print(epochs, cost)
+```
+```output
+10 0.9765625
 ```
 ### practice
 Improve your training so that it stops alone. Write `train(x, y, rate, max_epochs, tolerance)`.
@@ -1100,6 +1283,8 @@ Without it, gradient descent explodes on your car data, because the mileage is a
 ### course
 #### Why do we need it?
 A car has 60000 km and 4 years. The two numbers do not have the same size at all. In the gradient, the error is multiplied by the feature. So the gradient of the km is thousands of times bigger than the gradient of the age:
+
+**Example 1: two features with different sizes**
 ```python
 import numpy as np
 
@@ -1113,12 +1298,22 @@ def scale(v):
 print("before:", (error * km).mean().round(), (error * age).mean().round())
 print("after: ", (error * scale(km)).mean().round(), (error * scale(age)).mean().round())
 ```
+```output
+before: -44000000.0 -2700.0
+after:  205.0 205.0
+```
+**Explanation:**
+- Before: the gradient of the km is -44 million, and the one of the age is only -2700.
+- `scale` subtracts the mean and divides by the std.
+- After: the two gradients are 205. Now one learning rate is good for both.
 There is only **one** learning rate for both. If it is good for the km, the age almost does not move. If it is good for the age, the km explodes. After the scaling, one learning rate is good for both.
 #### Two common ways
 | Name | Formula | Result |
 |---|---|---|
 | Min-max | `(x - min) / (max - min)` | between 0 and 1 |
 | Standardization | `(x - mean) / std` | mean 0, std 1 |
+
+**Example 2: two ways to scale**
 ```python
 import numpy as np
 
@@ -1126,7 +1321,15 @@ km = np.array([20000.0, 90000.0, 150000.0])
 print((km - km.min()) / (km.max() - km.min()))
 print((km - km.mean()) / km.std())
 ```
+```output
+[0.         0.53846154 1.        ]
+[-1.25491161  0.06274558  1.19216603]
+```
+**Explanation:**
+- First way: the smallest value becomes 0 and the biggest becomes 1. For 90000: (90000 - 20000) / 130000 = 0.54.
+- Second way: the values are around 0. Negative means under the mean, and positive means over it.
 #### Now the training works
+**Example 3: train with the scaled km**
 ```python
 import numpy as np
 
@@ -1140,6 +1343,13 @@ for _ in range(500):
     t0, t1 = t0 - 0.1 * e.mean(), t1 - 0.1 * (e * x).mean()
 print("thetas for the scaled x:", round(t0, 2), round(t1, 2))
 ```
+```output
+thetas for the scaled x: 6583.33 -1964.98
+```
+**Explanation:**
+- `x` is now around 0, so a learning rate of 0.1 works.
+- 6583.33 is the mean price: it is the guess for a car with the mean km.
+- -1964.98 is the change of the price for one std of km.
 #### The trap: come back to km
 These thetas are for the **scaled** x. If you use them with a mileage in km, the price is absurd. The subject wants `theta0 + theta1 * mileage`, with a normal mileage. So convert the thetas. Replace x by its formula:
 ```text
@@ -1149,6 +1359,7 @@ price = t0 + t1 × (km - mean) / std
 theta1 = t1 / std
 theta0 = t0 - theta1 × mean
 ```
+**Example 4: go back to real km**
 ```python
 mean, std = 86666.67, 53124.59
 t0, t1 = 6583.33, -1964.98
@@ -1157,6 +1368,14 @@ theta0 = t0 - theta1 * mean
 print(theta0, theta1)
 print("price at 90000 km:", theta0 + theta1 * 90000)
 ```
+```output
+9788.969294658085 -0.036988144284972366
+price at 90000 km: 6460.036309010573
+```
+**Explanation:**
+- `theta1 = t1 / std` gives the change for 1 km: -1964.98 / 53124.59 = -0.037.
+- `theta0` moves back to 0 km: 9789.
+- Now you can use the real km: for 90000 km, the price is 6460.
 #### When do you use it?
 | Model | Scale the features? |
 |---|---|
@@ -1201,6 +1420,10 @@ def scale(v):
 print([round(scale(v), 2) for v in data])
 # a new value uses the same low and high
 print(round(scale(30), 2))
+```
+```output
+[0.0, 0.33, 1.0]
+0.67
 ```
 ### practice
 Write `train_cars(km, price)`. It returns `(theta0, theta1)` for **normal** km.
@@ -1281,6 +1504,7 @@ The lazy model ignores the mileage and always answers the average price. How muc
 ```text
 R² = 1 - (squared errors of my model) / (squared errors of the average)
 ```
+**Example: compare with a lazy model**
 ```python
 import numpy as np
 
@@ -1292,6 +1516,14 @@ lazy = ((real - real.mean()) ** 2).sum()
 print("mine", mine, "lazy", lazy)
 print("R2", 1 - mine / lazy)
 ```
+```output
+mine 54500.0 lazy 11601666.666666668
+R2 0.9953023990805918
+```
+**Explanation:**
+- `mine` is the sum of the squares of my errors: 3600 + 48400 + 2500 = 54500.
+- `lazy` is the same sum for a model that always says the mean price. It is much bigger.
+- R² = 1 - 54500 / 11601667 = 0.995. Near 1 is very good.
 #### Why not only the MSE?
 An MSE of 50000: is it good? You cannot know without the unit and the size of the prices. R² has no unit, so an R² of 0.95 is always easy to read: the model explains 95% of the changes in the price.
 #### Be careful
@@ -1326,6 +1558,9 @@ mine = sum((r - g) ** 2 for r, g in zip(real, guess))
 lazy = sum((r - average) ** 2 for r in real)
 # 1 is perfect, 0 is like the average, below 0 is worse
 print(1 - mine / lazy)
+```
+```output
+-3.5
 ```
 ### practice
 Write `r2(real, guess)` for NumPy arrays.

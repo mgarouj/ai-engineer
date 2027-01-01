@@ -18,6 +18,7 @@ leaves/
 ```
 There is no CSV file. The name of the folder is the class. This is a very common format, and `torchvision.datasets.ImageFolder` reads it directly.
 #### Go through folders with pathlib
+**Example 1: count the files of each folder**
 ```python
 from pathlib import Path
 
@@ -27,8 +28,19 @@ for folder in sorted(root.iterdir()):
         files = sorted(folder.iterdir())
         print(folder.name, len(files), "files, first:", files[0].name)
 ```
+```output
+Apple_Black_rot 36 files, first: 001.png
+Apple_healthy 60 files, first: 001.png
+Apple_rust 16 files, first: 001.png
+Apple_scab 28 files, first: 001.png
+```
+**Explanation:**
+- `iterdir()` gives what is inside a folder, and `is_dir()` keeps only the folders.
+- `folder.name` is the name of the class.
+- Healthy has 60 photos and rust has only 16: the classes are not balanced.
 Always use `sorted`. The order of the files is different from one computer to another, and the class numbers must always be the same.
 #### Draw the distribution
+**Example 2: bars and a pie**
 ```python
 import matplotlib.pyplot as plt
 
@@ -43,6 +55,13 @@ right.pie(list(counts.values()), labels=list(counts), autopct="%.0f%%")
 plt.tight_layout()
 plt.show()
 ```
+```output
+picture: show-how-many-images-each-class-has-2.png | bars and a pie
+```
+**Explanation:**
+- `barh` draws horizontal bars, and `bar_label` writes the number next to each one.
+- `invert_yaxis()` puts the first class on top.
+- `autopct="%.0f%%"` writes the percentage on the pie, without decimals.
 The subject usually asks for a pie chart and a bar chart. The bars are easier to compare. Read your subject for the exact names and options.
 #### Look at the photos too
 A count is not enough. Open 20 photos of each class. Look for photos in the wrong folder, black photos, copies. And ask yourself: can **I** see the difference between the classes?
@@ -86,6 +105,10 @@ def count(root):
 print(count("leaves"))
 # one class alone works too
 print(count("leaves/Apple_rust"))
+```
+```output
+Counter({'Apple_healthy': 60, 'Apple_Black_rot': 36, 'Apple_scab': 28, 'Apple_rust': 16})
+Counter({'Apple_rust': 16})
 ```
 ### practice
 1. `count_images(folder)` returns a dict: class name → number of images, in alphabetical order. Each folder directly inside `folder` is a class, even if it is empty. Count only `.png`, `.jpg` and `.jpeg` files, also in capital letters. If `folder` does not exist, raise a `FileNotFoundError`.
@@ -177,6 +200,8 @@ Attention to the order: **first** split into training and validation, **then** a
 Imagine that you augment first. `001.png` goes to the training, and `001_flip.png` goes to the validation. The network already saw this leaf. Your score is 98%, but it is false. In the evaluation, with new photos, you fall to 80%.
 
 This is a **data leak**, the same problem as in your first project.
+
+**Example 1: the same leaf on the two sides**
 ```python
 import random
 
@@ -189,17 +214,35 @@ seen = {f[:3] for f in training}
 leaked = sum(f[:3] in seen for f in validation)
 print(f"{leaked} of {len(validation)} validation images are leaves of the training")
 ```
+```output
+30 of 40 validation images are leaves of the training
+```
+**Explanation:**
+- `{i:03}` writes the number with 3 places: 000, 001.
+- We make the flips first, and then we mix and cut. This is the mistake.
+- `f[:3]` is the number of the leaf. 30 of the 40 validation images show a leaf that is also in the training.
+- So the score would be too good. Cut first, and then make the new images.
 #### Keep the original files clean
 Never write in the folder of the dataset. Make a new folder, for example `augmented/`. Then you can delete it and start again.
 #### Good names
 `001.png` → `001_flip.png`, `001_rotate.png`, `001_light.png`. You can see which transformation it is, and which original. The subject asks for 6 types of augmentation, for example flip, rotation, skew, shear, crop and distortion. Read your subject for its exact list.
 #### How many are missing?
+**Example 2: how many images to add**
 ```python
 counts = {"Apple_Black_rot": 29, "Apple_healthy": 48, "Apple_rust": 13, "Apple_scab": 22}
 target = max(counts.values())
 for name, n in counts.items():
     print(f"{name:16} {n:3} + {target - n}")
 ```
+```output
+Apple_Black_rot   29 + 19
+Apple_healthy     48 + 0
+Apple_rust        13 + 35
+Apple_scab        22 + 26
+```
+**Explanation:**
+- `max(counts.values())` is the biggest class: 48.
+- Each class needs 48 minus its own count. Rust needs 48 - 13 = 35.
 If rust has 13 images and needs 35 more, each photo needs almost 3 new versions. If you must make 10 versions of each photo, the class stays poor: many images, but few different leaves.
 ### solved
 Write a tool that makes the list of the work: which file, with which transformation, until a class is complete. Never the same pair twice.
@@ -236,6 +279,13 @@ def work_list(files, transformations, missing):
 for pair in work_list(["001.png", "002.png", "003.png"], ["flip", "rotate", "light"], 5):
     # print each pair
     print(pair)
+```
+```output
+('001.png', 'flip')
+('002.png', 'rotate')
+('003.png', 'light')
+('001.png', 'rotate')
+('002.png', 'light')
 ```
 ### practice
 1. `split_files(folder, part=0.2, seed=0)` returns two lists of paths (texts like `leaves/Apple_rust/001.png`): training, validation. For **each class**, `round(n * part)` images go to the validation, taken at random with the seed.
@@ -336,6 +386,7 @@ The third program shows **what is interesting in a leaf**: the blurred leaf, its
 Before deep learning, this was the only way. Today it is still useful to understand your data, and as a simple model to compare with.
 ### course
 #### From the photo to six pictures
+**Example 1: six pictures from one leaf**
 ```python
 import cv2
 import matplotlib.pyplot as plt
@@ -366,9 +417,19 @@ for ax, (name, picture) in zip(axes.flat, pictures.items()):
     ax.axis("off")
 plt.show()
 ```
+```output
+picture: extract-features-from-the-leaves-1.png | six pictures from one leaf
+```
+**Explanation:**
+- The mask separates the leaf: where it is 0, we paint the pixel white with 255.
+- In `drawContours`, `-1` means all the contours, and `2` is the width of the line.
+- `leaf[:: max(1, len(leaf) // 30), 0]` takes about 30 points of the contour.
+- In `circle`, `-1` means: fill the circle.
 Your subject shows six transformations of this kind. Many students use the library **PlantCV**, which is made for plants. It is based on OpenCV, so you already know the ideas.
 #### The histogram of colors
 How many pixels have each value? Count only inside the mask, or the background hides everything.
+
+**Example 2: the colors of the leaf**
 ```python
 import cv2
 import matplotlib.pyplot as plt
@@ -383,6 +444,13 @@ plt.ylabel("pixels")
 plt.legend()
 plt.show()
 ```
+```output
+picture: extract-features-from-the-leaves-2.png | the colors of the leaf
+```
+**Explanation:**
+- `calcHist` counts how many pixels have each value, from 0 to 255.
+- The mask keeps only the pixels with a strong color, so the background is not counted.
+- We draw one line for each color: red, green and blue.
 The small hill of red on the right comes from the brown spots.
 #### A mask is not always easy
 With the real photos, the shadow of the leaf can enter the mask, and the light changes. Try your program on 20 photos of each class, not only on one.
@@ -425,6 +493,12 @@ for name in ["Apple_healthy", "Apple_Black_rot", "Apple_rust", "Apple_scab"]:
         shares.append(((red > 0.88 * green) & leaf).sum() / leaf.sum())
     # compare the four classes
     print(f"{name:16} brown: mean {np.mean(shares):5.1%}  median {np.median(shares):5.1%}  biggest {max(shares):5.1%}")
+```
+```output
+Apple_healthy    brown: mean  6.8%  median  0.0%  biggest 100.0%
+Apple_Black_rot  brown: mean 19.0%  median 16.0%  biggest 89.1%
+Apple_rust       brown: mean  6.4%  median  6.2%  biggest  8.7%
+Apple_scab       brown: mean  1.5%  median  0.8%  biggest  5.6%
 ```
 ### practice
 1. `leaf_features(image)` receives an RGB image and returns a dict:
@@ -520,6 +594,8 @@ The training loop is the one of step 3. New here: you keep the best epoch, not t
 6. Save the weights **and** the names of the classes **and** the size of the images
 #### Images from files, batch by batch
 Here, 140 small images fit in memory. Your real dataset does not. A `Dataset` reads each file only when it is needed:
+
+**Example 1: read the photos when we need them**
 ```python
 from pathlib import Path
 import cv2
@@ -546,9 +622,19 @@ images, labels = next(iter(DataLoader(data, batch_size=16, shuffle=True)))
 print(len(data), data.names)
 print(tuple(images.shape), labels)
 ```
+```output
+140 ['Apple_Black_rot', 'Apple_healthy', 'Apple_rust', 'Apple_scab']
+(16, 3, 32, 32) tensor([1, 0, 3, 0, 0, 0, 0, 3, 2, 1, 0, 3, 2, 1, 0, 3])
+```
+**Explanation:**
+- `self.names` is the sorted list of the folders, so the class number is always the same.
+- `__getitem__` opens one photo, resizes it, and gives the tensor and the number of its class.
+- There are 140 photos. One batch has 16 of them, and each label is a number from 0 to 3.
 With real photos on your computer, add `num_workers=4` to the DataLoader: other processes read the files, while the network learns.
 #### The best epoch
 The validation accuracy goes up and down. The last epoch is not always the best one. Keep a **copy** of the weights each time the score is better:
+
+**Example 2: a real copy of the weights**
 ```python
 import copy
 import torch
@@ -562,6 +648,14 @@ with torch.no_grad():
 print("state_dict() moves with the model:", not_a_copy["weight"])
 print("deepcopy stays:                   ", real_copy["weight"])
 ```
+```output
+state_dict() moves with the model: tensor([[ 99.4348, 100.7056]])
+deepcopy stays:                    tensor([[-0.5652,  0.7056]])
+```
+**Explanation:**
+- We save the weights in two ways, then we add 100 to the weights of the model.
+- `state_dict()` shows the new weights: it is a window on the model, and not a copy.
+- `deepcopy` still has the old ones. This is what we want.
 Without `deepcopy`, your "best weights" are always the last ones.
 #### A small lie in this score
 You choose the epoch **with** the validation part, so this score is a little too optimistic. For an honest number, keep a third part, the **test**, and use it one time at the end.
@@ -617,6 +711,9 @@ x = torch.rand(1, 3, saved["size"], saved["size"])
 with torch.no_grad():
     # the two answers must be the same
     print(model(x), other(x))
+```
+```output
+tensor([[ 0.0533, -0.0643]]) tensor([[ 0.0533, -0.0643]])
 ```
 ### practice
 1. `fit(model, X, y, X_val, y_val, epochs, rate=0.003, batch=16, seed=0)`:
@@ -733,6 +830,7 @@ Most of the bugs here give no error. The program runs, but the answers are bad.
 
 The best solution: **one function**, imported by the two programs. Then they cannot be different.
 #### From scores to a probability
+**Example: the name and the probability**
 ```python
 import torch
 
@@ -742,6 +840,13 @@ probabilities = torch.softmax(scores, dim=1)[0]
 best = int(probabilities.argmax())
 print(names[best], f"{probabilities[best].item():.1%}")
 ```
+```output
+healthy 83.3%
+```
+**Explanation:**
+- `softmax` changes the 4 scores into probabilities. `[0]` takes the first photo.
+- `argmax` gives the position of the biggest one: 1, so healthy.
+- `.1%` writes 0.833 as 83.3%.
 #### Be careful with this number
 98% does not mean "right 98 times out of 100". Networks are often too sure. And if you give a photo of a cat, the network still answers one of the 4 diseases: it has no answer "I do not know".
 #### Show the result
@@ -787,6 +892,10 @@ train(model, X, y, epochs=12)
 print("with RGB:", round(accuracy(model, X, y), 2))
 # flip(1) turns the channels around: RGB becomes BGR
 print("with BGR:", round(accuracy(model, X.flip(1), y), 2))
+```
+```output
+with RGB: 0.74
+with BGR: 0.43
 ```
 These are the training photos, so the first number is too optimistic. Here we only compare the two.
 ### practice
@@ -916,6 +1025,8 @@ Do not change things at random. Compare the **training** and the **validation** 
 | 60% | 85% | strange | look for a bug, for example no `eval()` |
 #### Look at the errors
 The confusion matrix shows which classes are exchanged:
+
+**Example: which classes are mixed?**
 ```python
 import numpy as np
 
@@ -929,6 +1040,20 @@ print(names)
 print(matrix)
 print("accuracy:", round(np.trace(matrix) / matrix.sum(), 3))
 ```
+```output
+lines: truth, columns: guess
+['rot', 'healthy', 'rust', 'scab']
+[[ 7  0  0  0]
+ [ 0 12  0  0]
+ [ 1  0  2  0]
+ [ 0  2  0  4]]
+accuracy: 0.893
+```
+**Explanation:**
+- Each row is the truth, and each column is the guess.
+- `np.add.at(matrix, (truth, guess), 1)` adds 1 in the right place for each photo.
+- Last row: 4 scabs are found, and 2 are seen as healthy.
+- `np.trace` adds the numbers from the top left to the bottom right: 25 right answers of 28 give 0.893.
 Here, 2 leaves with scab are seen as healthy. So look at these 2 photos. Are the spots too small after the resize? Then use bigger images.
 #### How sure is your score?
 With 28 validation photos, one photo is 3.6%. With 100 photos, 90% can easily be 85% or 95% with other photos. This is why the subject asks for many images.
@@ -975,6 +1100,12 @@ for size in (64, 32, 16, 8):
         strongest.append((small[:, :, 0] - small[:, :, 1]).max())      # red minus green
     # when the photo is too small, the orange disappears
     print(f"{size:2} x {size:2}: strongest orange {np.mean(strongest):.0f}")
+```
+```output
+64 x 64: strongest orange 95
+32 x 32: strongest orange 88
+16 x 16: strongest orange 44
+ 8 x  8: strongest orange 4
 ```
 ### practice
 Build your complete training. Everything is allowed that you learned, but write the training loop yourself (no `leaf_tools`).

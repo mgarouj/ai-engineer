@@ -10,6 +10,8 @@ These three layers are the **channels**. A color space is a way to write a color
 ### course
 #### A photo is an array
 The shape is (height, width, channels). The numbers go from 0 (nothing) to 255 (maximum), and their type is `uint8`.
+
+**Example 1: an image is an array**
 ```python
 import matplotlib.pyplot as plt
 import numpy as np
@@ -21,10 +23,22 @@ print("one leaf pixel:  ", image[100, 120])
 plt.imshow(image)
 plt.show()
 ```
+```output
+(192, 256, 3) uint8
+top left pixel:   [167 166 171]
+one leaf pixel:   [ 53 104  42]
+picture: pixels-channels-and-color-spaces-1.png | an image is an array
+```
+**Explanation:**
+- `plt.imread` gives numbers from 0 to 1. `[:, :, :3]` keeps red, green and blue. `* 255` and `uint8` give whole numbers from 0 to 255.
+- The shape says: 192 pixels high, 256 pixels wide, 3 colors.
+- The pixel at the top left has three numbers that are almost equal: it is gray.
+- At row 100 and column 120, green (104) is the biggest.
 The leaf pixel has a big number in the middle: it is green. In `image[100, 120]`, the **row comes first**, then the column.
 
 All the leaf photos of this step are drawings made by a program. They are not real plants, but the work is the same as with your real photos.
 #### Look at one channel
+**Example 2: one picture for each color**
 ```python
 import matplotlib.pyplot as plt
 
@@ -36,6 +50,13 @@ for i, name in enumerate(["red", "green", "blue"]):
     axes[i].axis("off")
 plt.show()
 ```
+```output
+picture: pixels-channels-and-color-spaces-2.png | one picture for each color
+```
+**Explanation:**
+- `image[:, :, i]` takes one channel: 0 is red, 1 is green, 2 is blue.
+- `cmap="gray"` draws it in gray. `vmin=0, vmax=1` uses the same scale for the three pictures.
+- `axis("off")` hides the numbers around the picture.
 A light place means "a lot of this color". The brown spots are light in the red channel. This is how a program can find them.
 #### Gray images
 A gray image has one number per pixel. The eye sees green better than blue, so the three channels do not have the same weight:
@@ -52,6 +73,8 @@ In RGB, a dark green and a light green have very different numbers. HSV separate
 With HSV, "find the green parts" is only a condition on H, even when the photo is dark.
 #### The trap of uint8
 A `uint8` cannot be more than 255. If you go past the end, it starts again from 0, without any error:
+
+**Example 3: a pixel that is too big**
 ```python
 import numpy as np
 
@@ -59,6 +82,13 @@ pixel = np.array([250], dtype=np.uint8)
 print(pixel + np.uint8(10))
 print(np.clip(pixel.astype(int) + 10, 0, 255).astype(np.uint8))
 ```
+```output
+[4]
+[255]
+```
+**Explanation:**
+- 250 + 10 = 260, but a `uint8` stops at 255. It starts again from 0, and we get 4: almost black.
+- In the second line, `astype(int)` gives more space. Then `np.clip` cuts 260 at 255.
 So convert before you calculate, use `np.clip`, then convert back.
 ### solved
 Find how much of the photo `leaf.png` is green: the share of pixels where green is the biggest channel.
@@ -90,6 +120,10 @@ print(is_green.shape, f"{is_green.mean():.1%} of the photo is green")
 plt.imshow(is_green, cmap="gray")
 # show the image
 plt.show()
+```
+```output
+(192, 256) 34.3% of the photo is green
+picture: pixels-channels-and-color-spaces-solution.png | Pixels, channels and color spaces
 ```
 ### practice
 Write three functions. The images are RGB arrays of type `uint8`, with the shape (height, width, 3).
@@ -175,6 +209,7 @@ important
 In Python it is called `cv2`. You will use it in the whole project.
 ### course
 #### Read a file
+**Example 1: read an image with OpenCV**
 ```python
 import cv2
 
@@ -182,11 +217,20 @@ image = cv2.imread("leaf.png")
 print(image.shape, image.dtype)
 print("a file that does not exist:", cv2.imread("nothing.png"))
 ```
+```output
+(192, 256, 3) uint8
+a file that does not exist: None
+```
+**Explanation:**
+- `cv2` is the name of OpenCV in Python.
+- The image is an array with the shape (192, 256, 3).
+- For a file that does not exist, there is no error. You get `None`, and the program breaks later. So always check it.
 Two traps on two lines:
 
 - If the file does not exist, OpenCV gives **no error**. It returns `None`, and your program stops later with a strange message. So test for `None` directly.
 - OpenCV reads the channels in the order **blue, green, red** (BGR), not RGB.
 #### BGR and RGB
+**Example 2: the wrong colors**
 ```python
 import cv2
 import matplotlib.pyplot as plt
@@ -198,6 +242,13 @@ axes[0].imshow(bgr); axes[0].set_title("forgotten: still BGR")
 axes[1].imshow(rgb); axes[1].set_title("converted to RGB")
 plt.show()
 ```
+```output
+picture: opencv-basics-2.png | the wrong colors
+```
+**Explanation:**
+- OpenCV gives blue, green, red. Matplotlib wants red, green, blue.
+- On the left we forgot to convert, so red and blue are exchanged.
+- `cvtColor(bgr, cv2.COLOR_BGR2RGB)` puts them in the right order.
 The spots became blue on the left. A simple rule: convert to RGB just after `imread`, and back to BGR just before `imwrite`.
 #### The other functions of every day
 | Command | What it does |
@@ -256,6 +307,10 @@ axes[1].imshow(part)
 plt.show()
 # 80 × 80 pixels, 3 channels
 print(part.shape)
+```
+```output
+(80, 80, 3)
+picture: opencv-basics-solution.png | OpenCV basics
 ```
 ### practice
 1. `load(path)` returns the photo in **RGB**. If the file cannot be read, it raises a `FileNotFoundError` with the path in the message.
@@ -344,6 +399,7 @@ A network wants images of the **same size**, with **small numbers**. So before t
 It is the same idea as the feature scaling of your first project.
 ### course
 #### Resize
+**Example 1: the same leaf in three sizes**
 ```python
 import cv2
 import matplotlib.pyplot as plt
@@ -356,6 +412,13 @@ for ax, size in zip(axes, (128, 32, 12)):
     ax.set_title(f"{size} x {size}")
 plt.show()
 ```
+```output
+picture: resize-and-normalize-1.png | the same leaf in three sizes
+```
+**Explanation:**
+- `cv2.resize` wants (width, height).
+- `INTER_AREA` is the good choice to make an image smaller: it takes the mean of the pixels.
+- With fewer pixels, the small details disappear.
 With 12 × 12 pixels, you still see something brown, but not the rings. Which disease is it? You cannot know, and neither can the network. A bigger size keeps more details, but 2 times more in each direction means **4 times more pixels** to calculate.
 
 Common choices are 128, 224 or 256. The lessons use 32, because your browser does the calculations.
@@ -372,6 +435,8 @@ If all your photos already have the same shape, a simple resize is fine.
 #### Normalize
 1. Convert to `float32` and divide by 255: the values are now from 0 to 1.
 2. Often, also remove the mean of each channel and divide by its std. Compute them on the **training images only**.
+
+**Example 2: prepare all the photos**
 ```python
 import glob
 
@@ -385,6 +450,16 @@ print("shape:", x.shape)
 print("mean of R, G, B:", x.mean(axis=(0, 1, 2)).round(3))
 print("std of R, G, B: ", x.std(axis=(0, 1, 2)).round(3))
 ```
+```output
+shape: (140, 64, 64, 3)
+mean of R, G, B: [0.567 0.618 0.546]
+std of R, G, B:  [0.191 0.121 0.236]
+```
+**Explanation:**
+- `glob.glob("leaves/*/*.png")` finds all the PNG files in the folders. `np.stack` puts the photos in one array.
+- The shape means: 140 photos, 64 × 64 pixels, 3 colors.
+- `/ 255` changes the numbers from 0–255 to 0–1.
+- The mean of green is the biggest (0.618), because these are leaves.
 `axis=(0, 1, 2)` means: over all photos, all rows and all columns. Only the channels stay.
 ### solved
 Make a square image from `leaf.png` without changing the shape of the leaf: add a gray border.
@@ -424,6 +499,10 @@ print(image.shape, "->", square.shape)
 plt.imshow(square)
 # show it
 plt.show()
+```
+```output
+(192, 256, 3) -> (256, 256, 3)
+picture: resize-and-normalize-solution.png | Resize and normalize
 ```
 ### practice
 1. `prepare(image, size)` makes a square image without changing the shape of the leaf: add a **black** border (half on each side), then resize to (size, size) with `INTER_AREA`. Return `float32` values from 0 to 1.
@@ -514,6 +593,8 @@ A **contour** is the line around a white zone. It gives the size and the positio
 ### course
 #### Blur first
 A photo has **noise**: small random differences between neighbours. A blur replaces each pixel by a mean of its neighbours, and the noise disappears.
+
+**Example 1: before and after a blur**
 ```python
 import cv2
 import matplotlib.pyplot as plt
@@ -524,9 +605,18 @@ axes[0].imshow(image[60:120, 120:200]); axes[0].set_title("original")
 axes[1].imshow(cv2.GaussianBlur(image, (7, 7), 0)[60:120, 120:200]); axes[1].set_title("blur 7 x 7")
 plt.show()
 ```
+```output
+picture: blur-mask-and-contours-1.png | before and after a blur
+```
+**Explanation:**
+- `[60:120, 120:200]` cuts a small part of the photo, to see it better.
+- `(7, 7)` means: each pixel becomes a mean of the 7 × 7 pixels around it. The near ones count more.
+- On the right, the small random points are gone.
 The size of the blur must be odd: 3, 5, 7... With a size that is too big, the small spots disappear too.
 #### A mask from the color
 The background is almost gray, so its **saturation** is low. The leaf has a strong color.
+
+**Example 2: separate the leaf from the background**
 ```python
 import cv2
 import matplotlib.pyplot as plt
@@ -541,9 +631,19 @@ axes[1].imshow(mask, cmap="gray"); axes[1].set_title("mask")
 axes[2].imshow(cv2.bitwise_and(image, image, mask=mask)); axes[2].set_title("leaf only")
 plt.show()
 ```
+```output
+limit found by Otsu: 78.0
+picture: blur-mask-and-contours-2.png | separate the leaf from the background
+```
+**Explanation:**
+- In HSV, channel 1 is the saturation: how strong the color is.
+- `threshold` gives a mask: 255 (white) over the limit, and 0 (black) under it. Otsu found the limit 78.
+- `bitwise_and(..., mask=mask)` keeps the photo where the mask is white.
 **Otsu** looks at the histogram and finds the best limit between the two groups. So you do not write a number that works for only one photo.
 #### A mask between two colors
 `cv2.inRange(hsv, low, high)` keeps the pixels between two colors:
+
+**Example 3: count the green pixels**
 ```python
 import cv2
 import numpy as np
@@ -552,10 +652,18 @@ hsv = cv2.cvtColor(cv2.imread("leaf.png"), cv2.COLOR_BGR2HSV)
 green = cv2.inRange(hsv, np.array([35, 60, 30]), np.array([90, 255, 255]))
 print("green pixels:", int((green > 0).sum()))
 ```
+```output
+green pixels: 15806
+```
+**Explanation:**
+- `low` and `high` have three numbers: the color, the saturation and the light.
+- The color must be between 35 and 90: these are the greens of OpenCV.
+- `(green > 0).sum()` counts the pixels that are inside: 15806.
 #### Clean the mask
 - **Open** (`cv2.MORPH_OPEN`) removes small white points.
 - **Close** (`cv2.MORPH_CLOSE`) fills small black holes.
 #### Contours
+**Example 4: find the leaf and measure it**
 ```python
 import cv2
 
@@ -568,6 +676,15 @@ print("zones found:", len(contours))
 print("area of the leaf:", cv2.contourArea(leaf))
 print("box (x, y, width, height):", cv2.boundingRect(leaf))
 ```
+```output
+zones found: 1
+area of the leaf: 18513.0
+box (x, y, width, height): (28, 28, 185, 144)
+```
+**Explanation:**
+- `findContours` gives the line around each white zone. Here there is only one: the leaf.
+- `contourArea` is its area in pixels: 18513.
+- `boundingRect` gives the smallest box around it. It starts at (28, 28), and it is 185 wide and 144 high.
 `max(..., key=cv2.contourArea)` takes the biggest zone. The small ones are noise.
 ### solved
 Count the sick spots of `leaf.png` and give the part of the leaf that they cover.
@@ -617,6 +734,11 @@ print(f"sick part: {(spots > 0).sum() / (leaf > 0).sum():.1%}")
 plt.imshow(spots, cmap="gray")
 # show them
 plt.show()
+```
+```output
+zones: 3
+sick part: 16.3%
+picture: blur-mask-and-contours-solution.png | Blur, mask and contours
 ```
 ### practice
 The photos in `leaves/` have 64 × 64 pixels, with a leaf on a gray background and a small shadow.
@@ -703,6 +825,7 @@ OpenCV and PyTorch do not put the numbers in the same order. For OpenCV, an imag
 A batch has one more axis at the beginning: (**batch**, channels, height, width). You will see it written N, C, H, W.
 ### course
 #### permute changes the order of the axes
+**Example 1: from a photo to a tensor**
 ```python
 import cv2
 import torch
@@ -715,9 +838,20 @@ print(x.shape)
 x = x.float() / 255
 print(x.dtype, x.max().item() <= 1)
 ```
+```output
+torch.Size([192, 256, 3]) torch.uint8
+torch.Size([3, 192, 256])
+torch.float32 True
+```
+**Explanation:**
+- OpenCV gives (height, width, channels). PyTorch wants the channels first.
+- `permute(2, 0, 1)` changes (192, 256, 3) into (3, 192, 256).
+- `.float() / 255` gives decimals from 0 to 1. The last True says that nothing is over 1.
 Read `permute(2, 0, 1)` like this: "the new first axis is the old axis 2, then the old 0, then the old 1".
 #### Never use reshape for this
 `reshape` can give the right shape, but it does **not** move the axes. It reads all the numbers in a row and cuts them again. The image is destroyed, and there is no error:
+
+**Example 2: permute and reshape are different**
 ```python
 import cv2
 import matplotlib.pyplot as plt
@@ -733,6 +867,14 @@ axes[0].imshow(good[0], cmap="gray"); axes[0].set_title("permute: the red channe
 axes[1].imshow(bad[0], cmap="gray"); axes[1].set_title("reshape: destroyed")
 plt.show()
 ```
+```output
+the same shape: True
+picture: image-as-a-tensor-2.png | permute and reshape are different
+```
+**Explanation:**
+- The two results have the same shape, so a test of the shape finds nothing.
+- On the left, `permute` moved the axes: you see the leaf.
+- On the right, `reshape` only cut the numbers in another way: the picture is destroyed.
 The network trains with these destroyed images too, but it learns almost nothing. So always look at one image after your preparation.
 #### Make a batch
 - many images: `torch.stack([x1, x2, x3])` gives (3, C, H, W)
@@ -783,6 +925,10 @@ batch = torch.stack(tensors)
 print(batch.shape, batch.dtype)
 # check the values
 print(f"from {batch.min().item():.2f} to {batch.max().item():.2f}")
+```
+```output
+torch.Size([4, 3, 64, 64]) torch.float32
+from 0.09 to 1.00
 ```
 ### practice
 1. `to_tensor(image)`: from a `uint8` RGB image (H, W, 3) to a `float32` tensor (3, H, W), from 0 to 1.

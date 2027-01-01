@@ -14,6 +14,7 @@ On your computer, in your venv:
 pip install torch
 ```
 #### Almost like NumPy
+**Example 1: the first tensors**
 ```python
 import torch
 
@@ -23,6 +24,19 @@ print(x @ x)
 print(x.mean(dim=0), x.sum(dim=1, keepdim=True))
 print(torch.zeros(2, 3))
 ```
+```output
+torch.Size([2, 2]) torch.float32
+tensor([[ 7., 10.],
+        [15., 22.]])
+tensor([2., 3.]) tensor([[3.],
+        [7.]])
+tensor([[0., 0., 0.],
+        [0., 0., 0.]])
+```
+**Explanation:**
+- `torch.Size([2, 2])` is the shape, and `float32` is the type.
+- `dim` in PyTorch is `axis` in NumPy. `dim=0` gives the mean of each column: 2 and 3.
+- `keepdim=True` keeps the sums as a column: 3 and 7.
 | NumPy | PyTorch |
 |---|---|
 | `axis=1` | `dim=1` |
@@ -33,6 +47,8 @@ print(torch.zeros(2, 3))
 
 #### Types are strict
 NumPy uses float64. PyTorch layers use **float32**. If you mix them, you get an error:
+
+**Example 2: two types that do not mix**
 ```python
 import numpy as np
 import torch
@@ -46,6 +62,15 @@ except RuntimeError as e:
     print("error:", e)
 print(a.float() @ w)
 ```
+```output
+torch.float64 torch.float32
+error: mat1 and mat2 must have the same dtype, but got Double and Float
+tensor([[3.]])
+```
+**Explanation:**
+- The tensor from NumPy is `float64` (Double), and the one from PyTorch is `float32` (Float).
+- The multiplication gives an error that names the two types.
+- `a.float()` changes the first one into float32. Now it works: 1 × 1 + 2 × 1 = 3.
 The two rules to remember: features are `float32`, and class numbers are `int64` (also called long).
 #### From NumPy and back
 - `torch.tensor(array)` makes a copy.
@@ -83,6 +108,10 @@ right = scores.argmax(dim=1) == y
 print(right)
 # True counts as 1, so the mean is the accuracy
 print("accuracy:", round(right.float().mean().item(), 3))
+```
+```output
+tensor([ True,  True, False])
+accuracy: 0.667
 ```
 ### practice
 Write `prepare(features, labels)`. It receives a NumPy table of floats, and a list of letters `"M"` and `"B"`. It returns two tensors `(X, y)`:
@@ -169,6 +198,7 @@ very important
 It is the class `Value` that you wrote in the lesson "Computational graph", but for tensors.
 ### course
 #### Three steps
+**Example 1: PyTorch finds the slope**
 ```python
 import torch
 
@@ -177,6 +207,13 @@ loss = (w * 2 - 10) ** 2
 loss.backward()
 print("loss:", loss.item(), "| gradient:", w.grad.item())
 ```
+```output
+loss: 16.0 | gradient: -16.0
+```
+**Explanation:**
+- The loss is (3 × 2 - 10)² = (-4)² = 16.
+- `backward()` calculates the slope and puts it in `w.grad`: 2 × (-4) × 2 = -16.
+- `.item()` takes the number out of the tensor.
 1. `requires_grad=True` says "I want the slope for this one".
 2. Do the calculation. Each result has a `grad_fn`: the way back.
 3. `loss.backward()` writes the slopes in `.grad`.
@@ -184,6 +221,8 @@ print("loss:", loss.item(), "| gradient:", w.grad.item())
 Check with the chain rule: 2 × (6 − 10) × 2 = −16.
 #### Gradients add up
 A second `backward()` does **not** replace `.grad`. It adds to it:
+
+**Example 2: the gradients add up**
 ```python
 import torch
 
@@ -196,6 +235,16 @@ w.grad = None
 (5 * w).backward()
 print("after the reset:", w.grad.item())
 ```
+```output
+without reset: 5.0
+without reset: 10.0
+without reset: 15.0
+after the reset: 5.0
+```
+**Explanation:**
+- The slope of `5 * w` is always 5.
+- But each `backward()` adds 5 to the old value: 5, 10, 15.
+- After `w.grad = None`, it starts again: 5.
 So put the gradients back to zero before each step. To forget it is the most famous PyTorch bug.
 #### Update without recording
 The update of the weights is not a part of the model. Do it in `torch.no_grad()`, so PyTorch does not record it:
@@ -238,6 +287,10 @@ loss.backward()
 print("autograd:", z.grad)
 # the formula gives the same numbers
 print("P - Y:   ", p.detach() - torch.tensor([0.0, 1.0, 0.0]))
+```
+```output
+autograd: tensor([ 0.7054, -0.7405,  0.0351])
+P - Y:    tensor([ 0.7054, -0.7405,  0.0351])
 ```
 ### practice
 Do your first project again, with autograd. Write `fit_line(x, y, rate, steps)`. x and y are float tensors.
@@ -310,6 +363,8 @@ PyTorch then finds all the weights, moves them to the GPU, saves them, and more.
 ### course
 #### A layer
 `nn.Linear(4, 16)` is your `X @ W + b`, with the weights already initialized.
+
+**Example 1: one layer**
 ```python
 import torch
 from torch import nn
@@ -319,8 +374,18 @@ print(layer)
 print("weight", layer.weight.shape, "bias", layer.bias.shape)
 print("output", layer(torch.zeros(5, 4)).shape)
 ```
+```output
+Linear(in_features=4, out_features=16, bias=True)
+weight torch.Size([16, 4]) bias torch.Size([16])
+output torch.Size([5, 16])
+```
+**Explanation:**
+- `bias=True` means that the layer also has a bias `b`.
+- There are 16 neurons with 4 weights each, and 16 biases.
+- 5 examples with 4 features go in, and (5, 16) comes out.
 Be careful: PyTorch stores the weight as (outputs, inputs). It is your W turned around.
 #### A model
+**Example 2: a network with two layers**
 ```python
 import torch
 from torch import nn
@@ -340,17 +405,43 @@ print(model)
 print("parameters:", sum(p.numel() for p in model.parameters()))
 print(model(torch.zeros(3, 4)).shape)
 ```
+```output
+Net(
+  (first): Linear(in_features=4, out_features=16, bias=True)
+  (last): Linear(in_features=16, out_features=2, bias=True)
+)
+parameters: 114
+torch.Size([3, 2])
+```
+**Explanation:**
+- `__init__` creates the layers, and `forward` says how the data goes through them.
+- First layer: 4 × 16 + 16 = 80 parameters. Second one: 16 × 2 + 2 = 34. Together: 114.
+- 3 examples go in, and each one gets 2 scores.
 - `super().__init__()` is necessary, and it comes first.
 - Call `model(x)`, not `model.forward(x)`.
 - Only the layers saved in `self` are found. If you put layers in a normal Python list, `parameters()` does not see them, and they never learn. Use `nn.ModuleList` or `nn.Sequential`.
 #### The short way
 When the data goes straight through, `nn.Sequential` is enough:
+
+**Example 3: the short way**
 ```python
 from torch import nn
 
 model = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Dropout(0.2), nn.Linear(16, 2))
 print(model)
 ```
+```output
+Sequential(
+  (0): Linear(in_features=4, out_features=16, bias=True)
+  (1): ReLU()
+  (2): Dropout(p=0.2, inplace=False)
+  (3): Linear(in_features=16, out_features=2, bias=True)
+)
+```
+**Explanation:**
+- `nn.Sequential` runs its layers from the first to the last.
+- The numbers (0) to (3) are the positions of the layers.
+- `Dropout(0.2)` turns off 20% of the neurons during the training.
 #### No softmax at the end
 The model returns the raw scores, called **logits**. The loss `nn.CrossEntropyLoss` does the softmax itself, in a safe way. If you add a softmax in the model, it is done two times, and the network learns badly. No error tells you.
 ### solved
@@ -387,6 +478,15 @@ def build(sizes):
 
 # try it
 print(build([4, 16, 16, 2]))
+```
+```output
+Sequential(
+  (0): Linear(in_features=4, out_features=16, bias=True)
+  (1): ReLU()
+  (2): Linear(in_features=16, out_features=16, bias=True)
+  (3): ReLU()
+  (4): Linear(in_features=16, out_features=2, bias=True)
+)
 ```
 ### practice
 Write the class `MLP(nn.Module)`. This time, make a class, not only a `Sequential`.
@@ -481,6 +581,8 @@ This is useful when the data is too big for the memory, for example thousands of
 ### course
 #### A Dataset
 Three methods are enough:
+
+**Example 1: write your own dataset**
 ```python
 import torch
 from torch.utils.data import Dataset
@@ -498,8 +600,16 @@ class Squares(Dataset):
 data = Squares(5)
 print(len(data), data[3])
 ```
+```output
+5 (tensor([3.]), 9)
+```
+**Explanation:**
+- `len(data)` calls `__len__`, so we get 5.
+- `data[3]` calls `__getitem__(3)`. It gives the feature 3.0 and the answer 3 × 3 = 9.
 #### A DataLoader
 It takes the examples one by one, puts them together in a batch, and shuffles at each epoch.
+
+**Example 2: groups of 4**
 ```python
 import torch
 from torch.utils.data import DataLoader, TensorDataset
@@ -511,6 +621,16 @@ print("batches:", len(loader))
 for X, y in loader:
     print(X.shape, y.tolist())
 ```
+```output
+batches: 3
+torch.Size([4, 1]) [4, 6, 2, 7]
+torch.Size([4, 1]) [3, 5, 9, 0]
+torch.Size([2, 1]) [8, 1]
+```
+**Explanation:**
+- 10 examples in groups of 4 make 3 batches. The last one has only 2 examples.
+- `shuffle=True` mixes the examples, so we see 4, 6, 2, 7 and not 0, 1, 2, 3.
+- `torch.manual_seed(0)` gives the same random order each time.
 If your data is already in two tensors, `TensorDataset` is ready to use.
 #### The useful options
 | Option | Meaning |
@@ -558,6 +678,9 @@ train_loader = DataLoader(train, batch_size=16, shuffle=True)
 val_loader = DataLoader(validation, batch_size=16)
 # 5 groups of 16, then 1 group of 16 and 1 of 4
 print(len(train), len(validation), "|", len(train_loader), len(val_loader))
+```
+```output
+80 20 | 5 2
 ```
 ### practice
 `tumors.csv` contains 300 invented tumors, with the columns `id, diagnosis, radius, texture, edge, spots`.
@@ -658,15 +781,25 @@ Each line has a job. The best way to understand it is to see what happens withou
 | `step()` | the gradients exist, but the weights never change: the loss stays the same |
 
 The first one surprises everybody. PyTorch **adds** the gradients, it does not replace them:
+
+**Example 1: forget the reset**
 ```python
 import torch
 
 w = torch.tensor(3.0, requires_grad=True)
 for i in range(3):
-    loss = w * 2             # the slope is always 2
+    loss = w * 2
     loss.backward()
     print("gradient:", w.grad.item())
 ```
+```output
+gradient: 2.0
+gradient: 4.0
+gradient: 6.0
+```
+**Explanation:**
+- The slope of `w * 2` is always 2.
+- PyTorch adds each new gradient to the old one: 2, 4, 6.
 The right answer is 2 each time. Without `zero_grad`, you get 2, then 4, then 6.
 #### The five lines
 ```text
@@ -678,6 +811,7 @@ for X, y in loader:
     optimizer.step()               5. update the weights
 ```
 #### A full example
+**Example 2: train a small network**
 ```python
 import torch
 from torch import nn
@@ -685,7 +819,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 torch.manual_seed(0)
 X = torch.randn(400, 2)
-y = (X[:, 0] * X[:, 1] > 0).long()          # the XOR problem, with real numbers
+y = (X[:, 0] * X[:, 1] > 0).long()
 loader = DataLoader(TensorDataset(X, y), batch_size=32, shuffle=True)
 
 model = nn.Sequential(nn.Linear(2, 16), nn.ReLU(), nn.Linear(16, 2))
@@ -704,6 +838,17 @@ for epoch in range(1, 31):
     if epoch in (1, 5, 10, 30):
         print(f"epoch {epoch:2}: loss {total / len(X):.4f}")
 ```
+```output
+epoch  1: loss 0.6274
+epoch  5: loss 0.3053
+epoch 10: loss 0.1541
+epoch 30: loss 0.0647
+```
+**Explanation:**
+- `(X[:, 0] * X[:, 1] > 0).long()` gives the class 1 when the two numbers have the same sign, and 0 if not.
+- For each batch: reset the gradients, calculate the loss, go back, change the weights.
+- `loss.item() * len(y_batch)` gives the total loss of the batch, so we can calculate the mean at the end.
+- The loss goes from 0.63 to 0.06: the network learns.
 #### train() and eval()
 - `model.train()`: the dropout works. Call it before the training.
 - `model.eval()`: the dropout is off. Call it before you measure or predict.
@@ -762,6 +907,11 @@ for step in range(201):
     if step % 100 == 0:
         # the loss must go almost to 0, else there is a bug
         print(step, round(loss.item(), 5))
+```
+```output
+0 0.65606
+100 0.00833
+200 0.00196
 ```
 ### practice
 1. `train(model, loader, epochs, rate)` trains with Adam and cross-entropy. It returns a list with the mean loss of each epoch (Python floats).
@@ -858,6 +1008,7 @@ The training can take hours, so save the result. In PyTorch you save the **state
 The file does not contain the code of the model. To load it, first build the same model, then put the weights in it.
 ### course
 #### Save and load
+**Example: save a model, then load it**
 ```python
 import torch
 from torch import nn
@@ -875,6 +1026,14 @@ copy.eval()
 x = torch.randn(3, 4)
 print(torch.equal(model(x), copy(x)))
 ```
+```output
+['0.weight', '0.bias', '2.weight', '2.bias']
+True
+```
+**Explanation:**
+- `state_dict()` is a dict with all the weights. Layer 1 is ReLU: it has no weights, so it is not in the list.
+- `build()` creates a new network with other random weights. `load_state_dict` replaces them.
+- The two networks give the same answers, so `torch.equal` says True.
 Do not forget `eval()` before you predict.
 #### The weights are not enough
 To predict from a new file, you need more than the weights:
@@ -923,6 +1082,9 @@ try:
 except RuntimeError as e:
     # read the message: it gives the two shapes
     print(e)
+```
+```output
+Error(s) in loading state_dict for Sequential: size mismatch for 0.weight: the file has torch.Size([8, 4]), the model has torch.Size([16, 4]); size mismatch for 0.bias: the file has torch.Size([8]), the model has torch.Size([16])
 ```
 ### practice
 `build(sizes)` is given.
@@ -1014,12 +1176,21 @@ In PyTorch you change only a few lines: choose the **device**, then move the mod
 | `"mps"` | Mac with an Apple chip |
 | `"cpu"` | every computer |
 
+
+**Example: is there a GPU?**
 ```python
 import torch
 
 print("cuda:", torch.cuda.is_available())
 print("mps: ", torch.backends.mps.is_available())
 ```
+```output
+cuda: False
+mps:  False
+```
+**Explanation:**
+- `cuda` is for NVIDIA cards, and `mps` is for a Mac with an Apple chip.
+- False means that PyTorch will use the normal processor.
 A web page has no access to your GPU, so both are `False` here. Try these two lines on your computer.
 #### Move the model and the data
 ```text
@@ -1093,6 +1264,9 @@ for X, y in [(torch.randn(8, 4), torch.randint(0, 2, (8,)))]:
     losses.append(loss.item())
 # check the result
 print("device:", device, "| losses kept as", type(losses[0]).__name__)
+```
+```output
+device: cpu | losses kept as float
 ```
 ### practice
 1. `pick_device()` returns `"cuda"` if it is available, else `"mps"` if it is available, else `"cpu"`.

@@ -20,6 +20,8 @@ y = (3x + 1)². Call the inside u = 3x + 1.
 - The slope of u² is 2u.
 - The slope of 3x + 1 is 3.
 - So the slope of y is 2u × 3 = 6 (3x + 1).
+
+**Example: check the chain rule**
 ```python
 def y(x):
     return (3 * x + 1) ** 2
@@ -28,6 +30,13 @@ x, h = 2, 1e-6
 print("chain rule: ", 6 * (3 * x + 1))
 print("small steps:", (y(x + h) - y(x)) / h)
 ```
+```output
+chain rule:  42
+small steps: 42.000009003118066
+```
+**Explanation:**
+- The formula gives 6 × (3 × 2 + 1) = 42.
+- With a very small step, we also get 42. So the formula is right.
 #### For one neuron
 ```text
 z = w * x + b        slope for w: x        slope for b: 1
@@ -66,6 +75,10 @@ new_w = w - 0.05 * slope
 print("slope:", slope, "| new w:", new_w)
 # the loss is much smaller
 print("loss:", e ** 2, "->", round((new_w * x - y) ** 2, 2))
+```
+```output
+slope: -16 | new w: 3.8
+loss: 16 -> 5.76
 ```
 ### practice
 A neuron computes `z = w * x + b`, then `a = tanh(z)`, and the loss is `L = (a - y) ** 2`.
@@ -152,11 +165,20 @@ d: 1,  c: 1              (addition: copy)
 a: 1 * b = 3,  b: 1 * a = 2
 ```
 Check: if a goes up by 0.1, then d goes up by 0.3, and L too. The slope is 3.
+
+**Example: change one input at a time**
 ```python
 a, b, c, h = 2, 3, 4, 1e-6
 L = lambda a, b, c: a * b + c
 print(round((L(a + h, b, c) - L(a, b, c)) / h, 3), round((L(a, b + h, c) - L(a, b, c)) / h, 3), round((L(a, b, c + h) - L(a, b, c)) / h, 3))
 ```
+```output
+3.0 2.0 1.0
+```
+**Explanation:**
+- a goes up a little: L goes up 3 times more, because b is 3.
+- b goes up: 2 times more, because a is 2.
+- c goes up: exactly the same, so the slope is 1.
 #### The order
 A point can send its gradient back only when it has received **all** of it. So go through the points in the opposite order of the calculation. This order has a name: topological order.
 #### One value used two times
@@ -184,6 +206,10 @@ L = lambda a, b: (a + b) * b
 print("a:", round((L(a + h, b) - L(a, b)) / h, 3))
 # move only b: it is used two times, so add two slopes: b + (a + b) = 5
 print("b:", round((L(a, b + h) - L(a, b)) / h, 3))
+```
+```output
+a: 2.0
+b: 5.0
 ```
 ### practice
 Complete the class `Value`. It remembers how it was made, and it can send the gradients back.
@@ -318,6 +344,8 @@ back, from the end to the start
 Look at the last line. For w1, we used the slope for h, which was already calculated. This is the whole trick: **each layer uses the work of the layer after it**, so nothing is calculated two times.
 
 Check it with the slow way:
+
+**Example 1: check two gradients**
 ```python
 def loss(w1, w2):
     return (w2 * (w1 * 2) - 1) ** 2
@@ -326,6 +354,14 @@ h = 0.00001
 print("w1:", round((loss(3 + h, 0.5) - loss(3, 0.5)) / h, 2))
 print("w2:", round((loss(3, 0.5 + h) - loss(3, 0.5)) / h, 2))
 ```
+```output
+w1: 4.0
+w2: 24.0
+```
+**Explanation:**
+- We move only `w1` by a very small step, and we look at how much the loss changes: 4 times the step.
+- For `w2`, it is 24 times.
+- Backpropagation must give the same two numbers. If not, your code has a mistake.
 #### The plan
 1. **Forward:** compute and keep the output A of each layer.
 2. **Start at the end:** the gradient of the scores is `P - Y`, divided by n.
@@ -347,6 +383,8 @@ G of the layer before  =  (G @ W.T) * (Z_before > 0)
 - **For A_before:** the error goes back through the same weights, in the other direction. This is where the name comes from.
 #### Use the shapes to check yourself
 The gradient of W always has the shape of W. If X is (n, inputs) and G is (n, neurons), there is only one way to make (inputs, neurons): `X.T @ G`.
+
+**Example 2: a gradient has the shape of its weight**
 ```python
 import numpy as np
 
@@ -356,6 +394,15 @@ print("W ", W.shape, "gradient", (A_before.T @ G).shape)
 print("b ", (3,), "gradient", G.sum(axis=0).shape)
 print("A ", A_before.shape, "gradient", (G @ W.T).shape)
 ```
+```output
+W  (4, 3) gradient (4, 3)
+b  (3,) gradient (3,)
+A  (5, 4) gradient (5, 4)
+```
+**Explanation:**
+- W is (4, 3), and its gradient is (4, 3) too: one number for each weight.
+- (4, 5) @ (5, 3) gives (4, 3).
+- For `b`, `G.sum(axis=0)` adds the 5 examples, so 3 numbers are left.
 #### The most common mistakes
 - You update a W, and then use the **new** W to go back. Compute all the gradients first.
 - You forget the slope of the activation.
@@ -431,6 +478,12 @@ for i in np.ndindex(W.shape):
 print(formula.round(5))
 # almost 0 means that the formula is right
 print("biggest difference:", np.abs(formula - small_steps).max())
+```
+```output
+[[-0.28068  0.28068]
+ [-0.01396  0.01396]
+ [-0.24321  0.24321]]
+biggest difference: 1.3380185848177462e-11
 ```
 ### practice
 A network has one hidden layer: `Z1 = X @ W1 + b1`, `A1 = relu(Z1)`, `Z2 = A1 @ W2 + b2`, `P = softmax(Z2)`. The loss is the mean cross-entropy.
@@ -542,6 +595,8 @@ With 455 examples and batches of 32, one epoch has 15 steps: 14 full batches, an
 A little noise is not bad. It can help the network to leave a bad place.
 #### How much noise?
 The noise of the gradient goes down with the **square root** of the batch size. With 4 times more examples, you have only 2 times less noise, for 4 times more work:
+
+**Example: bigger groups, less noise**
 ```python
 import numpy as np
 
@@ -551,6 +606,17 @@ for size in (1, 4, 16, 64, 256):
     means = [rng.choice(gradient_of_each_example, size).mean() for _ in range(2000)]
     print(f"batch {size:3}: noise {np.std(means):.2f}")
 ```
+```output
+batch   1: noise 3.99
+batch   4: noise 2.02
+batch  16: noise 1.01
+batch  64: noise 0.50
+batch 256: noise 0.26
+```
+**Explanation:**
+- We take a group of examples 2000 times, and we look at how much the averages are different.
+- With 1 example, the noise is 4. With 4 examples, it is 2. With 16, it is 1.
+- So 4 times more examples cut the noise only in half.
 #### Batch size and learning rate
 If you make the batch bigger, there are fewer steps, and each one is more precise. So you can often use a bigger learning rate too. If you change one, test the other again.
 #### Shuffle at each epoch
@@ -580,6 +646,10 @@ for size in (32, 64):
     steps = math.ceil(455 / size)
     # 3000 steps divided by the steps of one epoch
     print(f"batch {size}: {steps} steps per epoch, {3000 / steps:.0f} epochs")
+```
+```output
+batch 32: 15 steps per epoch, 200 epochs
+batch 64: 8 steps per epoch, 375 epochs
 ```
 ### practice
 Write the generator `batches(X, y, size, rng, drop_last=False)`. A generator uses `yield` to give one batch at a time: `(X_batch, y_batch)`.
@@ -658,6 +728,8 @@ In the first case, the first layers do not learn. In the second one, you see `na
 ### course
 #### The numbers
 0.25 is the biggest slope of a sigmoid. After 10 layers: 0.25¹⁰ is about 0.000001. The first layer receives almost nothing.
+
+**Example: what arrives at the first layer**
 ```python
 import numpy as np
 
@@ -680,6 +752,16 @@ print("sigmoid, Xavier:    ", first_gradient("sigmoid", np.sqrt(1 / 64)))
 print("relu, He:           ", first_gradient("relu", np.sqrt(2 / 64)))
 print("relu, too big:      ", first_gradient("relu", 1.0))
 ```
+```output
+sigmoid, Xavier:     6.230067418682774e-07
+relu, He:            1.6937246752182413
+relu, too big:       53922462.30666116
+```
+**Explanation:**
+- The first loop goes forward and keeps the weights and the slope of each layer. The second one goes back from the end, with `reversed`.
+- With the sigmoid, the first layer gets 0.0000006: it learns almost nothing.
+- With ReLU and the He method, it gets 1.69: a normal size.
+- With weights that are too big, it gets 54 million: it explodes.
 The last layer always starts with a gradient of 1. Look at what arrives at the first layer.
 #### How to see it
 - **Vanishing:** the loss goes down very slowly or not at all, and the gradients of the first layers are thousands of times smaller than those of the last ones.
@@ -719,6 +801,10 @@ norm = np.sqrt((g ** 2).sum())
 print("norm:", norm)
 # too long, so multiply by 5 / 10. A short gradient stays the same
 print("clipped:", g * min(1, 5 / norm))
+```
+```output
+norm: 10.0
+clipped: [3. 4.]
 ```
 ### practice
 `grads` is a list of arrays: the gradient of each layer, from the first layer to the last one.
@@ -810,11 +896,12 @@ w = w - rate * v
 
 If the gradient always points in the same direction, the speed becomes up to 1 / (1 − 0.9) = 10 times bigger than the gradient. If it changes sign at each step, the pieces cancel each other.
 #### Compare
+**Example: with and without momentum**
 ```python
 import numpy as np
 
 def slope(w):
-    return np.array([1.0, 50.0]) * w      # a valley: flat in one direction, steep in the other
+    return np.array([1.0, 50.0]) * w
 
 for beta in (0, 0.9):
     w, v = np.array([10.0, 1.0]), np.zeros(2)
@@ -823,6 +910,14 @@ for beta in (0, 0.9):
         w = w - 0.01 * v
     print(f"beta {beta}: distance to the minimum = {np.sqrt((w ** 2).sum()):.4f}")
 ```
+```output
+beta 0: distance to the minimum = 3.6603
+beta 0.9: distance to the minimum = 0.0265
+```
+**Explanation:**
+- `beta` says how much of the last speed we keep. 0 means nothing.
+- Without momentum, after 100 steps we are still at 3.66 from the minimum.
+- With 0.9, we are at 0.03. The speed helps in the flat direction.
 #### Two versions
 Some books write `v = beta * v + (1 - beta) * gradient`. Then v is an average, and you need a bigger learning rate. PyTorch uses the first version, and we too.
 #### Be careful
@@ -851,6 +946,12 @@ for step in range(1, 51):
     if step in (1, 2, 3, 50):
         # the speed goes to 10, not to infinity
         print(step, round(v, 3))
+```
+```output
+1 1.0
+2 1.9
+3 2.71
+50 9.948
 ```
 ### practice
 Write the class `Momentum`. You will use this same form for the next optimizers.
@@ -944,6 +1045,8 @@ w = w - rate * gradient / (sqrt(s) + eps)
 The name: **R**oot (sqrt) of the **M**ean of the **S**quares.
 #### What the division does
 Divide a gradient by its own usual size: the result is about 1 or −1. So each step is about as big as the learning rate, for every weight.
+
+**Example: the same step for every weight**
 ```python
 import numpy as np
 
@@ -954,6 +1057,14 @@ for _ in range(50):
 print("normal step: ", 0.01 * gradient)
 print("RMSprop step:", 0.01 * gradient / (np.sqrt(s) + 1e-8))
 ```
+```output
+normal step:  [1.e+01 1.e-05]
+RMSprop step: [0.01002587 0.01002577]
+```
+**Explanation:**
+- The first gradient is a million times bigger than the second one.
+- Normal steps: 10 and 0.00001. One is too big, and the other does nothing.
+- RMSprop divides each one by its own usual size, so the two steps are about 0.01.
 #### Why a moving average?
 If you add all the squares since the start, s grows forever and the steps become 0. An older method, Adagrad, has this problem. With an average, RMSprop forgets the old gradients.
 #### Momentum and RMSprop are different
@@ -983,6 +1094,12 @@ for step in range(1, 31):
     if step in (1, 2, 10, 30):
         # rate × gradient / root of s: the first step is about 3 times too big
         print(f"step {step}: s = {s:.2f}, size of the step = {0.1 * gradient / s ** 0.5:.3f}")
+```
+```output
+step 1: s = 1.60, size of the step = 0.316
+step 2: s = 3.04, size of the step = 0.229
+step 10: s = 10.42, size of the step = 0.124
+step 30: s = 15.32, size of the step = 0.102
 ```
 ### practice
 Write the class `RMSprop`, with the same form as `Momentum`:
@@ -1073,13 +1190,26 @@ w = w - rate * m_ok / (sqrt(v_ok) + eps)
 The usual values: b1 = 0.9, b2 = 0.999, eps = 1e-8. You almost never change them.
 #### Why the correction?
 m and v start at 0, so the first averages are too small. At step 1, m is only 0.1 × gradient. Divide it by 1 − 0.9 = 0.1, and you get the gradient again. After many steps, b1^t is almost 0, and the correction does nothing.
+
+**Example 1: repair the first averages**
 ```python
 b1, m, gradient = 0.9, 0.0, 5.0
 for t in range(1, 5):
     m = b1 * m + (1 - b1) * gradient
     print(f"step {t}: m = {m:.3f}, corrected = {m / (1 - b1 ** t):.3f}")
 ```
+```output
+step 1: m = 0.500, corrected = 5.000
+step 2: m = 0.950, corrected = 5.000
+step 3: m = 1.355, corrected = 5.000
+step 4: m = 1.719, corrected = 5.000
+```
+**Explanation:**
+- `m` starts at 0, so after step 1 it is only 0.5, but the gradient is 5.
+- We divide by 1 - 0.9 = 0.1, and we get 5 again.
+- At each step, the corrected value is 5: the true gradient.
 #### Compare the four
+**Example 2: four optimizers in the same valley**
 ```python
 import numpy as np
 
@@ -1101,6 +1231,16 @@ def run(kind, rate):
 for kind, rate in [("SGD", 0.01), ("Momentum", 0.01), ("RMSprop", 0.1), ("Adam", 0.3)]:
     print(f"{kind:9} distance to the minimum: {run(kind, rate):.4f}")
 ```
+```output
+SGD       distance to the minimum: 1.3398
+Momentum  distance to the minimum: 0.0000
+RMSprop   distance to the minimum: 0.0498
+Adam      distance to the minimum: 0.0003
+```
+**Explanation:**
+- Each one does 200 steps from the same place. The number is the distance to the minimum.
+- SGD is still at 1.34, because the valley is flat in one direction.
+- The three others are very near 0.
 Do not read this as a race: each method has its own good learning rate, and this valley is only an example.
 #### Is Adam always the best?
 No. For some big image models, SGD with Momentum gives a better final result, but it needs more tuning. Start with Adam. Compare later if you have time.
@@ -1127,6 +1267,11 @@ for g in (1000.0, 0.001, -7.0):
     step = 0.01 * (m / (1 - 0.9)) / ((v / (1 - 0.999)) ** 0.5 + 1e-8)
     # always 0.01: only the sign stays
     print(f"gradient {g}: step {step:.5f}")
+```
+```output
+gradient 1000.0: step 0.01000
+gradient 0.001: step 0.01000
+gradient -7.0: step -0.01000
 ```
 ### practice
 Write the class `Adam`, with the same form as the two others:
@@ -1218,6 +1363,8 @@ These two lines tell you what is wrong, and what to change next. Your project as
 | continues to go down | goes up again | overfitting |
 | jumps up and down | jumps too | learning rate too big |
 
+
+**Example: find the best epoch**
 ```python
 import matplotlib.pyplot as plt
 import numpy as np
@@ -1231,6 +1378,12 @@ plt.axvline(epochs[validation.argmin()], color="gray", linestyle="--")
 plt.xlabel("Epoch"); plt.ylabel("Loss"); plt.legend()
 plt.show()
 ```
+```output
+picture: learning-curves-1.png | find the best epoch
+```
+**Explanation:**
+- The training loss goes down all the time. The validation loss goes down, then up.
+- `validation.argmin()` gives the position of the smallest value, and `axvline` draws a dashed line there.
 After the dashed line, the network improves only on the examples that it already knows. (These curves are drawn with a formula, to have a clean example.)
 #### What to change
 - **Underfitting:** more neurons or layers, more epochs, a better learning rate, better features.
@@ -1259,6 +1412,10 @@ later = (1.00, 0.85)
 for train, validation in [(0.99, 0.86), (1.00, 0.85)]:
     # the gap grows, so more epochs do not help
     print(f"training {train:.2f}  validation {validation:.2f}  gap {train - validation:.2f}")
+```
+```output
+training 0.99  validation 0.86  gap 0.13
+training 1.00  validation 0.85  gap 0.15
 ```
 ### practice
 Write `diagnose(train, validation)`. The two lists contain the loss of each epoch. Return a text, and check in this order:
@@ -1340,6 +1497,8 @@ It is the simplest protection against overfitting.
 5. Put the best weights back in the network.
 #### Patience
 The validation loss is not a clean curve. It can go up for one epoch and down again at the next. A patience of 1 stops too early. A usual value is between 5 and 20 epochs.
+
+**Example: how long do we wait?**
 ```python
 losses = [0.60, 0.45, 0.47, 0.40, 0.38, 0.39, 0.41, 0.40, 0.43, 0.30]
 for patience in (1, 3, 6):
@@ -1353,6 +1512,15 @@ for patience in (1, 3, 6):
             break
     print(f"patience {patience}: stops at epoch {epoch}, best loss {best}")
 ```
+```output
+patience 1: stops at epoch 3, best loss 0.45
+patience 3: stops at epoch 8, best loss 0.38
+patience 6: stops at epoch 10, best loss 0.3
+```
+**Explanation:**
+- `best` starts at `inf`, which is bigger than any number. So the first loss is always better.
+- When the loss is better, `waiting` goes back to 0. If not, it goes up by 1.
+- With a patience of 3, three bad epochs follow 0.38, so it stops at epoch 8.
 With a patience of 1 we miss a lot. With 3 we miss the last improvement. With 6 we find it, but we wait longer.
 #### Copy the weights!
 ```text
@@ -1389,6 +1557,10 @@ for min_delta in (0, 0.001):
             best, better = loss, better + 1
     # compare the two rules
     print(f"min_delta {min_delta}: {better} improvements, best {best}")
+```
+```output
+min_delta 0: 5 improvements, best 0.29997
+min_delta 0.001: 2 improvements, best 0.3
 ```
 ### practice
 Write the class `EarlyStopping`:
@@ -1480,6 +1652,8 @@ No neuron can count on one particular neighbour, so the network learns more gene
 ### course
 #### How it works
 p is the probability to turn off a neuron. Usual values: 0.1 to 0.5.
+
+**Example: turn off some neurons**
 ```python
 import numpy as np
 
@@ -1490,6 +1664,16 @@ keep = rng.random(A.shape) >= p
 print(keep.astype(int))
 print(A * keep / (1 - p))
 ```
+```output
+[[1 0 0 0 1 1 1 1]
+ [1 1 1 0 1 0 1 0]]
+[[2. 0. 0. 0. 2. 2. 2. 2.]
+ [2. 2. 2. 0. 2. 0. 2. 0.]]
+```
+**Explanation:**
+- `rng.random(...) >= p` gives True about one time of two. True means: the neuron stays.
+- In the first row, 3 neurons are off.
+- We divide by 1 - 0.5, so the neurons that stay are 2 times bigger. The total stays about the same.
 #### Why divide by 1 − p?
 With p = 0.5, half of the values are 0, so the next layer receives half of the sum. We multiply the others by 2 to keep the same mean. This is called **inverted dropout**, and it is the version that everybody uses.
 #### Training and prediction are different
@@ -1530,6 +1714,10 @@ keep = rng.random(A.shape) >= 0.2
 print("without the division:", (A * keep).mean().round(2))
 # divide by the part that stays: the mean is about 3 again
 print("with the division:   ", (A * keep / 0.8).mean().round(2))
+```
+```output
+without the division: 2.4
+with the division:    3.0
 ```
 ### practice
 Write the class `Dropout`, one layer that you can put in a network:

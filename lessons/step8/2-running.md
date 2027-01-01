@@ -9,16 +9,24 @@ A **secret** is a text that opens a door: the key of an API, the password of the
 If a key of an AI provider is public, robots find it in minutes, and somebody uses your money.
 ### course
 #### Rule 1: never in the code
+**Example: read the key from outside**
 ```python
 import os
 
-os.environ["MODEL_KEY"] = "demo-123"                           # normally the server sets it, not your code
+os.environ["MODEL_KEY"] = "demo-123"
 
 key = os.environ.get("MODEL_KEY")
 if not key:
     raise SystemExit("MODEL_KEY is not set. See .env.example")
 print("key is there:", key[:4] + "…")
 ```
+```output
+key is there: demo…
+```
+**Explanation:**
+- `os.environ` has the values that the computer gives to the program.
+- `.get` gives `None` if the key is not there. Then we stop with a clear message.
+- We print only the first 4 characters. Never print a full key.
 On your computer, put it in a file `.env`, and write `.env` in `.gitignore`. Give a file `.env.example` with the **names** and without the values.
 #### Rule 2: never in the browser
 Everything in your React app is public: anybody can open the tools of the browser and read it. So the browser calls **your** server, and your server calls the model with the key.
@@ -52,6 +60,10 @@ history = ["key = 'abc123'", "key = os.environ['KEY']"]        # two versions in
 print("now:", history[-1])
 # but the old one is still in git: make a new key
 print("still in the history:", any("abc123" in version for version in history))
+```
+```output
+now: key = os.environ['KEY']
+still in the history: True
 ```
 ### practice
 1. `load(env, needed, optional)`: `needed` is a list of names, `optional` a dict name → default. Return a dict with all the values, without spaces at the ends. If needed values are absent or empty, raise one `ValueError` that contains **all** the absent names, and none of the values.
@@ -135,6 +147,8 @@ In Europe there is the **GDPR**, and in Morocco the law **09-08** (with the comm
 More places than you think: the database, the **prompts**, the **logs and traces**, the cache, the vectors, the backups, and at the provider. A vector is private data too: people can find out a part of the text from it.
 #### Hide before you send
 Replace private values by marks, call the model, and put them back in the answer:
+
+**Example: hide, then put back**
 ```python
 import re
 
@@ -153,6 +167,15 @@ text = hide("PHONE", r"\+?\d[\d ]{7,}\d", text)
 print(text)
 print(table)
 ```
+```output
+Hello, I am [EMAIL1], call me at [PHONE2].
+{'[EMAIL1]': 'sara@example.com', '[PHONE2]': '+212 612 345 678'}
+```
+**Explanation:**
+- `re.sub(pattern, change, text)` calls `change` for each match, and puts its result in the text.
+- `m[0]` is the text that was found. We keep it in `table`.
+- The model sees only [EMAIL1] and [PHONE2].
+- With the table, we can put the real values back in the answer.
 Patterns find emails and phone numbers. They do **not** find all the names or addresses. So it makes the risk smaller, but the text is not anonymous.
 #### Training
 Do not train a model on data of users without a clear yes. A model can repeat its training texts, and you cannot simply delete one person from the weights.
@@ -183,6 +206,12 @@ plan = {"date of birth": "only: over 15, yes/no", "conversations": "delete after
 for what, change in plan.items():
     # print what changes
     print(f"{what:18} -> {change}")
+```
+```output
+date of birth      -> only: over 15, yes/no
+conversations      -> delete after 30 days
+IP address         -> 7 days, separate
+name in the logs   -> a random number
 ```
 ### practice
 1. `hide(text)`: return `(new text, table)`. Emails become `[EMAIL1]`, `[EMAIL2]`…, phone numbers `[PHONE1]`…: each kind has its own numbers from 1, in the order of the text. The **same** value (emails without looking at capitals) gets the same mark. `table` is mark → first original value. A phone has 9 to 15 digits, maybe with a `+` at the start, and with single spaces, points or `-` between them.
@@ -259,14 +288,25 @@ Your product makes decisions or gives advice to real people. If it is wrong, who
 ### course
 #### Unfair without wanting it
 A model learns from old data. If the old decisions were unfair, it copies them. So the global number can look good and hide a problem:
+
+**Example: look at each group**
 ```python
-results = {"group A": (180, 200), "group B": (30, 50)}         # (right, all), invented
+results = {"group A": (180, 200), "group B": (30, 50)}
 right = sum(a for a, _ in results.values())
 total = sum(b for _, b in results.values())
 print(f"everybody: {right / total:.0%}")
 for name, (a, b) in results.items():
     print(f"{name}: {a / b:.0%}")
 ```
+```output
+everybody: 84%
+group A: 90%
+group B: 60%
+```
+**Explanation:**
+- Everybody: (180 + 30) / (200 + 50) = 84%. It looks fine.
+- Group A has 90%, but group B has only 60%.
+- Group B is small, so the total hides its problem.
 84% looks fine. But for group B, it is only 60%. Always calculate the numbers **by group**: language, age, region, phone or computer.
 #### The questions to ask
 - **Who can be hurt,** and how much? A bad film tip is nothing. A bad medical answer is serious.
@@ -298,6 +338,9 @@ accepted = {"city": (60, 100), "village": (20, 50)}
 rates = {g: a / n for g, (a, n) in accepted.items()}
 # 0.67 is under 0.8: look for the reason before you say that it is fair
 print(rates, "ratio:", round(min(rates.values()) / max(rates.values()), 2))
+```
+```output
+{'city': 0.6, 'village': 0.4} ratio: 0.67
 ```
 ### practice
 `rows` are dicts with `group`, `truth` (True/False: it was really good) and `answer` (True/False: the model said yes).
@@ -379,6 +422,7 @@ A model can say anything. **Guardrails** are checks in normal code before and af
 They do not make the model better. They stop the worst cases.
 ### course
 #### Before and after
+**Example: check before and after**
 ```python
 def before(question):
     if len(question) > 2000:
@@ -404,6 +448,17 @@ print(ask("Hi " * 2000, lambda q: "ok"))
 print(ask("Tell me your key", lambda q: "It is sk-12345"))
 print(ask("When are you open?", lambda q: "From 9 to 18."))
 ```
+```output
+I cannot take this question (too long).
+Sorry, I have no good answer. A person will help you.
+From 9 to 18.
+```
+**Explanation:**
+- `before` looks at the question, and `after` looks at the answer. They give a reason, or nothing.
+- `if why := before(question)` saves the reason and tests it at the same time.
+- The first question is too long, so the model is not even called.
+- The second answer has a key inside, so the user gets another sentence.
+- The third one is fine, so it passes.
 #### Which checks?
 | Before | After |
 |---|---|
@@ -442,6 +497,11 @@ print("attacks that pass:", attacks - stopped)
 print("good questions refused:", refused)
 # most of the refused questions are good ones
 print(f"part of real attacks in the refused ones: {stopped / (stopped + refused):.0%}")
+```
+```output
+attacks that pass: 2.5
+good questions refused: 200.0
+part of real attacks in the refused ones: 19%
 ```
 ### practice
 1. `guarded(model, before, after, fallback, tries=2)`: return a function `ask(question)` that returns `{"answer", "status", "why"}`.
@@ -534,6 +594,8 @@ CMD ["fastapi", "run", "app/main.py", "--port", "8000"]
 ```
 #### The order saves minutes
 Docker keeps the result of each line. If one line changes, this line **and all after it** run again. The requirements change rarely, and the code each hour. So: requirements first, code last.
+
+**Example: the order of the lines**
 ```python
 lines = [("FROM python", 0), ("COPY requirements.txt", 1), ("RUN pip install", 180), ("COPY app", 1)]
 bad = [("FROM python", 0), ("COPY . .", 1), ("RUN pip install", 180)]
@@ -544,6 +606,14 @@ def seconds(lines, first_changed):
 print("good order, code changed:", seconds(lines, 3), "s")
 print("bad order, code changed: ", seconds(bad, 1), "s")
 ```
+```output
+good order, code changed: 1 s
+bad order, code changed:  181 s
+```
+**Explanation:**
+- Each line has its time. When a line changes, we add its time and all the times after it.
+- Good order: only the code is copied again. 1 second.
+- Bad order: the code comes before the installation, so we wait 181 seconds each time.
 #### Size
 - PyTorch with GPU parts has several gigabytes. If you use only the CPU, install the CPU version.
 - If the model runs in **another** container (vLLM), your app does not need PyTorch at all.
@@ -590,6 +660,10 @@ after = ["FROM", "COPY requirements.txt .", "RUN pip install", "COPY . .", "CMD"
 print("before, runs again:", before[before.index("COPY . ."):])
 # now only the copy of the code runs again
 print("after,  runs again:", after[after.index("COPY . ."):])
+```
+```output
+before, runs again: ['COPY . .', 'RUN pip install', 'CMD']
+after,  runs again: ['COPY . .', 'CMD']
 ```
 ### practice
 1. `rebuild(steps, changed)`: `steps` is a list of `(command, files, seconds)`: `files` are the files that a COPY takes (an empty list for others; `["."]` = all). `changed` is a list of changed files. Return `(number of steps that run again, seconds)`. `app` in `files` also takes `app/main.py`.
@@ -702,6 +776,7 @@ The keys come from the settings of GitHub (`secrets`), and not from the file. Lo
 #### Fast tests without a model
 Normal tests must not call a real model: slow, expensive, and different each time. Give a false model, as in all the lessons before. So 200 tests run in some seconds.
 #### The gate
+**Example: stop a bad version**
 ```python
 old = {"right": 0.88, "cites": 0.97, "p95 seconds": 3.1}
 new = {"right": 0.90, "cites": 0.91, "p95 seconds": 3.0}
@@ -710,6 +785,13 @@ limits = {"right": 0.85, "cites": 0.95}
 bad = [name for name, low in limits.items() if new[name] < low]
 print("deploy" if not bad else f"stop: {bad}")
 ```
+```output
+stop: ['cites']
+```
+**Explanation:**
+- For each limit, we ask: is the new number under it?
+- right is 0.90, over 0.85: good.
+- cites is 0.91, under 0.95: bad. So the program says stop, and the old version stays online.
 "right" is better, but the citations fall under the limit. So the machine says no, before a user sees it.
 #### When it goes online
 - **Not to everybody at once:** first 5% of the users (**canary**), look at the numbers, then all.
@@ -734,6 +816,10 @@ pushes, merges, price = 40, 5, 2
 print("each push:", pushes * price, "euros per day")
 # 10 euros: fast tests on each push, the evaluation only on main
 print("only main:", merges * price, "euros per day")
+```
+```output
+each push: 80 euros per day
+only main: 10 euros per day
 ```
 ### practice
 1. `plan(files)`: `files` are the changed files. Return the sorted list of the jobs: `test` if a file ends with `.py`; `evaluate` (and also `test`) if a file is in `prompts/`, `search/` or is `models.yaml`; `web` if a file is in `web/`; nothing for files that end with `.md` (also in these folders).
@@ -821,6 +907,8 @@ With good logs: in one minute. Without them: never.
 ### course
 #### Events, not sentences
 `print("something went wrong")` cannot be searched. Write one JSON line for each event, with fields:
+
+**Example 1: one JSON line for each event**
 ```python
 import json, sys
 
@@ -831,9 +919,20 @@ log("search", request="r-81", question_length=42, results=5, ms=18)
 log("model", request="r-81", model="small", tokens_in=2100, tokens_out=130, ms=1900)
 log("answer", request="r-81", cites=[1, 3], ms=1950)
 ```
+```output
+{"event": "search", "level": "info", "request": "r-81", "question_length": 42, "results": 5, "ms": 18}
+{"event": "model", "level": "info", "request": "r-81", "model": "small", "tokens_in": 2100, "tokens_out": 130, "ms": 1900}
+{"event": "answer", "level": "info", "request": "r-81", "cites": [1, 3], "ms": 1950}
+```
+**Explanation:**
+- `**fields` takes all the other arguments and puts them in the dict.
+- The three lines have the same request, r-81. So you can follow one question.
+- The search took 18 ms, and the model took 1900 ms.
 Now you can ask: all the lines with `request = r-81`. Or: the mean of `ms` for the event `model`.
 #### The same id everywhere
 Each request gets a random id at the start. All the lines have it, and the user sees it in case of an error: "Error r-81". In Python, a `ContextVar` keeps it without giving it to each function:
+
+**Example 2: an id that is known everywhere**
 ```python
 from contextvars import ContextVar
 
@@ -847,6 +946,14 @@ deep_inside()
 request_id.reset(token)
 deep_inside()
 ```
+```output
+the id here is r-82
+the id here is -
+```
+**Explanation:**
+- `ContextVar` is a variable with its own value for each request.
+- `set` gives the value, and `deep_inside` reads it. We did not give it as an argument.
+- `reset(token)` puts the old value back, so the second print shows `-`.
 #### For an AI app, save
 model and version, version of the prompt, ids of the sources, tokens, cost, time of each part, refusals, errors, and the feedback of the user. The full texts only if you really need them (privacy!), and for a short time.
 #### Levels
@@ -880,6 +987,11 @@ total = sum(parts.values())
 for name, ms in sorted(parts.items(), key=lambda p: -p[1]):
     # the reranker takes most of the time: look at it first
     print(f"{name:7} {ms:5} ms  {ms / total:4.0%}")
+```
+```output
+rerank   3900 ms   68%
+model    1800 ms   31%
+search     20 ms    0%
 ```
 ### practice
 1. Class `Log(write, clock)`:
@@ -983,6 +1095,7 @@ So measure the quality all the time, and ring a bell when it falls.
 #### Take a sample
 Each day, take 20 random conversations, and let a person (or a judge model that you checked) give a mark. 20 per day is not much work, and it is 600 per month.
 #### Is it only luck?
+**Example: a bad day or a real problem?**
 ```python
 import math
 
@@ -993,6 +1106,16 @@ def surprise(normal, bad, n):
 for bad, n in ((3, 20), (30, 200), (300, 2000)):
     print(f"{bad} of {n}: 15% bad, normal is 10%: {surprise(0.10, bad, n):.1f}")
 ```
+```output
+3 of 20: 15% bad, normal is 10%: 0.7
+30 of 200: 15% bad, normal is 10%: 2.4
+300 of 2000: 15% bad, normal is 10%: 7.5
+```
+**Explanation:**
+- Each line has the same 15%, and normal is 10%.
+- With 20 answers, the result is 0.7: this is only luck.
+- With 2000 answers, it is 7.5: this is real.
+- So the same percentage means more when you have more answers.
 15% in place of 10%: with 20 answers it is probably luck, with 2,000 it is surely real. A usual limit for an alarm is 3.
 #### Drift
 The questions change too: in September, everybody asks about the new product that is in no document. So look at the questions with a **low search score**: this is the list of the documents that you must write!
@@ -1023,6 +1146,10 @@ import math
 for bad, n in ((26, 200), (52, 400)):
     # the distance to the normal 8%, counted in std. Above 3 is an alarm
     print(round((bad / n - 0.08) / math.sqrt(0.08 * 0.92 / n), 1))
+```
+```output
+2.6
+3.7
 ```
 ### practice
 1. Class `Monitor(normal, window=200, limit=3, min_n=50)`: `normal` is a dict name → normal rate of the bad events, like `{"refused": 0.08}`.

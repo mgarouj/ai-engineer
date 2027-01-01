@@ -54,11 +54,19 @@ jupyter-run.png | Two cells after the run, with the result under the second cell
 | `Esc` then `D D` | delete the cell |
 #### Cells share one memory
 A variable created in one cell exists in all the others. The program that keeps this memory is called the **kernel**. The code box below behaves like one cell.
+
+**Example: what a cell does**
 ```python
 prices = [9100, 7700]
 prices.append(6900)
 print(prices)
 ```
+```output
+[9100, 7700, 6900]
+```
+**Explanation:**
+- The cell creates the list, adds 6900 at the end and prints it.
+- In a notebook, `prices` stays in memory, so the next cell can use it.
 #### The big trap: the order
 The memory follows the order in which you **run** cells, not their order on the page. If you run the `append` cell twice, the price is added twice:
 ```picture
@@ -96,6 +104,9 @@ x = x + 1     # cell 3
 x = x * 2     # cell 2 again
 # show the last value of x
 print(x)
+```
+```output
+42
 ```
 After Restart and Run All, `x` would be 21. This difference is why you restart before you trust a notebook.
 ### practice
@@ -151,6 +162,7 @@ very important
 The **shape** tells the size in each direction. In AI, most bugs are shape bugs, so always look at the shape.
 ### course
 #### Create an array
+**Example 1: four ways to create an array**
 ```python
 import numpy as np
 
@@ -158,26 +170,50 @@ a = np.array([9100, 7700, 6900])
 print(a, a.shape, a.dtype)
 
 print(np.zeros(3))
-print(np.arange(0, 10, 2))        # from 0, stop before 10, step 2
-print(np.linspace(0, 1, 5))       # 5 values from 0 to 1
+print(np.arange(0, 10, 2))
+print(np.linspace(0, 1, 5))
 ```
+```output
+[9100 7700 6900] (3,) int32
+[0. 0. 0.]
+[0 2 4 6 8]
+[0.   0.25 0.5  0.75 1.  ]
+```
+**Explanation:**
+- The shape `(3,)` means: one row of 3 values. `int32` is the type: whole numbers.
+- `np.zeros(3)` gives three zeros.
+- `np.arange(0, 10, 2)` goes from 0 by steps of 2, and stops before 10.
+- `np.linspace(0, 1, 5)` gives 5 values from 0 to 1, with the same distance between them.
 **New syntax**
 
 - `np.array([...])` takes a Python list and makes an array. So you see parentheses **and** brackets: the parentheses are for the function, the brackets are for the list.
 - `a.shape` has no parentheses, because it is a value that the array keeps. `a.mean()` has parentheses, because it is a method: it must calculate something.
 #### Two dimensions
 The shape is (rows, columns). In machine learning, **each row is one example** and **each column is one feature**.
+
+**Example 2: read a table of cars**
 ```python
 import numpy as np
 
 cars = np.array([[60000, 7700],
                  [20000, 9100],
                  [150000, 4300]])
-print(cars.shape)      # (3, 2): 3 cars, 2 columns
-print(cars[0])         # the first car
-print(cars[0, 1])      # row 0, column 1
-print(cars[:, 1])      # all rows, column 1: every price
+print(cars.shape)
+print(cars[0])
+print(cars[0, 1])
+print(cars[:, 1])
 ```
+```output
+(3, 2)
+[60000  7700]
+7700
+[7700 9100 4300]
+```
+**Explanation:**
+- The shape is (3, 2): 3 cars and 2 columns.
+- `cars[0]` is the first row, so the full first car.
+- `cars[0, 1]` is row 0, column 1: the price 7700.
+- `cars[:, 1]` has `:` for the rows, which means all of them. So we get every price.
 **New syntax**
 
 - `[[...], [...]]` is a list of lists. Each small list is one row.
@@ -202,6 +238,7 @@ a.reshape(6, 1)    0                  6 rows, 1 column
                    4
                    5
 ```
+**Example 3: the same 6 values in three shapes**
 ```python
 import numpy as np
 
@@ -211,6 +248,25 @@ print(a.reshape(2, 3))
 print(a.reshape(3, 2))
 print(a.reshape(6, 1))
 ```
+```output
+[0 1 2 3 4 5]
+[[0 1 2]
+ [3 4 5]]
+[[0 1]
+ [2 3]
+ [4 5]]
+[[0]
+ [1]
+ [2]
+ [3]
+ [4]
+ [5]]
+```
+**Explanation:**
+- `np.arange(6)` gives 0 to 5, in one row.
+- `reshape(2, 3)` cuts them in 2 rows of 3. `reshape(3, 2)` makes 3 rows of 2.
+- `reshape(6, 1)` makes a column: 6 rows with one value.
+- The values and their order never change.
 Rows × columns must give the number of values. Here `2 × 3`, `3 × 2` and `6 × 1` all give 6. With `a.reshape(4, 2)` you get an error, because 4 × 2 is 8.
 #### Why do we need reshape?
 The numbers are often right, but a tool wants them in another shape. Three examples that you will meet:
@@ -224,6 +280,8 @@ The numbers are often right, but a tool wants them in another shape. Three examp
 The first one is the most common. scikit-learn wants a table, even when you have only one feature. The second one is for a neural network that reads an image as one long row.
 
 With the sales, you can now ask a question about each week:
+
+**Example 4: 14 days become 2 weeks**
 ```python
 import numpy as np
 
@@ -231,35 +289,66 @@ sales = np.array([5, 3, 4, 6, 8, 9, 7,
                   2, 4, 3, 5, 9, 12, 7])
 weeks = sales.reshape(2, 7)
 print(weeks)
-print(weeks[0])         # the first week
-print(weeks[:, 6])      # the last day of each week
+print(weeks[0])
+print(weeks[:, 6])
 ```
+```output
+[[ 5  3  4  6  8  9  7]
+ [ 2  4  3  5  9 12  7]]
+[5 3 4 6 8 9 7]
+[7 7]
+```
+**Explanation:**
+- 2 × 7 = 14, so the 14 sales fit in 2 rows. Each row is one week.
+- `weeks[0]` is the first week.
+- `weeks[:, 6]` takes the last column of every week: 7 and 7.
 #### What does -1 mean?
 `-1` means "find this size for me". You give one size, and NumPy calculates the other one.
+
+**Example 5: let NumPy find one size**
 ```python
 import numpy as np
 
 a = np.arange(12)
-print(a.reshape(3, -1).shape)    # 12 / 3 = 4 columns
-print(a.reshape(-1, 6).shape)    # 12 / 6 = 2 rows
-print(a.reshape(-1, 1).shape)    # 1 column, so 12 rows
-print(a.reshape(-1).shape)       # one simple row
+print(a.reshape(3, -1).shape)
+print(a.reshape(-1, 6).shape)
+print(a.reshape(-1, 1).shape)
+print(a.reshape(-1).shape)
 ```
+```output
+(3, 4)
+(2, 6)
+(12, 1)
+(12,)
+```
+**Explanation:**
+- `reshape(3, -1)`: 12 values in 3 rows, so NumPy makes 4 columns.
+- `reshape(-1, 6)`: rows of 6, so NumPy makes 2 rows.
+- `reshape(-1, 1)` makes one column with 12 rows. `reshape(-1)` makes one simple row.
 You can use only one `-1`.
 
 `(12,)` and `(12, 1)` are different. The first is a simple row of 12 numbers, the second is a table with one column.
 #### reshape does not change the old array
 It gives you a new array. If you do not save the result, you lose it.
+
+**Example 6: reshape does not change the array**
 ```python
 import numpy as np
 
 a = np.arange(6)
-a.reshape(2, 3)          # the result is lost
-print(a.shape)           # still (6,)
+a.reshape(2, 3)
+print(a.shape)
 
-a = a.reshape(2, 3)      # the result is saved
-print(a.shape)           # (2, 3)
+a = a.reshape(2, 3)
+print(a.shape)
 ```
+```output
+(6,)
+(2, 3)
+```
+**Explanation:**
+- `a.reshape(2, 3)` creates a new array, but we do not save it. So `a` still has the shape (6,).
+- `a = a.reshape(2, 3)` saves it, and now the shape is (2, 3).
 #### Choose with a condition
 `p[p > 7000]` means: "from the prices, keep the values that are bigger than 7000". This syntax is new, so read it in two parts, from the inside to the outside.
 
@@ -271,33 +360,53 @@ p > 7000        True    True    False
 p[p > 7000]     9100    7700
 ```
 It does the same thing as this loop:
+
+**Example 7: keep only some values**
 ```python
 import numpy as np
 
 p = np.array([9100, 7700, 6900])
 
-# with a loop
 result = []
 for x in p:
     if x > 7000:
         result.append(x)
 print(np.array(result))
 
-# the same thing in one line
 print(p > 7000)
 print(p[p > 7000])
 ```
+```output
+[9100 7700]
+[ True  True False]
+[9100 7700]
+```
+**Explanation:**
+- The loop keeps the prices over 7000: 9100 and 7700.
+- `p > 7000` gives True or False for each price.
+- `p[...]` keeps the values where it is True. The result is the same as with the loop.
 `p` does not change. You get a new array, with fewer values.
 
 For two conditions, write `&` for "and", `|` for "or", and `~` for "not". Put each condition between parentheses. The words `and`, `or` and `not` give an error here.
+
+**Example 8: two conditions together**
 ```python
 import numpy as np
 
 p = np.array([9100, 7700, 6900, 4300])
-print(p[(p > 5000) & (p < 8000)])      # between 5000 and 8000
-print(p[(p < 5000) | (p > 9000)])      # very low or very high
-print(p[~(p > 7000)])                  # not bigger than 7000
+print(p[(p > 5000) & (p < 8000)])
+print(p[(p < 5000) | (p > 9000)])
+print(p[~(p > 7000)])
 ```
+```output
+[7700 6900]
+[9100 4300]
+[6900 4300]
+```
+**Explanation:**
+- `&` means "and": 7700 and 6900 are more than 5000 **and** less than 8000.
+- `|` means "or": 4300 is less than 5000, and 9100 is more than 9000.
+- `~` means "not": it keeps the prices that are **not** more than 7000.
 ### solved
 From the table of cars, take the prices of the cars with less than 100000 km.
 ```begin
@@ -330,6 +439,10 @@ low_km = cars[:, 0] < 100000
 print(low_km)
 # the rows that are True, and only column 1 (the price)
 print(cars[low_km, 1])
+```
+```output
+[ True  True False]
+[7700 9100]
 ```
 ### steps
 #### Read the shape
@@ -752,15 +865,23 @@ A model repeats the same small calculation very many times. With 10,000 cars and
 
 There is a second reason: the code looks like the maths. "The mean of the squared errors" becomes `(error ** 2).mean()`. Less code means fewer bugs.
 #### No loop needed
+**Example 1: one formula for all the cars**
 ```python
 import numpy as np
 
 km = np.array([20000, 60000, 150000])
-prices = 10000 - 0.04 * km      # done for every car
+prices = 10000 - 0.04 * km
 print(prices)
 ```
+```output
+[9200. 7600. 4000.]
+```
+**Explanation:**
+- NumPy does the calculation for each km, without a loop.
+- First car: 10000 - 0.04 × 20000 = 10000 - 800 = 9200.
 With a Python list, `[1, 2] * 2` gives `[1, 2, 1, 2]`. With an array, each number is multiplied.
 #### Two arrays: position by position
+**Example 2: calculate with two arrays**
 ```python
 import numpy as np
 
@@ -770,7 +891,15 @@ error = guess - real
 print(error)
 print(error ** 2)
 ```
+```output
+[ 100 -100 -300]
+[10000 10000 90000]
+```
+**Explanation:**
+- `guess - real` works position by position: 9200 - 9100 = 100.
+- `error ** 2` is the square of each value. -100 becomes 10000: the minus is gone.
 #### From many values to one
+**Example 3: one number from an array**
 ```python
 import numpy as np
 
@@ -778,9 +907,18 @@ a = np.array([3.0, 5.0, 10.0])
 print(a.sum(), a.mean(), a.max(), a.std())
 
 table = np.array([[1, 2], [3, 4]])
-print(table.sum(axis=0))   # down each column
-print(table.sum(axis=1))   # across each row
+print(table.sum(axis=0))
+print(table.sum(axis=1))
 ```
+```output
+18.0 6.0 10.0 2.943920288775949
+[4 6]
+[3 7]
+```
+**Explanation:**
+- The sum is 3 + 5 + 10 = 18, the mean is 18 / 3 = 6, and the maximum is 10. `std` says how far the values are from the mean.
+- `axis=0` goes down each column: 1 + 3 = 4 and 2 + 4 = 6.
+- `axis=1` goes across each row: 1 + 2 = 3 and 3 + 4 = 7.
 **New syntax:** `a.sum()` works on all the values. With `axis=0` or `axis=1`, you get one result for each column, or for each row.
 ```text
 [1  2]    axis=1 ->  3      (1 + 2)
@@ -791,6 +929,7 @@ axis=0:
 ```
 A way to remember: `axis=0` makes the rows disappear, and `axis=1` makes the columns disappear.
 #### How much faster?
+**Example 4: measure the time of a loop**
 ```python
 import numpy as np, time
 
@@ -808,6 +947,13 @@ fast = time.perf_counter() - t
 
 print(f"loop {loop:.3f} s, NumPy {fast:.4f} s, {loop / fast:.0f} times faster")
 ```
+```output
+loop 0.225 s, NumPy 0.0029 s, 77 times faster
+```
+**Explanation:**
+- `time.perf_counter()` gives the time now. The time at the end minus the time at the start is the time of the work.
+- The two parts calculate the same sum for 1 million numbers.
+- NumPy is many times faster. Your numbers will be different, because they depend on your computer.
 **New syntax**
 
 - `1_000_000` is the number 1000000. The `_` only makes it easier to read.
@@ -815,20 +961,28 @@ print(f"loop {loop:.3f} s, NumPy {fast:.4f} s, {loop / fast:.0f} times faster")
 - `time.perf_counter()` gives the time now, in seconds. Read it before and after, and subtract: you know how long the code took.
 #### From a loop to one line
 Take the loop, and ask: "what do I do to **each** value?" Then write it one time, for the whole array.
+
+**Example 5: change a loop into one line**
 ```python
 import numpy as np
 
 km = np.array([20000, 60000, 150000])
 
-# with a loop
 result = []
 for x in km:
     result.append(x / 1000)
 print(result)
 
-# without a loop: the same thing for the whole array
 print(km / 1000)
 ```
+```output
+[np.float64(20.0), np.float64(60.0), np.float64(150.0)]
+[ 20.  60. 150.]
+```
+**Explanation:**
+- The loop divides each km by 1000 and adds it to a list.
+- `km / 1000` does the same for all the array.
+- `np.float64(20.0)` is only the number 20.0. Python shows the NumPy type because it is in a list.
 #### When do you use it?
 | You want | You write |
 |---|---|
@@ -868,6 +1022,9 @@ guess = np.array([9200, 7600, 4000])
 mse = ((guess - real) ** 2).mean()
 # print it with 2 numbers after the dot
 print(round(mse, 2))
+```
+```output
+36666.67
 ```
 You have just written the cost function of your project in one line.
 ### practice
@@ -940,17 +1097,27 @@ very important
 You already used it: `km * 2` stretches the number 2 to the size of `km`.
 ### course
 #### Why do we need it?
-You have a table with 1000 cars and 2 columns, and you want to subtract the mean of each column. The table has the shape (1000, 2), and the means have the shape (2,). Without broadcasting, you must write a loop, or copy the means 1000 times. With it, you write `table - means`.
-```text
-table (3, 2)     means (2,)        what NumPy does
+You have a table of 1000 cars, and you want to subtract the average of each column. Without broadcasting, you write a loop. With it, you write one short line: `table - means`.
 
-1  10            2  20             1-2  10-20        -1  -10
-2  20      -                  =    2-2  20-20    =    0    0
-3  30                              3-2  30-20         1   10
+Here is the smallest example:
+```python
+import numpy as np
+
+prices = np.array([10, 20, 30])
+print(prices + 5)
 ```
-The row of means is used again for each row of the table.
+```output
+[15 25 35]
+```
+**Explanation:**
+- `prices` has 3 numbers, and `5` is only one number.
+- NumPy uses the 5 again for each price: 10 + 5, 20 + 5, 30 + 5.
 #### The rule
-Write the two shapes one under the other, **aligned on the right**. Each pair must be equal, or one of them must be 1. A missing number counts as 1.
+Write the two shapes one under the other, **aligned on the right**. Then compare the numbers, pair by pair:
+
+1. **The two numbers are equal:** it works.
+2. **One of them is 1, or is missing:** it works. NumPy repeats the small array.
+3. **Anything else:** NumPy stops with an error.
 ```text
 table   (3, 2)
 row        (2)   ->  OK, the row is repeated 3 times
@@ -961,43 +1128,126 @@ column  (3, 1)   ->  OK, the column is repeated 2 times
 table   (3, 2)
 other      (3)   ->  ERROR, 2 and 3 do not match
 ```
-#### Subtract something from each column
+#### Example 1: a row with a table
+Each row is a student and each column is an exam. We add 1 point to the first exam and 2 points to the second one.
+```python
+import numpy as np
+
+grades = np.array([[10, 12], [15, 8], [7, 14]])
+bonus = np.array([1, 2])
+print(grades + bonus)
+```
+```output
+[[11 14]
+ [16 10]
+ [ 8 16]]
+```
+**Explanation:**
+- `grades` has the shape (3, 2) and `bonus` has the shape (2,). On the right, 2 and 2 are equal, so it works.
+- NumPy uses the row `[1, 2]` again for each student.
+- First student: 10 + 1 = 11 and 12 + 2 = 14.
+#### Example 2: a column with a table
+Now each **student** gets a different bonus: 1, 2 and 3 points.
+```python
+import numpy as np
+
+grades = np.array([[10, 12], [15, 8], [7, 14]])
+bonus = np.array([1, 2, 3]).reshape(-1, 1)
+print(bonus)
+print(grades + bonus)
+```
+```output
+[[1]
+ [2]
+ [3]]
+[[11 13]
+ [17 10]
+ [10 17]]
+```
+**Explanation:**
+- `reshape(-1, 1)` turns the row into a column. Its shape is now (3, 1): one number for each student.
+- (3, 2) with (3, 1): 3 and 3 are equal, and the 1 is repeated. It works.
+- Second student: 15 + 2 = 17 and 8 + 2 = 10. The same bonus goes to the two exams.
+#### Example 3: subtract the average of each column
+This is the most common use. You do it to prepare the data before you train a model.
 ```python
 import numpy as np
 
 table = np.array([[1, 10], [2, 20], [3, 30]])
 means = table.mean(axis=0)
-print(means, means.shape)
-print(table - means)       # (3, 2) with (2,)
+print(means)
+print(table - means)
 ```
-#### Subtract something from each row
-Here you need a column with the shape (3, 1). `keepdims=True` keeps this shape for you.
+```output
+[ 2. 20.]
+[[ -1. -10.]
+ [  0.   0.]
+ [  1.  10.]]
+```
+**Explanation:**
+- `axis=0` goes down the rows, so we get one average for each column: 2 and 20.
+- `means` has the shape (2,), so NumPy uses it again for each row of the table.
+- First row: 1 - 2 = -1 and 10 - 20 = -10.
+#### Example 4: divide each row by its biggest number
+Here we need one number for each **row**, so we need a column.
+```python
+import numpy as np
+
+table = np.array([[5, 10], [30, 40], [8, 2]])
+row_max = table.max(axis=1, keepdims=True)
+print(row_max)
+print(table / row_max)
+```
+```output
+[[10]
+ [40]
+ [ 8]]
+[[0.5  1.  ]
+ [0.75 1.  ]
+ [1.   0.25]]
+```
+**Explanation:**
+- `axis=1` goes across, so we get the biggest number of each row: 10, 40 and 8.
+- `keepdims=True` keeps the result as a column with the shape (3, 1). Without it, you get `[10 40 8]` with the shape (3,), and the division gives an error.
+- Second row: 30 / 40 = 0.75 and 40 / 40 = 1.
+#### Example 5: two shapes that do not match
 ```python
 import numpy as np
 
 table = np.array([[1, 10], [2, 20], [3, 30]])
-row_max = table.max(axis=1, keepdims=True)
-print(row_max.shape)
-print(table / row_max)
+other = np.array([1, 2, 3])
+print(table + other)
 ```
-#### The dangerous case
-No error, but the wrong answer. A (3,) and a (3, 1) make a (3, 3).
+```output
+ValueError: operands could not be broadcast together with shapes (3,2) (3,)
+```
+**Explanation:**
+- On the right, we compare 2 with 3. They are not equal, and none of them is 1.
+- The error shows the two shapes. Read them first: they tell you what to change.
+- To add one number to each row, use `other.reshape(-1, 1)`, as in example 2.
+#### Example 6: the dangerous case
+There is no error here, but the answer is wrong. We want 3 differences: guess minus real.
 ```python
 import numpy as np
 
 real = np.array([1, 2, 3])
 guess = np.array([[1], [2], [3]])
-print((guess - real).shape)     # you wanted 3 numbers, you have 9
 print(guess - real)
 ```
-If your error has a strange shape, this is almost always the reason. Print the shapes.
+```output
+[[ 0 -1 -2]
+ [ 1  0 -1]
+ [ 2  1  0]]
+```
+**Explanation:**
+- `real` is a row with the shape (3,), and `guess` is a column with the shape (3, 1).
+- NumPy repeats both of them, so the result has the shape (3, 3): 9 numbers, and not 3.
+- Each guess is compared with **every** real value, and not only with its own.
+- To repair it, give them the same shape: `guess.reshape(-1) - real` gives `[0 0 0]`.
 #### When do you use it?
-You will meet it in almost every project, often without seeing it:
-
-- **Prepare the data:** subtract the mean of each column, and divide by its std.
+- **To prepare the data:** subtract the average of each column, and divide by its std.
 - **In a neural network:** `X @ W + b` adds the same row `b` to every example.
-- **With images:** divide each color by its own number. An image (224, 224, 3) works with an array (3,).
-- **With probabilities:** divide each row by its total, so the row adds up to 1.
+- **With images:** divide each color by its own number.
 
 Before you write the line, ask: "do I want one number per **column**, or one number per **row**?" Per column: the shape (columns,) works directly. Per row: you need the shape (rows, 1).
 ### solved
@@ -1028,6 +1278,17 @@ print(centered)
 # check: each average is now 0
 print(centered.mean(axis=0))
 ```
+```output
+[[ 0.e+00  0.e+00]
+ [-4.e+04 -3.e+00]
+ [ 4.e+04  3.e+00]]
+[0. 0.]
+```
+**Explanation:**
+- The averages are 60000 and 4.
+- `-4.e+04` is another way to write -40000: it means -4 with 4 zeros after it. And `-3.e+00` is only -3.
+- The first car is exactly the average, so it becomes 0 and 0.
+- The last line shows the new averages. They are 0, so the table is centered.
 ### practice
 Each row is a student and each column is an exam. Create:
 
@@ -1062,13 +1323,13 @@ assert np.allclose(share[0], [1/3, .4, 8/30]), "share is not right yet."
 + a column with the shape (3, 1)
 - a row with the shape (3,)
 - a copy of the table
-@ Subtract something from each row
+@ Example 4: divide each row by its biggest number
 > With (3, 1), each maximum meets its own row.
 ? `real` has the shape (3,) and `guess` has the shape (3, 1). What is the shape of `guess - real`?
 + (3, 3), without any error
 - (3,)
 - NumPy stops with an error
-@ The dangerous case
+@ Example 6: the dangerous case
 > This is the dangerous case: the result looks normal, but it is wrong. Print the shapes.
 ### summary
 When two shapes are different, NumPy uses the small one again and again until it fits the big one. So you do not write a loop.
@@ -1093,27 +1354,63 @@ In NumPy, a column is a number: `cars[:, 1]`. After a week, you do not remember 
 Also, a NumPy array wants the same type everywhere. A real file has names, dates, numbers and empty places in the same table. Pandas accepts all of them.
 #### Load and look
 Do this first with every new dataset.
+
+**Example 1: look at a new dataset**
 ```python
 import pandas as pd
 
 df = pd.read_csv("cars.csv")
-print(df.head(3))        # the first 3 rows
+print(df.head(3))
 print(df.shape)
-print(df.describe())     # count, mean, min, max...
+print(df.describe())
 ```
+```output
+      km  price
+0  20000   9100
+1  35000   8450
+2  48000   8000
+(10, 2)
+                  km        price
+count      10.000000    10.000000
+mean    89800.000000  6430.000000
+std     52189.398668  1972.195618
+min     20000.000000  3000.000000
+25%     51000.000000  5025.000000
+50%     82500.000000  6625.000000
+75%    125000.000000  7925.000000
+max    180000.000000  9100.000000
+```
+**Explanation:**
+- `head(3)` shows the first 3 rows. The numbers 0, 1, 2 on the left are the index, and not a column of the file.
+- The shape (10, 2) means 10 cars and 2 columns.
+- `describe()` gives the numbers of each column. For example, the mean price is 6430, and `50%` is the value in the middle.
 #### Take columns and rows
+**Example 2: take a part of a table**
 ```python
 import pandas as pd
 df = pd.read_csv("cars.csv")
 
-print(df["price"].mean())            # one column
-print(df[df["km"] < 50000])          # rows that match a condition
-print(df.loc[0, "price"])            # row 0, column price
+print(df["price"].mean())
+print(df[df["km"] < 50000])
+print(df.loc[0, "price"])
 ```
+```output
+6430.0
+      km  price
+0  20000   9100
+1  35000   8450
+2  48000   8000
+9100
+```
+**Explanation:**
+- `df["price"]` is one column, and `.mean()` gives its average: 6430.
+- `df[df["km"] < 50000]` keeps the 3 cars with less than 50000 km.
+- `df.loc[0, "price"]` is the value at row 0 in the column price: 9100.
 The second line is new syntax. `df["km"] < 50000` gives True or False for each row, and `df[...]` keeps the rows with True. It is the same idea as `p[p < 7000]` in NumPy, but you keep whole rows.
 
 `df.loc[0, "price"]` takes one value: first the row, then the name of the column.
 #### Add a column and sort
+**Example 3: create a column, then sort**
 ```python
 import pandas as pd
 df = pd.read_csv("cars.csv")
@@ -1121,38 +1418,88 @@ df = pd.read_csv("cars.csv")
 df["price_per_1000km"] = df["price"] / (df["km"] / 1000)
 print(df.sort_values("price_per_1000km").head(3))
 ```
+```output
+       km  price  price_per_1000km
+9  180000   3000         16.666667
+8  150000   4300         28.666667
+7  130000   4800         36.923077
+```
+**Explanation:**
+- The new column is calculated for each row. Row 9: 3000 / (180000 / 1000) = 16.67.
+- `sort_values` puts the smallest value first, and `head(3)` keeps 3 rows.
+- Each row keeps its old index, so we see 9, 8, 7 on the left.
 **New syntax:** if you write `df["new name"] = ...` with a name that does not exist, pandas creates the column. The calculation is done for each row, without a loop, like in NumPy.
 #### Missing values
 Real data has holes. Pandas shows them as `NaN`. You can drop those rows or fill the holes.
+
+**Example 4: find and repair the holes**
 ```python
 import pandas as pd
 
 df = pd.DataFrame({"km": [10, None, 30], "price": [5, 6, 7]})
-print(df.isna().sum())               # how many holes per column
+print(df.isna().sum())
 print(df.dropna())
 print(df["km"].fillna(df["km"].mean()))
 ```
+```output
+km       1
+price    0
+dtype: int64
+     km  price
+0  10.0      5
+2  30.0      7
+0    10.0
+1    20.0
+2    30.0
+Name: km, dtype: float64
+```
+**Explanation:**
+- `None` becomes `NaN`: a hole. `isna().sum()` counts them: 1 in km, 0 in price.
+- `dropna()` removes the row with the hole, so row 1 is gone.
+- `fillna(...)` puts the mean in the hole: (10 + 30) / 2 = 20.
 **New syntax:** you often see several operations in a row, joined by points. Read them from the left to the right:
 
 - `df.isna()` makes a table of True and False: is this place empty? Then `.sum()` counts the True values in each column.
 - `df["km"].fillna(...)` fills the holes of the column. The value to put in the holes is between the parentheses, so Python calculates it first: `df["km"].mean()`.
 #### Go to NumPy
+**Example 5: from a column to an array**
 ```python
 import pandas as pd
 df = pd.read_csv("cars.csv")
 km = df["km"].to_numpy(dtype=float)
 print(type(km), km.shape)
 ```
+```output
+<class 'numpy.ndarray'> (10,)
+```
+**Explanation:**
+- `to_numpy(dtype=float)` makes a NumPy array of floats from the column.
+- `numpy.ndarray` is the real name of the array type. The shape (10,) means 10 values.
 #### One answer for each group
 Many questions look like "what is the mean price **for each** city?". This is `groupby`: make groups, take a column, calculate one number per group.
+
+**Example 6: one number for each city**
 ```python
 import pandas as pd
 
 df = pd.DataFrame({"city": ["Rabat", "Fes", "Rabat", "Fes", "Rabat"],
                    "price": [900, 500, 1100, 700, 1000]})
 print(df.groupby("city")["price"].mean())
-print(df["city"].value_counts())       # how many rows per city
+print(df["city"].value_counts())
 ```
+```output
+city
+Fes       600.0
+Rabat    1000.0
+Name: price, dtype: float64
+city
+Rabat    3
+Fes      2
+Name: count, dtype: int64
+```
+**Explanation:**
+- Fes has 500 and 700, so the mean is 600. Rabat has 900, 1100 and 1000, so the mean is 1000.
+- `value_counts()` counts the rows: Rabat is there 3 times and Fes 2 times.
 Read `df.groupby("city")["price"].mean()` in three steps: make one group for each city, take the price column, calculate the mean of each group.
 #### When do you use pandas, and when NumPy?
 | What you do | Tool |
@@ -1190,6 +1537,14 @@ high_km = df[df["km"] > 100000]
 print(high_km)
 # the average of their prices
 print(high_km["price"].mean())
+```
+```output
+       km  price
+6  110000   5700
+7  130000   4800
+8  150000   4300
+9  180000   3000
+4450.0
 ```
 ### practice
 Use `cars.csv` again.
@@ -1252,6 +1607,7 @@ important
 - **plot:** points connected by a line. For a model or for something that changes over time.
 ### course
 #### A scatter plot
+**Example 1: draw the cars as points**
 ```python
 import matplotlib.pyplot as plt
 
@@ -1264,9 +1620,18 @@ plt.ylabel("Price")
 plt.title("Cars")
 plt.show()
 ```
+```output
+picture: matplotlib-scatter-and-line-plots-1.png | draw the cars as points
+```
+**Explanation:**
+- `plt.scatter(km, price)` draws one point for each car: km gives the place on the bottom axis, and price the height.
+- `xlabel`, `ylabel` and `title` write the names.
+- The points go down: more km means a lower price.
 Always name the axes. A chart without names means nothing to the person who reads it.
 #### Data and model together
 Call two drawing functions before `show()`, and they share the same chart.
+
+**Example 2: points and a line on one chart**
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
@@ -1282,7 +1647,15 @@ plt.plot(line_x, line_y, color="red", label="model")
 plt.legend()
 plt.show()
 ```
+```output
+picture: matplotlib-scatter-and-line-plots-2.png | points and a line on one chart
+```
+**Explanation:**
+- `plt.scatter` draws the cars, and `plt.plot` draws the line of the model.
+- `np.linspace(0, 160000, 50)` gives 50 places for x, to draw the line.
+- `label` gives a name to each one, and `plt.legend()` shows the names.
 #### Two charts side by side
+**Example 3: two charts in one picture**
 ```python
 import matplotlib.pyplot as plt
 
@@ -1293,6 +1666,13 @@ right.plot([100, 40, 15, 8, 5])
 right.set_title("error")
 plt.show()
 ```
+```output
+picture: matplotlib-scatter-and-line-plots-3.png | two charts in one picture
+```
+**Explanation:**
+- `subplots(1, 2)` makes 1 row with 2 charts. We call them `left` and `right`.
+- `figsize=(8, 3)` is the size of the picture: 8 wide and 3 high.
+- On the right, the error goes down from 100 to 5.
 **New syntax:** `plt.subplots(1, 2)` makes 1 row with 2 charts. It gives back two things: the full picture (`fig`) and the two charts. `fig, (left, right) = ...` takes them apart, and gives a name to each chart. `figsize=(8, 3)` is the size: width, then height.
 
 With one chart you write `plt.title(...)`. With several charts, you say which one: `left.set_title(...)`.
@@ -1336,6 +1716,9 @@ plt.xlabel("Step")
 plt.ylabel("Error")
 # show the chart
 plt.show()
+```
+```output
+picture: matplotlib-scatter-and-line-plots-solution.png | Matplotlib: scatter and line plots
 ```
 With only one list, `plot` uses 0, 1, 2... for x.
 ### practice

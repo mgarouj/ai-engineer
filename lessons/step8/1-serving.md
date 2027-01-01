@@ -24,8 +24,10 @@ Choose with **your** tasks: the cheapest and fastest model that is good enough.
 
 #### Which ones are never useful?
 A model is **dominated** if another one is at least as good in everything, and better in something. Remove those first:
+
+**Example: remove the bad models**
 ```python
-models = {                                                     # invented numbers: quality, seconds, euros for 1000 questions
+models = {
     "small": (0.71, 0.4, 0.2),
     "medium": (0.86, 0.9, 1.1),
     "old": (0.80, 1.5, 2.0),
@@ -40,6 +42,16 @@ for name, m in models.items():
     winner = [n for n, o in models.items() if dominates(o, m)]
     print(f"{name:7} {m}", f"<- worse than {winner[0]}" if winner else "")
 ```
+```output
+small   (0.71, 0.4, 0.2)
+medium  (0.86, 0.9, 1.1)
+old     (0.8, 1.5, 2.0) <- worse than medium
+large   (0.92, 2.6, 9.0)
+```
+**Explanation:**
+- Each model has three numbers: quality, seconds and price. More quality is better. Less time and less price is better.
+- `a != b` is there so that a model does not beat itself.
+- medium beats old in everything: 0.86 > 0.80, 0.9 < 1.5 and 1.1 < 2.0. So we can forget old.
 Between the others, there is no "best" one. It depends on your limits.
 #### Two models together
 Send easy questions to the small one, and difficult ones to the large one. Or: the small one tries first, and if a check fails, the large one repeats. This is a **cascade**.
@@ -63,6 +75,9 @@ small, large, accepted = 0.2, 9.0, 0.75
 cascade = small + (1 - accepted) * large
 # 2.45 against 9.0
 print(round(cascade, 2), f"-> {large / cascade:.1f} times cheaper than only the large one")
+```
+```output
+2.45 -> 3.7 times cheaper than only the large one
 ```
 ### practice
 `models` is a dict name → `{"quality", "seconds", "cost"}`.
@@ -141,6 +156,7 @@ Your Python code must be a service that your React app can call. **FastAPI** mak
 If you know NestJS, you will see the same ideas: routes, validation, dependencies.
 ### course
 #### A route
+**Example 1: a route that checks its data**
 ```python
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -165,6 +181,15 @@ print(good.status_code, good.json())
 bad = client.post("/ask", json={"text": ""})
 print(bad.status_code, bad.json()["detail"][0]["msg"])
 ```
+```output
+200 {'text': 'HELLO WORLD', 'words': 2}
+422 String should have at least 1 character
+```
+**Explanation:**
+- `@app.post("/ask")` says: this function answers a POST request on `/ask`.
+- `Question` describes the body. FastAPI reads the JSON and checks it.
+- The first request is good: 200, with the answer as JSON.
+- The second one has an empty text: 422, with the reason.
 A wrong body gets the code **422** automatically: your function is not even called. `TestClient` calls the app directly, without a real server.
 #### Compare with NestJS
 | NestJS | FastAPI |
@@ -176,6 +201,8 @@ A wrong body gets the code **422** automatically: your function is not even call
 
 #### Give the model as a dependency
 Do not load the model inside the route: it takes seconds. Load it one time at the start. And with `Depends`, a test can replace it:
+
+**Example 2: give the model to the route**
 ```python
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.testclient import TestClient
@@ -195,6 +222,14 @@ def ask(q: str, model=Depends(get_model)):
 app.dependency_overrides[get_model] = lambda: (lambda q: "answer to " + q)
 print(TestClient(app).get("/ask", params={"q": "hi"}).json())
 ```
+```output
+{'answer': 'answer to hi'}
+```
+**Explanation:**
+- `Depends(get_model)` says: call `get_model` and give me its result.
+- `dependency_overrides` replaces it with a small function, so we can test without a real model.
+- `params={"q": "hi"}` puts `?q=hi` in the address.
+- If the model is too slow, the user gets a 503 with a clear message.
 #### `def` or `async def`?
 A call to a model takes seconds. With `async def`, use only libraries with `await` (like `httpx.AsyncClient`). If you call something slow **without** `await` inside `async def`, the full server waits! In a normal `def`, FastAPI uses another thread, so it is safe.
 #### Start it
@@ -232,6 +267,13 @@ for case, status in {"absent text": 422, "wrong key": 401, "no document 99": 404
     # 400 to 499: the client must change something. 500 and more: the server has the
     # problem
     print(f"{status} {case:20} {'client' if status < 500 else 'server'}")
+```
+```output
+422 absent text          client
+401 wrong key            client
+404 no document 99       client
+429 too many requests    client
+503 model is down        server
 ```
 ### practice
 Complete the app. Do not change the name of `get_model`.
@@ -325,6 +367,8 @@ With **streaming**, you send each piece as soon as it exists. The text appears w
 ### course
 #### A generator
 In Python, `yield` gives one piece and continues later. This is exactly what we need:
+
+**Example: send the answer piece by piece**
 ```python
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
@@ -342,6 +386,13 @@ def ask():
 
 print(TestClient(app).get("/ask").text)
 ```
+```output
+The price is 5 euros.
+```
+**Explanation:**
+- `yield` gives one word, and then the function continues.
+- `StreamingResponse` sends each word when it is ready.
+- The test reads everything at the end, so we see the full sentence. A browser would see word after word.
 #### Server-sent events (SSE)
 Plain text cannot say "this is the end" or "there was an error". **SSE** is a simple format for messages. Each message has lines `data: …` and ends with an **empty line**:
 ```text
@@ -395,6 +446,10 @@ total = first + tokens / speed
 print("without streaming: first word after", total, "s")
 # the same total time, but the user reads after 0.6 seconds
 print("with streaming:    first word after", first, "s, everything after", total, "s")
+```
+```output
+without streaming: first word after 8.1 s
+with streaming:    first word after 0.6 s, everything after 8.1 s
 ```
 ### practice
 1. `to_sse(tokens)`: a **generator**. For each text of `tokens`: `data: {"text": …}` + empty line, with `json.dumps`. At the end: `event: done` and `data: {"tokens": N}`. If the iteration raises an exception: `event: error` and `data: {"message": "…"}` with the text of the exception, and then stop (no `done`). Give each piece directly, and do not collect.
@@ -479,13 +534,15 @@ GET  /jobs/17        -> {"state": "working", "progress": 0.4}
 GET  /jobs/17        -> {"state": "done", "result": "..."}
 ```
 Between the API and the worker, there is a **queue**: a list where the first in is the first out.
+
+**Example: two workers and one queue**
 ```python
 import asyncio
 
 async def worker(queue, results):
     while True:
         number, text = await queue.get()
-        await asyncio.sleep(0.01)                              # the slow work
+        await asyncio.sleep(0.01)
         results[number] = len(text.split())
         queue.task_done()
 
@@ -494,13 +551,21 @@ async def main():
     workers = [asyncio.create_task(worker(queue, results)) for _ in range(2)]
     for i, text in enumerate(["one two", "a b c", "hello"], 1):
         queue.put_nowait((i, text))
-    await queue.join()                                         # wait until everything is done
+    await queue.join()
     for w in workers:
         w.cancel()
     print(results)
 
 asyncio.run(main())
 ```
+```output
+{1: 2, 2: 3, 3: 1}
+```
+**Explanation:**
+- `put_nowait` puts the work in the queue, and `await queue.get()` takes the next one.
+- Two workers take work at the same time. `task_done` says: this one is finished.
+- `queue.join()` waits for all of them, and then `cancel` stops the workers.
+- The results have the number of words of each text: 2, 3 and 1.
 #### In real products
 A queue in the memory of the program is lost at each restart. So use Redis, PostgreSQL or RabbitMQ, with a library: Celery, RQ, Dramatiq, Arq. (In NestJS you maybe used BullMQ: the same idea.) FastAPI also has `BackgroundTasks`, good for very small things like sending one email.
 #### What can go wrong
@@ -529,6 +594,11 @@ for workers in (3, 4, 6):
     done = workers * 60 / seconds
     # 4 workers are busy 100%, so take a little more. With 3, the queue grows for ever
     print(workers, "workers:", f"busy {min(1, per_minute / done):.0%}", f"queue after 1 hour: {max(0, per_minute - done) * 60:.0f}")
+```
+```output
+3 workers: busy 100% queue after 1 hour: 180
+4 workers: busy 100% queue after 1 hour: 0
+6 workers: busy 67% queue after 1 hour: 0
 ```
 ### practice
 Write the class `Jobs(clock, tries=3, timeout=60, max_waiting=100)`.
@@ -651,6 +721,8 @@ A **cache** saves the answer, and gives it again in 1 millisecond, for free.
 ### course
 #### The key
 What makes two requests "the same"? Everything that can change the answer:
+
+**Example: the key of an answer**
 ```python
 import hashlib, json
 
@@ -662,6 +734,15 @@ print(key("What are your  opening hours?", "small", 3, "2026-12-01"))
 print(key("what are your opening hours", "small", 3, "2026-12-01"))
 print(key("what are your opening hours", "small", 4, "2026-12-01"))
 ```
+```output
+2c1848c1b9
+2c1848c1b9
+2c5ef784f5
+```
+**Explanation:**
+- We write the question in small letters, with one space between the words and no `?` at the end.
+- So the two first questions have the same key, and the second one can use the saved answer.
+- In the third line, the version of the prompt is 4. So the key is different.
 If the version of the prompt or of the documents is not in the key, you give old answers after a change.
 #### How long?
 - **TTL** (time to live): after 1 hour, for example, the answer is too old.
@@ -692,6 +773,10 @@ n, hits, cost, slow, fast = 10_000, 0.4, 0.01, 3, 0.01
 print("saved:", n * hits * cost, "euros")
 # 40% are fast and 60% are slow
 print("mean time:", round(hits * fast + (1 - hits) * slow, 3), "s")
+```
+```output
+saved: 40.0 euros
+mean time: 1.804 s
 ```
 ### practice
 Write the class `AnswerCache(clock, ttl, size)`.
@@ -774,6 +859,8 @@ A **rate limit** says: at most N requests per minute for each user. After that: 
 ### course
 #### The token bucket
 Each user has a bucket with, for example, 5 tokens. A request takes one. The bucket fills again slowly, 1 token per second. If it is empty: wait.
+
+**Example: a bucket of tokens**
 ```python
 class Bucket:
     def __init__(self, size, per_second):
@@ -791,6 +878,14 @@ class Bucket:
 bucket = Bucket(size=3, per_second=1)
 print([(t, bucket.allow(t)) for t in (0, 0, 0, 0, 0.5, 1.0, 5, 5, 5, 5)])
 ```
+```output
+[(0, True), (0, True), (0, True), (0, False), (0.5, False), (1.0, True), (5, True), (5, True), (5, True), (5, False)]
+```
+**Explanation:**
+- `(now - last) * speed` gives the new tokens since the last request. `min` never goes over the size.
+- At time 0, three requests pass and the fourth one is refused.
+- At 0.5, there is only half a token: False. At 1.0, there is a full one: True.
+- At 5, the bucket is full again: three requests pass.
 Short groups of requests are possible (the size), but in the long run only 1 per second. No timer is needed: we calculate the new tokens when a request comes.
 #### For AI: count tokens, not only requests
 One request with 100,000 tokens is more expensive than 100 small ones. So also limit the **language tokens** or the euros per day.
@@ -835,6 +930,12 @@ while True:
         break
     # one second later there are 2 new tokens, but never more than 10
     second, tokens = second + 1, min(10, tokens + 2)
+```
+```output
+second 0: 10 served, 5 wait
+second 1: 2 served, 3 wait
+second 2: 2 served, 1 wait
+second 3: 1 served, 0 wait
 ```
 ### practice
 Write the class `Limiter(clock, size, per_second)`: one bucket for each user, full at the start.
@@ -941,13 +1042,22 @@ print(answer.choices[0].message.content)
 For each new token, the model needs the keys and values (K, V) of **all** the tokens before. Do not calculate them again: save them. But this memory is big:
 
 `2 (K and V) × layers × KV heads × size of a head × bytes`, for **each token**.
+
+**Example: the memory of one user**
 ```python
 def kv_bytes(layers, kv_heads, head_size, bytes_each=2):
     return 2 * layers * kv_heads * head_size * bytes_each
 
-one = kv_bytes(layers=32, kv_heads=8, head_size=128)           # like Llama 3.1 8B
+one = kv_bytes(layers=32, kv_heads=8, head_size=128)
 print(one, "bytes per token,", round(one * 8192 / 1e9, 2), "GB for one user with 8192 tokens")
 ```
+```output
+131072 bytes per token, 1.07 GB for one user with 8192 tokens
+```
+**Explanation:**
+- 2 × 32 layers × 8 heads × 128 numbers × 2 bytes = 131072 bytes for each token.
+- × 8192 tokens = 1.07 GB for one user.
+- So with many users, the memory is full before the processor is busy.
 vLLM keeps this memory in small pages (**PagedAttention**), like the memory of your operating system. So almost nothing is lost.
 #### Why is it fast? 2: continuous batching
 A GPU can calculate many texts together. In the old way, a group starts together and waits for the longest one. In **continuous batching**, when one text is finished, the next user takes its place at once, in the middle of the work.
@@ -977,6 +1087,10 @@ usable, one_user = 0.9 * 24e9, 4096 * 131072
 for bytes_each in (2, 0.5):
     # what remains after the weights, divided by one user
     print(bytes_each * 8, "bits:", int((usable - 8e9 * bytes_each) / one_user), "users")
+```
+```output
+16 bits: 10 users
+4.0 bits: 32 users
 ```
 ### practice
 1. `users(gpu_gb, share, weights, bits, layers, kv_heads, head_size, context)`: how many users with a full context fit (KV with 2 bytes, 1 GB = 10⁹ bytes)? Never under 0.
